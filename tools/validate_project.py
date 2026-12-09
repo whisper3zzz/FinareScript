@@ -1853,12 +1853,14 @@ def main() -> int:
     checks.append("versioned artifacts plan deterministic rewrite, regeneration, and rebuild upgrades")
 
     ci_workflow_path = ROOT / ".github" / "workflows" / "ci.yml"
+    ue_ci_workflow_path = ROOT / ".github" / "workflows" / "ue-self-hosted.yml"
     ci_lane_path = ROOT / "tools" / "run-ci-lane.ps1"
     deterministic_gate_path = (
         ROOT / "tools" / "run-deterministic-generation-gate.ps1"
     )
     ci_guide_path = ROOT / "docs" / "CI.md"
     ci_workflow = ci_workflow_path.read_text(encoding="utf-8")
+    ue_ci_workflow = ue_ci_workflow_path.read_text(encoding="utf-8")
     ci_lane = ci_lane_path.read_text(encoding="utf-8")
     deterministic_gate = deterministic_gate_path.read_text(encoding="utf-8")
     ci_lanes = {
@@ -1874,6 +1876,7 @@ def main() -> int:
 
     require(
         ci_workflow_path.is_file() and
+        ue_ci_workflow_path.is_file() and
         ci_lane_path.is_file() and
         deterministic_gate_path.is_file() and
         all((f"'{lane}'" in ci_lane for lane in ci_lanes)) and
@@ -1881,14 +1884,24 @@ def main() -> int:
         '-Lane managed-tests' in ci_workflow and
         '-Lane deterministic-generation' in ci_workflow and
         '-RequireCleanTree' in ci_workflow and
-        'runs-on: [self-hosted, Windows, X64, ue-5.8.1]' in ci_workflow and
-        'needs.plan.outputs.trusted' in ci_workflow and
+        '--mode hosted' in ci_workflow and
+        'schedule:' not in ci_workflow and
+        'self-hosted' not in ci_workflow and
+        'cancel-in-progress: true' in ci_workflow and
         'name: CI acceptance' in ci_workflow and
         'tools/ci_policy.py verify' in ci_workflow and
         'actions/checkout@v7' in ci_workflow and
         'actions/setup-dotnet@v6' in ci_workflow and
         'actions/setup-python@v7' in ci_workflow and
         'actions/upload-artifact@v7' in ci_workflow and
+        'workflow_dispatch:' in ue_ci_workflow and
+        'schedule:' not in ue_ci_workflow and
+        'cancel-in-progress: true' in ue_ci_workflow and
+        'fail-fast: true' in ue_ci_workflow and
+        'runs-on: [self-hosted, Windows, X64, ue-5.8.1]' in ue_ci_workflow and
+        'needs.plan.outputs.trusted' in ue_ci_workflow and
+        '--mode native' in ue_ci_workflow and
+        'tools/ci_policy.py verify' in ue_ci_workflow and
         'unifiedscript.ci-lane/v0.1' in ci_lane and
         "'-c', 'Debug'" in ci_lane and
         'sourceDirty' in ci_lane and
@@ -1903,6 +1916,7 @@ def main() -> int:
         '[switch]$RequireComplete' in (ROOT / 'comparison' / 'run-complete-workload-suite.ps1').read_text(encoding='utf-8') and
         '**/*.json' in ci_workflow and
         '**/*.zip' not in ci_workflow and
+        '**/*.zip' not in ue_ci_workflow and
         'unifiedscript.deterministic-generation-gate/v0.1' in deterministic_gate and
         'matchesSecondRun' in deterministic_gate and
         'matchesCheckedIn' in deterministic_gate,

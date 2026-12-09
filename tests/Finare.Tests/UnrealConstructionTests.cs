@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace Finare.Tests;
 
+[Trait("Category", "Unreal")]
 public sealed partial class UnrealConstructionTests
 {
     private static readonly UnrealObjectHandle Host = UnrealObjectHandle.Create(0, 7);

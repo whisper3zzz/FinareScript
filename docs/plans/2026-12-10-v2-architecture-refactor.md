@@ -1,0 +1,74 @@
+# 2026-12-10 — Finare v2.0 Architecture Re-planning and Refactoring Blueprint
+
+Status: in-progress
+
+## Outcome and scope
+
+- **Target outcome**: Re-architect Finare into a clean, dual-plane v2.0 system that preserves **Visual C# bidirectional graph editing** as a first-class capability while completely isolating the **pure C# execution runtime** from compiler/graph/codegen/tooling bloat, unifying the Native-Managed Interop ABI, decomposing multi-thousand-line God files, isolating test fixtures from shipping modules, and keeping CI/CD fast and hang-free.
+- **Confirmed product boundaries**:
+  - Visual C# bidirectional graph editing is **retained** and decoupled into its own compile-time / Editor module (`Finare.Visual.Core`, `FinareVisualEditor`).
+  - Breaking internal contract/ABI/layout changes are **authorized** for v2.0.
+  - Legacy Puerts migration tooling (`UnrealPuerts*`) and the standalone JS prototype (`prototype/visual-editor`) are **to be removed directly** (not archived in `extras/`).
+
+## Architecture decisions
+
+### 1. Dual-plane physical isolation (C# solution: 4 layers, 10 projects)
+
+1. **Layer 0 — `Finare.Abstractions`**: attributes (`Visual`, `ScriptAsset`, `Expose`), `MemberId`, unified diagnostics, `CompiledModule` / `ScriptManifest` runtime contracts. Zero Roslyn, Graph, CLR, or UE dependencies.
+2. **Layer 1 — Execution Plane (Shipping closure)**:
+   - `Finare.Runtime`: CoreCLR collectible host, chunk/generation management, optional debugger protocol.
+   - `Finare.Unreal.Runtime` (split from the 36k-line `Finare.Unreal`): `UnrealObject` typed views, World/generation binding, native construction, ABI v2.0 transport (<10k LOC).
+   - `Finare.Unreal.Generators`: incremental Roslyn source generator for `partial` reflected properties and call stubs.
+3. **Layer 2 — Compilation & Visual C# Plane (non-Shipping)**:
+   - `Finare.Visual.Core` (consolidates `Finare.Semantics`, `Finare.Graph`, `Finare.Authoring`, HIR/Patch/Layout/IdentitySidecar from `Finare.Core`, and visual snapshots from `Finare.ProgramModel`).
+   - `Finare.CSharp`: separated into `Compilation/` (pure C# emit + source map) and `Visual/` (profile validator, HIR lowerer, identity reconciler, patch rewriter).
+   - `Finare.Compilation`: build cache, hot-reload orchestration, source debug adapter.
+4. **Layer 3 — Offline Codegen & Tooling**:
+   - `Finare.Unreal.Codegen` (split from `Finare.Unreal`): reflection model, API contract, binding/thunk/data-plane generators.
+   - `Finare.Cli`: slim entrypoint + modular command handlers (`Project`, `Build`, `Codegen`, `Authoring`, `Debug`, `Diagnostics`).
+
+### 2. UE Plugin Reorganization (4 modules)
+
+In `HostProject/Plugins/Finare`:
+- `FinareRuntime` (`Runtime`): CoreCLR host, ABI v2.0 transport, object/native-object registries, receiver routing, native construction, async/data-plane, replication bridge. **Zero test fixtures or unit tests.**
+- `FinareEditor` (`Editor`): reflection exporter, decomposed Blueprint class materializer, asset operations, source watcher, Build & Reload, project setup, commandlets. **No Slate visual graph UI.**
+- `FinareVisualEditor` (`Editor`): standalone visual graph editor module (`FinareEdGraph`, `FinareAuthoringSurface`, `SFinareAuthoringSurface`, `FinareAuthoringWorkbench`, `FinareAuthoringTransBuffer`, `FinareDebugWorkbench`, `SFinareDebugPanel`).
+- `FinareTests` (`DeveloperTool` / `UncookedOnly`): all C++ Automation tests and all `Finare*Fixture` test classes (`FinareInteropFixture`, `FinareEventExtensionFixture`, `FinareNativeCounter`, `FinareApiDiscoveryComponent`, etc.).
+
+### 3. Unified Interop ABI v2.0
+
+Consolidate ABI V1/V2/V3/V4/V5 and the 9 trailing optional transport tables into a single root table `FFinareHostApiV2` (`AbiVersion = 2`, `StructSize`, `Capabilities`, single `RetainContext`/`ReleaseContext`) with 5 orthogonal sub-tables:
+1. `FFinareDispatchApiV2`: unified 48-byte `FFinareValueV2` + caller-borrowed arena `FFinareCallFrameV2`, live `NativeData` path operations, and synchronous zero-copy numeric `Span` borrow.
+2. `FFinareObjectApiV2`: UObject reference scopes (`OpenScope`/`CloseScope`/`Retain`/`Release`, `IsA`/`Cast`) and non-UObject native C++ object registry.
+3. `FFinareCallbackApiV2`: reflected delegate subscriptions and callback scopes (including `std::function` weak endpoints).
+4. `FFinareServiceApiV2`: shared World snapshot views, gameplay command/event data ring, async/latent service.
+5. `FFinareManagedEntryApiV2`: unified binary native-to-managed entry frame replacing scalar-only V1 and JSON fallback paths.
+
+### 4. God-file decomposition targets
+
+Target max ~400–1,000 LOC per file across:
+- `FinareBlueprintClassMaterializer.cpp` (9,771 LOC) -> `Materializer/`
+- `SFinareAuthoringSurface.cpp` (9,682 LOC) + `FinareAuthoringSurface.cpp` (4,177 LOC) -> `FinareVisualEditor` sub-components
+- `CSharpSourcePatchApplier.cs` (8,867 LOC) + `CSharpDeclarationPatchApplier.cs` (2,796 LOC) + `CSharpPatchPlanApplier.cs` (1,838 LOC) -> `Finare.CSharp/Visual/Patching/`
+- `Finare.Cli/Program.cs` (6,227 LOC) + `AuthoringSession.cs` (2,767 LOC) -> modular CLI commands & session handlers
+- `FinareComponent.cpp` (4,078 LOC) + `FinareBlueprint.cpp` (3,066 LOC) + `FinareDeclarationMaterializer.cpp` (2,936 LOC) -> `ExecutionHost/`, `ReceiverRouting/`, `ReplicationBridge/`, `RuntimeDeclarationLoader/`
+- `FinareNativeTransport.cpp` (3,807 LOC) + `InProcessUnrealNativeInvocationTransport.cs` (2,296 LOC) + `UnrealWorldManagedEntryPoint.cs` (3,038 LOC) -> 5 ABI v2.0 transport units + `WorldGenerationCoordinator`
+- `FinareClassAssetOperations.cpp` (3,377 LOC) -> `RenameOperation`, `DuplicateOperation`, `DeleteAndRecoveryOperation`, `ActiveHierarchyGuard`
+
+## Phased roadmap
+
+- **Phase 0 (CI/CD Overhaul & Baseline — Completed)**: Split GitHub Actions into automatic hosted CI ([ci.yml](../../.github/workflows/ci.yml)) and manual `workflow_dispatch` UE self-hosted CI ([ue-self-hosted.yml](../../.github/workflows/ue-self-hosted.yml)), remove daily unattended `schedule` cron, enforce `cancel-in-progress: true`, `fail-fast: true`, and explicit `timeout-minutes`, update [ci_policy.py](../../tools/ci_policy.py) and [CI.md](../CI.md), fix `CSharpSourceGeneratorTests` category trait and stale generated data-plane headers.
+- **Phase 1 (C# Module Reorganization & Dual-Plane Decoupling)**: Split `Finare.Abstractions`, `Finare.Visual.Core`, `Finare.Unreal.Runtime`, and `Finare.Unreal.Codegen`; remove `UnrealPuerts*` and `prototype/visual-editor`; sever `CompiledModule` dependency on HIR/Graph; enforce via [architecture.py](../../tools/repository_checks/architecture.py).
+- **Phase 2 (UE Plugin 4-Module Split & Fixture Isolation)**: Introduce `FinareVisualEditor` and `FinareTests`; move all fixtures and Automation tests out of `FinareRuntime` and `FinareEditor`.
+- **Phase 3 (Unified ABI v2.0 Convergence)**: Implement `FFinareHostApiV2` + 5 orthogonal sub-tables and unified binary `ManagedEntry`; delete ABI v1/v2/v3/v4/v5 legacy paths and mirrored-state remnants.
+- **Phase 4 (God-File Decomposition)**: Split the 7 hotspot clusters listed above into single-responsibility files with zero behavior regression.
+- **Phase 5 (Product Feature Completion)**: Complete remaining ordinary Actor/component native construction, async loading, inherited default overrides (former M13.3C-4), Visual C# round-trip integration, and Lyra health/HUD compatibility.
+- **Phase 6 (Tooling, Documentation & Release Closure)**: Consolidate `tools/`, archive v1.x docs under `docs/archive/v1/`, and publish cohesive v2.0 documentation (`README`, `ARCHITECTURE`, `ABI_V2`, `CAPABILITIES`, `ROADMAP`, `TESTING`).
+
+## Relevant verification
+
+- Phase 0 gates:
+  - `python -B tools/run-tool-tests.py`
+  - `python -B tools/validate_project.py`
+  - `tools/run-deterministic-generation-gate.ps1`
+  - `dotnet test tests/Finare.Tests/Finare.Tests.csproj -c Debug --filter "FullyQualifiedName~CSharpSourceGeneratorTests"`

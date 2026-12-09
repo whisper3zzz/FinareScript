@@ -3,24 +3,20 @@ name: Finare CI
 on:
   pull_request:
   push:
-    branches: ['**']
+    branches: [main]
   workflow_dispatch:
-  schedule:
-    - cron: "0 18 * * *"
 
 permissions:
   contents: read
 
 concurrency:
   group: finare-ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true
 
 jobs:
   plan:
     runs-on: windows-latest
-    outputs:
-      native: ${{ steps.coverage.outputs.native }}
-      trusted: ${{ steps.coverage.outputs.trusted }}
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with:
@@ -28,9 +24,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
-      - name: Select required coverage for this revision
-        id: coverage
-        run: python -B tools/ci_policy.py plan --output artifacts/ci/plan.json
+      - name: Select required hosted coverage for this revision
+        run: python -B tools/ci_policy.py plan --mode hosted --output artifacts/ci/plan.json
       - uses: actions/upload-artifact@v7
         with:
           name: ci-plan
@@ -50,7 +45,7 @@ jobs:
           dotnet-version: 10.0.201
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.13"
+          python-version: '3.13'
       - name: Run Harness behavior and repository gates
         shell: powershell
         run: >-
@@ -117,47 +112,12 @@ jobs:
             artifacts/ci/deterministic-generation/**/*.log
           if-no-files-found: error
 
-  unreal:
-    needs: plan
-    # Fork code stays off persistent UE hosts. Required but unavailable coverage
-    # fails CI acceptance; it is never silently reclassified as optional.
-    if: needs.plan.outputs.trusted == 'true' && needs.plan.outputs.native != '[]'
-    strategy:
-      fail-fast: false
-      max-parallel: 1
-      matrix:
-        lane: ${{ fromJSON(needs.plan.outputs.native) }}
-    runs-on: [self-hosted, Windows, X64, ue-5.8.1]
-    timeout-minutes: 480
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          clean: true
-      - name: Run UE release-candidate lane
-        shell: powershell
-        run: >-
-          ./tools/run-ci-lane.ps1
-          -Lane '${{ matrix.lane }}'
-          -OutputDirectory 'artifacts/ci/${{ matrix.lane }}'
-          -RequireCleanTree
-      - name: Upload UE lane report
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: ci-${{ matrix.lane }}
-          path: |
-            artifacts/ci/${{ matrix.lane }}/**/*.json
-            artifacts/ci/${{ matrix.lane }}/**/*.md
-            artifacts/ci/${{ matrix.lane }}/**/*.log
-            artifacts/ci/${{ matrix.lane }}/**/*.trx
-            artifacts/ci/${{ matrix.lane }}/**/*.txt
-          if-no-files-found: error
-
   acceptance:
     name: CI acceptance
     if: always()
-    needs: [plan, managed-tests, deterministic-generation, unreal]
+    needs: [plan, managed-tests, deterministic-generation]
     runs-on: windows-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7

@@ -1,7 +1,22 @@
 # Continuous integration lanes
 
-Finare uses seven verification lanes and one **CI acceptance** job. The local entry
-point and GitHub Actions call the same command:
+Finare uses seven verification lanes split across two GitHub Actions workflows
+plus the shared local lane driver:
+
+- **Automatic hosted CI** (`.github/workflows/ci.yml`): runs on `pull_request`,
+  pushes to `main`, and `workflow_dispatch`. It runs only on `windows-latest`
+  with `--mode hosted` (`managed-tests` and `deterministic-generation`) and
+  never queues on offline self-hosted runners.
+- **Manual self-hosted UE CI** (`.github/workflows/ue-self-hosted.yml`): runs
+  only via `workflow_dispatch` with an explicit `scope` (`editor`, `package`,
+  `sdk`, or `full`) via `--mode native --native-scope <scope>`. Unattended
+  daily `schedule` cron triggers are disabled to prevent multi-day queue pileups
+  when the self-hosted UE machine is offline.
+
+Both workflows enforce `cancel-in-progress: true` for the active branch/PR,
+explicit `timeout-minutes` on every job, and `fail-fast: true` on the sequential
+self-hosted UE matrix. The local entry point and GitHub Actions call the same
+command:
 
 ```powershell
 tools/run-ci-lane.ps1 -Lane <lane> -RequireCleanTree
@@ -33,20 +48,29 @@ relative artifact paths. Detailed child output remains in per-phase logs.
 | `workload-performance` | dedicated comparison runner | Complete 54-slot matched Finare/Puerts suite and reviewed performance budgets |
 | `sdk-installation` | dedicated UE runner | Exact UE 5.8.1 compatibility matrix, deterministic SDK archive, clean project installation, package, poisoned external .NET roots, and runtime smoke |
 
-The first two lanes run for pull requests and pushes to every branch. The
-coverage selector in `tools/ci_policy.py` chooses additional required lanes:
+In automatic hosted CI (`ci.yml`), `plan` uses `--mode hosted` so PRs and `main`
+pushes verify `managed-tests` and `deterministic-generation` immediately without
+stalling on an offline UE host. When invoking `ue-self-hosted.yml` manually,
+`plan` uses `--mode native --native-scope <scope>`:
+
+- `editor`: `ue-build`, `unreal-automation`
+- `package`: `ue-build`, `unreal-automation`, `package-smoke`
+- `sdk`: `ue-build`, `sdk-installation`
+- `full`: all five native UE lanes
+
+The underlying `tools/ci_policy.py` selector in `auto` mode also retains its
+change-based lane mapping for local/custom planning:
 
 - Source, schema, sample and native changes require Editor build and Automation.
 - Runtime, compiler and shared program contracts, and build/dependency
   declarations additionally require packaging and SDK checks.
 - Delivery/tooling/CI and otherwise unclassified executable changes require the
-  full matrix. Main pushes, scheduled and manual runs also require all seven.
+  full matrix.
 - Documentation-only and managed-test-only changes retain the hosted scope.
 
-Same-repository PRs can run the selected UE lanes. Fork code never runs on a
-persistent UE runner. If a fork change requires native evidence, **CI acceptance
-fails** until the change is reviewed and validated through a trusted repository
-branch. Missing runner capacity cannot turn required coverage into a pass.
+Fork code never runs on a persistent UE runner. If a fork change or manual
+native run lacks trusted execution, **UE CI acceptance fails** rather than
+silently reclassifying required coverage as optional.
 
 Each matrix entry gets a fresh checkout and its own report directory. Native
 matrix entries run sequentially to avoid contention over Unreal build resources.

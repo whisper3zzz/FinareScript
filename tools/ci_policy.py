@@ -14,6 +14,14 @@ LANES = (
     "managed-tests", "deterministic-generation", "ue-build", "unreal-automation",
     "package-smoke", "workload-performance", "sdk-installation",
 )
+HOSTED_LANES = LANES[:2]
+NATIVE_LANES = LANES[2:]
+NATIVE_SCOPES = {
+    "editor": ("ue-build", "unreal-automation"),
+    "package": ("ue-build", "unreal-automation", "package-smoke"),
+    "sdk": ("ue-build", "sdk-installation"),
+    "full": NATIVE_LANES,
+}
 PHASES = {
     "managed-tests": ("managed-tests", "repository-validator", "api-library-build-graph"),
     "deterministic-generation": ("deterministic-generation",),
@@ -53,17 +61,36 @@ def git(*args: str) -> str:
     return subprocess.check_output(["git", *args], text=True, encoding="utf-8").strip()
 
 
-def make_plan(event_name: str, event: dict, revision: str, paths: list[str]) -> dict:
-    full = event_name in ("schedule", "workflow_dispatch") or (
-        event_name == "push" and event.get("ref") == "refs/heads/main")
+def make_plan(
+    event_name: str,
+    event: dict,
+    revision: str,
+    paths: list[str],
+    mode: str = "auto",
+    native_scope: str = "editor",
+) -> dict:
     trusted = event_name != "pull_request" or (
         event.get("pull_request", {}).get("head", {}).get("repo", {}).get("full_name")
         == event.get("repository", {}).get("full_name")
         and bool(event.get("repository", {}).get("full_name")))
-    required = select_lanes(paths, full)
+    if mode == "hosted":
+        required = list(HOSTED_LANES)
+        scope = "hosted-ci"
+    elif mode == "native":
+        if native_scope not in NATIVE_SCOPES:
+            raise ValueError(f"unknown native scope: {native_scope}")
+        required = list(NATIVE_SCOPES[native_scope])
+        scope = f"native-{native_scope}"
+    elif mode == "auto":
+        full = event_name in ("schedule", "workflow_dispatch") or (
+            event_name == "push" and event.get("ref") == "refs/heads/main")
+        required = select_lanes(paths, full)
+        scope = "full-matrix" if full else "change-selected"
+    else:
+        raise ValueError(f"unknown plan mode: {mode}")
     return {
         "schemaVersion": "finare.ci-plan/v1", "sourceRevision": revision,
-        "event": event_name, "scope": "full-matrix" if full else "change-selected",
+        "event": event_name, "scope": scope,
         "requiredLanes": required, "changedPaths": paths, "trustedNativeExecution": trusted,
     }
 
@@ -236,6 +263,8 @@ def main() -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     p = sub.add_parser("plan")
     p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--mode", choices=("auto", "hosted", "native"), default="auto")
+    p.add_argument("--native-scope", choices=tuple(NATIVE_SCOPES), default="editor")
     p = sub.add_parser("verify-lane")
     p.add_argument("--report", type=Path, required=True)
     p.add_argument("--lane", choices=LANES, required=True)
@@ -255,8 +284,15 @@ def main() -> int:
             event = read_json(Path(os.environ["GITHUB_EVENT_PATH"]))
             base = event.get("pull_request", {}).get("base", {}).get("sha") if event_name == "pull_request" else event.get("before")
             paths = git("diff", "--name-only", base, "HEAD").splitlines() if base and set(base) != {"0"} else git("ls-files").splitlines()
-            result = make_plan(event_name, event, git("rev-parse", "HEAD"), paths)
-            native = [lane for lane in result["requiredLanes"] if lane not in LANES[:2]]
+            result = make_plan(
+                event_name,
+                event,
+                git("rev-parse", "HEAD"),
+                paths,
+                mode=args.mode,
+                native_scope=args.native_scope,
+            )
+            native = [lane for lane in result["requiredLanes"] if lane not in HOSTED_LANES]
             if output := os.environ.get("GITHUB_OUTPUT"):
                 with open(output, "a", encoding="utf-8") as stream:
                     stream.write(f"native={json.dumps(native)}\ntrusted={str(result['trustedNativeExecution']).lower()}\n")

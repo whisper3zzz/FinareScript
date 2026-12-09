@@ -8,7 +8,18 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from ci_policy import LANES, evaluate, make_plan, select_lanes, validate_child, validate_lane, validate_trx
+from ci_policy import (
+    HOSTED_LANES,
+    LANES,
+    NATIVE_LANES,
+    NATIVE_SCOPES,
+    evaluate,
+    make_plan,
+    select_lanes,
+    validate_child,
+    validate_lane,
+    validate_trx,
+)
 
 REVISION = "a" * 40
 
@@ -43,6 +54,89 @@ class CiCoverageTests(unittest.TestCase):
     def test_main_manual_and_scheduled_require_full_matrix(self):
         for name, event in (("push", {"ref": "refs/heads/main"}), ("schedule", {}), ("workflow_dispatch", {})):
             self.assertEqual(make_plan(name, event, REVISION, ["README.md"])["requiredLanes"], list(LANES))
+
+    def test_hosted_mode_selects_only_hosted_lanes_without_claiming_native(self):
+        plan = make_plan(
+            "push",
+            {"ref": "refs/heads/main"},
+            REVISION,
+            ["src/Finare.Unreal/Bridge.cs"],
+            mode="hosted",
+        )
+        self.assertEqual(plan["scope"], "hosted-ci")
+        self.assertEqual(plan["requiredLanes"], list(HOSTED_LANES))
+
+    def test_native_mode_selects_explicit_scope_and_evaluates_independently(self):
+        for scope, expected in NATIVE_SCOPES.items():
+            with self.subTest(scope=scope):
+                plan = make_plan("workflow_dispatch", {}, REVISION, [], mode="native", native_scope=scope)
+                self.assertEqual(plan["scope"], f"native-{scope}")
+                self.assertEqual(plan["requiredLanes"], list(expected))
+        with self.assertRaises(ValueError):
+            make_plan("workflow_dispatch", {}, REVISION, [], mode="native", native_scope="unknown")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "01-build.log").write_text("ok", encoding="utf-8")
+            (root / "02-editor.log").write_text("ok", encoding="utf-8")
+            lane_report = {
+                "schemaVersion": "unifiedscript.ci-lane/v0.1",
+                "lane": "ue-build",
+                "sourceRevision": REVISION,
+                "sourceDirty": False,
+                "status": "passed",
+                "failure": None,
+                "phases": [
+                    {"name": "managed-release-build", "status": "passed", "exitCode": 0, "log": "01-build.log", "artifacts": []},
+                    {"name": "ue-editor-build", "status": "passed", "exitCode": 0, "log": "02-editor.log", "artifacts": []},
+                ],
+            }
+            (root / "ci-lane.json").write_text(json.dumps(lane_report), encoding="utf-8")
+            native_plan = {
+                "schemaVersion": "finare.ci-plan/v1",
+                "sourceRevision": REVISION,
+                "scope": "native-editor",
+                "requiredLanes": ["ue-build"],
+            }
+            verdict = evaluate(native_plan, root, {"unreal": "success"})
+            self.assertEqual(verdict["status"], "passed")
+            self.assertEqual(
+                {row["lane"]: row["status"] for row in verdict["lanes"]},
+                {lane: ("passed" if lane == "ue-build" else "not-required") for lane in LANES},
+            )
+
+    def test_workflows_enforce_anti_hang_invariants(self):
+        repo_root = Path(__file__).resolve().parents[2]
+        hosted_yml = (repo_root / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+        native_yml = (repo_root / ".github" / "workflows" / "ue-self-hosted.yml").read_text(encoding="utf-8")
+
+        for name, text in (("ci.yml", hosted_yml), ("ue-self-hosted.yml", native_yml)):
+            with self.subTest(workflow=name):
+                self.assertNotIn("schedule:", text)
+                self.assertIn("cancel-in-progress: true", text)
+                job_count = sum(1 for line in text.splitlines() if line.startswith("  ") and not line.startswith("    ") and line.rstrip().endswith(":") and not line.lstrip().startswith("#"))
+                # Count jobs under 'jobs:' specifically
+                in_jobs = False
+                jobs = []
+                for line in text.splitlines():
+                    if line.strip() == "jobs:":
+                        in_jobs = True
+                        continue
+                    if in_jobs and line and not line.startswith(" "):
+                        break
+                    if in_jobs and line.startswith("  ") and not line.startswith("    ") and line.rstrip().endswith(":"):
+                        jobs.append(line.strip()[:-1])
+                self.assertGreater(len(jobs), 0)
+                self.assertGreaterEqual(text.count("timeout-minutes:"), len(jobs))
+
+        self.assertNotIn("self-hosted", hosted_yml)
+        self.assertIn("--mode hosted", hosted_yml)
+        self.assertIn("workflow_dispatch:", native_yml)
+        self.assertNotIn("\n  push:", native_yml)
+        self.assertNotIn("\n  pull_request:", native_yml)
+        self.assertIn("fail-fast: true", native_yml)
+        self.assertIn("--mode native", native_yml)
+        self.assertIn("runs-on: [self-hosted, Windows, X64, ue-5.8.1]", native_yml)
 
 
 def trx(total=1, executed=1, passed=1, result="Passed"):
