@@ -45,7 +45,7 @@ Failure restores separate Script Asset/package files and the in-memory target.
 Private override IDs and existing child carrier ownership survive parent changes.
 
 Reproduce with `tools/test-class-composition.ps1`; see the
-[fixture guide](../../tests/Finare.Tests/Fixtures/ClassComposition/README.md).
+fixture guide (`tests/Finare.Tests/Fixtures/ClassComposition/README.md`, removed in Phase 2B).
 `artifacts/class-composition/workflow-editor-passed.log` records the first passed
 full workflow. The fixture uses the real watcher, build queue, compiler and
 reload path with an Automation-only isolated build command. Broader C-4

@@ -1,6 +1,6 @@
 # Async UMG gameplay example
 
-The checked-in [AsyncUiDemoScript](../samples/Unreal/Finare.Unreal.Demo/AsyncUiDemoScript.cs)
+The checked-in AsyncUiDemoScript (`samples/Unreal/Finare.Unreal.Demo/AsyncUiDemoScript.cs`, removed in Phase 2B)
 combines generated UMG bindings, zero-parameter button delegates, async class and
 mesh loading, and World-owned Actor creation. It has no gameplay-specific native
 facade. The HostProject's `FinareAsyncDemoWidget` supplies layout only;
@@ -33,7 +33,7 @@ Reload starts a fresh view/preview rather than migrating a pending Task.
 
 ## Binding surface
 
-[UMG.api-contract.json](../samples/Unreal/UMG.api-contract.json) selects standard
+UMG.api-contract.json (`samples/Unreal/UMG.api-contract.json`, removed in Phase 2B) selects standard
 engine members: Widget creation, viewport attachment/removal, enabled state,
 button events, text, StaticMeshActor mobility and mesh assignment. Its outputs
 are the C# wrappers, C++ thunks, node catalog, API browser and coverage report

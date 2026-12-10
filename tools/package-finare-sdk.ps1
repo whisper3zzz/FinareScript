@@ -438,6 +438,8 @@ try {
         'Plugins\Finare\Finare.uplugin',
         'Plugins\Finare\Source\FinareRuntime',
         'Plugins\Finare\Source\FinareEditor',
+        'Plugins\Finare\Source\FinareVisualEditor',
+        'Plugins\Finare\Source\FinareTests',
         'Plugins\Finare\Resources\Managed\Finare.Unreal.runtimeconfig.json',
         'Templates\UnrealProject\finare.project-templates.json',
         'Templates\UnrealProject\Managed\FirstScript.cs.template',

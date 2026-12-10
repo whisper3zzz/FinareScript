@@ -3,11 +3,9 @@
 #include "AssetToolsModule.h"
 #include "Containers/Ticker.h"
 #include "Dom/JsonObject.h"
-#include "EdGraphUtilities.h"
 #include "Editor/EditorEngine.h"
 #include "Engine/Blueprint.h"
 #include "Features/IModularFeatures.h"
-#include "Graph/SFinareGraphNode.h"
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformMisc.h"
 #include "HAL/PlatformProcess.h"
@@ -16,25 +14,22 @@
 #include "KismetCompiler.h"
 #include "KismetCompilerModule.h"
 #include "Kismet2/KismetReinstanceUtilities.h"
-#include "KismetPins/SGraphPinExec.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
 #include "Serialization/JsonSerializer.h"
 #include "Serialization/JsonWriter.h"
-#include "SGraphNodeKnot.h"
 #include "Styling/AppStyle.h"
 #include "ToolMenus.h"
-#include "FinareEdGraph.h"
 #include "FinareClassFactory.h"
 #include "FinareClassAssetOperations.h"
 #include "FinareAssetDefinition.h"
 #include "FinareBlueprint.h"
 #include "FinareEditorDiagnostics.h"
+#include "FinareEditorReload.h"
 #include "FinareProjectSetup.h"
 #include "FinareSourceWatcher.h"
 #include "Widgets/Docking/SDockTab.h"
-#include "Widgets/SFinareAuthoringSurface.h"
 #include "Widgets/SFinareProjectSetup.h"
 #include "WorkspaceMenuStructure.h"
 #include "WorkspaceMenuStructureModule.h"
@@ -83,7 +78,6 @@ void FFinareDailyBuildQueue::CancelPending()
 
 namespace UE::Finare::Editor::Private
 {
-	const FName AuthoringSurfaceTabName(TEXT("FinareAuthoringSurface"));
 	const FName ProjectSetupTabName(TEXT("FinareProjectSetup"));
 
 	class FFinareBlueprintCompilerContext final : public FKismetCompilerContext
@@ -211,38 +205,6 @@ namespace UE::Finare::Editor::Private
 			CompilerOptions);
 	}
 
-	class FFinareGraphPanelNodeFactory final : public FGraphPanelNodeFactory
-	{
-	public:
-		virtual TSharedPtr<SGraphNode> CreateNode(UEdGraphNode* Node) const override
-		{
-			if (UFinareEdGraphNode* FinareNode = Cast<UFinareEdGraphNode>(Node))
-			{
-				return SNew(SFinareGraphNode, FinareNode);
-			}
-			if (UFinareEdGraphRerouteNode* Reroute =
-				Cast<UFinareEdGraphRerouteNode>(Node))
-			{
-				return SNew(SGraphNodeKnot, Reroute);
-			}
-			return nullptr;
-		}
-	};
-
-	class FFinareGraphPanelPinFactory final : public FGraphPanelPinFactory
-	{
-	public:
-		virtual TSharedPtr<SGraphPin> CreatePin(UEdGraphPin* Pin) const override
-		{
-			if (Pin != nullptr && Cast<UFinareEdGraphNode>(Pin->GetOwningNode()) != nullptr &&
-				Pin->PinType.PinCategory == TEXT("exec"))
-			{
-				return SNew(SGraphPinExec, Pin);
-			}
-			return nullptr;
-		}
-	};
-
 	FString BuildDailyReloadTransaction(
 		const FFinareDailyBuildReceipt& Receipt,
 		const FString& ReportPath)
@@ -344,20 +306,6 @@ public:
 		IModularFeatures::Get().RegisterModularFeature(
 			IPIEAuthorizer::GetModularFeatureName(),
 			this);
-		GraphNodeFactory = MakeShared<FFinareGraphPanelNodeFactory>();
-		FEdGraphUtilities::RegisterVisualNodeFactory(GraphNodeFactory);
-		GraphPinFactory = MakeShared<FFinareGraphPanelPinFactory>();
-		FEdGraphUtilities::RegisterVisualPinFactory(GraphPinFactory);
-
-		FGlobalTabmanager::Get()->RegisterNomadTabSpawner(
-			                        AuthoringSurfaceTabName,
-			                        FOnSpawnTab::CreateRaw(this, &FFinareEditorModule::SpawnAuthoringSurfaceTab))
-		                        .SetDisplayName(LOCTEXT("AuthoringSurfaceTab", "Finare Authoring"))
-		                        .SetTooltipText(LOCTEXT("AuthoringSurfaceTooltip",
-		                                                "Open the native Finare visual authoring workspace."))
-		                        .SetGroup(WorkspaceMenu::GetMenuStructure().GetToolsCategory())
-		                        .SetMenuType(ETabSpawnerMenuType::Hidden)
-		                        .SetIcon(FSlateIcon(FAppStyle::GetAppStyleSetName(), TEXT("Icons.Code")));
 
 		FGlobalTabmanager::Get()->RegisterNomadTabSpawner(
 			                        ProjectSetupTabName,
@@ -368,14 +316,6 @@ public:
 		                        .SetGroup(WorkspaceMenu::GetMenuStructure().GetToolsCategory())
 		                        .SetMenuType(ETabSpawnerMenuType::Hidden)
 		                        .SetIcon(FSlateIcon(FAppStyle::GetAppStyleSetName(), TEXT("Icons.Settings")));
-
-		OpenAuthoringConsoleCommand = IConsoleManager::Get().RegisterConsoleCommand(
-			TEXT("Finare.OpenAuthoring"),
-			TEXT("Open the Finare Authoring Surface, optionally for an exact Script Asset object path."),
-			FConsoleCommandWithArgsDelegate::CreateRaw(
-				this,
-				&FFinareEditorModule::OpenAuthoringAssetCommand),
-			ECVF_Default);
 
 		OpenProjectSetupConsoleCommand = IConsoleManager::Get().RegisterConsoleCommand(
 			TEXT("Finare.OpenProjectSetup"),
@@ -421,16 +361,6 @@ public:
 			this);
 		ShutdownDailyBuild();
 		UE::Finare::Editor::UnregisterFinareAssetOperationGuards();
-		if (GraphNodeFactory.IsValid())
-		{
-			FEdGraphUtilities::UnregisterVisualNodeFactory(GraphNodeFactory);
-			GraphNodeFactory.Reset();
-		}
-		if (GraphPinFactory.IsValid())
-		{
-			FEdGraphUtilities::UnregisterVisualPinFactory(GraphPinFactory);
-			GraphPinFactory.Reset();
-		}
 		UToolMenus::UnRegisterStartupCallback(this);
 		UToolMenus::UnregisterOwner(this);
 		if (FirstPlayStartupHandle.IsValid())
@@ -442,11 +372,6 @@ public:
 		{
 			FTSTicker::GetCoreTicker().RemoveTicker(CreatedClassSetupHandle);
 			CreatedClassSetupHandle.Reset();
-		}
-		if (OpenAuthoringConsoleCommand != nullptr)
-		{
-			IConsoleManager::Get().UnregisterConsoleObject(OpenAuthoringConsoleCommand);
-			OpenAuthoringConsoleCommand = nullptr;
 		}
 		if (OpenProjectSetupConsoleCommand != nullptr)
 		{
@@ -460,21 +385,33 @@ public:
 			BuildAndReloadConsoleCommand = nullptr;
 		}
 		FGlobalTabmanager::Get()->UnregisterNomadTabSpawner(
-			UE::Finare::Editor::Private::AuthoringSurfaceTabName);
-		FGlobalTabmanager::Get()->UnregisterNomadTabSpawner(
 			UE::Finare::Editor::Private::ProjectSetupTabName);
 		FFinareEditorDiagnostics::Unregister();
 	}
 
+	virtual void RegisterVisualAuthoringHandlers(
+		TFunction<void(UFinareAsset*)> InOpenSurfaceHandler,
+		TFunction<bool(const FString&)> InOpenMemberHandler) override
+	{
+		OpenAuthoringSurfaceHandler = MoveTemp(InOpenSurfaceHandler);
+		OpenAuthoringMemberHandler = MoveTemp(InOpenMemberHandler);
+	}
+
+	virtual void UnregisterVisualAuthoringHandlers() override
+	{
+		OpenAuthoringSurfaceHandler.Reset();
+		OpenAuthoringMemberHandler.Reset();
+	}
+
 	virtual void OpenAuthoringSurface(UFinareAsset* ScriptAsset) override
 	{
-		PendingAuthoringScriptAsset = ScriptAsset;
-		FGlobalTabmanager::Get()->TryInvokeTab(
-			UE::Finare::Editor::Private::AuthoringSurfaceTabName);
-		if (AuthoringSurfaceWidget.IsValid() && IsValid(ScriptAsset))
+		if (!OpenAuthoringSurfaceHandler)
 		{
-			AuthoringSurfaceWidget.Pin()->LoadScriptAsset(ScriptAsset);
-			PendingAuthoringScriptAsset.Reset();
+			FModuleManager::Get().LoadModule(TEXT("FinareVisualEditor"));
+		}
+		if (OpenAuthoringSurfaceHandler)
+		{
+			OpenAuthoringSurfaceHandler(ScriptAsset);
 		}
 	}
 
@@ -553,34 +490,23 @@ public:
 
 	virtual bool OpenAuthoringMember(const FString& SemanticId) override
 	{
-		PendingAuthoringSemanticId = SemanticId;
-		FGlobalTabmanager::Get()->TryInvokeTab(
-			UE::Finare::Editor::Private::AuthoringSurfaceTabName);
-		if (AuthoringSurfaceWidget.IsValid())
+		if (!OpenAuthoringMemberHandler)
 		{
-			const bool bNavigated =
-				AuthoringSurfaceWidget.Pin()->NavigateToSemanticId(SemanticId);
-			if (bNavigated)
-			{
-				PendingAuthoringSemanticId.Reset();
-			}
-			return bNavigated;
+			FModuleManager::Get().LoadModule(TEXT("FinareVisualEditor"));
 		}
-		return false;
+		return OpenAuthoringMemberHandler
+			       ? OpenAuthoringMemberHandler(SemanticId)
+			       : false;
 	}
 
 private:
-	TSharedPtr<FGraphPanelNodeFactory> GraphNodeFactory;
-	TSharedPtr<FGraphPanelPinFactory> GraphPinFactory;
-	IConsoleObject* OpenAuthoringConsoleCommand = nullptr;
 	IConsoleObject* OpenProjectSetupConsoleCommand = nullptr;
 	IConsoleObject* BuildAndReloadConsoleCommand = nullptr;
 	TUniquePtr<FFinareSourceWatcher> SourceWatcher;
 	FTSTicker::FDelegateHandle FirstPlayStartupHandle;
 	FTSTicker::FDelegateHandle CreatedClassSetupHandle;
-	TWeakPtr<SFinareAuthoringSurface> AuthoringSurfaceWidget;
-	TWeakObjectPtr<UFinareAsset> PendingAuthoringScriptAsset;
-	FString PendingAuthoringSemanticId;
+	TFunction<void(UFinareAsset*)> OpenAuthoringSurfaceHandler;
+	TFunction<bool(const FString&)> OpenAuthoringMemberHandler;
 	FFinareDailyBuildQueue DailyBuildQueue;
 	FFinareDailyBuildResult LastDailyBuildResult;
 	FOnFinareDailyBuildCompleted DailyBuildCompleted;
@@ -829,7 +755,7 @@ private:
 						UE::Finare::Editor::Private::BuildDailyReloadTransaction(
 							Receipt,
 							DailyBuildReportPath);
-					Reload = SFinareAuthoringSurface::ReloadAllScriptClassComponents(
+					Reload = FFinareEditorReload::ReloadAllScriptClassComponents(
 						ReloadTransaction);
 				}
 				Result.MatchedComponents = Reload.Matched;
@@ -996,28 +922,6 @@ private:
 		DeferredPlayRequest.Reset();
 	}
 
-	TSharedRef<SDockTab> SpawnAuthoringSurfaceTab(const FSpawnTabArgs& Args)
-	{
-		TSharedRef<SFinareAuthoringSurface> Surface =
-			SNew(SFinareAuthoringSurface);
-		AuthoringSurfaceWidget = Surface;
-		if (PendingAuthoringScriptAsset.IsValid())
-		{
-			Surface->LoadScriptAsset(PendingAuthoringScriptAsset.Get());
-			PendingAuthoringScriptAsset.Reset();
-		}
-		if (!PendingAuthoringSemanticId.IsEmpty() &&
-			Surface->NavigateToSemanticId(PendingAuthoringSemanticId))
-		{
-			PendingAuthoringSemanticId.Reset();
-		}
-		return SNew(SDockTab)
-			.TabRole(ETabRole::NomadTab)
-			[
-				Surface
-			];
-	}
-
 	TSharedRef<SDockTab> SpawnProjectSetupTab(const FSpawnTabArgs& Args)
 	{
 		return SNew(SDockTab)
@@ -1030,24 +934,6 @@ private:
 	void OpenAuthoringSurfaceCommand()
 	{
 		OpenAuthoringSurface(nullptr);
-	}
-
-	void OpenAuthoringAssetCommand(const TArray<FString>& Args)
-	{
-		if (Args.IsEmpty())
-		{
-			OpenAuthoringSurfaceCommand();
-			return;
-		}
-		UFinareAsset* Asset = Args.Num() == 1
-			                      ? LoadObject<UFinareAsset>(nullptr, *Args[0])
-			                      : nullptr;
-		if (!Asset)
-		{
-			UE_LOG(LogTemp, Warning, TEXT("Finare.OpenAuthoring expects one valid Script Asset object path."));
-			return;
-		}
-		OpenAuthoringSurface(Asset);
 	}
 
 	void RequestDailyBuildCommand()

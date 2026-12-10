@@ -220,6 +220,11 @@ public sealed class UnrealProjectAdoptionTests
                 public static Pawn? GetInstigator(this Actor actor) => null;
             }
 
+            public sealed class Actor
+            {
+                public Actor(UnrealObjectHandle handle, IUnrealInvocationBridge bridge) { }
+            }
+
             public sealed class Pawn
             {
                 public Pawn(UnrealObjectHandle handle, IUnrealInvocationBridge bridge) { }

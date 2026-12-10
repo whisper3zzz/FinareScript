@@ -45,18 +45,18 @@ Start with the [first-project guide](UNREAL_FIRST_PROJECT.md),
 | Reflected property access | Required partial native accessors, declaration defaults, SDK/in-process compiler integration; generated native container/struct views and synchronous numeric spans | Normal getters remain values; native views require a live owner/generation; non-partial state is rejected |
 | Ordinary UObject scripts | Ordinary native parents, generated function dispatch, public C# `CreateObject`, first-call activation, reload, failed-start cleanup and weak-receiver GC/World teardown | Editor-verified; native references own GC lifetime. No synthetic Actor Tick or blanket coverage of native factory/event requirements |
 | Runtime component creation | Generated UE `AddComponentByClass`, deferred `FinishAddComponent`, typed attachment/mesh calls and destruction; an ordinary Actor creates two ordinary SceneComponent script receivers in C#, with independent lifecycle and reload cleanup | Editor-verified; distinct from native constructor timing |
-| Native C# construction | `OnConstruct(UnrealConstructionContext)` runs inside UE's native constructor, creates default subobjects and attaches them; generated property access and partial script references operate on the constructing receiver. The Character example covers CDO defaults, save/reopen, independent instances and gameplay | Synchronous game-thread Editor loading, loaded concrete subobject classes. Constructor views expire on return. Changed programs require stopping and rebuilding the CDO; async loading, live constructor replacement and cooked delivery remain outside accepted scope. [Example](../tests/Finare.Tests/Fixtures/NativeConstruction/README.md) |
+| Native C# construction | `OnConstruct(UnrealConstructionContext)` runs inside UE's native constructor, creates default subobjects and attaches them; generated property access and partial script references operate on the constructing receiver. The Character example covers CDO defaults, save/reopen, independent instances and gameplay | Synchronous game-thread Editor loading, loaded concrete subobject classes. Constructor views expire on return. Changed programs require stopping and rebuilding the CDO; async loading, live constructor replacement and cooked delivery remain outside accepted scope. Example (`tests/Finare.Tests/Fixtures/NativeConstruction/README.md`, removed in Phase 2B) |
 
 Details: [Declaration IR](DECLARATION_IR.md), [Unreal adapter](UNREAL_ADAPTER.md),
 [event extension](plans/2026-09-07-blueprint-event-extension.md),
 [inheritance](plans/2026-09-08-blueprint-inherited-defaults.md),
 [class composition](plans/2026-09-09-class-composition.md).
-The [first composition workflow](../tests/Finare.Tests/Fixtures/ClassComposition/README.md)
+The first composition workflow (`tests/Finare.Tests/Fixtures/ClassComposition/README.md`, removed in Phase 2B)
 uses generated Blueprint/SCS storage with pure C# behavior. Its Automation
 substitutes the Daily Build command with an isolated real C# build; it does not
 renew full project installation or packaged acceptance.
 
-The [native component creation example](../tests/Finare.Tests/Fixtures/NativeComponentCreation/README.md)
+The native component creation example (`tests/Finare.Tests/Fixtures/NativeComponentCreation/README.md`, removed in Phase 2B)
 uses the module API library generated before gameplay compilation. Its native
 test only observes the components created by C#; it does not assemble them.
 

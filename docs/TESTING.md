@@ -140,7 +140,7 @@ Cross-module changes often require more than one managed category.
 | Event updates survive Tick or reload | `UnrealScriptObjectModelTests`, event transport and reload tests | Object registry/lifecycle cases; affected Lyra health sequence |
 | Cached callback references remain valid | Transport object-reference tests and generation/lifetime tests | `Finare.Unreal.ObjectRegistry.UObjectReferenceTransport` and actual GC/World teardown |
 | Parent/default/reference edit | Class-base patch, inherited state and ownership tests | Parent-change, inherited-class and `Finare.Unreal.Editor.Authoring.NativePublicationWorlds` cases |
-| Pure C# Actor + Health/Mover composition | Real fixture build and declaration emission | `./tools/test-class-composition.ps1`: saved classes, exposed overrides, component references and save-triggered batch reload; [fixture scope](../tests/Finare.Tests/Fixtures/ClassComposition/README.md) |
+| Pure C# Actor + Health/Mover composition | Real fixture build and declaration emission | `./tools/test-class-composition.ps1`: saved classes, exposed overrides, component references and save-triggered batch reload; fixture scope (`tests/Finare.Tests/Fixtures/ClassComposition/README.md`, removed in Phase 2B) |
 | Installation preserves a user's project | `UnrealProjectAdoptionTests`, compatibility and guidance tests | Clean SDK install/upgrade/rollback in an authorized consumer |
 | Packaged gameplay uses its own runtime | Chunk and deployment contracts | Game build/cook/archive plus execution using the staged chunk and bundled hostfxr |
 

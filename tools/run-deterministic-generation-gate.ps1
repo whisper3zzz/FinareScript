@@ -20,10 +20,7 @@ if ([string]::IsNullOrWhiteSpace($DotNet)) {
 $cliProject = Join-Path $repoRoot 'src\Finare.Cli\Finare.Cli.csproj'
 $cliAssembly = Join-Path $repoRoot 'src\Finare.Cli\bin\Release\net10.0\Finare.Cli.dll'
 $reflection = Join-Path $repoRoot 'samples\Unreal\FinareRuntime.reflection.json'
-$nativeExtensions = Join-Path $repoRoot 'samples\Unreal\FinareRuntime.native-extensions.json'
 $dataPlane = Join-Path $repoRoot 'samples\Unreal\FinareRuntime.data-plane.json'
-$dataPlaneExtension = Join-Path $repoRoot `
-    'samples\Unreal\BlockBreaker.data-plane-extension.json'
 $expected = [ordered]@{
     # Available libraries are independent of gameplay. ABI fixture snapshots remain
     # covered by generator unit tests; both available-library runs must agree.
@@ -35,18 +32,9 @@ $expected = [ordered]@{
     'data-plane.gen.h' = Join-Path $repoRoot (
         'HostProject\Plugins\Finare\Source\FinareRuntime\' +
         'Public\FinareDataPlaneLayouts.gen.h')
-    'data-plane-extension.g.cs' = Join-Path $repoRoot (
-        'samples\Unreal\Finare.Unreal.Demo\' +
-        'BlockBreakerDataPlaneExtension.g.cs')
-    'data-plane-extension.gen.h' = Join-Path $repoRoot (
-        'HostProject\Plugins\Finare\Source\FinareRuntime\' +
-        'Private\Tests\Generated\FinareBlockBreakerDataPlaneExtension.gen.h')
-    'data-plane-extension.catalog.json' = Join-Path $repoRoot `
-        'samples\Unreal\BlockBreaker.data-plane-extension.catalog.json'
 }
 foreach ($required in @(
-        $DotNet, $cliProject, $reflection, $nativeExtensions, $dataPlane,
-        $dataPlaneExtension) +
+        $DotNet, $cliProject, $reflection, $dataPlane) +
         @($expected.Values | Where-Object { $_ })) {
     if (-not (Test-Path -LiteralPath $required -PathType Leaf)) {
         throw "Deterministic-generation dependency is missing: $required"
@@ -74,7 +62,6 @@ function Invoke-Generation {
         $cliAssembly,
         'ue-bindings', $reflection,
         '--api-library',
-        '--native-extensions', $nativeExtensions,
         '--namespace', 'Finare.Unreal.Generated',
         '--out', (Join-Path $Destination 'bindings.cs'),
         '--native-out', (Join-Path $Destination 'native-thunks.cpp'),
@@ -86,12 +73,6 @@ function Invoke-Generation {
         'ue-data-plane', $dataPlane,
         '--managed-out', (Join-Path $Destination 'data-plane.g.cs'),
         '--native-out', (Join-Path $Destination 'data-plane.gen.h'))
-    Invoke-Checked -FilePath $DotNet -Label 'Data-plane extension generation' -Arguments @(
-        $cliAssembly,
-        'ue-data-plane-extension', $dataPlaneExtension,
-        '--managed-out', (Join-Path $Destination 'data-plane-extension.g.cs'),
-        '--native-out', (Join-Path $Destination 'data-plane-extension.gen.h'),
-        '--catalog-out', (Join-Path $Destination 'data-plane-extension.catalog.json'))
 }
 
 if (Test-Path -LiteralPath $runDirectory) {

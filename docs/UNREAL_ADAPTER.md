@@ -994,7 +994,7 @@ reflected event path and signature. `GetOutput(index)` supports the current
 Visual C# subset without an indexer or explicit generic member invocation.
 `CallParent<TResult>` is also available to source-only helper code for an
 input-only return contract. The
-[Demo source](../samples/Unreal/Finare.Unreal.Demo/BlueprintParentInvocationDemoScript.cs)
+Demo source (`samples/Unreal/Finare.Unreal.Demo/BlueprintParentInvocationDemoScript.cs`, removed in Phase 2B)
 includes the container form using `IReadOnlyList<int>`.
 
 Parent resolution starts above the active Script Class in the actual UE class

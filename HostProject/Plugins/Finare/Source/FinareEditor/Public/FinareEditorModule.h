@@ -91,6 +91,10 @@ public:
 
 	virtual void OpenAuthoringSurface(UFinareAsset* ScriptAsset) = 0;
 	virtual bool OpenAuthoringMember(const FString& SemanticId) = 0;
+	virtual void RegisterVisualAuthoringHandlers(
+		TFunction<void(UFinareAsset*)> InOpenSurfaceHandler,
+		TFunction<bool(const FString&)> InOpenMemberHandler) = 0;
+	virtual void UnregisterVisualAuthoringHandlers() = 0;
 	virtual void OpenProjectSetup() = 0;
 	virtual bool RequestDailyBuild(
 		EFinareDailyBuildReason Reason,

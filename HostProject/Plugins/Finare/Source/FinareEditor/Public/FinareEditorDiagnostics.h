@@ -2,8 +2,6 @@
 
 #include "CoreMinimal.h"
 
-struct FFinareAuthoringErrorResult;
-struct FFinareReloadTransactionResult;
 struct FFinareRuntimeDiagnostic;
 
 /** One normalized, navigable UE-facing diagnostic from any Finare phase. */
@@ -45,11 +43,9 @@ public:
 	static void Register();
 	static void Unregister();
 
-	static TArray<FFinareEditorDiagnostic> FromAuthoringFailure(
-		const FFinareAuthoringErrorResult& Failure);
-	static FFinareEditorDiagnostic FromReloadTransaction(
-		const FFinareReloadTransactionResult& Transaction,
-		const FString& SourcePath);
+	static FString NormalizeSeverity(const FString& Severity);
+	static FString ClassifyDomain(const FString& Code, const FString& Schema, const FString& Message);
+	static FString RecoveryActionForDomain(const FString& Domain);
 	static FFinareEditorDiagnostic FromRuntime(
 		const FFinareRuntimeDiagnostic& Runtime);
 	static FFinareEditorDiagnostic FromSetupFailure(

@@ -6,193 +6,68 @@ namespace Finare.Unreal.Generated;
 [global::Finare.Unreal.UnrealCallbackTypeAttribute("/Script/FinareRuntime.FinareQueryCallback__DelegateSignature")]
 public delegate bool FinareQueryCallbackHandler(int value, ref string text, out global::Finare.Unreal.UnrealVector position);
 
-[global::Finare.Unreal.UnrealNativeObjectTypeAttribute("/Native/FinareRuntime.NativeCounter")]
-public partial class NativeCounter : global::Finare.Unreal.UnrealNativeObject
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Guid", Tooltip = "A globally unique identifier (mirrored from Engine/Source/Runtime/Core/Public/Misc/Guid.h)")]
+[global::Finare.Unreal.UnrealInheritanceAttribute(null)]
+[global::Finare.Unreal.UnrealStructAttribute("/Script/CoreUObject.Guid", "FGuid")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct Guid(
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(0, "A")] int A,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(1, "B")] int B,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(2, "C")] int C,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(3, "D")] int D);
+
+public sealed class GuidNativeView : global::Finare.Unreal.UnrealNativeView
 {
-    protected internal NativeCounter(global::Finare.Unreal.UnrealNativeObjectLease lease) : base(lease) { }
-    public int @Bias
+    public GuidNativeView(global::Finare.Unreal.UnrealObject owner, string path) : base(owner, path) { }
+    public int A
     {
-        get => global::Finare.Unreal.UnrealNativeObjectValues.Decode<int>(Lease.Invoke(0x3DFBD195BD7307C2UL, []).Value);
-        set => Lease.Invoke(0xEB1E15961F7B8FDEUL, [global::Finare.Unreal.UnrealNativeObjectValues.Encode(value)]);
+        get => Field<int>("A").Value;
+        set => Field<int>("A").Value = value;
     }
-    public string @StdTextValue
+    public int B
     {
-        get
-        {
-            var __text = new global::Finare.Unreal.UnrealNativeObjectTextArguments();
-            using var __call = Lease.BeginText(0xA2E16C8360E1D1E8UL, __text.ToValues(), __text.ToBytes());
-            return __call.Read().DecodeString();
-        }
-        set
-        {
-            var __text = new global::Finare.Unreal.UnrealNativeObjectTextArguments();
-            __text.AddValue(__text.Add(value));
-            using var __call = Lease.BeginText(0x3AD4808325EAD634UL, __text.ToValues(), __text.ToBytes());
-            _ = __call.Read();
-        }
+        get => Field<int>("B").Value;
+        set => Field<int>("B").Value = value;
     }
-    public string @TextValue
+    public int C
     {
-        get
-        {
-            var __text = new global::Finare.Unreal.UnrealNativeObjectTextArguments();
-            using var __call = Lease.BeginText(0x55BB00C656E06CE3UL, __text.ToValues(), __text.ToBytes());
-            return __call.Read().DecodeString();
-        }
-        set
-        {
-            var __text = new global::Finare.Unreal.UnrealNativeObjectTextArguments();
-            __text.AddValue(__text.Add(value));
-            using var __call = Lease.BeginText(0xA862DCC5F4AA8BB7UL, __text.ToValues(), __text.ToBytes());
-            _ = __call.Read();
-        }
+        get => Field<int>("C").Value;
+        set => Field<int>("C").Value = value;
     }
-    public int @AddFrom(NativeCounterChild @Other)
+    public int D
     {
-        return global::Finare.Unreal.UnrealNativeObjectValues.Decode<int>(Lease.Invoke(0x15C21585A6EAC11BUL, [Lease.EncodeObject(@Other, 0xF49E14A1E766D43CUL, false)]).Value);
-    }
-    public static void @AddTo(global::Finare.Unreal.IUnrealInvocationBridge __bridge, NativeCounterChild @Other, int @Delta)
-    {
-        var __scope = global::Finare.Unreal.UnrealNativeObjectScope.FromBridge(__bridge);
-        __scope.Invoke(default, 0x61E963B042D0B74DUL, [global::Finare.Unreal.UnrealNativeObjectScope.FromBridge(__bridge).EncodeObject(@Other, 0xF49E14A1E766D43CUL, false), global::Finare.Unreal.UnrealNativeObjectValues.Encode(@Delta)]);
-    }
-    public NativeCounter @Clone()
-    {
-        return new NativeCounter(Lease.Acquire(0x4FDE5CEFA9E376C6UL, []));
-    }
-    public NativeCounter(global::Finare.Unreal.IUnrealInvocationBridge __bridge)
-        : base(global::Finare.Unreal.UnrealNativeObjectScope.FromBridge(__bridge).Construct(0xADA3A31447DDA35BUL, [])) { }
-    public static NativeCounter @Create(global::Finare.Unreal.IUnrealInvocationBridge __bridge)
-    {
-        var __scope = global::Finare.Unreal.UnrealNativeObjectScope.FromBridge(__bridge);
-        return new NativeCounter(__scope.Construct(0xADA3A31447DDA35BUL, []));
-    }
-    private static global::Finare.Unreal.UnrealNativeObjectTextArguments __BuildTextArguments(global::Finare.Unreal.IUnrealInvocationBridge __bridge, string @Initial)
-    {
-        var __text = new global::Finare.Unreal.UnrealNativeObjectTextArguments();
-        __text.AddValue(__text.Add(@Initial));
-        return __text;
-    }
-    public NativeCounter(global::Finare.Unreal.IUnrealInvocationBridge __bridge, string @Initial)
-        : base(global::Finare.Unreal.UnrealNativeObjectScope.FromBridge(__bridge).ConstructText(0x8D0846673A6FA03BUL, __BuildTextArguments(__bridge, @Initial))) { }
-    public static NativeCounter @Create(global::Finare.Unreal.IUnrealInvocationBridge __bridge, string @Initial)
-    {
-        var __scope = global::Finare.Unreal.UnrealNativeObjectScope.FromBridge(__bridge);
-        var __text = new global::Finare.Unreal.UnrealNativeObjectTextArguments();
-        __text.AddValue(__text.Add(@Initial));
-        return new NativeCounter(__scope.AcquireText(default, 0x8D0846673A6FA03BUL, __text.ToValues(), __text.ToBytes()));
-    }
-    public NativeCounter(global::Finare.Unreal.IUnrealInvocationBridge __bridge, NativeCounterChild @Initial)
-        : base(global::Finare.Unreal.UnrealNativeObjectScope.FromBridge(__bridge).Construct(0x82097475A8593EA0UL, [global::Finare.Unreal.UnrealNativeObjectScope.FromBridge(__bridge).EncodeObject(@Initial, 0xF49E14A1E766D43CUL, false)])) { }
-    public static NativeCounter @Create(global::Finare.Unreal.IUnrealInvocationBridge __bridge, NativeCounterChild @Initial)
-    {
-        var __scope = global::Finare.Unreal.UnrealNativeObjectScope.FromBridge(__bridge);
-        return new NativeCounter(__scope.Construct(0x82097475A8593EA0UL, [global::Finare.Unreal.UnrealNativeObjectScope.FromBridge(__bridge).EncodeObject(@Initial, 0xF49E14A1E766D43CUL, false)]));
-    }
-    public NativeCounter(global::Finare.Unreal.IUnrealInvocationBridge __bridge, int @Initial)
-        : base(global::Finare.Unreal.UnrealNativeObjectScope.FromBridge(__bridge).Construct(0x837E8BB626709F1FUL, [global::Finare.Unreal.UnrealNativeObjectValues.Encode(@Initial)])) { }
-    public static NativeCounter @Create(global::Finare.Unreal.IUnrealInvocationBridge __bridge, int @Initial)
-    {
-        var __scope = global::Finare.Unreal.UnrealNativeObjectScope.FromBridge(__bridge);
-        return new NativeCounter(__scope.Construct(0x837E8BB626709F1FUL, [global::Finare.Unreal.UnrealNativeObjectValues.Encode(@Initial)]));
-    }
-    public string @EchoStdText(string @Value)
-    {
-        var __text = new global::Finare.Unreal.UnrealNativeObjectTextArguments();
-        __text.AddValue(__text.Add(@Value));
-        using var __call = Lease.BeginText(0xF78DAA10DAB81D15UL, __text.ToValues(), __text.ToBytes());
-        var __result = __call.Read();
-        return __result.DecodeString();
-    }
-    public string @EchoText(string @Value)
-    {
-        var __text = new global::Finare.Unreal.UnrealNativeObjectTextArguments();
-        __text.AddValue(__text.Add(@Value));
-        using var __call = Lease.BeginText(0xC531762F26352EBDUL, __text.ToValues(), __text.ToBytes());
-        var __result = __call.Read();
-        return __result.DecodeString();
-    }
-    public bool @Flip(bool @Value)
-    {
-        return global::Finare.Unreal.UnrealNativeObjectValues.Decode<bool>(Lease.Invoke(0x5ACEB7B12C08E3C4UL, [global::Finare.Unreal.UnrealNativeObjectValues.Encode(@Value)]).Value);
-    }
-    public NativeCounterChild @GetChild()
-    {
-        return new NativeCounterChild(Lease.Acquire(0x4EF85CD7EE58E7C1UL, []));
-    }
-    public NativeCounter @InvalidOwnedAliasForTest()
-    {
-        return new NativeCounter(Lease.Acquire(0xF93FE2BADB39E904UL, []));
-    }
-    public string @MixText(NativeCounterChild @Other, string @Value, int @Delta)
-    {
-        var __text = new global::Finare.Unreal.UnrealNativeObjectTextArguments();
-        __text.AddValue(Lease.EncodeObject(@Other, 0xF49E14A1E766D43CUL, false));
-        __text.AddValue(__text.Add(@Value));
-        __text.AddValue(global::Finare.Unreal.UnrealNativeObjectValues.Encode(@Delta));
-        using var __call = Lease.BeginText(0x8E511F89AE467459UL, __text.ToValues(), __text.ToBytes());
-        var __result = __call.Read();
-        return __result.DecodeString();
-    }
-    public static int @Multiply(global::Finare.Unreal.IUnrealInvocationBridge __bridge, int @Left, int @Right)
-    {
-        var __scope = global::Finare.Unreal.UnrealNativeObjectScope.FromBridge(__bridge);
-        return global::Finare.Unreal.UnrealNativeObjectValues.Decode<int>(__scope.Invoke(default, 0xE0EF2A6538ACDDBBUL, [global::Finare.Unreal.UnrealNativeObjectValues.Encode(@Left), global::Finare.Unreal.UnrealNativeObjectValues.Encode(@Right)]).Value);
-    }
-    public int @ReadConstPointer(NativeCounterChild @Other)
-    {
-        return global::Finare.Unreal.UnrealNativeObjectValues.Decode<int>(Lease.Invoke(0xE2527AAFE41DC84CUL, [Lease.EncodeObject(@Other, 0xF49E14A1E766D43CUL, false)]).Value);
-    }
-    public int @ReadOptional(NativeCounterChild? @Other)
-    {
-        return global::Finare.Unreal.UnrealNativeObjectValues.Decode<int>(Lease.Invoke(0xE22844B7B1CFF833UL, [Lease.EncodeObject(@Other, 0xF49E14A1E766D43CUL, true)]).Value);
-    }
-    public int @ReadOptionalConst(NativeCounterChild? @Other)
-    {
-        return global::Finare.Unreal.UnrealNativeObjectValues.Decode<int>(Lease.Invoke(0xDD2E6F9D6D3A103BUL, [Lease.EncodeObject(@Other, 0xF49E14A1E766D43CUL, true)]).Value);
-    }
-    public int @ReadPointer(NativeCounterChild @Other)
-    {
-        return global::Finare.Unreal.UnrealNativeObjectValues.Decode<int>(Lease.Invoke(0xBC50748A9B1EF4A8UL, [Lease.EncodeObject(@Other, 0xF49E14A1E766D43CUL, false)]).Value);
-    }
-    public void @Reset()
-    {
-        Lease.Invoke(0x21AC1D21E29DC560UL, []);
-    }
-    public double @Scale(double @Value)
-    {
-        return global::Finare.Unreal.UnrealNativeObjectValues.Decode<double>(Lease.Invoke(0x9E680B784BBEDF1AUL, [global::Finare.Unreal.UnrealNativeObjectValues.Encode(@Value)]).Value);
-    }
-    public int @Scale(int @Value)
-    {
-        return global::Finare.Unreal.UnrealNativeObjectValues.Decode<int>(Lease.Invoke(0x54959DD3CCC6470DUL, [global::Finare.Unreal.UnrealNativeObjectValues.Encode(@Value)]).Value);
-    }
-    public global::Finare.Unreal.UnrealVector @Shift(global::Finare.Unreal.UnrealVector @Value)
-    {
-        return global::Finare.Unreal.UnrealNativeObjectValues.Decode<global::Finare.Unreal.UnrealVector>(Lease.Invoke(0xA1344ED1C2D20E29UL, [global::Finare.Unreal.UnrealNativeObjectValues.Encode(@Value)]).Value);
-    }
-    public static int @Sum(global::Finare.Unreal.IUnrealInvocationBridge __bridge, NativeCounterChild @Left, NativeCounterChild @Right)
-    {
-        var __scope = global::Finare.Unreal.UnrealNativeObjectScope.FromBridge(__bridge);
-        return global::Finare.Unreal.UnrealNativeObjectValues.Decode<int>(__scope.Invoke(default, 0x437AC766AA8E05E8UL, [global::Finare.Unreal.UnrealNativeObjectScope.FromBridge(__bridge).EncodeObject(@Left, 0xF49E14A1E766D43CUL, false), global::Finare.Unreal.UnrealNativeObjectScope.FromBridge(__bridge).EncodeObject(@Right, 0xF49E14A1E766D43CUL, false)]).Value);
+        get => Field<int>("D").Value;
+        set => Field<int>("D").Value = value;
     }
 }
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Int Vector", Tooltip = "An integer vector in 3D space.\n@note The full C\u002B\u002B class is located here: Engine\\Source\\Runtime\\Core\\Public\\Math\\IntVector.h")]
+[global::Finare.Unreal.UnrealInheritanceAttribute(null)]
+[global::Finare.Unreal.UnrealStructAttribute("/Script/CoreUObject.IntVector", "FIntVector")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct IntVector(
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(0, "X")] int X,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(1, "Y")] int Y,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(2, "Z")] int Z);
 
-[global::Finare.Unreal.UnrealNativeObjectTypeAttribute("/Native/FinareRuntime.NativeCounterChild")]
-public partial class NativeCounterChild : global::Finare.Unreal.UnrealNativeObject
+public sealed class IntVectorNativeView : global::Finare.Unreal.UnrealNativeView
 {
-    protected internal NativeCounterChild(global::Finare.Unreal.UnrealNativeObjectLease lease) : base(lease) { }
-    public int @Value
+    public IntVectorNativeView(global::Finare.Unreal.UnrealObject owner, string path) : base(owner, path) { }
+    public int X
     {
-        get => global::Finare.Unreal.UnrealNativeObjectValues.Decode<int>(Lease.Invoke(0xBFD29ED0D3C3C134UL, []).Value);
-        set => Lease.Invoke(0x27DF8AD10EBABCE8UL, [global::Finare.Unreal.UnrealNativeObjectValues.Encode(value)]);
+        get => Field<int>("X").Value;
+        set => Field<int>("X").Value = value;
     }
-    public int @Add(int @Delta)
+    public int Y
     {
-        return global::Finare.Unreal.UnrealNativeObjectValues.Decode<int>(Lease.Invoke(0xEDD1E96B810D609CUL, [global::Finare.Unreal.UnrealNativeObjectValues.Encode(@Delta)]).Value);
+        get => Field<int>("Y").Value;
+        set => Field<int>("Y").Value = value;
+    }
+    public int Z
+    {
+        get => Field<int>("Z").Value;
+        set => Field<int>("Z").Value = value;
     }
 }
-
 [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Interface", Tooltip = "Interface")]
 [global::Finare.Unreal.UnrealInheritanceAttribute("/Script/CoreUObject.Object")]
 [global::Finare.Unreal.UnrealTypeAttribute("/Script/CoreUObject.Interface", IsInterface = true)]
@@ -206,6 +81,225 @@ public partial class Interface : global::Finare.Unreal.UnrealObject
     }
 }
 
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Linear Color", Tooltip = "A linear, 32-bit/component floating point RGBA color.\n@note The full C\u002B\u002B class is located here: Engine\\Source\\Runtime\\Core\\Public\\Math\\Color.h")]
+[global::Finare.Unreal.UnrealInheritanceAttribute(null)]
+[global::Finare.Unreal.UnrealStructAttribute("/Script/CoreUObject.LinearColor", "FLinearColor")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct LinearColor(
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(0, "A")] float A,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(1, "B")] float B,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(2, "G")] float G,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(3, "R")] float R);
+
+public sealed class LinearColorNativeView : global::Finare.Unreal.UnrealNativeView
+{
+    public LinearColorNativeView(global::Finare.Unreal.UnrealObject owner, string path) : base(owner, path) { }
+    public float A
+    {
+        get => Field<float>("A").Value;
+        set => Field<float>("A").Value = value;
+    }
+    public float B
+    {
+        get => Field<float>("B").Value;
+        set => Field<float>("B").Value = value;
+    }
+    public float G
+    {
+        get => Field<float>("G").Value;
+        set => Field<float>("G").Value = value;
+    }
+    public float R
+    {
+        get => Field<float>("R").Value;
+        set => Field<float>("R").Value = value;
+    }
+}
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Matrix", Tooltip = "A 4x4 matrix.\n@note The full C\u002B\u002B class is located here: Engine\\Source\\Runtime\\Core\\Public\\Math\\Matrix.h")]
+[global::Finare.Unreal.UnrealInheritanceAttribute(null)]
+[global::Finare.Unreal.UnrealStructAttribute("/Script/CoreUObject.Matrix", "FMatrix")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct Matrix(
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(0, "WPlane")] global::Finare.Unreal.UnrealVector WPlane,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(1, "XPlane")] global::Finare.Unreal.UnrealVector XPlane,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(2, "YPlane")] global::Finare.Unreal.UnrealVector YPlane,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(3, "ZPlane")] global::Finare.Unreal.UnrealVector ZPlane);
+
+public sealed class MatrixNativeView : global::Finare.Unreal.UnrealNativeView
+{
+    public MatrixNativeView(global::Finare.Unreal.UnrealObject owner, string path) : base(owner, path) { }
+    public global::Finare.Unreal.UnrealVector WPlane
+    {
+        get => Field<global::Finare.Unreal.UnrealVector>("WPlane").Value;
+        set => Field<global::Finare.Unreal.UnrealVector>("WPlane").Value = value;
+    }
+    public global::Finare.Unreal.UnrealVector XPlane
+    {
+        get => Field<global::Finare.Unreal.UnrealVector>("XPlane").Value;
+        set => Field<global::Finare.Unreal.UnrealVector>("XPlane").Value = value;
+    }
+    public global::Finare.Unreal.UnrealVector YPlane
+    {
+        get => Field<global::Finare.Unreal.UnrealVector>("YPlane").Value;
+        set => Field<global::Finare.Unreal.UnrealVector>("YPlane").Value = value;
+    }
+    public global::Finare.Unreal.UnrealVector ZPlane
+    {
+        get => Field<global::Finare.Unreal.UnrealVector>("ZPlane").Value;
+        set => Field<global::Finare.Unreal.UnrealVector>("ZPlane").Value = value;
+    }
+}
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Platform User Id", Tooltip = "Handle that defines a local user on this platform.\nThis used to be just a typedef int32 that was used interchangeably as ControllerId and LocalUserIndex.\nMoving forward these will be allocated by the platform application layer.\n\nOpaque struct for the FPlatformUserId struct defined in Engine/Source/Runtime/Core/Public/Misc/CoreMiscDefines.h")]
+[global::Finare.Unreal.UnrealInheritanceAttribute(null)]
+[global::Finare.Unreal.UnrealStructAttribute("/Script/CoreUObject.PlatformUserId", "FPlatformUserId")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct PlatformUserId(
+);
+
+public sealed class PlatformUserIdNativeView : global::Finare.Unreal.UnrealNativeView
+{
+    public PlatformUserIdNativeView(global::Finare.Unreal.UnrealObject owner, string path) : base(owner, path) { }
+}
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Vector 2D", Tooltip = "A vector in 2-D space composed of components (X, Y) with floating point precision.\n@note The full C\u002B\u002B class is located here: Engine\\Source\\Runtime\\Core\\Public\\Math\\Vector2D.h")]
+[global::Finare.Unreal.UnrealInheritanceAttribute(null)]
+[global::Finare.Unreal.UnrealStructAttribute("/Script/CoreUObject.Vector2D", "FVector2D")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct Vector2D(
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(0, "X")] double X,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(1, "Y")] double Y);
+
+public sealed class Vector2DNativeView : global::Finare.Unreal.UnrealNativeView
+{
+    public Vector2DNativeView(global::Finare.Unreal.UnrealObject owner, string path) : base(owner, path) { }
+    public double X
+    {
+        get => Field<double>("X").Value;
+        set => Field<double>("X").Value = value;
+    }
+    public double Y
+    {
+        get => Field<double>("Y").Value;
+        set => Field<double>("Y").Value = value;
+    }
+}
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Vector 2f", Tooltip = "A vector in 2-D space composed of components (X, Y) with floating point precision.\n@note The full C\u002B\u002B class is located here: Engine\\Source\\Runtime\\Core\\Public\\Math\\Vector2D.h")]
+[global::Finare.Unreal.UnrealInheritanceAttribute(null)]
+[global::Finare.Unreal.UnrealStructAttribute("/Script/CoreUObject.Vector2f", "FVector2f")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct Vector2f(
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(0, "X")] float X,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(1, "Y")] float Y);
+
+public sealed class Vector2fNativeView : global::Finare.Unreal.UnrealNativeView
+{
+    public Vector2fNativeView(global::Finare.Unreal.UnrealObject owner, string path) : base(owner, path) { }
+    public float X
+    {
+        get => Field<float>("X").Value;
+        set => Field<float>("X").Value = value;
+    }
+    public float Y
+    {
+        get => Field<float>("Y").Value;
+        set => Field<float>("Y").Value = value;
+    }
+}
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Vector 3f", Tooltip = "A point or direction FVector in 3d space.\n@note The full C\u002B\u002B class is located here: Engine\\Source\\Runtime\\Core\\Public\\Math\\Vector.h")]
+[global::Finare.Unreal.UnrealInheritanceAttribute(null)]
+[global::Finare.Unreal.UnrealStructAttribute("/Script/CoreUObject.Vector3f", "FVector3f")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct Vector3f(
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(0, "X")] float X,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(1, "Y")] float Y,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(2, "Z")] float Z);
+
+public sealed class Vector3fNativeView : global::Finare.Unreal.UnrealNativeView
+{
+    public Vector3fNativeView(global::Finare.Unreal.UnrealObject owner, string path) : base(owner, path) { }
+    public float X
+    {
+        get => Field<float>("X").Value;
+        set => Field<float>("X").Value = value;
+    }
+    public float Y
+    {
+        get => Field<float>("Y").Value;
+        set => Field<float>("Y").Value = value;
+    }
+    public float Z
+    {
+        get => Field<float>("Z").Value;
+        set => Field<float>("Z").Value = value;
+    }
+}
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Vector 4", Tooltip = "A 4-D homogeneous vector.\n@note The full C\u002B\u002B class is located here: Engine\\Source\\Runtime\\Core\\Public\\Math\\Vector4.h")]
+[global::Finare.Unreal.UnrealInheritanceAttribute(null)]
+[global::Finare.Unreal.UnrealStructAttribute("/Script/CoreUObject.Vector4", "FVector4")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct Vector4(
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(0, "W")] double W,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(1, "X")] double X,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(2, "Y")] double Y,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(3, "Z")] double Z);
+
+public sealed class Vector4NativeView : global::Finare.Unreal.UnrealNativeView
+{
+    public Vector4NativeView(global::Finare.Unreal.UnrealObject owner, string path) : base(owner, path) { }
+    public double W
+    {
+        get => Field<double>("W").Value;
+        set => Field<double>("W").Value = value;
+    }
+    public double X
+    {
+        get => Field<double>("X").Value;
+        set => Field<double>("X").Value = value;
+    }
+    public double Y
+    {
+        get => Field<double>("Y").Value;
+        set => Field<double>("Y").Value = value;
+    }
+    public double Z
+    {
+        get => Field<double>("Z").Value;
+        set => Field<double>("Z").Value = value;
+    }
+}
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Vector 4f", Tooltip = "A 4-D homogeneous vector.\n@note The full C\u002B\u002B class is located here: Engine\\Source\\Runtime\\Core\\Public\\Math\\Vector4.h")]
+[global::Finare.Unreal.UnrealInheritanceAttribute(null)]
+[global::Finare.Unreal.UnrealStructAttribute("/Script/CoreUObject.Vector4f", "FVector4f")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct Vector4f(
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(0, "W")] float W,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(1, "X")] float X,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(2, "Y")] float Y,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(3, "Z")] float Z);
+
+public sealed class Vector4fNativeView : global::Finare.Unreal.UnrealNativeView
+{
+    public Vector4fNativeView(global::Finare.Unreal.UnrealObject owner, string path) : base(owner, path) { }
+    public float W
+    {
+        get => Field<float>("W").Value;
+        set => Field<float>("W").Value = value;
+    }
+    public float X
+    {
+        get => Field<float>("X").Value;
+        set => Field<float>("X").Value = value;
+    }
+    public float Y
+    {
+        get => Field<float>("Y").Value;
+        set => Field<float>("Y").Value = value;
+    }
+    public float Z
+    {
+        get => Field<float>("Z").Value;
+        set => Field<float>("Z").Value = value;
+    }
+}
 [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Actor", Tooltip = "Actor is the base class for an Object that can be placed or spawned in a level.\nActors may contain a collection of ActorComponents, which can be used to control how actors move, how they are rendered, etc.\nThe other main function of an Actor is the replication of properties and function calls across the network during play.\n\n\nActor initialization has multiple steps, here\u0027s the order of important virtual functions that get called:\n- UObject::PostLoad: For actors statically placed in a level, the normal UObject PostLoad gets called both in the editor and during gameplay.\n                     This is not called for newly spawned actors.\n- UActorComponent::OnComponentCreated: When an actor is spawned in the editor or during gameplay, this gets called for any native components.\n                                       For blueprint-created components, this gets called during construction for that component.\n                                       This is not called for components loaded from a level.\n- AActor::PreRegisterAllComponents: For statically placed actors and spawned actors that have native root components, this gets called now.\n                                    For blueprint actors without a native root component, these registration functions get called later during construction.\n- UActorComponent::RegisterComponent: All components are registered in editor and at runtime, this creates their physical/visual representation.\n                                      These calls may be distributed over multiple frames, but are always after PreRegisterAllComponents.\n                                      This may also get called later on after an UnregisterComponent call removes it from the world.\n- AActor::PostRegisterAllComponents: Called for all actors both in the editor and in gameplay, this is the last function that is called in all cases.\n- AActor::PostActorCreated: When an actor is created in the editor or during gameplay, this gets called right before construction.\n                            This is not called for components loaded from a level.\n- AActor::UserConstructionScript: Called for blueprints that implement a construction script.\n- AActor::OnConstruction: Called at the end of ExecuteConstruction, which calls the blueprint construction script.\n                          This is called after all blueprint-created components are fully created and registered.\n                          This is only called during gameplay for spawned actors, and may get rerun in the editor when changing blueprints.\n- AActor::PreInitializeComponents: Called before InitializeComponent is called on the actor\u0027s components.\n                                   This is only called during gameplay and in certain editor preview windows.\n- UActorComponent::Activate: This will be called only if the component has bAutoActivate set.\n                             It will also got called later on if a component is manually activated.\n- UActorComponent::InitializeComponent: This will be called only if the component has bWantsInitializeComponentSet.\n                                        This only happens once per gameplay session.\n- AActor::PostInitializeComponents: Called after the actor\u0027s components have been initialized, only during gameplay and some editor previews.\n- AActor::BeginPlay: Called when the level starts ticking, only during actual gameplay.\n                     This normally happens right after PostInitializeComponents but can be delayed for networked or child actors.\n\n@see https://docs.unrealengine.com/Programming/UnrealArchitecture/Actors\n@see https://docs.unrealengine.com/Programming/UnrealArchitecture/Actors/ActorLifecycle\n@see UActorComponent")]
 [global::Finare.Unreal.UnrealInheritanceAttribute("/Script/CoreUObject.Object")]
 [global::Finare.Unreal.UnrealTypeAttribute("/Script/Engine.Actor")]
@@ -216,6 +310,1103 @@ public partial class Actor : global::Finare.Unreal.UnrealObject
         global::Finare.Unreal.IUnrealInvocationBridge bridge)
         : base(handle, bridge)
     {
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Custom Time Dilation", Category = "Actor", Tooltip = "Allow each actor to run at a different time speed. The DeltaTime for a frame is multiplied by the global TimeDilation (in WorldSettings) and this CustomTimeDilation for this actor\u0027s tick.")]
+    public float CustomTimeDilation
+    {
+        get => ReadProperty<float>(0xE6A20C76E71EA537UL, "/Script/Engine.Actor:CustomTimeDilation");
+        set => WriteProperty(0xE6A20C76E71EA537UL, "/Script/Engine.Actor:CustomTimeDilation", value);
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Initial Life Span", Category = "Actor", Tooltip = "How long this Actor lives before dying, 0=forever. Note this is the INITIAL value and should not be modified once play has begun.")]
+    public float InitialLifeSpan
+    {
+        get => ReadProperty<float>(0xEEED8FE72EA03AFBUL, "/Script/Engine.Actor:InitialLifeSpan");
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Instigator", Category = "Actor", Tooltip = "Pawn responsible for damage and other gameplay events caused by this actor.")]
+    public global::Finare.Unreal.UnrealObject? Instigator
+    {
+        get => ReadProperty<global::Finare.Unreal.UnrealObject?>(0x88C667BFD35A1D9BUL, "/Script/Engine.Actor:Instigator");
+        set => WriteProperty(0x88C667BFD35A1D9BUL, "/Script/Engine.Actor:Instigator", value);
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Min Net Update Frequency", Category = "Replication")]
+    public float MinNetUpdateFrequency
+    {
+        get => ReadProperty<float>(0x0159877217D7D5E1UL, "/Script/Engine.Actor:MinNetUpdateFrequency");
+        set => WriteProperty(0x0159877217D7D5E1UL, "/Script/Engine.Actor:MinNetUpdateFrequency", value);
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Net Cull Distance Squared", Category = "Replication")]
+    public float NetCullDistanceSquared
+    {
+        get => ReadProperty<float>(0xC4173A32B3733652UL, "/Script/Engine.Actor:NetCullDistanceSquared");
+        set => WriteProperty(0xC4173A32B3733652UL, "/Script/Engine.Actor:NetCullDistanceSquared", value);
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Net Dormancy", Category = "Replication", Tooltip = "Dormancy setting for actor to take itself off of the replication list without being destroyed on clients.")]
+    public ENetDormancy NetDormancy
+    {
+        get => ReadProperty<ENetDormancy>(0x47B601A11142FC05UL, "/Script/Engine.Actor:NetDormancy");
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Net Priority", Category = "Replication", Tooltip = "Priority for this actor when checking for replication in a low bandwidth or saturated situation, higher priority means it is more likely to replicate")]
+    public float NetPriority
+    {
+        get => ReadProperty<float>(0xC5944E9B1979E1BEUL, "/Script/Engine.Actor:NetPriority");
+        set => WriteProperty(0xC5944E9B1979E1BEUL, "/Script/Engine.Actor:NetPriority", value);
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Net Update Frequency", Category = "Replication")]
+    public float NetUpdateFrequency
+    {
+        get => ReadProperty<float>(0x7399A98ADCBAE12BUL, "/Script/Engine.Actor:NetUpdateFrequency");
+        set => WriteProperty(0x7399A98ADCBAE12BUL, "/Script/Engine.Actor:NetUpdateFrequency", value);
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Root Component", Category = "Transformation", Tooltip = "The component that defines the transform (location, rotation, scale) of this Actor in the world, all other components must be attached to this one somehow")]
+    public global::Finare.Unreal.UnrealObject? RootComponent
+    {
+        get => ReadProperty<global::Finare.Unreal.UnrealObject?>(0xB96ED70E24F7C416UL, "/Script/Engine.Actor:RootComponent");
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Spawn Collision Handling Method", Category = "Actor", Tooltip = "Controls how to handle spawning this actor in a situation where it\u0027s colliding with something else. \u0022Default\u0022 means AlwaysSpawn here.")]
+    public ESpawnActorCollisionHandlingMethod SpawnCollisionHandlingMethod
+    {
+        get => ReadProperty<ESpawnActorCollisionHandlingMethod>(0xEE3B958EBEE15D06UL, "/Script/Engine.Actor:SpawnCollisionHandlingMethod");
+        set => WriteProperty(0xEE3B958EBEE15D06UL, "/Script/Engine.Actor:SpawnCollisionHandlingMethod", value);
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Tags", Category = "Actor", Tooltip = "Array of tags that can be used for grouping and categorizing.")]
+    public global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealName> Tags
+    {
+        get => ReadProperty<global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealName>>(0x90A08511591B0D4AUL, "/Script/Engine.Actor:Tags");
+        set => WriteProperty(0x90A08511591B0D4AUL, "/Script/Engine.Actor:Tags", value);
+    }
+    public global::Finare.Unreal.UnrealArrayView<global::Finare.Unreal.UnrealName> TagsNative => new(this, "/Script/Engine.Actor:Tags");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Always Relevant", Category = "Replication", Tooltip = "Always relevant for network (overrides bOnlyRelevantToOwner).")]
+    public bool bAlwaysRelevant
+    {
+        get => ReadProperty<bool>(0xB51E0EFA91EB32DBUL, "/Script/Engine.Actor:bAlwaysRelevant");
+        set => WriteProperty(0xB51E0EFA91EB32DBUL, "/Script/Engine.Actor:bAlwaysRelevant", value);
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Auto Destroy when Finished", Category = "Actor", Tooltip = "If true then destroy self when \u0022finished\u0022, meaning all relevant components report that they are done and no timelines or timers are in flight.")]
+    public bool bAutoDestroyWhenFinished
+    {
+        get => ReadProperty<bool>(0x14CE4D89DAA0C070UL, "/Script/Engine.Actor:bAutoDestroyWhenFinished");
+        set => WriteProperty(0x14CE4D89DAA0C070UL, "/Script/Engine.Actor:bAutoDestroyWhenFinished", value);
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Can be Damaged", Category = "Actor", Tooltip = "Whether this actor can take damage. Must be true for damage events (e.g. ReceiveDamage()) to be called.\n@see https://www.unrealengine.com/blog/damage-in-ue4\n@see TakeDamage(), ReceiveDamage()")]
+    public bool bCanBeDamaged
+    {
+        get => ReadProperty<bool>(0x1E731029B9C63BD1UL, "/Script/Engine.Actor:bCanBeDamaged");
+        set => WriteProperty(0x1E731029B9C63BD1UL, "/Script/Engine.Actor:bCanBeDamaged", value);
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Include Actor in HLOD", Category = "HLOD", Tooltip = "Whether this actor should be considered or not during HLOD generation.")]
+    public bool bEnableAutoLODGeneration
+    {
+        get => ReadProperty<bool>(0x8CAD0171CDFEE04CUL, "/Script/Engine.Actor:bEnableAutoLODGeneration");
+        set => WriteProperty(0x8CAD0171CDFEE04CUL, "/Script/Engine.Actor:bEnableAutoLODGeneration", value);
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Find Camera Component when View Target", Category = "Actor", Tooltip = "If true, this actor should search for an owned camera component to view through when used as a view target.")]
+    public bool bFindCameraComponentWhenViewTarget
+    {
+        get => ReadProperty<bool>(0xACDC659B406A3382UL, "/Script/Engine.Actor:bFindCameraComponentWhenViewTarget");
+        set => WriteProperty(0xACDC659B406A3382UL, "/Script/Engine.Actor:bFindCameraComponentWhenViewTarget", value);
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Generate Overlap Events During Level Streaming", Category = "Collision", Tooltip = "If true, this actor will generate overlap Begin/End events when spawned as part of level streaming, which includes initial level load.\nYou might enable this is in the case where a streaming level loads around an actor and you want Begin/End overlap events to trigger.\n@see UpdateOverlapsMethodDuringLevelStreaming")]
+    public bool bGenerateOverlapEventsDuringLevelStreaming
+    {
+        get => ReadProperty<bool>(0x959EFAA183B75999UL, "/Script/Engine.Actor:bGenerateOverlapEventsDuringLevelStreaming");
+        set => WriteProperty(0x959EFAA183B75999UL, "/Script/Engine.Actor:bGenerateOverlapEventsDuringLevelStreaming", value);
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Actor Hidden In Game", Category = "Rendering", Tooltip = "Allows us to only see this Actor in the Editor, and not in the actual game.\n@see SetActorHiddenInGame()")]
+    public bool bHidden
+    {
+        get => ReadProperty<bool>(0x7E21C9A42B68569FUL, "/Script/Engine.Actor:bHidden");
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Net Use Owner Relevancy", Category = "Replication", Tooltip = "If actor has valid Owner, call Owner\u0027s IsNetRelevantFor and GetNetPriority")]
+    public bool bNetUseOwnerRelevancy
+    {
+        get => ReadProperty<bool>(0x1AA620965817104BUL, "/Script/Engine.Actor:bNetUseOwnerRelevancy");
+        set => WriteProperty(0x1AA620965817104BUL, "/Script/Engine.Actor:bNetUseOwnerRelevancy", value);
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Only Relevant to Owner", Category = "Replication", Tooltip = "If true, this actor is only relevant to its owner. If this flag is changed during play, all non-owner channels would need to be explicitly closed.")]
+    public bool bOnlyRelevantToOwner
+    {
+        get => ReadProperty<bool>(0x915BACB6D84D58DCUL, "/Script/Engine.Actor:bOnlyRelevantToOwner");
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Replicate Using Registered Sub Object List", Category = "Replication", Tooltip = "When true the replication system will only replicate the registered subobjects and the replicated actor components list\nWhen false the replication system will instead call the virtual ReplicateSubobjects() function where the subobjects and actor components need to be manually replicated.")]
+    public bool bReplicateUsingRegisteredSubObjectList
+    {
+        get => ReadProperty<bool>(0x76D547BD6E01DCD3UL, "/Script/Engine.Actor:bReplicateUsingRegisteredSubObjectList");
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Replicates", Category = "Replication", Tooltip = "If true, this actor will replicate to remote machines\n@see SetReplicates()")]
+    public bool bReplicates
+    {
+        get => ReadProperty<bool>(0x7C56922E6350079BUL, "/Script/Engine.Actor:bReplicates");
+    }
+
+    public delegate void OnActorBeginOverlapHandler(Actor? overlappedActor, Actor? otherActor);
+
+    public static global::Finare.Unreal.UnrealEventDescriptor OnActorBeginOverlapEvent { get; } = new(
+        0x69A70A6E901DDE37UL,
+        "/Script/Engine.Actor:OnActorBeginOverlap",
+        "/Script/Engine.ActorBeginOverlapSignature__DelegateSignature",
+        typeof(void),
+        global::Finare.Unreal.UnrealDelegateKind.Multicast,
+        [
+            new("OverlappedActor", typeof(Actor), global::Finare.Unreal.UnrealParameterDirection.Input),
+            new("OtherActor", typeof(Actor), global::Finare.Unreal.UnrealParameterDirection.Input),
+        ]);
+
+    [global::Finare.Unreal.UnrealEventEndpointAttribute("/Script/Engine.Actor:OnActorBeginOverlap")]
+    public global::Finare.Unreal.IUnrealEventSubscription SubscribeOnActorBeginOverlap(OnActorBeginOverlapHandler handler)
+        => SubscribeEvent(OnActorBeginOverlapEvent, handler);
+
+    public delegate void OnActorEndOverlapHandler(Actor? overlappedActor, Actor? otherActor);
+
+    public static global::Finare.Unreal.UnrealEventDescriptor OnActorEndOverlapEvent { get; } = new(
+        0x5752A5556C89B20BUL,
+        "/Script/Engine.Actor:OnActorEndOverlap",
+        "/Script/Engine.ActorEndOverlapSignature__DelegateSignature",
+        typeof(void),
+        global::Finare.Unreal.UnrealDelegateKind.Multicast,
+        [
+            new("OverlappedActor", typeof(Actor), global::Finare.Unreal.UnrealParameterDirection.Input),
+            new("OtherActor", typeof(Actor), global::Finare.Unreal.UnrealParameterDirection.Input),
+        ]);
+
+    [global::Finare.Unreal.UnrealEventEndpointAttribute("/Script/Engine.Actor:OnActorEndOverlap")]
+    public global::Finare.Unreal.IUnrealEventSubscription SubscribeOnActorEndOverlap(OnActorEndOverlapHandler handler)
+        => SubscribeEvent(OnActorEndOverlapEvent, handler);
+
+    public delegate void OnActorHitHandler(Actor? selfActor, Actor? otherActor, global::Finare.Unreal.UnrealVector normalImpulse, HitResult hit);
+
+    public static global::Finare.Unreal.UnrealEventDescriptor OnActorHitEvent { get; } = new(
+        0x81B3AE716B5DDB74UL,
+        "/Script/Engine.Actor:OnActorHit",
+        "/Script/Engine.ActorHitSignature__DelegateSignature",
+        typeof(void),
+        global::Finare.Unreal.UnrealDelegateKind.Multicast,
+        [
+            new("SelfActor", typeof(Actor), global::Finare.Unreal.UnrealParameterDirection.Input),
+            new("OtherActor", typeof(Actor), global::Finare.Unreal.UnrealParameterDirection.Input),
+            new("NormalImpulse", typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input),
+            new("Hit", typeof(HitResult), global::Finare.Unreal.UnrealParameterDirection.Input),
+        ]);
+
+    [global::Finare.Unreal.UnrealEventEndpointAttribute("/Script/Engine.Actor:OnActorHit")]
+    public global::Finare.Unreal.IUnrealEventSubscription SubscribeOnActorHit(OnActorHitHandler handler)
+        => SubscribeEvent(OnActorHitEvent, handler);
+
+    public delegate void OnBeginCursorOverHandler(Actor? touchedActor);
+
+    public static global::Finare.Unreal.UnrealEventDescriptor OnBeginCursorOverEvent { get; } = new(
+        0x5C6F9CD81B8E2F8FUL,
+        "/Script/Engine.Actor:OnBeginCursorOver",
+        "/Script/Engine.ActorBeginCursorOverSignature__DelegateSignature",
+        typeof(void),
+        global::Finare.Unreal.UnrealDelegateKind.Multicast,
+        [
+            new("TouchedActor", typeof(Actor), global::Finare.Unreal.UnrealParameterDirection.Input),
+        ]);
+
+    [global::Finare.Unreal.UnrealEventEndpointAttribute("/Script/Engine.Actor:OnBeginCursorOver")]
+    public global::Finare.Unreal.IUnrealEventSubscription SubscribeOnBeginCursorOver(OnBeginCursorOverHandler handler)
+        => SubscribeEvent(OnBeginCursorOverEvent, handler);
+
+    public delegate void OnClickedHandler(Actor? touchedActor, Key buttonPressed);
+
+    public static global::Finare.Unreal.UnrealEventDescriptor OnClickedEvent { get; } = new(
+        0xC439EA9D4CA54AC3UL,
+        "/Script/Engine.Actor:OnClicked",
+        "/Script/Engine.ActorOnClickedSignature__DelegateSignature",
+        typeof(void),
+        global::Finare.Unreal.UnrealDelegateKind.Multicast,
+        [
+            new("TouchedActor", typeof(Actor), global::Finare.Unreal.UnrealParameterDirection.Input),
+            new("ButtonPressed", typeof(Key), global::Finare.Unreal.UnrealParameterDirection.Input),
+        ]);
+
+    [global::Finare.Unreal.UnrealEventEndpointAttribute("/Script/Engine.Actor:OnClicked")]
+    public global::Finare.Unreal.IUnrealEventSubscription SubscribeOnClicked(OnClickedHandler handler)
+        => SubscribeEvent(OnClickedEvent, handler);
+
+    public delegate void OnDestroyedHandler(Actor? destroyedActor);
+
+    public static global::Finare.Unreal.UnrealEventDescriptor OnDestroyedEvent { get; } = new(
+        0x407B6D59C716D36DUL,
+        "/Script/Engine.Actor:OnDestroyed",
+        "/Script/Engine.ActorDestroyedSignature__DelegateSignature",
+        typeof(void),
+        global::Finare.Unreal.UnrealDelegateKind.Multicast,
+        [
+            new("DestroyedActor", typeof(Actor), global::Finare.Unreal.UnrealParameterDirection.Input),
+        ]);
+
+    [global::Finare.Unreal.UnrealEventEndpointAttribute("/Script/Engine.Actor:OnDestroyed")]
+    public global::Finare.Unreal.IUnrealEventSubscription SubscribeOnDestroyed(OnDestroyedHandler handler)
+        => SubscribeEvent(OnDestroyedEvent, handler);
+
+    public delegate void OnEndCursorOverHandler(Actor? touchedActor);
+
+    public static global::Finare.Unreal.UnrealEventDescriptor OnEndCursorOverEvent { get; } = new(
+        0xC0A00F3E46F29AF7UL,
+        "/Script/Engine.Actor:OnEndCursorOver",
+        "/Script/Engine.ActorEndCursorOverSignature__DelegateSignature",
+        typeof(void),
+        global::Finare.Unreal.UnrealDelegateKind.Multicast,
+        [
+            new("TouchedActor", typeof(Actor), global::Finare.Unreal.UnrealParameterDirection.Input),
+        ]);
+
+    [global::Finare.Unreal.UnrealEventEndpointAttribute("/Script/Engine.Actor:OnEndCursorOver")]
+    public global::Finare.Unreal.IUnrealEventSubscription SubscribeOnEndCursorOver(OnEndCursorOverHandler handler)
+        => SubscribeEvent(OnEndCursorOverEvent, handler);
+
+    public delegate void OnEndPlayHandler(Actor? actor, EEndPlayReason endPlayReason);
+
+    public static global::Finare.Unreal.UnrealEventDescriptor OnEndPlayEvent { get; } = new(
+        0x817FF2B85C7F052DUL,
+        "/Script/Engine.Actor:OnEndPlay",
+        "/Script/Engine.ActorEndPlaySignature__DelegateSignature",
+        typeof(void),
+        global::Finare.Unreal.UnrealDelegateKind.Multicast,
+        [
+            new("Actor", typeof(Actor), global::Finare.Unreal.UnrealParameterDirection.Input),
+            new("EndPlayReason", typeof(EEndPlayReason), global::Finare.Unreal.UnrealParameterDirection.Input),
+        ]);
+
+    [global::Finare.Unreal.UnrealEventEndpointAttribute("/Script/Engine.Actor:OnEndPlay")]
+    public global::Finare.Unreal.IUnrealEventSubscription SubscribeOnEndPlay(OnEndPlayHandler handler)
+        => SubscribeEvent(OnEndPlayEvent, handler);
+
+    public delegate void OnInputTouchBeginHandler(ETouchIndex fingerIndex, Actor? touchedActor);
+
+    public static global::Finare.Unreal.UnrealEventDescriptor OnInputTouchBeginEvent { get; } = new(
+        0x24285D0998C20282UL,
+        "/Script/Engine.Actor:OnInputTouchBegin",
+        "/Script/Engine.ActorOnInputTouchBeginSignature__DelegateSignature",
+        typeof(void),
+        global::Finare.Unreal.UnrealDelegateKind.Multicast,
+        [
+            new("FingerIndex", typeof(ETouchIndex), global::Finare.Unreal.UnrealParameterDirection.Input),
+            new("TouchedActor", typeof(Actor), global::Finare.Unreal.UnrealParameterDirection.Input),
+        ]);
+
+    [global::Finare.Unreal.UnrealEventEndpointAttribute("/Script/Engine.Actor:OnInputTouchBegin")]
+    public global::Finare.Unreal.IUnrealEventSubscription SubscribeOnInputTouchBegin(OnInputTouchBeginHandler handler)
+        => SubscribeEvent(OnInputTouchBeginEvent, handler);
+
+    public delegate void OnInputTouchEndHandler(ETouchIndex fingerIndex, Actor? touchedActor);
+
+    public static global::Finare.Unreal.UnrealEventDescriptor OnInputTouchEndEvent { get; } = new(
+        0xEDF6682CA929BEEEUL,
+        "/Script/Engine.Actor:OnInputTouchEnd",
+        "/Script/Engine.ActorOnInputTouchEndSignature__DelegateSignature",
+        typeof(void),
+        global::Finare.Unreal.UnrealDelegateKind.Multicast,
+        [
+            new("FingerIndex", typeof(ETouchIndex), global::Finare.Unreal.UnrealParameterDirection.Input),
+            new("TouchedActor", typeof(Actor), global::Finare.Unreal.UnrealParameterDirection.Input),
+        ]);
+
+    [global::Finare.Unreal.UnrealEventEndpointAttribute("/Script/Engine.Actor:OnInputTouchEnd")]
+    public global::Finare.Unreal.IUnrealEventSubscription SubscribeOnInputTouchEnd(OnInputTouchEndHandler handler)
+        => SubscribeEvent(OnInputTouchEndEvent, handler);
+
+    public delegate void OnInputTouchEnterHandler(ETouchIndex fingerIndex, Actor? touchedActor);
+
+    public static global::Finare.Unreal.UnrealEventDescriptor OnInputTouchEnterEvent { get; } = new(
+        0xBFD77F7A4BACC409UL,
+        "/Script/Engine.Actor:OnInputTouchEnter",
+        "/Script/Engine.ActorBeginTouchOverSignature__DelegateSignature",
+        typeof(void),
+        global::Finare.Unreal.UnrealDelegateKind.Multicast,
+        [
+            new("FingerIndex", typeof(ETouchIndex), global::Finare.Unreal.UnrealParameterDirection.Input),
+            new("TouchedActor", typeof(Actor), global::Finare.Unreal.UnrealParameterDirection.Input),
+        ]);
+
+    [global::Finare.Unreal.UnrealEventEndpointAttribute("/Script/Engine.Actor:OnInputTouchEnter")]
+    public global::Finare.Unreal.IUnrealEventSubscription SubscribeOnInputTouchEnter(OnInputTouchEnterHandler handler)
+        => SubscribeEvent(OnInputTouchEnterEvent, handler);
+
+    public delegate void OnInputTouchLeaveHandler(ETouchIndex fingerIndex, Actor? touchedActor);
+
+    public static global::Finare.Unreal.UnrealEventDescriptor OnInputTouchLeaveEvent { get; } = new(
+        0xE68D72F31B9D523CUL,
+        "/Script/Engine.Actor:OnInputTouchLeave",
+        "/Script/Engine.ActorEndTouchOverSignature__DelegateSignature",
+        typeof(void),
+        global::Finare.Unreal.UnrealDelegateKind.Multicast,
+        [
+            new("FingerIndex", typeof(ETouchIndex), global::Finare.Unreal.UnrealParameterDirection.Input),
+            new("TouchedActor", typeof(Actor), global::Finare.Unreal.UnrealParameterDirection.Input),
+        ]);
+
+    [global::Finare.Unreal.UnrealEventEndpointAttribute("/Script/Engine.Actor:OnInputTouchLeave")]
+    public global::Finare.Unreal.IUnrealEventSubscription SubscribeOnInputTouchLeave(OnInputTouchLeaveHandler handler)
+        => SubscribeEvent(OnInputTouchLeaveEvent, handler);
+
+    public delegate void OnReleasedHandler(Actor? touchedActor, Key buttonReleased);
+
+    public static global::Finare.Unreal.UnrealEventDescriptor OnReleasedEvent { get; } = new(
+        0xBDF51E6BE27B1F95UL,
+        "/Script/Engine.Actor:OnReleased",
+        "/Script/Engine.ActorOnReleasedSignature__DelegateSignature",
+        typeof(void),
+        global::Finare.Unreal.UnrealDelegateKind.Multicast,
+        [
+            new("TouchedActor", typeof(Actor), global::Finare.Unreal.UnrealParameterDirection.Input),
+            new("ButtonReleased", typeof(Key), global::Finare.Unreal.UnrealParameterDirection.Input),
+        ]);
+
+    [global::Finare.Unreal.UnrealEventEndpointAttribute("/Script/Engine.Actor:OnReleased")]
+    public global::Finare.Unreal.IUnrealEventSubscription SubscribeOnReleased(OnReleasedHandler handler)
+        => SubscribeEvent(OnReleasedEvent, handler);
+
+    public delegate void OnTakeAnyDamageHandler(Actor? damagedActor, float damage, global::Finare.Unreal.UnrealObject? damageType, global::Finare.Unreal.UnrealObject? instigatedBy, Actor? damageCauser);
+
+    public static global::Finare.Unreal.UnrealEventDescriptor OnTakeAnyDamageEvent { get; } = new(
+        0x87FC17460CC53B5CUL,
+        "/Script/Engine.Actor:OnTakeAnyDamage",
+        "/Script/Engine.TakeAnyDamageSignature__DelegateSignature",
+        typeof(void),
+        global::Finare.Unreal.UnrealDelegateKind.Multicast,
+        [
+            new("DamagedActor", typeof(Actor), global::Finare.Unreal.UnrealParameterDirection.Input),
+            new("Damage", typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input),
+            new("DamageType", typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input),
+            new("InstigatedBy", typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input),
+            new("DamageCauser", typeof(Actor), global::Finare.Unreal.UnrealParameterDirection.Input),
+        ]);
+
+    [global::Finare.Unreal.UnrealEventEndpointAttribute("/Script/Engine.Actor:OnTakeAnyDamage")]
+    public global::Finare.Unreal.IUnrealEventSubscription SubscribeOnTakeAnyDamage(OnTakeAnyDamageHandler handler)
+        => SubscribeEvent(OnTakeAnyDamageEvent, handler);
+
+    public delegate void OnTakePointDamageHandler(Actor? damagedActor, float damage, global::Finare.Unreal.UnrealObject? instigatedBy, global::Finare.Unreal.UnrealVector hitLocation, global::Finare.Unreal.UnrealObject? fHitComponent, global::Finare.Unreal.UnrealName boneName, global::Finare.Unreal.UnrealVector shotFromDirection, global::Finare.Unreal.UnrealObject? damageType, Actor? damageCauser);
+
+    public static global::Finare.Unreal.UnrealEventDescriptor OnTakePointDamageEvent { get; } = new(
+        0x0B3334A5A86C7EF0UL,
+        "/Script/Engine.Actor:OnTakePointDamage",
+        "/Script/Engine.TakePointDamageSignature__DelegateSignature",
+        typeof(void),
+        global::Finare.Unreal.UnrealDelegateKind.Multicast,
+        [
+            new("DamagedActor", typeof(Actor), global::Finare.Unreal.UnrealParameterDirection.Input),
+            new("Damage", typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input),
+            new("InstigatedBy", typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input),
+            new("HitLocation", typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input),
+            new("FHitComponent", typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input),
+            new("BoneName", typeof(global::Finare.Unreal.UnrealName), global::Finare.Unreal.UnrealParameterDirection.Input),
+            new("ShotFromDirection", typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input),
+            new("DamageType", typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input),
+            new("DamageCauser", typeof(Actor), global::Finare.Unreal.UnrealParameterDirection.Input),
+        ]);
+
+    [global::Finare.Unreal.UnrealEventEndpointAttribute("/Script/Engine.Actor:OnTakePointDamage")]
+    public global::Finare.Unreal.IUnrealEventSubscription SubscribeOnTakePointDamage(OnTakePointDamageHandler handler)
+        => SubscribeEvent(OnTakePointDamageEvent, handler);
+
+    public delegate void OnTakeRadialDamageHandler(Actor? damagedActor, float damage, global::Finare.Unreal.UnrealObject? damageType, global::Finare.Unreal.UnrealVector origin, HitResult hitInfo, global::Finare.Unreal.UnrealObject? instigatedBy, Actor? damageCauser);
+
+    public static global::Finare.Unreal.UnrealEventDescriptor OnTakeRadialDamageEvent { get; } = new(
+        0x8D82A7797CC19ABFUL,
+        "/Script/Engine.Actor:OnTakeRadialDamage",
+        "/Script/Engine.TakeRadialDamageSignature__DelegateSignature",
+        typeof(void),
+        global::Finare.Unreal.UnrealDelegateKind.Multicast,
+        [
+            new("DamagedActor", typeof(Actor), global::Finare.Unreal.UnrealParameterDirection.Input),
+            new("Damage", typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input),
+            new("DamageType", typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input),
+            new("Origin", typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input),
+            new("HitInfo", typeof(HitResult), global::Finare.Unreal.UnrealParameterDirection.Input),
+            new("InstigatedBy", typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input),
+            new("DamageCauser", typeof(Actor), global::Finare.Unreal.UnrealParameterDirection.Input),
+        ]);
+
+    [global::Finare.Unreal.UnrealEventEndpointAttribute("/Script/Engine.Actor:OnTakeRadialDamage")]
+    public global::Finare.Unreal.IUnrealEventSubscription SubscribeOnTakeRadialDamage(OnTakeRadialDamageHandler handler)
+        => SubscribeEvent(OnTakeRadialDamageEvent, handler);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Actor Has Tag", Category = "Actor", Tooltip = "See if this actor\u0027s Tags array contains the supplied name tag")]
+    public bool ActorHasTag(global::Finare.Unreal.UnrealName tag)
+        => Invoke<bool, global::Finare.Unreal.UnrealName>(0xEE54C2AE9E06DFCCUL, "/Script/Engine.Actor:ActorHasTag", tag);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Add Component", Tooltip = "Creates a new component and assigns ownership to the Actor this is\ncalled for. Automatic attachment causes the first component created to\nbecome the root, and all subsequent components to be attached under that\nroot. When bManualAttachment is set, automatic attachment is\nskipped and it is up to the user to attach the resulting component (or\nset it up as the root) themselves.\n\n@see UK2Node_AddComponent    DO NOT CALL MANUALLY - BLUEPRINT INTERNAL USE ONLY (for Add Component nodes)\n\n@param TemplateName                                  The name of the Component Template to use.\n@param bManualAttachment                             Whether manual or automatic attachment is to be used\n@param RelativeTransform                             The relative transform between the new component and its attach parent (automatic only)\n@param ComponentTemplateContext              Optional UBlueprintGeneratedClass reference to use to find the template in. If null (or not a BPGC), component is sought in this Actor\u0027s class\n@param bDeferredFinish                               Whether or not to immediately complete the creation and registration process for this component. Will be false if there are expose on spawn properties being set")]
+    public global::Finare.Unreal.UnrealObject? AddComponent(global::Finare.Unreal.UnrealName templateName, bool bManualAttachment, global::Finare.Unreal.UnrealTransform relativeTransform, global::Finare.Unreal.UnrealObject? componentTemplateContext, bool bDeferredFinish)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0xA1F97C6568B8F161UL,
+            "/Script/Engine.Actor:AddComponent",
+            typeof(global::Finare.Unreal.UnrealObject),
+            [
+                new(typeof(global::Finare.Unreal.UnrealName), global::Finare.Unreal.UnrealParameterDirection.Input, templateName),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bManualAttachment),
+                new(typeof(global::Finare.Unreal.UnrealTransform), global::Finare.Unreal.UnrealParameterDirection.Input, relativeTransform),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, componentTemplateContext),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bDeferredFinish),
+            ]);
+        return (global::Finare.Unreal.UnrealObject?)__unifiedScriptResult.ReturnValue!;
+    }
+
+    public global::Finare.Unreal.UnrealObject? AddComponent(global::Finare.Unreal.UnrealName templateName, bool bManualAttachment, global::Finare.Unreal.UnrealTransform relativeTransform, global::Finare.Unreal.UnrealObject? componentTemplateContext)
+        => AddComponent(templateName, bManualAttachment, relativeTransform, componentTemplateContext, false);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Add Component by Class", Tooltip = "Creates a new component and assigns ownership to the Actor this is\ncalled for. Automatic attachment causes the first component created to\nbecome the root, and all subsequent components to be attached under that\nroot. When bManualAttachment is set, automatic attachment is\nskipped and it is up to the user to attach the resulting component (or\nset it up as the root) themselves.\n\n@see UK2Node_AddComponentByClass             DO NOT CALL MANUALLY - BLUEPRINT INTERNAL USE ONLY (for Add Component nodes)\n\n@param Class                                         The class of component to create\n@param bManualAttachment                             Whether manual or automatic attachment is to be used\n@param RelativeTransform                             The relative transform between the new component and its attach parent (automatic only)\n@param bDeferredFinish                               Whether or not to immediately complete the creation and registration process for this component. Will be false if there are expose on spawn properties being set")]
+    public global::Finare.Unreal.UnrealObject? AddComponentByClass(global::Finare.Unreal.UnrealClassHandle @class, bool bManualAttachment, global::Finare.Unreal.UnrealTransform relativeTransform, bool bDeferredFinish)
+        => Invoke<global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealClassHandle, bool, global::Finare.Unreal.UnrealTransform, bool>(0x1735102324FE7F98UL, "/Script/Engine.Actor:AddComponentByClass", @class, bManualAttachment, relativeTransform, bDeferredFinish);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Add Tick Prerequisite Actor", Category = "Actor|Tick", Tooltip = "Make this actor tick after PrerequisiteActor. This only applies to this actor\u0027s tick function; dependencies for owned components must be set up separately if desired.")]
+    public void AddTickPrerequisiteActor(Actor? prerequisiteActor)
+        => Invoke<Actor?>(0x25C63184D0733486UL, "/Script/Engine.Actor:AddTickPrerequisiteActor", prerequisiteActor);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Add Tick Prerequisite Component", Category = "Actor|Tick", Tooltip = "Make this actor tick after PrerequisiteComponent. This only applies to this actor\u0027s tick function; dependencies for owned components must be set up separately if desired.")]
+    public void AddTickPrerequisiteComponent(global::Finare.Unreal.UnrealObject? prerequisiteComponent)
+        => Invoke<global::Finare.Unreal.UnrealObject?>(0x715ABFD2CB85BEF4UL, "/Script/Engine.Actor:AddTickPrerequisiteComponent", prerequisiteComponent);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Can Trigger Resimulation", Category = "Physics", Tooltip = "Can this body trigger a resimulation when Physics Prediction is enabled")]
+    public bool CanTriggerResimulation()
+        => Invoke<bool>(0x07478AB2F8B4A24FUL, "/Script/Engine.Actor:CanTriggerResimulation");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Create Input Component", Category = "Input", Tooltip = "Creates an input component from the input component passed in\n@param InputComponentToCreate The UInputComponent to create.")]
+    public void CreateInputComponent(global::Finare.Unreal.UnrealClassHandle inputComponentToCreate)
+        => Invoke<global::Finare.Unreal.UnrealClassHandle>(0x9D5718F145713E08UL, "/Script/Engine.Actor:CreateInputComponent", inputComponentToCreate);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "DetachActorFromActor (Deprecated)", Category = "Transformation", Tooltip = "DetachActorFromActor (Deprecated)")]
+    public void DetachRootComponentFromParent(bool bMaintainWorldPosition)
+        => Invoke<bool>(0x393EEFC0C5F74B7BUL, "/Script/Engine.Actor:DetachRootComponentFromParent", bMaintainWorldPosition);
+
+    public void DetachRootComponentFromParent()
+        => DetachRootComponentFromParent(true);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Disable Input", Category = "Input", Tooltip = "Removes this actor from the stack of input being handled by a PlayerController.\n@param PlayerController The PlayerController whose input events we no longer want to receive. If null, this actor will stop receiving input from all PlayerControllers.")]
+    public void DisableInput(global::Finare.Unreal.UnrealObject? playerController)
+        => Invoke<global::Finare.Unreal.UnrealObject?>(0xFA96A3E37D8D227FUL, "/Script/Engine.Actor:DisableInput", playerController);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Enable Input", Category = "Input", Tooltip = "Pushes this actor on to the stack of input being handled by a PlayerController.\n@param PlayerController The PlayerController whose input events we want to receive.")]
+    public void EnableInput(global::Finare.Unreal.UnrealObject? playerController)
+        => Invoke<global::Finare.Unreal.UnrealObject?>(0x8DFDEA907A527F64UL, "/Script/Engine.Actor:EnableInput", playerController);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Find Component by Tag", Category = "Actor", Tooltip = "Searches components array and returns first encountered component with a given tag.")]
+    public global::Finare.Unreal.UnrealObject? FindComponentByTag(global::Finare.Unreal.UnrealClassHandle componentClass, global::Finare.Unreal.UnrealName tag)
+        => Invoke<global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealClassHandle, global::Finare.Unreal.UnrealName>(0xEBFADA085B265596UL, "/Script/Engine.Actor:FindComponentByTag", componentClass, tag);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Finish Add Component", Tooltip = "Completes the creation of a new actor component. Called either from blueprint after\nexpose on spawn properties are set, or directly from AddComponent\n\n@see UK2Node_AddComponent    DO NOT CALL MANUALLY - BLUEPRINT INTERNAL USE ONLY (for Add Component nodes)\n\n@param Component                                             The component created in AddComponent to finish creation of\n@param bManualAttachment                             Whether manual or automatic attachment is to be used\n@param RelativeTransform                             The relative transform between the new component and its attach parent (automatic only)")]
+    public void FinishAddComponent(global::Finare.Unreal.UnrealObject? component, bool bManualAttachment, global::Finare.Unreal.UnrealTransform relativeTransform)
+        => Invoke<global::Finare.Unreal.UnrealObject?, bool, global::Finare.Unreal.UnrealTransform>(0xE92D028F7DF3F7AEUL, "/Script/Engine.Actor:FinishAddComponent", component, bManualAttachment, relativeTransform);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Flush Net Dormancy", Category = "Networking", Tooltip = "Forces dormant actor to replicate but doesn\u0027t change NetDormancy state (i.e., they will go dormant again if left dormant)")]
+    public void FlushNetDormancy()
+        => Invoke(0x9E014F2BF8EA68F9UL, "/Script/Engine.Actor:FlushNetDormancy");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Force Net Update", Category = "Networking", Tooltip = "Force actor to be updated to clients/demo net drivers")]
+    public void ForceNetUpdate()
+        => Invoke(0x109F0A06D9515E94UL, "/Script/Engine.Actor:ForceNetUpdate");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Actor Bounds", Category = "Collision", Tooltip = "Returns the bounding box of all components that make up this Actor (excluding ChildActorComponents).\n@param       bOnlyCollidingComponents        If true, will only return the bounding box for components with collision enabled.\n@param       Origin                                          Set to the center of the actor in world space\n@param       BoxExtent                                       Set to half the actor\u0027s size in 3d space\n@param       bIncludeFromChildActors         If true then recurse in to ChildActor components")]
+    public void GetActorBounds(bool bOnlyCollidingComponents, out global::Finare.Unreal.UnrealVector origin, out global::Finare.Unreal.UnrealVector boxExtent, bool bIncludeFromChildActors)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0xDA0CE8617DE754CFUL,
+            "/Script/Engine.Actor:GetActorBounds",
+            typeof(void),
+            [
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bOnlyCollidingComponents),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bIncludeFromChildActors),
+            ]);
+        origin = (global::Finare.Unreal.UnrealVector)__unifiedScriptResult.Outputs[0]!;
+        boxExtent = (global::Finare.Unreal.UnrealVector)__unifiedScriptResult.Outputs[1]!;
+    }
+
+    public void GetActorBounds(bool bOnlyCollidingComponents, out global::Finare.Unreal.UnrealVector origin, out global::Finare.Unreal.UnrealVector boxExtent)
+        => GetActorBounds(bOnlyCollidingComponents, out origin, out boxExtent, false);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Actor Enable Collision", Category = "Collision", Tooltip = "Get current state of collision for the whole actor")]
+    public bool GetActorEnableCollision()
+        => Invoke<bool>(0xCE6D996E3016BD37UL, "/Script/Engine.Actor:GetActorEnableCollision");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Actor Eyes View Point", Category = "Actor", Tooltip = "Returns the point of view of the actor.\nNote that this doesn\u0027t mean the camera, but the \u0027eyes\u0027 of the actor.\nFor example, for a Pawn, this would define the eye height location,\nand view rotation (which is different from the pawn rotation which has a zeroed pitch component).\nA camera first person view will typically use this view point. Most traces (weapon, AI) will be done from this view point.\n\n@param       OutLocation - location of view point\n@param       OutRotation - view rotation of actor.")]
+    public void GetActorEyesViewPoint(out global::Finare.Unreal.UnrealVector outLocation, out global::Finare.Unreal.UnrealRotator outRotation)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0xD5AB6F144582AFD1UL,
+            "/Script/Engine.Actor:GetActorEyesViewPoint",
+            typeof(void),
+            [
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(global::Finare.Unreal.UnrealRotator), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+            ]);
+        outLocation = (global::Finare.Unreal.UnrealVector)__unifiedScriptResult.Outputs[0]!;
+        outRotation = (global::Finare.Unreal.UnrealRotator)__unifiedScriptResult.Outputs[1]!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Actor Forward Vector", Category = "Transformation", Tooltip = "Get the forward (X) vector (length 1.0) from this Actor, in world space.")]
+    public global::Finare.Unreal.UnrealVector GetActorForwardVector()
+        => Invoke<global::Finare.Unreal.UnrealVector>(0x46103ABFA9528550UL, "/Script/Engine.Actor:GetActorForwardVector");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Actor Label", Category = "Editor Scripting | Actor Editing", Tooltip = "Returns this actor\u0027s current label.  Actor labels are only available in development builds.")]
+    public string GetActorLabel(bool bCreateIfNone)
+        => Invoke<string, bool>(0x7D9D61E00B8C6984UL, "/Script/Engine.Actor:GetActorLabel", bCreateIfNone);
+
+    public string GetActorLabel()
+        => GetActorLabel(true);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Actor Relative Scale 3D", Category = "Transformation", Tooltip = "Return the actor\u0027s relative scale 3d")]
+    public global::Finare.Unreal.UnrealVector GetActorRelativeScale3D()
+        => Invoke<global::Finare.Unreal.UnrealVector>(0x2A92E42BBCBBAB83UL, "/Script/Engine.Actor:GetActorRelativeScale3D");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Actor Right Vector", Category = "Transformation", Tooltip = "Get the right (Y) vector (length 1.0) from this Actor, in world space.")]
+    public global::Finare.Unreal.UnrealVector GetActorRightVector()
+        => Invoke<global::Finare.Unreal.UnrealVector>(0x74EE3B4FE33A3083UL, "/Script/Engine.Actor:GetActorRightVector");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Actor Scale 3D", Category = "Transformation", Tooltip = "Returns the Actor\u0027s world-space scale.")]
+    public global::Finare.Unreal.UnrealVector GetActorScale3D()
+        => Invoke<global::Finare.Unreal.UnrealVector>(0x67A68530B382C46BUL, "/Script/Engine.Actor:GetActorScale3D");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Actor Tick Interval", Category = "Actor|Tick", Tooltip = "Returns the tick interval of this actor\u0027s primary tick function")]
+    public float GetActorTickInterval()
+        => Invoke<float>(0xAC3EE734771337D2UL, "/Script/Engine.Actor:GetActorTickInterval");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Actor Time Dilation", Category = "Actor", Tooltip = "Get ActorTimeDilation - this can be used for input control or speed control for slomo.\nWe don\u0027t want to scale input globally because input can be used for UI, which do not care for TimeDilation.")]
+    public float GetActorTimeDilation()
+        => Invoke<float>(0x0BF89D0A77C38B01UL, "/Script/Engine.Actor:GetActorTimeDilation");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Actor Up Vector", Category = "Transformation", Tooltip = "Get the up (Z) vector (length 1.0) from this Actor, in world space.")]
+    public global::Finare.Unreal.UnrealVector GetActorUpVector()
+        => Invoke<global::Finare.Unreal.UnrealVector>(0x9D4DCF6FC60552A0UL, "/Script/Engine.Actor:GetActorUpVector");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get All Child Actors", Category = "Actor", Tooltip = "Returns a list of all actors spawned by our Child Actor Components, including children of children.\nThis does not return the contents of the Children array")]
+    public void GetAllChildActors(out global::System.Collections.Generic.IReadOnlyList<Actor?> childActors, bool bIncludeDescendants)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x89D06855D2BE7C4CUL,
+            "/Script/Engine.Actor:GetAllChildActors",
+            typeof(void),
+            [
+                new(typeof(global::System.Collections.Generic.IReadOnlyList<Actor>), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bIncludeDescendants),
+            ]);
+        childActors = (global::System.Collections.Generic.IReadOnlyList<Actor?>)__unifiedScriptResult.Outputs[0]!;
+    }
+
+    public void GetAllChildActors(out global::System.Collections.Generic.IReadOnlyList<Actor?> childActors)
+        => GetAllChildActors(out childActors, true);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Attach Parent Actor", Category = "Actor", Tooltip = "Walk up the attachment chain from RootComponent until we encounter a different actor, and return it. If we are not attached to a component in a different actor, returns nullptr")]
+    public Actor? GetAttachParentActor()
+        => Invoke<Actor?>(0x9526662716BBD791UL, "/Script/Engine.Actor:GetAttachParentActor");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Attach Parent Socket Name", Category = "Actor", Tooltip = "Walk up the attachment chain from RootComponent until we encounter a different actor, and return the socket name in the component. If we are not attached to a component in a different actor, returns NAME_None")]
+    public global::Finare.Unreal.UnrealName GetAttachParentSocketName()
+        => Invoke<global::Finare.Unreal.UnrealName>(0x5DC46B12B3345B82UL, "/Script/Engine.Actor:GetAttachParentSocketName");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Attached Actors", Category = "Actor", Tooltip = "Find all Actors which are attached directly to a component in this actor")]
+    public void GetAttachedActors(out global::System.Collections.Generic.IReadOnlyList<Actor?> outActors, bool bResetArray, bool bRecursivelyIncludeAttachedActors)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x5D090A2CED30E007UL,
+            "/Script/Engine.Actor:GetAttachedActors",
+            typeof(void),
+            [
+                new(typeof(global::System.Collections.Generic.IReadOnlyList<Actor>), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bResetArray),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bRecursivelyIncludeAttachedActors),
+            ]);
+        outActors = (global::System.Collections.Generic.IReadOnlyList<Actor?>)__unifiedScriptResult.Outputs[0]!;
+    }
+
+    public void GetAttachedActors(out global::System.Collections.Generic.IReadOnlyList<Actor?> outActors, bool bResetArray)
+        => GetAttachedActors(out outActors, bResetArray, false);
+
+    public void GetAttachedActors(out global::System.Collections.Generic.IReadOnlyList<Actor?> outActors)
+        => GetAttachedActors(out outActors, true, false);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Component by Class", Category = "Actor", Tooltip = "Searches components array and returns first encountered component of the specified class")]
+    public global::Finare.Unreal.UnrealObject? GetComponentByClass(global::Finare.Unreal.UnrealClassHandle componentClass)
+        => Invoke<global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealClassHandle>(0x6BEC9BAB0A08ABC3UL, "/Script/Engine.Actor:GetComponentByClass", componentClass);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Components by Interface", Category = "Actor", Tooltip = "Gets all the components that implements the given interface.")]
+    public global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealObject?> GetComponentsByInterface(global::Finare.Unreal.UnrealClassHandle @interface)
+        => Invoke<global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealObject?>, global::Finare.Unreal.UnrealClassHandle>(0x72FE43094C40561FUL, "/Script/Engine.Actor:GetComponentsByInterface", @interface);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Components by Tag", Category = "Actor", Tooltip = "Gets all the components that inherit from the given class with a given tag.")]
+    public global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealObject?> GetComponentsByTag(global::Finare.Unreal.UnrealClassHandle componentClass, global::Finare.Unreal.UnrealName tag)
+        => Invoke<global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealObject?>, global::Finare.Unreal.UnrealClassHandle, global::Finare.Unreal.UnrealName>(0x51155A970A43F5B4UL, "/Script/Engine.Actor:GetComponentsByTag", componentClass, tag);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Default Actor Label", Category = "Editor Scripting | Actor Editing", Tooltip = "Returns this actor\u0027s default label (does not include any numeric suffix).  Actor labels are only available in development builds.")]
+    public string GetDefaultActorLabel()
+        => Invoke<string>(0x609D4A2604BF0D2BUL, "/Script/Engine.Actor:GetDefaultActorLabel");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Distance To", Category = "Transformation", Tooltip = "Returns the distance from this Actor to OtherActor.")]
+    public float GetDistanceTo(Actor? otherActor)
+        => Invoke<float, Actor?>(0x5F8DE94E5F173563UL, "/Script/Engine.Actor:GetDistanceTo", otherActor);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Dot Product To", Category = "Transformation", Tooltip = "Returns the dot product from this Actor to OtherActor. Returns -2.0 on failure. Returns 0.0 for coincidental actors.")]
+    public float GetDotProductTo(Actor? otherActor)
+        => Invoke<float, Actor?>(0xB2322E180FEB426EUL, "/Script/Engine.Actor:GetDotProductTo", otherActor);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Folder Path", Category = "Editor Scripting | Actor Editing", Tooltip = "Returns this actor\u0027s folder path. Actor folder paths are only available in development builds.")]
+    public global::Finare.Unreal.UnrealName GetFolderPath()
+        => Invoke<global::Finare.Unreal.UnrealName>(0x6913FFBD7898F6FAUL, "/Script/Engine.Actor:GetFolderPath");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Game Time Since Creation", Category = "Actor", Tooltip = "The number of seconds (in game time) since this Actor was created, relative to Get Game Time In Seconds.")]
+    public float GetGameTimeSinceCreation()
+        => Invoke<float>(0xE5D321E72786977DUL, "/Script/Engine.Actor:GetGameTimeSinceCreation");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Horizontal Distance To", Category = "Transformation", Tooltip = "Returns the distance from this Actor to OtherActor, ignoring Z.")]
+    public float GetHorizontalDistanceTo(Actor? otherActor)
+        => Invoke<float, Actor?>(0x2EDCE8F0CEED712FUL, "/Script/Engine.Actor:GetHorizontalDistanceTo", otherActor);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Horizontal Dot Product To", Category = "Transformation", Tooltip = "Returns the dot product from this Actor to OtherActor, ignoring Z. Returns -2.0 on failure. Returns 0.0 for coincidental actors.")]
+    public float GetHorizontalDotProductTo(Actor? otherActor)
+        => Invoke<float, Actor?>(0x078AAFB20FFB1C42UL, "/Script/Engine.Actor:GetHorizontalDotProductTo", otherActor);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Input Axis Value", Tooltip = "Gets the value of the input axis if input is enabled for this actor.")]
+    public float GetInputAxisValue(global::Finare.Unreal.UnrealName inputAxisName)
+        => Invoke<float, global::Finare.Unreal.UnrealName>(0xBA68B2916FDCB6EBUL, "/Script/Engine.Actor:GetInputAxisValue", inputAxisName);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Instigator", Category = "Game", Tooltip = "Returns the instigator for this actor, or nullptr if there is none.")]
+    public global::Finare.Unreal.UnrealObject? GetInstigator()
+        => Invoke<global::Finare.Unreal.UnrealObject?>(0xD1F3E333AF2D3599UL, "/Script/Engine.Actor:GetInstigator");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Instigator Controller", Category = "Game", Tooltip = "Returns the instigator\u0027s controller for this actor, or nullptr if there is none.")]
+    public global::Finare.Unreal.UnrealObject? GetInstigatorController()
+        => Invoke<global::Finare.Unreal.UnrealObject?>(0x233964C734DA368DUL, "/Script/Engine.Actor:GetInstigatorController");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Level", Category = "Level", Tooltip = "Return the ULevel that this Actor is part of.")]
+    public global::Finare.Unreal.UnrealObject? GetLevel()
+        => Invoke<global::Finare.Unreal.UnrealObject?>(0x9014B643E5DD7009UL, "/Script/Engine.Actor:GetLevel");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Level Transform", Category = "Level", Tooltip = "Return the FTransform of the level this actor is a part of.")]
+    public global::Finare.Unreal.UnrealTransform GetLevelTransform()
+        => Invoke<global::Finare.Unreal.UnrealTransform>(0xDF8B4E18759F186FUL, "/Script/Engine.Actor:GetLevelTransform");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Life Span", Category = "Actor", Tooltip = "Get the remaining lifespan of this actor. If zero is returned the actor lives forever.")]
+    public float GetLifeSpan()
+        => Invoke<float>(0x0DB01930A2645527UL, "/Script/Engine.Actor:GetLifeSpan");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Local Role", Category = "Networking", Tooltip = "Returns how much control the local machine has over this actor.")]
+    public ENetRole GetLocalRole()
+        => Invoke<ENetRole>(0x868543F479DED73CUL, "/Script/Engine.Actor:GetLocalRole");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Min Net Update Frequency", Tooltip = "Get the frequency to throttle down to when replicated properties are changing infrequently.")]
+    public float GetMinNetUpdateFrequency()
+        => Invoke<float>(0x23771778B35FAD9FUL, "/Script/Engine.Actor:GetMinNetUpdateFrequency");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Net Cull Distance Squared", Tooltip = "Get the square of the max distance from the client\u0027s viewpoint that this actor is relevant and will be replicated.")]
+    public float GetNetCullDistanceSquared()
+        => Invoke<float>(0xF5598626DE9C8B88UL, "/Script/Engine.Actor:GetNetCullDistanceSquared");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Net Update Frequency", Tooltip = "Get the current frequency at which this object will be considered for replication.")]
+    public float GetNetUpdateFrequency()
+        => Invoke<float>(0x70D6302978D3EA11UL, "/Script/Engine.Actor:GetNetUpdateFrequency");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Overlapping Actors", Category = "Collision", Tooltip = "Returns list of actors this actor is overlapping (any component overlapping any component). Does not return itself.\n@param OverlappingActors             [out] Returned list of overlapping actors\n@param ClassFilter                   [optional] If set, only returns actors of this class or subclasses")]
+    public void GetOverlappingActors(out global::System.Collections.Generic.IReadOnlyList<Actor?> overlappingActors, global::Finare.Unreal.UnrealClassHandle classFilter)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x0A51E5AF8DCA87AAUL,
+            "/Script/Engine.Actor:GetOverlappingActors",
+            typeof(void),
+            [
+                new(typeof(global::System.Collections.Generic.IReadOnlyList<Actor>), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(global::Finare.Unreal.UnrealClassHandle), global::Finare.Unreal.UnrealParameterDirection.Input, classFilter),
+            ]);
+        overlappingActors = (global::System.Collections.Generic.IReadOnlyList<Actor?>)__unifiedScriptResult.Outputs[0]!;
+    }
+
+    public void GetOverlappingActors(out global::System.Collections.Generic.IReadOnlyList<Actor?> overlappingActors)
+        => GetOverlappingActors(out overlappingActors, default);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Overlapping Components", Category = "Collision", Tooltip = "Returns list of components this actor is overlapping.")]
+    public void GetOverlappingComponents(out global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealObject?> overlappingComponents)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0xECA319C277BD2930UL,
+            "/Script/Engine.Actor:GetOverlappingComponents",
+            typeof(void),
+            [
+                new(typeof(global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealObject>), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+            ]);
+        overlappingComponents = (global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealObject?>)__unifiedScriptResult.Outputs[0]!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Owner", Category = "Actor", Tooltip = "Get the owner of this Actor, used primarily for network replication.")]
+    public Actor? GetOwner()
+        => Invoke<Actor?>(0x67C35462075D1528UL, "/Script/Engine.Actor:GetOwner");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Parent Actor", Category = "Actor", Tooltip = "If this Actor was created by a Child Actor Component returns the Actor that owns that Child Actor Component")]
+    public Actor? GetParentActor()
+        => Invoke<Actor?>(0xA3CBB02205118DAEUL, "/Script/Engine.Actor:GetParentActor");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Parent Component", Category = "Actor", Tooltip = "If this Actor was created by a Child Actor Component returns that Child Actor Component")]
+    public global::Finare.Unreal.UnrealObject? GetParentComponent()
+        => Invoke<global::Finare.Unreal.UnrealObject?>(0x8EEF484E87A6A71CUL, "/Script/Engine.Actor:GetParentComponent");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Physics Replication Mode", Category = "Replication", Tooltip = "Get the physics replication mode of this body, via EPhysicsReplicationMode")]
+    public EPhysicsReplicationMode GetPhysicsReplicationMode()
+        => Invoke<EPhysicsReplicationMode>(0x42D873DBB53F8BF3UL, "/Script/Engine.Actor:GetPhysicsReplicationMode");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Ray Tracing Group Id", Category = "RayTracing", Tooltip = "Return the RayTracingGroupId for this actor.")]
+    public int GetRayTracingGroupId()
+        => Invoke<int>(0xE01DC31B01D4D2E7UL, "/Script/Engine.Actor:GetRayTracingGroupId");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Remote Role", Category = "Networking", Tooltip = "Returns how much control the remote machine has over this actor.")]
+    public ENetRole GetRemoteRole()
+        => Invoke<ENetRole>(0x0BD043B13942D223UL, "/Script/Engine.Actor:GetRemoteRole");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Resimulation Threshold", Category = "Physics", Tooltip = "Get the error threshold in centimeters before this object should enforce a resimulation to trigger.")]
+    public float GetResimulationThreshold()
+        => Invoke<float>(0xCAEBF1916A9527EEUL, "/Script/Engine.Actor:GetResimulationThreshold");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Squared Distance To", Category = "Transformation", Tooltip = "Returns the squared distance from this Actor to OtherActor.")]
+    public float GetSquaredDistanceTo(Actor? otherActor)
+        => Invoke<float, Actor?>(0x53C2A025342074D8UL, "/Script/Engine.Actor:GetSquaredDistanceTo", otherActor);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Squared Horizontal Distance To", Category = "Transformation", Tooltip = "Returns the squared distance from this Actor to OtherActor, ignoring Z.")]
+    public float GetSquaredHorizontalDistanceTo(Actor? otherActor)
+        => Invoke<float, Actor?>(0xF5480D84B3A0AD14UL, "/Script/Engine.Actor:GetSquaredHorizontalDistanceTo", otherActor);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Tickable when Paused", Category = "Actor|Tick", Tooltip = "Gets whether this actor can tick when paused.")]
+    public bool GetTickableWhenPaused()
+        => Invoke<bool>(0x0C25AA38250E750AUL, "/Script/Engine.Actor:GetTickableWhenPaused");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Actor Transform", Category = "Transformation", Tooltip = "Get the actor-to-world transform.\n@return The transform that transforms from actor space to world space.")]
+    public global::Finare.Unreal.UnrealTransform GetTransform()
+        => Invoke<global::Finare.Unreal.UnrealTransform>(0x2560301A82EBE087UL, "/Script/Engine.Actor:GetTransform");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Velocity", Category = "Transformation", Tooltip = "Returns velocity (in cm/s (Unreal Units/second) of the rootcomponent if it is either using physics or has an associated MovementComponent")]
+    public global::Finare.Unreal.UnrealVector GetVelocity()
+        => Invoke<global::Finare.Unreal.UnrealVector>(0x9744716B0FD75656UL, "/Script/Engine.Actor:GetVelocity");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Vertical Distance To", Category = "Transformation", Tooltip = "Returns the distance from this Actor to OtherActor, ignoring XY.")]
+    public float GetVerticalDistanceTo(Actor? otherActor)
+        => Invoke<float, Actor?>(0x37B25D1E023EBEA9UL, "/Script/Engine.Actor:GetVerticalDistanceTo", otherActor);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Has Authority", Category = "Networking", Tooltip = "Returns whether this actor has network authority")]
+    public bool HasAuthority()
+        => Invoke<bool>(0x85624A8484CDBAD6UL, "/Script/Engine.Actor:HasAuthority");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Is Actor Being Destroyed", Category = "Game", Tooltip = "Returns true if this actor is currently being destroyed, some gameplay events may be unsafe")]
+    public bool IsActorBeingDestroyed()
+        => Invoke<bool>(0xBC32741D28B75466UL, "/Script/Engine.Actor:IsActorBeingDestroyed");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Is Actor Tick Enabled", Category = "Actor|Tick", Tooltip = "Returns whether this actor has tick enabled or not")]
+    public bool IsActorTickEnabled()
+        => Invoke<bool>(0x8E317D7D02158A66UL, "/Script/Engine.Actor:IsActorTickEnabled");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Is Child Actor", Category = "Actor", Tooltip = "Returns whether this Actor was spawned by a child actor component")]
+    public bool IsChildActor()
+        => Invoke<bool>(0x752761B2AD7619B8UL, "/Script/Engine.Actor:IsChildActor");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Is Editable", Category = "Editor Scripting | Actor Editing", Tooltip = "Returns true if this actor is allowed to be displayed, selected and manipulated by the editor.")]
+    public bool IsEditable()
+        => Invoke<bool>(0xA8B649ADC65EEDD3UL, "/Script/Engine.Actor:IsEditable");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Is Hidden Ed", Category = "Editor Scripting | Actor Editing", Tooltip = "Returns true if this actor is hidden in the editor viewports, also checking temporary flags.")]
+    public bool IsHiddenEd()
+        => Invoke<bool>(0xBA4D3F942382E8FAUL, "/Script/Engine.Actor:IsHiddenEd");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Is Hidden Ed at Startup", Category = "Editor Scripting | Actor Editing", Tooltip = "Returns true if the actor is hidden upon editor startup/by default, false if it is not")]
+    public bool IsHiddenEdAtStartup()
+        => Invoke<bool>(0x886BA3DD72DEBA40UL, "/Script/Engine.Actor:IsHiddenEdAtStartup");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Is Overlapping Actor", Category = "Collision", Tooltip = "Check whether any component of this Actor is overlapping any component of another Actor.\n@param Other The other Actor to test against\n@return Whether any component of this Actor is overlapping any component of another Actor.")]
+    public bool IsOverlappingActor(Actor? other)
+        => Invoke<bool, Actor?>(0x4C707B304F6F2F2FUL, "/Script/Engine.Actor:IsOverlappingActor", other);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Is Selectable", Category = "Editor Scripting | Actor Editing", Tooltip = "Returns true if this actor can EVER be selected in a level in the editor.  Can be overridden by specific actors to make them unselectable.")]
+    public bool IsSelectable()
+        => Invoke<bool>(0x1379EE046F7C0757UL, "/Script/Engine.Actor:IsSelectable");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Is Temporarily Hidden in Editor", Category = "Editor Scripting | Actor Editing", Tooltip = "Returns whether or not this actor was explicitly hidden in the editor for the duration of the current editor session\n@param bIncludeParent - Whether to recurse up child actor hierarchy or not")]
+    public bool IsTemporarilyHiddenInEditor(bool bIncludeParent)
+        => Invoke<bool, bool>(0xEE3267CA6F778C97UL, "/Script/Engine.Actor:IsTemporarilyHiddenInEditor", bIncludeParent);
+
+    public bool IsTemporarilyHiddenInEditor()
+        => IsTemporarilyHiddenInEditor(false);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Add Actor Local Offset", Category = "Transformation", Tooltip = "Adds a delta to the location of this component in its local reference frame.\n@param DelatLocation         The change in location in local space.\n@param bSweep                        Whether we sweep to the destination location, triggering overlaps along the way and stopping short of the target if blocked by something.\n                                                     Only the root component is swept and checked for blocking collision, child components move without sweeping. If collision is off, this has no effect.\n@param bTeleport                     Whether we teleport the physics state (if physics collision is enabled for this object).\n                                                     If true, physics velocity for this object is unchanged (so ragdoll parts are not affected by change in location).\n                                                     If false, physics velocity is updated based on the change in position (affecting ragdoll parts).\n                                                     If CCD is on and not teleporting, this will affect objects along the entire swept volume.\n                         Note that when teleporting, any child/attached components will be teleported too, maintaining their current offset even if they are being simulated.\n                         Setting the location without teleporting will not update the location of simulated child/attached components.")]
+    public void AddActorLocalOffset(global::Finare.Unreal.UnrealVector deltaLocation, bool bSweep, out HitResult sweepHitResult, bool bTeleport)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x07439BD52E35AF45UL,
+            "/Script/Engine.Actor:K2_AddActorLocalOffset",
+            typeof(void),
+            [
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, deltaLocation),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bSweep),
+                new(typeof(HitResult), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bTeleport),
+            ]);
+        sweepHitResult = (HitResult)__unifiedScriptResult.Outputs[0]!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Add Actor Local Rotation", Category = "Transformation", Tooltip = "Adds a delta to the rotation of this component in its local reference frame\n@param DeltaRotation         The change in rotation in local space.\n@param bSweep                        Whether we sweep to the destination location, triggering overlaps along the way and stopping short of the target if blocked by something.\n                                                     Only the root component is swept and checked for blocking collision, child components move without sweeping. If collision is off, this has no effect.\n@param bTeleport                     Whether we teleport the physics state (if physics collision is enabled for this object).\n                                                     If true, physics velocity for this object is unchanged (so ragdoll parts are not affected by change in location).\n                                                     If false, physics velocity is updated based on the change in position (affecting ragdoll parts).\n                                                     If CCD is on and not teleporting, this will affect objects along the entire swept volume.\n                         Note that when teleporting, any child/attached components will be teleported too, maintaining their current offset even if they are being simulated.\n                         Setting the rotation without teleporting will not update the rotation of simulated child/attached components.")]
+    public void AddActorLocalRotation(global::Finare.Unreal.UnrealRotator deltaRotation, bool bSweep, out HitResult sweepHitResult, bool bTeleport)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0xED5CD2B8C9213530UL,
+            "/Script/Engine.Actor:K2_AddActorLocalRotation",
+            typeof(void),
+            [
+                new(typeof(global::Finare.Unreal.UnrealRotator), global::Finare.Unreal.UnrealParameterDirection.Input, deltaRotation),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bSweep),
+                new(typeof(HitResult), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bTeleport),
+            ]);
+        sweepHitResult = (HitResult)__unifiedScriptResult.Outputs[0]!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Add Actor Local Transform", Category = "Transformation", Tooltip = "Adds a delta to the transform of this component in its local reference frame\n@param NewTransform          The change in transform in local space.\n@param bSweep                        Whether we sweep to the destination location, triggering overlaps along the way and stopping short of the target if blocked by something.\n                                                     Only the root component is swept and checked for blocking collision, child components move without sweeping. If collision is off, this has no effect.\n@param bTeleport                     Whether we teleport the physics state (if physics collision is enabled for this object).\n                                                     If true, physics velocity for this object is unchanged (so ragdoll parts are not affected by change in location).\n                                                     If false, physics velocity is updated based on the change in position (affecting ragdoll parts).\n                                                     If CCD is on and not teleporting, this will affect objects along the entire swept volume.\n                         Note that when teleporting, any child/attached components will be teleported too, maintaining their current offset even if they are being simulated.\n                         Setting the transform without teleporting will not update the transform of simulated child/attached components.")]
+    public void AddActorLocalTransform(global::Finare.Unreal.UnrealTransform newTransform, bool bSweep, out HitResult sweepHitResult, bool bTeleport)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x65A41311BB75698AUL,
+            "/Script/Engine.Actor:K2_AddActorLocalTransform",
+            typeof(void),
+            [
+                new(typeof(global::Finare.Unreal.UnrealTransform), global::Finare.Unreal.UnrealParameterDirection.Input, newTransform),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bSweep),
+                new(typeof(HitResult), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bTeleport),
+            ]);
+        sweepHitResult = (HitResult)__unifiedScriptResult.Outputs[0]!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Add Actor World Offset", Category = "Transformation", Tooltip = "Adds a delta to the location of this actor in world space.\n\n@param DeltaLocation         The change in location.\n@param bSweep                        Whether we sweep to the destination location, triggering overlaps along the way and stopping short of the target if blocked by something.\n                                                     Only the root component is swept and checked for blocking collision, child components move without sweeping. If collision is off, this has no effect.\n@param bTeleport                     Whether we teleport the physics state (if physics collision is enabled for this object).\n                                                     If true, physics velocity for this object is unchanged (so ragdoll parts are not affected by change in location).\n                                                     If false, physics velocity is updated based on the change in position (affecting ragdoll parts).\n                                                     If CCD is on and not teleporting, this will affect objects along the entire swept volume.\n                         Note that when teleporting, any child/attached components will be teleported too, maintaining their current offset even if they are being simulated.\n                         Setting the location without teleporting will not update the location of simulated child/attached components.\n@param SweepHitResult        The hit result from the move if swept.")]
+    public void AddActorWorldOffset(global::Finare.Unreal.UnrealVector deltaLocation, bool bSweep, out HitResult sweepHitResult, bool bTeleport)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x1AACCB41B1AF3506UL,
+            "/Script/Engine.Actor:K2_AddActorWorldOffset",
+            typeof(void),
+            [
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, deltaLocation),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bSweep),
+                new(typeof(HitResult), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bTeleport),
+            ]);
+        sweepHitResult = (HitResult)__unifiedScriptResult.Outputs[0]!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Add Actor World Rotation", Category = "Transformation", Tooltip = "Adds a delta to the rotation of this actor in world space.\n\n@param DeltaRotation         The change in rotation.\n@param bSweep                        Whether to sweep to the target rotation (not currently supported for rotation).\n@param bTeleport                     Whether we teleport the physics state (if physics collision is enabled for this object).\n                                                     If true, physics velocity for this object is unchanged (so ragdoll parts are not affected by change in location).\n                                                     If false, physics velocity is updated based on the change in position (affecting ragdoll parts).\n                                                     If CCD is on and not teleporting, this will affect objects along the entire swept volume.\n                         Note that when teleporting, any child/attached components will be teleported too, maintaining their current offset even if they are being simulated.\n                         Setting the rotation without teleporting will not update the rotation of simulated child/attached components.\n@param SweepHitResult        The hit result from the move if swept.")]
+    public void AddActorWorldRotation(global::Finare.Unreal.UnrealRotator deltaRotation, bool bSweep, out HitResult sweepHitResult, bool bTeleport)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0xBE2A27FBCCD7EFFBUL,
+            "/Script/Engine.Actor:K2_AddActorWorldRotation",
+            typeof(void),
+            [
+                new(typeof(global::Finare.Unreal.UnrealRotator), global::Finare.Unreal.UnrealParameterDirection.Input, deltaRotation),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bSweep),
+                new(typeof(HitResult), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bTeleport),
+            ]);
+        sweepHitResult = (HitResult)__unifiedScriptResult.Outputs[0]!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Add Actor World Transform", Category = "Transformation", Tooltip = "Adds a delta to the transform of this actor in world space. Ignores scale and sets it to (1,1,1).")]
+    public void AddActorWorldTransform(global::Finare.Unreal.UnrealTransform deltaTransform, bool bSweep, out HitResult sweepHitResult, bool bTeleport)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0xF3F438603B1B915FUL,
+            "/Script/Engine.Actor:K2_AddActorWorldTransform",
+            typeof(void),
+            [
+                new(typeof(global::Finare.Unreal.UnrealTransform), global::Finare.Unreal.UnrealParameterDirection.Input, deltaTransform),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bSweep),
+                new(typeof(HitResult), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bTeleport),
+            ]);
+        sweepHitResult = (HitResult)__unifiedScriptResult.Outputs[0]!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Add Actor World Transform Keep Scale", Category = "Transformation", Tooltip = "Adds a delta to the transform of this actor in world space. Scale is unchanged.")]
+    public void AddActorWorldTransformKeepScale(global::Finare.Unreal.UnrealTransform deltaTransform, bool bSweep, out HitResult sweepHitResult, bool bTeleport)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x3F8BFCF5D8E8B81CUL,
+            "/Script/Engine.Actor:K2_AddActorWorldTransformKeepScale",
+            typeof(void),
+            [
+                new(typeof(global::Finare.Unreal.UnrealTransform), global::Finare.Unreal.UnrealParameterDirection.Input, deltaTransform),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bSweep),
+                new(typeof(HitResult), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bTeleport),
+            ]);
+        sweepHitResult = (HitResult)__unifiedScriptResult.Outputs[0]!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "AttachRootComponentTo (Deprecated)", Category = "Transformation", Tooltip = "AttachRootComponentTo (Deprecated)")]
+    public void AttachRootComponentTo(global::Finare.Unreal.UnrealObject? inParent, global::Finare.Unreal.UnrealName inSocketName, EAttachLocation attachLocationType, bool bWeldSimulatedBodies)
+        => Invoke<global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealName, EAttachLocation, bool>(0x34A1DC3777232E94UL, "/Script/Engine.Actor:K2_AttachRootComponentTo", inParent, inSocketName, attachLocationType, bWeldSimulatedBodies);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "AttachRootComponentToActor (Deprecated)", Category = "Transformation", Tooltip = "AttachRootComponentToActor (Deprecated)")]
+    public void AttachRootComponentToActor(Actor? inParentActor, global::Finare.Unreal.UnrealName inSocketName, EAttachLocation attachLocationType, bool bWeldSimulatedBodies)
+        => Invoke<Actor?, global::Finare.Unreal.UnrealName, EAttachLocation, bool>(0x44362938265A022DUL, "/Script/Engine.Actor:K2_AttachRootComponentToActor", inParentActor, inSocketName, attachLocationType, bWeldSimulatedBodies);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Attach Actor To Actor", Category = "Transformation", Tooltip = "Attaches the RootComponent of this Actor to the supplied actor, optionally at a named socket.\n@param ParentActor                           Actor to attach this actor\u0027s RootComponent to\n@param SocketName                            Socket name to attach to, if any\n@param LocationRule                          How to handle translation when attaching.\n@param RotationRule                          How to handle rotation when attaching.\n@param ScaleRule                                     How to handle scale when attaching.\n@param bWeldSimulatedBodies          Whether to weld together simulated physics bodies.This transfers the shapes in the welded object into the parent (if simulated), which can result in permanent changes that persist even after subsequently detaching.\n@return                                                      Whether the attachment was successful or not")]
+    public bool AttachToActor(Actor? parentActor, global::Finare.Unreal.UnrealName socketName, EAttachmentRule locationRule, EAttachmentRule rotationRule, EAttachmentRule scaleRule, bool bWeldSimulatedBodies)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0xADE502250BC8B0B4UL,
+            "/Script/Engine.Actor:K2_AttachToActor",
+            typeof(bool),
+            [
+                new(typeof(Actor), global::Finare.Unreal.UnrealParameterDirection.Input, parentActor),
+                new(typeof(global::Finare.Unreal.UnrealName), global::Finare.Unreal.UnrealParameterDirection.Input, socketName),
+                new(typeof(EAttachmentRule), global::Finare.Unreal.UnrealParameterDirection.Input, locationRule),
+                new(typeof(EAttachmentRule), global::Finare.Unreal.UnrealParameterDirection.Input, rotationRule),
+                new(typeof(EAttachmentRule), global::Finare.Unreal.UnrealParameterDirection.Input, scaleRule),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bWeldSimulatedBodies),
+            ]);
+        return (bool)__unifiedScriptResult.ReturnValue!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Attach Actor To Component", Category = "Transformation", Tooltip = "Attaches the RootComponent of this Actor to the supplied component, optionally at a named socket. It is not valid to call this on components that are not Registered.\n@param Parent                                        Parent to attach to.\n@param SocketName                            Optional socket to attach to on the parent.\n@param LocationRule                          How to handle translation when attaching.\n@param RotationRule                          How to handle rotation when attaching.\n@param ScaleRule                                     How to handle scale when attaching.\n@param bWeldSimulatedBodies          Whether to weld together simulated physics bodies. This transfers the shapes in the welded object into the parent (if simulated), which can result in permanent changes that persist even after subsequently detaching.\n@return                                                      Whether the attachment was successful or not")]
+    public bool AttachToComponent(global::Finare.Unreal.UnrealObject? parent, global::Finare.Unreal.UnrealName socketName, EAttachmentRule locationRule, EAttachmentRule rotationRule, EAttachmentRule scaleRule, bool bWeldSimulatedBodies)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x9093B1C81CC68E82UL,
+            "/Script/Engine.Actor:K2_AttachToComponent",
+            typeof(bool),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, parent),
+                new(typeof(global::Finare.Unreal.UnrealName), global::Finare.Unreal.UnrealParameterDirection.Input, socketName),
+                new(typeof(EAttachmentRule), global::Finare.Unreal.UnrealParameterDirection.Input, locationRule),
+                new(typeof(EAttachmentRule), global::Finare.Unreal.UnrealParameterDirection.Input, rotationRule),
+                new(typeof(EAttachmentRule), global::Finare.Unreal.UnrealParameterDirection.Input, scaleRule),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bWeldSimulatedBodies),
+            ]);
+        return (bool)__unifiedScriptResult.ReturnValue!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Destroy Actor", Category = "Actor", Tooltip = "Destroy the actor")]
+    public void DestroyActor()
+        => Invoke(0xC2587E242CB3C6C4UL, "/Script/Engine.Actor:K2_DestroyActor");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Detach From Actor", Category = "Transformation", Tooltip = "Detaches the RootComponent of this Actor from any SceneComponent it is currently attached to.\n@param  LocationRule                         How to handle translation when detaching.\n@param  RotationRule                         How to handle rotation when detaching.\n@param  ScaleRule                            How to handle scale when detaching.")]
+    public void DetachFromActor(EDetachmentRule locationRule, EDetachmentRule rotationRule, EDetachmentRule scaleRule)
+        => Invoke<EDetachmentRule, EDetachmentRule, EDetachmentRule>(0xB8CADCE399ED6E99UL, "/Script/Engine.Actor:K2_DetachFromActor", locationRule, rotationRule, scaleRule);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Actor Location", Category = "Transformation", Tooltip = "Returns the location of the RootComponent of this Actor")]
+    public global::Finare.Unreal.UnrealVector GetActorLocation()
+        => Invoke<global::Finare.Unreal.UnrealVector>(0xD2D428F3CE8EE1C5UL, "/Script/Engine.Actor:K2_GetActorLocation");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Actor Rotation", Category = "Transformation", Tooltip = "Returns rotation of the RootComponent of this Actor.")]
+    public global::Finare.Unreal.UnrealRotator GetActorRotation()
+        => Invoke<global::Finare.Unreal.UnrealRotator>(0x9FDFFF52A5827BF4UL, "/Script/Engine.Actor:K2_GetActorRotation");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Components By Class", Category = "Actor", Tooltip = "Gets all the components that inherit from the given class.\nCurrently returns an array of UActorComponent which must be cast to the correct type.\nThis intended to only be used by blueprints. Use GetComponents() in C\u002B\u002B.")]
+    public global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealObject?> GetComponentsByClass(global::Finare.Unreal.UnrealClassHandle componentClass)
+        => Invoke<global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealObject?>, global::Finare.Unreal.UnrealClassHandle>(0x76F0A0078252B384UL, "/Script/Engine.Actor:K2_GetComponentsByClass", componentClass);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "K2 Get Root Component", Tooltip = "Returns the RootComponent of this Actor")]
+    public global::Finare.Unreal.UnrealObject? GetRootComponent()
+        => Invoke<global::Finare.Unreal.UnrealObject?>(0x3B307C5FA3A39B64UL, "/Script/Engine.Actor:K2_GetRootComponent");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Actor Location", Category = "Transformation", Tooltip = "Move the Actor to the specified location.\n@param NewLocation   The new location to move the Actor to.\n@param bSweep                Whether we sweep to the destination location, triggering overlaps along the way and stopping short of the target if blocked by something.\n                                             Only the root component is swept and checked for blocking collision, child components move without sweeping. If collision is off, this has no effect.\n@param bTeleport             Whether we teleport the physics state (if physics collision is enabled for this object).\n                                             If true, physics velocity for this object is unchanged (so ragdoll parts are not affected by change in location).\n                                             If false, physics velocity is updated based on the change in position (affecting ragdoll parts).\n                                             If CCD is on and not teleporting, this will affect objects along the entire swept volume.\n                     Note that when teleporting, any child/attached components will be teleported too, maintaining their current offset even if they are being simulated.\n                     Setting the location without teleporting will not update the location of simulated child/attached components.\n@param SweepHitResult        The hit result from the move if swept.\n@return      Whether the location was successfully set (if not swept), or whether movement occurred at all (if swept).")]
+    public bool SetActorLocation(global::Finare.Unreal.UnrealVector newLocation, bool bSweep, out HitResult sweepHitResult, bool bTeleport)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0xB5B3E513AE0F5161UL,
+            "/Script/Engine.Actor:K2_SetActorLocation",
+            typeof(bool),
+            [
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, newLocation),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bSweep),
+                new(typeof(HitResult), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bTeleport),
+            ]);
+        sweepHitResult = (HitResult)__unifiedScriptResult.Outputs[0]!;
+        return (bool)__unifiedScriptResult.ReturnValue!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Actor Location And Rotation", Category = "Transformation", Tooltip = "Move the actor instantly to the specified location and rotation.\n\n@param NewLocation           The new location to teleport the Actor to.\n@param NewRotation           The new rotation for the Actor.\n@param bSweep                        Whether we sweep to the destination location, triggering overlaps along the way and stopping short of the target if blocked by something.\n                                                     Only the root component is swept and checked for blocking collision, child components move without sweeping. If collision is off, this has no effect.\n@param bTeleport                     Whether we teleport the physics state (if physics collision is enabled for this object).\n                                                     If true, physics velocity for this object is unchanged (so ragdoll parts are not affected by change in location).\n                                                     If false, physics velocity is updated based on the change in position (affecting ragdoll parts).\n                                                     If CCD is on and not teleporting, this will affect objects along the entire swept volume.\n                         Note that when teleporting, any child/attached components will be teleported too, maintaining their current offset even if they are being simulated.\n                         Setting the location without teleporting will not update the location of simulated child/attached components.\n@param SweepHitResult        The hit result from the move if swept.\n@return      Whether the rotation was successfully set.")]
+    public bool SetActorLocationAndRotation(global::Finare.Unreal.UnrealVector newLocation, global::Finare.Unreal.UnrealRotator newRotation, bool bSweep, out HitResult sweepHitResult, bool bTeleport)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0xE1DDE2230A776778UL,
+            "/Script/Engine.Actor:K2_SetActorLocationAndRotation",
+            typeof(bool),
+            [
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, newLocation),
+                new(typeof(global::Finare.Unreal.UnrealRotator), global::Finare.Unreal.UnrealParameterDirection.Input, newRotation),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bSweep),
+                new(typeof(HitResult), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bTeleport),
+            ]);
+        sweepHitResult = (HitResult)__unifiedScriptResult.Outputs[0]!;
+        return (bool)__unifiedScriptResult.ReturnValue!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Actor Relative Location", Category = "Transformation", Tooltip = "Set the actor\u0027s RootComponent to the specified relative location.\n@param NewRelativeLocation   New relative location of the actor\u0027s root component\n@param bSweep                                Whether we sweep to the destination location, triggering overlaps along the way and stopping short of the target if blocked by something.\n                                                             Only the root component is swept and checked for blocking collision, child components move without sweeping. If collision is off, this has no effect.\n@param bTeleport                             Whether we teleport the physics state (if physics collision is enabled for this object).\n                                                             If true, physics velocity for this object is unchanged (so ragdoll parts are not affected by change in location).\n                                                             If false, physics velocity is updated based on the change in position (affecting ragdoll parts).\n                                                             If CCD is on and not teleporting, this will affect objects along the entire swept volume.\n                             Note that when teleporting, any child/attached components will be teleported too, maintaining their current offset even if they are being simulated.\n                             Setting the location without teleporting will not update the location of simulated child/attached components.")]
+    public void SetActorRelativeLocation(global::Finare.Unreal.UnrealVector newRelativeLocation, bool bSweep, out HitResult sweepHitResult, bool bTeleport)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x26D70CE7A41461B1UL,
+            "/Script/Engine.Actor:K2_SetActorRelativeLocation",
+            typeof(void),
+            [
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, newRelativeLocation),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bSweep),
+                new(typeof(HitResult), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bTeleport),
+            ]);
+        sweepHitResult = (HitResult)__unifiedScriptResult.Outputs[0]!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Actor Relative Rotation", Category = "Transformation", Tooltip = "Set the actor\u0027s RootComponent to the specified relative rotation\n@param NewRelativeRotation   New relative rotation of the actor\u0027s root component\n@param bSweep                                Whether we sweep to the destination location, triggering overlaps along the way and stopping short of the target if blocked by something.\n                                                             Only the root component is swept and checked for blocking collision, child components move without sweeping. If collision is off, this has no effect.\n@param bTeleport                             Whether we teleport the physics state (if physics collision is enabled for this object).\n                                                             If true, physics velocity for this object is unchanged (so ragdoll parts are not affected by change in location).\n                                                             If false, physics velocity is updated based on the change in position (affecting ragdoll parts).\n                                                             If CCD is on and not teleporting, this will affect objects along the entire swept volume.\n                             Note that when teleporting, any child/attached components will be teleported too, maintaining their current offset even if they are being simulated.\n                             Setting the rotation without teleporting will not update the rotation of simulated child/attached components.")]
+    public void SetActorRelativeRotation(global::Finare.Unreal.UnrealRotator newRelativeRotation, bool bSweep, out HitResult sweepHitResult, bool bTeleport)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0xDECF4C807FCC5600UL,
+            "/Script/Engine.Actor:K2_SetActorRelativeRotation",
+            typeof(void),
+            [
+                new(typeof(global::Finare.Unreal.UnrealRotator), global::Finare.Unreal.UnrealParameterDirection.Input, newRelativeRotation),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bSweep),
+                new(typeof(HitResult), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bTeleport),
+            ]);
+        sweepHitResult = (HitResult)__unifiedScriptResult.Outputs[0]!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Actor Relative Transform", Category = "Transformation", Tooltip = "Set the actor\u0027s RootComponent to the specified relative transform\n@param NewRelativeTransform          New relative transform of the actor\u0027s root component\n@param bSweep                        Whether we sweep to the destination location, triggering overlaps along the way and stopping short of the target if blocked by something.\n                                                     Only the root component is swept and checked for blocking collision, child components move without sweeping. If collision is off, this has no effect.\n@param bTeleport                     Whether we teleport the physics state (if physics collision is enabled for this object).\n                                                     If true, physics velocity for this object is unchanged (so ragdoll parts are not affected by change in location).\n                                                     If false, physics velocity is updated based on the change in position (affecting ragdoll parts).\n                                                     If CCD is on and not teleporting, this will affect objects along the entire swept volume.\n                         Note that when teleporting, any child/attached components will be teleported too, maintaining their current offset even if they are being simulated.\n                         Setting the transform without teleporting will not update the transform of simulated child/attached components.")]
+    public void SetActorRelativeTransform(global::Finare.Unreal.UnrealTransform newRelativeTransform, bool bSweep, out HitResult sweepHitResult, bool bTeleport)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0xF81744644EAE25DAUL,
+            "/Script/Engine.Actor:K2_SetActorRelativeTransform",
+            typeof(void),
+            [
+                new(typeof(global::Finare.Unreal.UnrealTransform), global::Finare.Unreal.UnrealParameterDirection.Input, newRelativeTransform),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bSweep),
+                new(typeof(HitResult), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bTeleport),
+            ]);
+        sweepHitResult = (HitResult)__unifiedScriptResult.Outputs[0]!;
     }
 
     [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Actor Rotation", Category = "Transformation", Tooltip = "Set the Actor\u0027s rotation instantly to the specified rotation.\n\n@param       NewRotation     The new rotation for the Actor.\n@param       bTeleportPhysics Whether we teleport the physics state (if physics collision is enabled for this object).\n                     If true, physics velocity for this object is unchanged (so ragdoll parts are not affected by change in location).\n                     If false, physics velocity is updated based on the change in position (affecting ragdoll parts).\n         Note that when teleporting, any child/attached components will be teleported too, maintaining their current offset even if they are being simulated.\n         Setting the rotation without teleporting will not update the rotation of simulated child/attached components.\n@return      Whether the rotation was successfully set.")]
@@ -239,9 +1430,374 @@ public partial class Actor : global::Finare.Unreal.UnrealObject
         return (bool)__unifiedScriptResult.ReturnValue!;
     }
 
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Teleport", Category = "Transformation", Tooltip = "Teleport this actor to a new location. If the actor doesn\u0027t fit exactly at the location specified, tries to slightly move it out of walls and such.\n\n@param DestLocation The target destination point\n@param DestRotation The target rotation at the destination\n@return true if the actor has been successfully moved, or false if it couldn\u0027t fit.")]
+    public bool TeleportTo(global::Finare.Unreal.UnrealVector destLocation, global::Finare.Unreal.UnrealRotator destRotation)
+        => Invoke<bool, global::Finare.Unreal.UnrealVector, global::Finare.Unreal.UnrealRotator>(0x87E6BF19623974D9UL, "/Script/Engine.Actor:K2_TeleportTo", destLocation, destRotation);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Make Noise", Category = "AI", Tooltip = "Trigger a noise caused by a given Pawn, at a given location.\nNote that the NoiseInstigator Pawn MUST have a PawnNoiseEmitterComponent for the noise to be detected by a PawnSensingComponent.\nSenders of MakeNoise should have an Instigator if they are not pawns, or pass a NoiseInstigator.\n\n@param Loudness The relative loudness of this noise. Usual range is 0 (no noise) to 1 (full volume). If MaxRange is used, this scales the max range, otherwise it affects the hearing range specified by the sensor.\n@param NoiseInstigator Pawn responsible for this noise.  Uses the actor\u0027s Instigator if NoiseInstigator is null\n@param NoiseLocation Position of noise source.  If zero vector, use the actor\u0027s location.\n@param MaxRange Max range at which the sound may be heard. A value of 0 indicates no max range (though perception may have its own range). Loudness scales the range. (Note: not supported for legacy PawnSensingComponent, only for AIPerception)\n@param Tag Identifier for the noise.")]
+    public void MakeNoise(float loudness, global::Finare.Unreal.UnrealObject? noiseInstigator, global::Finare.Unreal.UnrealVector noiseLocation, float maxRange, global::Finare.Unreal.UnrealName tag)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x74184CD5B7CE8CB1UL,
+            "/Script/Engine.Actor:MakeNoise",
+            typeof(void),
+            [
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, loudness),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, noiseInstigator),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, noiseLocation),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, maxRange),
+                new(typeof(global::Finare.Unreal.UnrealName), global::Finare.Unreal.UnrealParameterDirection.Input, tag),
+            ]);
+    }
+
+    public void MakeNoise(float loudness, global::Finare.Unreal.UnrealObject? noiseInstigator, global::Finare.Unreal.UnrealVector noiseLocation, float maxRange)
+        => MakeNoise(loudness, noiseInstigator, noiseLocation, maxRange, new global::Finare.Unreal.UnrealName("None"));
+
+    public void MakeNoise(float loudness, global::Finare.Unreal.UnrealObject? noiseInstigator, global::Finare.Unreal.UnrealVector noiseLocation)
+        => MakeNoise(loudness, noiseInstigator, noiseLocation, 0.000000f, new global::Finare.Unreal.UnrealName("None"));
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Prestream Textures", Category = "Rendering", Tooltip = "Calls PrestreamTextures() for all the actor\u0027s meshcomponents.\n@param Seconds - Number of seconds to force all mip-levels to be resident\n@param bEnableStreaming      - Whether to start (true) or stop (false) streaming\n@param CinematicTextureGroups - Bitfield indicating which texture groups that use extra high-resolution mips")]
+    public void PrestreamTextures(float seconds, bool bEnableStreaming, int cinematicTextureGroups)
+        => Invoke<float, bool, int>(0x1F409C786FBA9CE8UL, "/Script/Engine.Actor:PrestreamTextures", seconds, bEnableStreaming, cinematicTextureGroups);
+
+    public void PrestreamTextures(float seconds, bool bEnableStreaming)
+        => PrestreamTextures(seconds, bEnableStreaming, 0);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Register as Focal Point in Physics Replication LOD", Category = "Replication", Tooltip = "Register this actors root components physics object as a focal particle in Physics Repliocation LOD")]
+    public void RegisterAsFocalPointInPhysicsReplicationLOD()
+        => Invoke(0x3F8934BE1B1F5CE4UL, "/Script/Engine.Actor:RegisterAsFocalPointInPhysicsReplicationLOD");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Remove Tick Prerequisite Actor", Category = "Actor|Tick", Tooltip = "Remove tick dependency on PrerequisiteActor.")]
+    public void RemoveTickPrerequisiteActor(Actor? prerequisiteActor)
+        => Invoke<Actor?>(0xDC3CDF7833E5B95DUL, "/Script/Engine.Actor:RemoveTickPrerequisiteActor", prerequisiteActor);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Remove Tick Prerequisite Component", Category = "Actor|Tick", Tooltip = "Remove tick dependency on PrerequisiteComponent.")]
+    public void RemoveTickPrerequisiteComponent(global::Finare.Unreal.UnrealObject? prerequisiteComponent)
+        => Invoke<global::Finare.Unreal.UnrealObject?>(0x0528FEF32D541AE3UL, "/Script/Engine.Actor:RemoveTickPrerequisiteComponent", prerequisiteComponent);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Actor Enable Collision", Category = "Collision", Tooltip = "Allows enabling/disabling collision for the whole actor")]
+    public void SetActorEnableCollision(bool bNewActorEnableCollision)
+        => Invoke<bool>(0xBDB0656E19265EBBUL, "/Script/Engine.Actor:SetActorEnableCollision", bNewActorEnableCollision);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Actor Hidden In Game", Category = "Rendering", Tooltip = "Sets the actor to be hidden in the game\n@param  bNewHidden      Whether or not to hide the actor and all its components")]
+    public void SetActorHiddenInGame(bool bNewHidden)
+        => Invoke<bool>(0x8BC84A9A80244E17UL, "/Script/Engine.Actor:SetActorHiddenInGame", bNewHidden);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Actor Label", Category = "Editor Scripting | Actor Editing", Tooltip = "Assigns a new label to this actor.  Actor labels are only available in development builds.\n@param       NewActorLabel   The new label string to assign to the actor.  If empty, the actor will have a default label.\n@param       bMarkDirty              If true the actor\u0027s package will be marked dirty for saving.  Otherwise it will not be.  You should pass false for this parameter if dirtying is not allowed (like during loads)")]
+    public void SetActorLabel(string newActorLabel, bool bMarkDirty)
+        => Invoke<string, bool>(0x238A7CF15C47A298UL, "/Script/Engine.Actor:SetActorLabel", newActorLabel, bMarkDirty);
+
+    public void SetActorLabel(string newActorLabel)
+        => SetActorLabel(newActorLabel, true);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Actor Relative Scale 3D", Category = "Transformation", Tooltip = "Set the actor\u0027s RootComponent to the specified relative scale 3d\n@param NewRelativeScale      New scale to set the actor\u0027s RootComponent to")]
+    public void SetActorRelativeScale3D(global::Finare.Unreal.UnrealVector newRelativeScale)
+        => Invoke<global::Finare.Unreal.UnrealVector>(0x32F853A4AA7E691FUL, "/Script/Engine.Actor:SetActorRelativeScale3D", newRelativeScale);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Actor Scale 3D", Category = "Transformation", Tooltip = "Set the Actor\u0027s world-space scale.")]
+    public void SetActorScale3D(global::Finare.Unreal.UnrealVector newScale3D)
+        => Invoke<global::Finare.Unreal.UnrealVector>(0x64CA935BEC71904FUL, "/Script/Engine.Actor:SetActorScale3D", newScale3D);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Actor Tick Enabled", Category = "Actor|Tick", Tooltip = "Set this actor\u0027s tick functions to be enabled or disabled. Only has an effect if the function is registered\nThis only modifies the tick function on actor itself\n@param       bEnabled        Whether it should be enabled or not")]
+    public void SetActorTickEnabled(bool bEnabled)
+        => Invoke<bool>(0x16299FEE5DCC4A9CUL, "/Script/Engine.Actor:SetActorTickEnabled", bEnabled);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Actor Tick Interval", Category = "Actor|Tick", Tooltip = "Sets the tick interval of this actor\u0027s primary tick function. Will not enable a disabled tick function. Takes effect on next tick.\n@param TickInterval  The rate at which this actor should be ticking")]
+    public void SetActorTickInterval(float tickInterval)
+        => Invoke<float>(0x1B6FA679896CEED6UL, "/Script/Engine.Actor:SetActorTickInterval", tickInterval);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Auto Destroy when Finished", Tooltip = "Set Auto Destroy when Finished")]
+    public void SetAutoDestroyWhenFinished(bool bVal)
+        => Invoke<bool>(0xC1F148F930B46CD6UL, "/Script/Engine.Actor:SetAutoDestroyWhenFinished", bVal);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Folder Path", Category = "Editor Scripting | Actor Editing", Tooltip = "Assigns a new folder to this actor. Actor folder paths are only available in development builds.\n@param       NewFolderPath           The new folder to assign to the actor.")]
+    public void SetFolderPath(global::Finare.Unreal.UnrealName newFolderPath)
+        => Invoke<global::Finare.Unreal.UnrealName>(0x11E51E05CC993896UL, "/Script/Engine.Actor:SetFolderPath", newFolderPath);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Is Temporarily Hidden in Editor", Category = "Editor Scripting | Actor Editing", Tooltip = "Explicitly sets whether or not this actor is hidden in the editor for the duration of the current editor session\n@param bIsHidden     True if the actor is hidden")]
+    public void SetIsTemporarilyHiddenInEditor(bool bIsHidden)
+        => Invoke<bool>(0x129126D206124EC9UL, "/Script/Engine.Actor:SetIsTemporarilyHiddenInEditor", bIsHidden);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Life Span", Category = "Actor", Tooltip = "Set the lifespan of this actor. When it expires the object will be destroyed. If requested lifespan is 0, the timer is cleared and the actor will not be destroyed.")]
+    public void SetLifeSpan(float inLifespan)
+        => Invoke<float>(0x60B5599C4F672BE3UL, "/Script/Engine.Actor:SetLifeSpan", inLifespan);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Min Net Update Frequency", Tooltip = "Set the frequency to throttle down to when replicated properties are changing infrequently.")]
+    public void SetMinNetUpdateFrequency(float minFrequency)
+        => Invoke<float>(0x51F203404D2E77E3UL, "/Script/Engine.Actor:SetMinNetUpdateFrequency", minFrequency);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Net Cull Distance Squared", Tooltip = "Set the square of the max distance from the client\u0027s viewpoint that this actor is relevant and will be replicated.")]
+    public void SetNetCullDistanceSquared(float distanceSq)
+        => Invoke<float>(0x20A16547CBEE19DCUL, "/Script/Engine.Actor:SetNetCullDistanceSquared", distanceSq);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Net Dormancy", Category = "Networking", Tooltip = "Puts actor in dormant networking state")]
+    public void SetNetDormancy(ENetDormancy newDormancy)
+        => Invoke<ENetDormancy>(0x0DD150B3E9BC318BUL, "/Script/Engine.Actor:SetNetDormancy", newDormancy);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Net Update Frequency", Tooltip = "Set the frequency at which this object will be considered for replication.")]
+    public void SetNetUpdateFrequency(float frequency)
+        => Invoke<float>(0x0D15D25E318D3B8DUL, "/Script/Engine.Actor:SetNetUpdateFrequency", frequency);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Owner", Category = "Actor", Tooltip = "Set the owner of this Actor, used primarily for network replication.\n@param NewOwner      The Actor who takes over ownership of this Actor")]
+    public void SetOwner(Actor? newOwner)
+        => Invoke<Actor?>(0x664255C69D9EC3ECUL, "/Script/Engine.Actor:SetOwner", newOwner);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Physics Replication Mode", Category = "Replication", Tooltip = "Set the physics replication mode of this body, via EPhysicsReplicationMode")]
+    public void SetPhysicsReplicationMode(EPhysicsReplicationMode replicationMode)
+        => Invoke<EPhysicsReplicationMode>(0x07C2B4691C7CA8E7UL, "/Script/Engine.Actor:SetPhysicsReplicationMode", replicationMode);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Ray Tracing Group Id", Category = "RayTracing", Tooltip = "Specify a RayTracingGroupId for this actors. Components with invalid RayTracingGroupId will inherit the actors.")]
+    public void SetRayTracingGroupId(int inRaytracingGroupId)
+        => Invoke<int>(0x8CE2AF55546F7773UL, "/Script/Engine.Actor:SetRayTracingGroupId", inRaytracingGroupId);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Replicate Movement", Category = "Networking", Tooltip = "Set whether this actor\u0027s movement replicates to network clients.\n@param bInReplicateMovement Whether this Actor\u0027s movement replicates to clients.")]
+    public void SetReplicateMovement(bool bInReplicateMovement)
+        => Invoke<bool>(0xC015C31680CA1271UL, "/Script/Engine.Actor:SetReplicateMovement", bInReplicateMovement);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Replicates", Category = "Networking", Tooltip = "Set whether this actor replicates to network clients. When this actor is spawned on the server it will be sent to clients as well.\nProperties flagged for replication will update on clients if they change on the server.\nInternally changes the RemoteRole property and handles the cases where the actor needs to be added to the network actor list.\n@param bInReplicates Whether this Actor replicates to network clients.\n@see https://docs.unrealengine.com/InteractiveExperiences/Networking/Actors")]
+    public void SetReplicates(bool bInReplicates)
+        => Invoke<bool>(0x4BB5AE9392C8A4DDUL, "/Script/Engine.Actor:SetReplicates", bInReplicates);
+
     [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Tick Group", Category = "Actor|Tick", Tooltip = "Sets the ticking group for this actor.\n@param NewTickGroup the new value to assign")]
     public void SetTickGroup(ETickingGroup newTickGroup)
         => Invoke<ETickingGroup>(0x6D54E7B208E979BFUL, "/Script/Engine.Actor:SetTickGroup", newTickGroup);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Tickable when Paused", Category = "Actor|Tick", Tooltip = "Sets whether this actor can tick when paused.")]
+    public void SetTickableWhenPaused(bool bTickableWhenPaused)
+        => Invoke<bool>(0x2518871D2690522EUL, "/Script/Engine.Actor:SetTickableWhenPaused", bTickableWhenPaused);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Tear Off", Category = "Networking", Tooltip = "Networking - Server - TearOff this actor to stop replication to clients. Will set bTearOff to true.")]
+    public void TearOff()
+        => Invoke(0xC9458B9981CCF1B4UL, "/Script/Engine.Actor:TearOff");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Unregister as Focal Point in Physics Replication LOD", Category = "Replication", Tooltip = "Unregister this actors root components physics object from being a focal particle in Physics Repliocation LOD")]
+    public void UnregisterAsFocalPointInPhysicsReplicationLOD()
+        => Invoke(0x0FE8C5D6D28CA2CDUL, "/Script/Engine.Actor:UnregisterAsFocalPointInPhysicsReplicationLOD");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Was Actor Recently Rendered", Category = "Rendering", Tooltip = "Returns true if this actor has been rendered \u0022recently\u0022, with a tolerance in seconds to define what \u0022recent\u0022 means.\ne.g.: If a tolerance of 0.1 is used, this function will return true only if the actor was rendered in the last 0.1 seconds of game time.\n\n@param Tolerance  How many seconds ago the actor last render time can be and still count as having been \u0022recently\u0022 rendered.\n@return Whether this actor was recently rendered.")]
+    public bool WasRecentlyRendered(float tolerance)
+        => Invoke<bool, float>(0x2893AE78259912A5UL, "/Script/Engine.Actor:WasRecentlyRendered", tolerance);
+
+    public bool WasRecentlyRendered()
+        => WasRecentlyRendered(0.200000f);
+}
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Actor Instance Handle", Tooltip = "Handle to a unique object. This may specify a full weigh actor or it may only specify the actor instance that represents the same object.\n\n@note The handle has game thread constraints related to UObjects and should be used carefully from other threads.\n\n    Can only be used on the game thread\n    -       all constructors\n    -       all getters (GetXYZ, FetchActor, IsActorValid, DoesRepresent) *\n    -       comparison operators against live AActor pointer\n\n    Can be used on any thread\n    -       MakeActorHandleToResolve to create a handle that will be lazily resolved on the game thread\n            since it only stores a weak object ptr without any access to the live object\n    -       handle validity and comparison operators against another handle (i.e. IsValid(), operator==|!=(const FActorInstanceHandle\u0026 Other))")]
+[global::Finare.Unreal.UnrealInheritanceAttribute(null)]
+[global::Finare.Unreal.UnrealStructAttribute("/Script/Engine.ActorInstanceHandle", "FActorInstanceHandle")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct ActorInstanceHandle(
+);
+
+public sealed class ActorInstanceHandleNativeView : global::Finare.Unreal.UnrealNativeView
+{
+    public ActorInstanceHandleNativeView(global::Finare.Unreal.UnrealObject owner, string path) : base(owner, path) { }
+}
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Dialogue Context", Tooltip = "Dialogue Context")]
+[global::Finare.Unreal.UnrealInheritanceAttribute(null)]
+[global::Finare.Unreal.UnrealStructAttribute("/Script/Engine.DialogueContext", "FDialogueContext")]
+[global::Finare.Unreal.UnrealValueAttribute]
+[global::Finare.Unreal.UnrealWireTypeAttribute(typeof(__FinareWire_7E3795E9E3F0ADE4C632C8477E4016F2E8700DD4DCC6D6EA0156AE6D2A432213))]
+public readonly record struct DialogueContext(
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(0, "Speaker")] global::Finare.Unreal.UnrealObject? Speaker,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(1, "Targets")] global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealObject?> Targets);
+
+public sealed class DialogueContextNativeView : global::Finare.Unreal.UnrealNativeView
+{
+    public DialogueContextNativeView(global::Finare.Unreal.UnrealObject owner, string path) : base(owner, path) { }
+    public global::Finare.Unreal.UnrealObject? Speaker
+    {
+        get => Field<global::Finare.Unreal.UnrealObject?>("Speaker").Value;
+        set => Field<global::Finare.Unreal.UnrealObject?>("Speaker").Value = value;
+    }
+    public global::Finare.Unreal.UnrealArrayView<global::Finare.Unreal.UnrealObject?> Targets => new(OwnerForView, FieldPath("Targets"));
+}
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Dialogue Context", Tooltip = "Dialogue Context")]
+[global::Finare.Unreal.UnrealInheritanceAttribute(null)]
+[global::Finare.Unreal.UnrealStructAttribute("/Script/Engine.DialogueContext", "FDialogueContext")]
+[global::Finare.Unreal.UnrealValueAttribute]
+internal readonly record struct __FinareWire_7E3795E9E3F0ADE4C632C8477E4016F2E8700DD4DCC6D6EA0156AE6D2A432213(
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(0, "Speaker")] global::Finare.Unreal.UnrealObjectHandle Speaker,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(1, "Targets")] global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealObjectHandle> Targets);
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "EAttach Location", Tooltip = "Deprecated rules for setting transform on attachment, new functions should use FAttachmentTransformRules isntead")]
+[global::Finare.Unreal.UnrealEnumAttribute("/Script/Engine.EAttachLocation", "EAttachLocation")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct EAttachLocation(long Value) : global::Finare.Unreal.IUnrealEnumValue
+{
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(0)]
+    public static EAttachLocation KeepRelativeOffset { get; } = new(0);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(1)]
+    public static EAttachLocation KeepWorldPosition { get; } = new(1);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(2)]
+    public static EAttachLocation SnapToTarget { get; } = new(2);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(3)]
+    public static EAttachLocation SnapToTargetIncludingScale { get; } = new(3);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(4)]
+    public static EAttachLocation EAttachLocation_MAX { get; } = new(4);
+
+    public global::Finare.Unreal.UnrealEnumValue ToUntyped() => new("/Script/Engine.EAttachLocation", Value);
+}
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "EAttachment Rule", Tooltip = "Rules for attaching components - needs to be kept synced to EDetachmentRule")]
+[global::Finare.Unreal.UnrealEnumAttribute("/Script/Engine.EAttachmentRule", "EAttachmentRule")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct EAttachmentRule(long Value) : global::Finare.Unreal.IUnrealEnumValue
+{
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(0)]
+    public static EAttachmentRule KeepRelative { get; } = new(0);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(1)]
+    public static EAttachmentRule KeepWorld { get; } = new(1);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(2)]
+    public static EAttachmentRule SnapToTarget { get; } = new(2);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(3)]
+    public static EAttachmentRule EAttachmentRule_MAX { get; } = new(3);
+
+    public global::Finare.Unreal.UnrealEnumValue ToUntyped() => new("/Script/Engine.EAttachmentRule", Value);
+}
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "EAuto Exposure Method", Tooltip = "Used by FPostProcessSettings Auto Exposure")]
+[global::Finare.Unreal.UnrealEnumAttribute("/Script/Engine.EAutoExposureMethod", "EAutoExposureMethod")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct EAutoExposureMethod(long Value) : global::Finare.Unreal.IUnrealEnumValue
+{
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(0)]
+    public static EAutoExposureMethod AEM_Histogram { get; } = new(0);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(1)]
+    public static EAutoExposureMethod AEM_Basic { get; } = new(1);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(2)]
+    public static EAutoExposureMethod AEM_Manual { get; } = new(2);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(3)]
+    public static EAutoExposureMethod AEM_MAX { get; } = new(3);
+
+    public global::Finare.Unreal.UnrealEnumValue ToUntyped() => new("/Script/Engine.EAutoExposureMethod", Value);
+}
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "EBloom Method", Tooltip = "EBloom Method")]
+[global::Finare.Unreal.UnrealEnumAttribute("/Script/Engine.EBloomMethod", "EBloomMethod")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct EBloomMethod(long Value) : global::Finare.Unreal.IUnrealEnumValue
+{
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(0)]
+    public static EBloomMethod BM_SOG { get; } = new(0);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(1)]
+    public static EBloomMethod BM_FFT { get; } = new(1);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(2)]
+    public static EBloomMethod BM_MAX { get; } = new(2);
+
+    public global::Finare.Unreal.UnrealEnumValue ToUntyped() => new("/Script/Engine.EBloomMethod", Value);
+}
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "ECamera Projection Mode", Tooltip = "@TODO: Document")]
+[global::Finare.Unreal.UnrealEnumAttribute("/Script/Engine.ECameraProjectionMode", "ECameraProjectionMode")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct ECameraProjectionMode(long Value) : global::Finare.Unreal.IUnrealEnumValue
+{
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(0)]
+    public static ECameraProjectionMode Perspective { get; } = new(0);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(1)]
+    public static ECameraProjectionMode Orthographic { get; } = new(1);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(2)]
+    public static ECameraProjectionMode ECameraProjectionMode_MAX { get; } = new(2);
+
+    public global::Finare.Unreal.UnrealEnumValue ToUntyped() => new("/Script/Engine.ECameraProjectionMode", Value);
+}
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "ECollision Channel", Tooltip = "Enum indicating different type of objects for rigid-body collision purposes.")]
+[global::Finare.Unreal.UnrealEnumAttribute("/Script/Engine.ECollisionChannel", "ECollisionChannel")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct ECollisionChannel(long Value) : global::Finare.Unreal.IUnrealEnumValue
+{
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(0)]
+    public static ECollisionChannel ECC_WorldStatic { get; } = new(0);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(1)]
+    public static ECollisionChannel ECC_WorldDynamic { get; } = new(1);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(2)]
+    public static ECollisionChannel ECC_Pawn { get; } = new(2);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(3)]
+    public static ECollisionChannel ECC_Visibility { get; } = new(3);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(4)]
+    public static ECollisionChannel ECC_Camera { get; } = new(4);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(5)]
+    public static ECollisionChannel ECC_PhysicsBody { get; } = new(5);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(6)]
+    public static ECollisionChannel ECC_Vehicle { get; } = new(6);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(7)]
+    public static ECollisionChannel ECC_Destructible { get; } = new(7);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(65)]
+    public static ECollisionChannel ECC_MAX { get; } = new(65);
+
+    public global::Finare.Unreal.UnrealEnumValue ToUntyped() => new("/Script/Engine.ECollisionChannel", Value);
+}
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "EDepth Of Field Method", Tooltip = "Used by FPostProcessSettings Depth of Fields")]
+[global::Finare.Unreal.UnrealEnumAttribute("/Script/Engine.EDepthOfFieldMethod", "EDepthOfFieldMethod")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct EDepthOfFieldMethod(long Value) : global::Finare.Unreal.IUnrealEnumValue
+{
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(0)]
+    public static EDepthOfFieldMethod DOFM_BokehDOF { get; } = new(0);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(1)]
+    public static EDepthOfFieldMethod DOFM_Gaussian { get; } = new(1);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(2)]
+    public static EDepthOfFieldMethod DOFM_CircleDOF { get; } = new(2);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(3)]
+    public static EDepthOfFieldMethod DOFM_MAX { get; } = new(3);
+
+    public global::Finare.Unreal.UnrealEnumValue ToUntyped() => new("/Script/Engine.EDepthOfFieldMethod", Value);
+}
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "EDetachment Rule", Tooltip = "Rules for detaching components - needs to be kept synced to EAttachmentRule")]
+[global::Finare.Unreal.UnrealEnumAttribute("/Script/Engine.EDetachmentRule", "EDetachmentRule")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct EDetachmentRule(long Value) : global::Finare.Unreal.IUnrealEnumValue
+{
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(0)]
+    public static EDetachmentRule KeepRelative { get; } = new(0);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(1)]
+    public static EDetachmentRule KeepWorld { get; } = new(1);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(2)]
+    public static EDetachmentRule EDetachmentRule_MAX { get; } = new(2);
+
+    public global::Finare.Unreal.UnrealEnumValue ToUntyped() => new("/Script/Engine.EDetachmentRule", Value);
+}
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "EDraw Debug Trace", Tooltip = "EDraw Debug Trace")]
+[global::Finare.Unreal.UnrealEnumAttribute("/Script/Engine.EDrawDebugTrace", "EDrawDebugTrace")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct EDrawDebugTrace(long Value) : global::Finare.Unreal.IUnrealEnumValue
+{
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(0)]
+    public static EDrawDebugTrace None { get; } = new(0);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(1)]
+    public static EDrawDebugTrace ForOneFrame { get; } = new(1);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(2)]
+    public static EDrawDebugTrace ForDuration { get; } = new(2);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(3)]
+    public static EDrawDebugTrace Persistent { get; } = new(3);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(4)]
+    public static EDrawDebugTrace EDrawDebugTrace_MAX { get; } = new(4);
+
+    public global::Finare.Unreal.UnrealEnumValue ToUntyped() => new("/Script/Engine.EDrawDebugTrace", Value);
+}
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "EDynamic Global Illumination Method", Tooltip = "Note: Must match r.DynamicGlobalIlluminationMethod, this is used in URendererSettings")]
+[global::Finare.Unreal.UnrealEnumAttribute("/Script/Engine.EDynamicGlobalIlluminationMethod", "EDynamicGlobalIlluminationMethod")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct EDynamicGlobalIlluminationMethod(long Value) : global::Finare.Unreal.IUnrealEnumValue
+{
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(0)]
+    public static EDynamicGlobalIlluminationMethod None { get; } = new(0);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(1)]
+    public static EDynamicGlobalIlluminationMethod Lumen { get; } = new(1);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(2)]
+    public static EDynamicGlobalIlluminationMethod ScreenSpace { get; } = new(2);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(3)]
+    public static EDynamicGlobalIlluminationMethod Plugin { get; } = new(3);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(4)]
+    public static EDynamicGlobalIlluminationMethod EDynamicGlobalIlluminationMethod_MAX { get; } = new(4);
+
+    public global::Finare.Unreal.UnrealEnumValue ToUntyped() => new("/Script/Engine.EDynamicGlobalIlluminationMethod", Value);
 }
 
 [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "EEnd Play Reason", Tooltip = "Specifies why an actor is being deleted/removed from a level")]
@@ -265,6 +1821,273 @@ public readonly record struct EEndPlayReason(long Value) : global::Finare.Unreal
     public global::Finare.Unreal.UnrealEnumValue ToUntyped() => new("/Script/Engine.EEndPlayReason", Value);
 }
 
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "ELocal Exposure Method", Tooltip = "ELocal Exposure Method")]
+[global::Finare.Unreal.UnrealEnumAttribute("/Script/Engine.ELocalExposureMethod", "ELocalExposureMethod")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct ELocalExposureMethod(long Value) : global::Finare.Unreal.IUnrealEnumValue
+{
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(0)]
+    public static ELocalExposureMethod Bilateral { get; } = new(0);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(1)]
+    public static ELocalExposureMethod Fusion { get; } = new(1);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(2)]
+    public static ELocalExposureMethod ELocalExposureMethod_MAX { get; } = new(2);
+
+    public global::Finare.Unreal.UnrealEnumValue ToUntyped() => new("/Script/Engine.ELocalExposureMethod", Value);
+}
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "ELumen Ray Lighting Mode Override", Tooltip = "ELumen Ray Lighting Mode Override")]
+[global::Finare.Unreal.UnrealEnumAttribute("/Script/Engine.ELumenRayLightingModeOverride", "ELumenRayLightingModeOverride")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct ELumenRayLightingModeOverride(long Value) : global::Finare.Unreal.IUnrealEnumValue
+{
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(0)]
+    public static ELumenRayLightingModeOverride Default { get; } = new(0);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(1)]
+    public static ELumenRayLightingModeOverride SurfaceCache { get; } = new(1);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(2)]
+    public static ELumenRayLightingModeOverride HitLightingForReflections { get; } = new(2);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(3)]
+    public static ELumenRayLightingModeOverride HitLighting { get; } = new(3);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(4)]
+    public static ELumenRayLightingModeOverride ELumenRayLightingModeOverride_MAX { get; } = new(4);
+
+    public global::Finare.Unreal.UnrealEnumValue ToUntyped() => new("/Script/Engine.ELumenRayLightingModeOverride", Value);
+}
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "EMouse Capture Mode", Tooltip = "Describes how the application consumes mouse input events")]
+[global::Finare.Unreal.UnrealEnumAttribute("/Script/Engine.EMouseCaptureMode", "EMouseCaptureMode")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct EMouseCaptureMode(long Value) : global::Finare.Unreal.IUnrealEnumValue
+{
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(0)]
+    public static EMouseCaptureMode NoCapture { get; } = new(0);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(1)]
+    public static EMouseCaptureMode CapturePermanently { get; } = new(1);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(2)]
+    public static EMouseCaptureMode CapturePermanently_IncludingInitialMouseDown { get; } = new(2);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(3)]
+    public static EMouseCaptureMode CaptureDuringMouseDown { get; } = new(3);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(4)]
+    public static EMouseCaptureMode CaptureDuringRightMouseDown { get; } = new(4);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(5)]
+    public static EMouseCaptureMode EMouseCaptureMode_MAX { get; } = new(5);
+
+    public global::Finare.Unreal.UnrealEnumValue ToUntyped() => new("/Script/Engine.EMouseCaptureMode", Value);
+}
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "ENet Dormancy", Tooltip = "Describes if an actor can enter a low network bandwidth dormant mode")]
+[global::Finare.Unreal.UnrealEnumAttribute("/Script/Engine.ENetDormancy", "ENetDormancy")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct ENetDormancy(long Value) : global::Finare.Unreal.IUnrealEnumValue
+{
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(0)]
+    public static ENetDormancy DORM_Never { get; } = new(0);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(1)]
+    public static ENetDormancy DORM_Awake { get; } = new(1);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(2)]
+    public static ENetDormancy DORM_DormantAll { get; } = new(2);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(3)]
+    public static ENetDormancy DORM_DormantPartial { get; } = new(3);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(4)]
+    public static ENetDormancy DORM_Initial { get; } = new(4);
+
+    public global::Finare.Unreal.UnrealEnumValue ToUntyped() => new("/Script/Engine.ENetDormancy", Value);
+}
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "ENet Role", Tooltip = "The network role of an actor on a local/remote network context")]
+[global::Finare.Unreal.UnrealEnumAttribute("/Script/Engine.ENetRole", "ENetRole")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct ENetRole(long Value) : global::Finare.Unreal.IUnrealEnumValue
+{
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(0)]
+    public static ENetRole ROLE_None { get; } = new(0);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(1)]
+    public static ENetRole ROLE_SimulatedProxy { get; } = new(1);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(2)]
+    public static ENetRole ROLE_AutonomousProxy { get; } = new(2);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(3)]
+    public static ENetRole ROLE_Authority { get; } = new(3);
+
+    public global::Finare.Unreal.UnrealEnumValue ToUntyped() => new("/Script/Engine.ENetRole", Value);
+}
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "EObject Type Query", Tooltip = "Specifies custom collision object types, overridable per game")]
+[global::Finare.Unreal.UnrealEnumAttribute("/Script/Engine.EObjectTypeQuery", "EObjectTypeQuery")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct EObjectTypeQuery(long Value) : global::Finare.Unreal.IUnrealEnumValue
+{
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(0)]
+    public static EObjectTypeQuery ObjectTypeQuery1 { get; } = new(0);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(1)]
+    public static EObjectTypeQuery ObjectTypeQuery2 { get; } = new(1);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(2)]
+    public static EObjectTypeQuery ObjectTypeQuery3 { get; } = new(2);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(3)]
+    public static EObjectTypeQuery ObjectTypeQuery4 { get; } = new(3);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(4)]
+    public static EObjectTypeQuery ObjectTypeQuery5 { get; } = new(4);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(5)]
+    public static EObjectTypeQuery ObjectTypeQuery6 { get; } = new(5);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(65)]
+    public static EObjectTypeQuery EObjectTypeQuery_MAX { get; } = new(65);
+
+    public global::Finare.Unreal.UnrealEnumValue ToUntyped() => new("/Script/Engine.EObjectTypeQuery", Value);
+}
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "EPSCPool Method", Tooltip = "EPSCPool Method")]
+[global::Finare.Unreal.UnrealEnumAttribute("/Script/Engine.EPSCPoolMethod", "EPSCPoolMethod")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct EPSCPoolMethod(long Value) : global::Finare.Unreal.IUnrealEnumValue
+{
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(0)]
+    public static EPSCPoolMethod None { get; } = new(0);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(1)]
+    public static EPSCPoolMethod AutoRelease { get; } = new(1);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(2)]
+    public static EPSCPoolMethod ManualRelease { get; } = new(2);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(5)]
+    public static EPSCPoolMethod EPSCPoolMethod_MAX { get; } = new(5);
+
+    public global::Finare.Unreal.UnrealEnumValue ToUntyped() => new("/Script/Engine.EPSCPoolMethod", Value);
+}
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "EPhysics Replication Mode", Tooltip = "EPhysics Replication Mode")]
+[global::Finare.Unreal.UnrealEnumAttribute("/Script/Engine.EPhysicsReplicationMode", "EPhysicsReplicationMode")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct EPhysicsReplicationMode(long Value) : global::Finare.Unreal.IUnrealEnumValue
+{
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(0)]
+    public static EPhysicsReplicationMode Default { get; } = new(0);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(1)]
+    public static EPhysicsReplicationMode PredictiveInterpolation { get; } = new(1);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(2)]
+    public static EPhysicsReplicationMode Resimulation { get; } = new(2);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(255)]
+    public static EPhysicsReplicationMode None { get; } = new(255);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(256)]
+    public static EPhysicsReplicationMode EPhysicsReplicationMode_MAX { get; } = new(256);
+
+    public global::Finare.Unreal.UnrealEnumValue ToUntyped() => new("/Script/Engine.EPhysicsReplicationMode", Value);
+}
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "EReflected and Refracted Ray Traced Shadows", Tooltip = "EReflected and Refracted Ray Traced Shadows")]
+[global::Finare.Unreal.UnrealEnumAttribute("/Script/Engine.EReflectedAndRefractedRayTracedShadows", "EReflectedAndRefractedRayTracedShadows")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct EReflectedAndRefractedRayTracedShadows(long Value) : global::Finare.Unreal.IUnrealEnumValue
+{
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(0)]
+    public static EReflectedAndRefractedRayTracedShadows Disabled { get; } = new(0);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(1)]
+    public static EReflectedAndRefractedRayTracedShadows Hard_shadows { get; } = new(1);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(2)]
+    public static EReflectedAndRefractedRayTracedShadows Area_shadows { get; } = new(2);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(3)]
+    public static EReflectedAndRefractedRayTracedShadows EReflectedAndRefractedRayTracedShadows_MAX { get; } = new(3);
+
+    public global::Finare.Unreal.UnrealEnumValue ToUntyped() => new("/Script/Engine.EReflectedAndRefractedRayTracedShadows", Value);
+}
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "EReflection Method", Tooltip = "Note: Must match r.ReflectionMethod, this is used in URendererSettings")]
+[global::Finare.Unreal.UnrealEnumAttribute("/Script/Engine.EReflectionMethod", "EReflectionMethod")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct EReflectionMethod(long Value) : global::Finare.Unreal.IUnrealEnumValue
+{
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(0)]
+    public static EReflectionMethod None { get; } = new(0);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(1)]
+    public static EReflectionMethod Lumen { get; } = new(1);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(2)]
+    public static EReflectionMethod ScreenSpace { get; } = new(2);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(3)]
+    public static EReflectionMethod EReflectionMethod_MAX { get; } = new(3);
+
+    public global::Finare.Unreal.UnrealEnumValue ToUntyped() => new("/Script/Engine.EReflectionMethod", Value);
+}
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "EReflections Type", Tooltip = "EReflections Type")]
+[global::Finare.Unreal.UnrealEnumAttribute("/Script/Engine.EReflectionsType", "EReflectionsType")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct EReflectionsType(long Value) : global::Finare.Unreal.IUnrealEnumValue
+{
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(0)]
+    public static EReflectionsType ScreenSpace { get; } = new(0);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(1)]
+    public static EReflectionsType RayTracing { get; } = new(1);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(2)]
+    public static EReflectionsType EReflectionsType_MAX { get; } = new(2);
+
+    public global::Finare.Unreal.UnrealEnumValue ToUntyped() => new("/Script/Engine.EReflectionsType", Value);
+}
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "ESpawn Actor Collision Handling Method", Tooltip = "Defines available strategies for handling the case where an actor is spawned in such a way that it penetrates blocking collision.")]
+[global::Finare.Unreal.UnrealEnumAttribute("/Script/Engine.ESpawnActorCollisionHandlingMethod", "ESpawnActorCollisionHandlingMethod")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct ESpawnActorCollisionHandlingMethod(long Value) : global::Finare.Unreal.IUnrealEnumValue
+{
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(0)]
+    public static ESpawnActorCollisionHandlingMethod Undefined { get; } = new(0);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(1)]
+    public static ESpawnActorCollisionHandlingMethod AlwaysSpawn { get; } = new(1);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(2)]
+    public static ESpawnActorCollisionHandlingMethod AdjustIfPossibleButAlwaysSpawn { get; } = new(2);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(3)]
+    public static ESpawnActorCollisionHandlingMethod AdjustIfPossibleButDontSpawnIfColliding { get; } = new(3);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(4)]
+    public static ESpawnActorCollisionHandlingMethod DontSpawnIfColliding { get; } = new(4);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(5)]
+    public static ESpawnActorCollisionHandlingMethod ESpawnActorCollisionHandlingMethod_MAX { get; } = new(5);
+
+    public global::Finare.Unreal.UnrealEnumValue ToUntyped() => new("/Script/Engine.ESpawnActorCollisionHandlingMethod", Value);
+}
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "ESpawn Actor Scale Method", Tooltip = "Determines how the transform being passed into actor spawning methods interact with the actor\u0027s default root component")]
+[global::Finare.Unreal.UnrealEnumAttribute("/Script/Engine.ESpawnActorScaleMethod", "ESpawnActorScaleMethod")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct ESpawnActorScaleMethod(long Value) : global::Finare.Unreal.IUnrealEnumValue
+{
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(0)]
+    public static ESpawnActorScaleMethod OverrideRootScale { get; } = new(0);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(1)]
+    public static ESpawnActorScaleMethod MultiplyWithRoot { get; } = new(1);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(3)]
+    public static ESpawnActorScaleMethod ESpawnActorScaleMethod_MAX { get; } = new(3);
+
+    public global::Finare.Unreal.UnrealEnumValue ToUntyped() => new("/Script/Engine.ESpawnActorScaleMethod", Value);
+}
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "ESuggest Proj Velocity Trace Option", Tooltip = "Trace option to SuggestProjectileVelocity functions.")]
+[global::Finare.Unreal.UnrealEnumAttribute("/Script/Engine.ESuggestProjVelocityTraceOption", "ESuggestProjVelocityTraceOption")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct ESuggestProjVelocityTraceOption(long Value) : global::Finare.Unreal.IUnrealEnumValue
+{
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(0)]
+    public static ESuggestProjVelocityTraceOption DoNotTrace { get; } = new(0);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(1)]
+    public static ESuggestProjVelocityTraceOption TraceFullPath { get; } = new(1);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(2)]
+    public static ESuggestProjVelocityTraceOption OnlyTraceWhileAscending { get; } = new(2);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(3)]
+    public static ESuggestProjVelocityTraceOption ESuggestProjVelocityTraceOption_MAX { get; } = new(3);
+
+    public global::Finare.Unreal.UnrealEnumValue ToUntyped() => new("/Script/Engine.ESuggestProjVelocityTraceOption", Value);
+}
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "ETemperature Method", Tooltip = "Used by FPostProcessSettings to determine Temperature calculation method.")]
+[global::Finare.Unreal.UnrealEnumAttribute("/Script/Engine.ETemperatureMethod", "ETemperatureMethod")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct ETemperatureMethod(long Value) : global::Finare.Unreal.IUnrealEnumValue
+{
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(0)]
+    public static ETemperatureMethod TEMP_WhiteBalance { get; } = new(0);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(1)]
+    public static ETemperatureMethod TEMP_ColorTemperature { get; } = new(1);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(2)]
+    public static ETemperatureMethod TEMP_MAX { get; } = new(2);
+
+    public global::Finare.Unreal.UnrealEnumValue ToUntyped() => new("/Script/Engine.ETemperatureMethod", Value);
+}
+
 [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "ETicking Group", Tooltip = "Determines which ticking group a tick function belongs to.")]
 [global::Finare.Unreal.UnrealEnumAttribute("/Script/Engine.ETickingGroup", "ETickingGroup")]
 [global::Finare.Unreal.UnrealValueAttribute]
@@ -284,6 +2107,72 @@ public readonly record struct ETickingGroup(long Value) : global::Finare.Unreal.
     public global::Finare.Unreal.UnrealEnumValue ToUntyped() => new("/Script/Engine.ETickingGroup", Value);
 }
 
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "ETonemapping Method", Tooltip = "Used by FPostProcessSettings to determine the tonemapping method.")]
+[global::Finare.Unreal.UnrealEnumAttribute("/Script/Engine.ETonemappingMethod", "ETonemappingMethod")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct ETonemappingMethod(long Value) : global::Finare.Unreal.IUnrealEnumValue
+{
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(0)]
+    public static ETonemappingMethod Filmic { get; } = new(0);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(1)]
+    public static ETonemappingMethod StandardACES { get; } = new(1);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(2)]
+    public static ETonemappingMethod MAX { get; } = new(2);
+
+    public global::Finare.Unreal.UnrealEnumValue ToUntyped() => new("/Script/Engine.ETonemappingMethod", Value);
+}
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "ETranslucency Type", Tooltip = "ETranslucency Type")]
+[global::Finare.Unreal.UnrealEnumAttribute("/Script/Engine.ETranslucencyType", "ETranslucencyType")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct ETranslucencyType(long Value) : global::Finare.Unreal.IUnrealEnumValue
+{
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(0)]
+    public static ETranslucencyType Raster { get; } = new(0);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(1)]
+    public static ETranslucencyType RayTraced_Deprecated { get; } = new(1);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(2)]
+    public static ETranslucencyType RayTraced { get; } = new(2);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(3)]
+    public static ETranslucencyType ETranslucencyType_MAX { get; } = new(3);
+
+    public global::Finare.Unreal.UnrealEnumValue ToUntyped() => new("/Script/Engine.ETranslucencyType", Value);
+}
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "EVignette Type", Tooltip = "EVignette Type")]
+[global::Finare.Unreal.UnrealEnumAttribute("/Script/Engine.EVignetteType", "EVignetteType")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct EVignetteType(long Value) : global::Finare.Unreal.IUnrealEnumValue
+{
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(0)]
+    public static EVignetteType CosineFourthLaw { get; } = new(0);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(1)]
+    public static EVignetteType Texture { get; } = new(1);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(2)]
+    public static EVignetteType Oval { get; } = new(2);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(3)]
+    public static EVignetteType EVignetteType_MAX { get; } = new(3);
+
+    public global::Finare.Unreal.UnrealEnumValue ToUntyped() => new("/Script/Engine.EVignetteType", Value);
+}
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "EWorld Partition Runtime Cell State", Tooltip = "Cell State")]
+[global::Finare.Unreal.UnrealEnumAttribute("/Script/Engine.EWorldPartitionRuntimeCellState", "EWorldPartitionRuntimeCellState")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct EWorldPartitionRuntimeCellState(long Value) : global::Finare.Unreal.IUnrealEnumValue
+{
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(0)]
+    public static EWorldPartitionRuntimeCellState Unloaded { get; } = new(0);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(1)]
+    public static EWorldPartitionRuntimeCellState Loaded { get; } = new(1);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(2)]
+    public static EWorldPartitionRuntimeCellState Activated { get; } = new(2);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(3)]
+    public static EWorldPartitionRuntimeCellState EWorldPartitionRuntimeCellState_MAX { get; } = new(3);
+
+    public global::Finare.Unreal.UnrealEnumValue ToUntyped() => new("/Script/Engine.EWorldPartitionRuntimeCellState", Value);
+}
+
 [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Gameplay Statics", Tooltip = "Static class with useful gameplay utility functions that can be called from both Blueprint and C\u002B\u002B")]
 [global::Finare.Unreal.UnrealInheritanceAttribute("/Script/Engine.BlueprintFunctionLibrary")]
 [global::Finare.Unreal.UnrealTypeAttribute("/Script/Engine.GameplayStatics")]
@@ -295,6 +2184,579 @@ public partial class GameplayStatics : global::Finare.Unreal.UnrealStaticService
         : base(handle, bridge)
     {
     }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Activate Reverb Effect", Category = "Audio", Tooltip = "Activates a Reverb Effect without the need for an Audio Volume\n@param ReverbEffect Reverb Effect to use\n@param TagName Tag to associate with Reverb Effect\n@param Priority Priority of the Reverb Effect\n@param Volume Volume level of Reverb Effect\n@param FadeTime Time before Reverb Effect is fully active", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void ActivateReverbEffect(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? reverbEffect, global::Finare.Unreal.UnrealName tagName, float priority, float volume, float fadeTime)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0xA09220C80B39E16DUL,
+            "/Script/Engine.GameplayStatics:ActivateReverbEffect",
+            typeof(void),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, worldContextObject),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, reverbEffect),
+                new(typeof(global::Finare.Unreal.UnrealName), global::Finare.Unreal.UnrealParameterDirection.Input, tagName),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, priority),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, volume),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, fadeTime),
+            ]);
+    }
+
+    public void ActivateReverbEffect(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? reverbEffect, global::Finare.Unreal.UnrealName tagName, float priority, float volume)
+        => ActivateReverbEffect(worldContextObject, reverbEffect, tagName, priority, volume, 2.000000f);
+
+    public void ActivateReverbEffect(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? reverbEffect, global::Finare.Unreal.UnrealName tagName, float priority)
+        => ActivateReverbEffect(worldContextObject, reverbEffect, tagName, priority, 0.500000f, 2.000000f);
+
+    public void ActivateReverbEffect(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? reverbEffect, global::Finare.Unreal.UnrealName tagName)
+        => ActivateReverbEffect(worldContextObject, reverbEffect, tagName, 0.000000f, 0.500000f, 2.000000f);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Announce Accessible String", Category = "Accessibility", Tooltip = "If accessibility is enabled, have the platform announce a string to the player.\nThese announcements can be interrupted by system accessibiliity announcements or other accessibility announcement requests.\nThis should be used judiciously as flooding a player with announcements can be overrwhelming and confusing.\nTry to make announcements concise and clear.\nNOTE: Currently only supported on Win10, Mac, iOS")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void AnnounceAccessibleString(string announcementString)
+        => Invoke<string>(0x9E5F56E9045159FDUL, "/Script/Engine.GameplayStatics:AnnounceAccessibleString", announcementString);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Apply Damage", Category = "Game|Damage", Tooltip = "Hurts the specified actor with generic damage.\n@param DamagedActor - Actor that will be damaged.\n@param BaseDamage - The base damage to apply.\n@param EventInstigator - Controller that was responsible for causing this damage (e.g. player who shot the weapon)\n@param DamageCauser - Actor that actually caused the damage (e.g. the grenade that exploded)\n@param DamageTypeClass - Class that describes the damage that was done.\n@return Actual damage the ended up being applied to the actor.")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public float ApplyDamage(Actor? damagedActor, float baseDamage, global::Finare.Unreal.UnrealObject? eventInstigator, Actor? damageCauser, global::Finare.Unreal.UnrealClassHandle damageTypeClass)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x90A8A3D73DC1FC7AUL,
+            "/Script/Engine.GameplayStatics:ApplyDamage",
+            typeof(float),
+            [
+                new(typeof(Actor), global::Finare.Unreal.UnrealParameterDirection.Input, damagedActor),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, baseDamage),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, eventInstigator),
+                new(typeof(Actor), global::Finare.Unreal.UnrealParameterDirection.Input, damageCauser),
+                new(typeof(global::Finare.Unreal.UnrealClassHandle), global::Finare.Unreal.UnrealParameterDirection.Input, damageTypeClass),
+            ]);
+        return (float)__unifiedScriptResult.ReturnValue!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Apply Point Damage", Category = "Game|Damage", Tooltip = "Hurts the specified actor with the specified impact.\n@param DamagedActor - Actor that will be damaged.\n@param BaseDamage - The base damage to apply.\n@param HitFromDirection - Direction the hit came FROM\n@param HitInfo - Collision or trace result that describes the hit\n@param EventInstigator - Controller that was responsible for causing this damage (e.g. player who shot the weapon)\n@param DamageCauser - Actor that actually caused the damage (e.g. the grenade that exploded)\n@param DamageTypeClass - Class that describes the damage that was done.\n@return Actual damage the ended up being applied to the actor.")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public float ApplyPointDamage(Actor? damagedActor, float baseDamage, global::Finare.Unreal.UnrealVector hitFromDirection, HitResult hitInfo, global::Finare.Unreal.UnrealObject? eventInstigator, Actor? damageCauser, global::Finare.Unreal.UnrealClassHandle damageTypeClass)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x27B7394D709E4352UL,
+            "/Script/Engine.GameplayStatics:ApplyPointDamage",
+            typeof(float),
+            [
+                new(typeof(Actor), global::Finare.Unreal.UnrealParameterDirection.Input, damagedActor),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, baseDamage),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, hitFromDirection),
+                new(typeof(HitResult), global::Finare.Unreal.UnrealParameterDirection.Input, hitInfo),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, eventInstigator),
+                new(typeof(Actor), global::Finare.Unreal.UnrealParameterDirection.Input, damageCauser),
+                new(typeof(global::Finare.Unreal.UnrealClassHandle), global::Finare.Unreal.UnrealParameterDirection.Input, damageTypeClass),
+            ]);
+        return (float)__unifiedScriptResult.ReturnValue!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Apply Radial Damage", Category = "Game|Damage", Tooltip = "Hurt locally authoritative actors within the radius. Will only hit components that block the Visibility channel.\n@param BaseDamage - The base damage to apply, i.e. the damage at the origin.\n@param Origin - Epicenter of the damage area.\n@param DamageRadius - Radius of the damage area, from Origin\n@param DamageTypeClass - Class that describes the damage that was done.\n@param IgnoreActors - List of Actors to ignore\n@param DamageCauser - Actor that actually caused the damage (e.g. the grenade that exploded).  This actor will not be damaged and it will not block damage.\n@param InstigatedByController - Controller that was responsible for causing this damage (e.g. player who threw the grenade)\n@param bFullDamage - if true, damage not scaled based on distance from Origin\n@param DamagePreventionChannel - Damage will not be applied to victim if there is something between the origin and the victim which blocks traces on this channel\n@return true if damage was applied to at least one actor.", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public bool ApplyRadialDamage(global::Finare.Unreal.UnrealObject? worldContextObject, float baseDamage, global::Finare.Unreal.UnrealVector origin, float damageRadius, global::Finare.Unreal.UnrealClassHandle damageTypeClass, global::System.Collections.Generic.IReadOnlyList<Actor?> ignoreActors, Actor? damageCauser, global::Finare.Unreal.UnrealObject? instigatedByController, bool bDoFullDamage, ECollisionChannel damagePreventionChannel)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x60660616B544D891UL,
+            "/Script/Engine.GameplayStatics:ApplyRadialDamage",
+            typeof(bool),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, worldContextObject),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, baseDamage),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, origin),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, damageRadius),
+                new(typeof(global::Finare.Unreal.UnrealClassHandle), global::Finare.Unreal.UnrealParameterDirection.Input, damageTypeClass),
+                new(typeof(global::System.Collections.Generic.IReadOnlyList<Actor>), global::Finare.Unreal.UnrealParameterDirection.Input, ignoreActors),
+                new(typeof(Actor), global::Finare.Unreal.UnrealParameterDirection.Input, damageCauser),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, instigatedByController),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bDoFullDamage),
+                new(typeof(ECollisionChannel), global::Finare.Unreal.UnrealParameterDirection.Input, damagePreventionChannel),
+            ]);
+        return (bool)__unifiedScriptResult.ReturnValue!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Apply Radial Damage with Falloff", Category = "Game|Damage", Tooltip = "Hurt locally authoritative actors within the radius. Will only hit components that block the Visibility channel.\n@param BaseDamage - The base damage to apply, i.e. the damage at the origin.\n@param Origin - Epicenter of the damage area.\n@param DamageInnerRadius - Radius of the full damage area, from Origin\n@param DamageOuterRadius - Radius of the minimum damage area, from Origin\n@param DamageFalloff - Falloff exponent of damage from DamageInnerRadius to DamageOuterRadius\n@param DamageTypeClass - Class that describes the damage that was done.\n@param IgnoreActors - List of Actors to ignore\n@param DamageCauser - Actor that actually caused the damage (e.g. the grenade that exploded)\n@param InstigatedByController - Controller that was responsible for causing this damage (e.g. player who threw the grenade)\n@param bFullDamage - if true, damage not scaled based on distance from Origin\n@param DamagePreventionChannel - Damage will not be applied to victim if there is something between the origin and the victim which blocks traces on this channel\n@return true if damage was applied to at least one actor.", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public bool ApplyRadialDamageWithFalloff(global::Finare.Unreal.UnrealObject? worldContextObject, float baseDamage, float minimumDamage, global::Finare.Unreal.UnrealVector origin, float damageInnerRadius, float damageOuterRadius, float damageFalloff, global::Finare.Unreal.UnrealClassHandle damageTypeClass, global::System.Collections.Generic.IReadOnlyList<Actor?> ignoreActors, Actor? damageCauser, global::Finare.Unreal.UnrealObject? instigatedByController, ECollisionChannel damagePreventionChannel)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0xEECF260F55A0DE05UL,
+            "/Script/Engine.GameplayStatics:ApplyRadialDamageWithFalloff",
+            typeof(bool),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, worldContextObject),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, baseDamage),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, minimumDamage),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, origin),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, damageInnerRadius),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, damageOuterRadius),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, damageFalloff),
+                new(typeof(global::Finare.Unreal.UnrealClassHandle), global::Finare.Unreal.UnrealParameterDirection.Input, damageTypeClass),
+                new(typeof(global::System.Collections.Generic.IReadOnlyList<Actor>), global::Finare.Unreal.UnrealParameterDirection.Input, ignoreActors),
+                new(typeof(Actor), global::Finare.Unreal.UnrealParameterDirection.Input, damageCauser),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, instigatedByController),
+                new(typeof(ECollisionChannel), global::Finare.Unreal.UnrealParameterDirection.Input, damagePreventionChannel),
+            ]);
+        return (bool)__unifiedScriptResult.ReturnValue!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Are Any Listeners Within Range", Category = "Audio", Tooltip = "Determines if any audio listeners are within range of the specified location\n@param Location              The location from which test if a listener is in range\n@param MaximumRange  The distance away from Location to test if any listener is within\n@note This will always return false if there is no audio device, or the audio device is disabled.", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public bool AreAnyListenersWithinRange(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealVector location, float maximumRange)
+        => Invoke<bool, global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealVector, float>(0x109F54412A8F9A3AUL, "/Script/Engine.GameplayStatics:AreAnyListenersWithinRange", worldContextObject, location, maximumRange);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Are Subtitles Enabled", Category = "Audio|Subtitles", Tooltip = "Returns whether or not subtitles are currently enabled.\n@return true if subtitles are enabled.")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public bool AreSubtitlesEnabled()
+        => Invoke<bool>(0xAED5CF1BBF84F603UL, "/Script/Engine.GameplayStatics:AreSubtitlesEnabled");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Begin Deferred Actor Spawn from Class", Category = "Spawning", Tooltip = "Spawns an instance of an actor class, but does not automatically run its construction script.", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public Actor? BeginDeferredActorSpawnFromClass(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealClassHandle actorClass, global::Finare.Unreal.UnrealTransform spawnTransform, ESpawnActorCollisionHandlingMethod collisionHandlingOverride, Actor? owner, ESpawnActorScaleMethod transformScaleMethod)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x408B104251FE33ABUL,
+            "/Script/Engine.GameplayStatics:BeginDeferredActorSpawnFromClass",
+            typeof(Actor),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, worldContextObject),
+                new(typeof(global::Finare.Unreal.UnrealClassHandle), global::Finare.Unreal.UnrealParameterDirection.Input, actorClass),
+                new(typeof(global::Finare.Unreal.UnrealTransform), global::Finare.Unreal.UnrealParameterDirection.Input, spawnTransform),
+                new(typeof(ESpawnActorCollisionHandlingMethod), global::Finare.Unreal.UnrealParameterDirection.Input, collisionHandlingOverride),
+                new(typeof(Actor), global::Finare.Unreal.UnrealParameterDirection.Input, owner),
+                new(typeof(ESpawnActorScaleMethod), global::Finare.Unreal.UnrealParameterDirection.Input, transformScaleMethod),
+            ]);
+        return (Actor?)__unifiedScriptResult.ReturnValue!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Begin Spawning Actor from Blueprint", Category = "Spawning", Tooltip = "Spawns an instance of a blueprint, but does not automatically run its construction script.", WorldContextParameter = "WorldContextObject")]
+    [global::System.Obsolete("Use BeginSpawningActorFromClass")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public Actor? BeginSpawningActorFromBlueprint(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? blueprint, global::Finare.Unreal.UnrealTransform spawnTransform, bool bNoCollisionFail)
+        => Invoke<Actor?, global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealTransform, bool>(0x2F022D1C18D62943UL, "/Script/Engine.GameplayStatics:BeginSpawningActorFromBlueprint", worldContextObject, blueprint, spawnTransform, bNoCollisionFail);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Suggest Projectile Velocity", Category = "Game", Tooltip = "Calculates an launch velocity for a projectile to hit a specified point.\n@param TossVelocity                                  (output) Result launch velocity.\n@param StartLocation                                 Intended launch location\n@param EndLocation                                   Desired landing location\n@param LaunchSpeed                                   Desired launch speed\n@param OverrideGravityZ                              Optional gravity override.  0 means \u0022do not override\u0022.\n@param TraceOption                                   Controls whether or not to validate a clear path by tracing along the calculated arc\n@param CollisionRadius                               Radius of the projectile (assumed spherical), used when tracing\n@param bFavorHighArc                                 If true and there are 2 valid solutions, will return the higher arc.  If false, will favor the lower arc.\n@param bDrawDebug                                    When true, a debug arc is drawn (red for an invalid arc, green for a valid arc)\n@param bAcceptClosestOnNoSolutions   If target is unreachable and no solutions are possible, provide a velocity that gets as close to the target as possible given this launch speed\n@return                                                              Returns false if there is no valid solution or the valid solutions are blocked.  Returns true otherwise.", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public bool BlueprintSuggestProjectileVelocity(global::Finare.Unreal.UnrealObject? worldContextObject, out global::Finare.Unreal.UnrealVector tossVelocity, global::Finare.Unreal.UnrealVector startLocation, global::Finare.Unreal.UnrealVector endLocation, float launchSpeed, float overrideGravityZ, ESuggestProjVelocityTraceOption traceOption, float collisionRadius, bool bFavorHighArc, bool bDrawDebug, bool bAcceptClosestOnNoSolutions)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0xC85908C09C6EFE36UL,
+            "/Script/Engine.GameplayStatics:BlueprintSuggestProjectileVelocity",
+            typeof(bool),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, worldContextObject),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, startLocation),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, endLocation),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, launchSpeed),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, overrideGravityZ),
+                new(typeof(ESuggestProjVelocityTraceOption), global::Finare.Unreal.UnrealParameterDirection.Input, traceOption),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, collisionRadius),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bFavorHighArc),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bDrawDebug),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bAcceptClosestOnNoSolutions),
+            ]);
+        tossVelocity = (global::Finare.Unreal.UnrealVector)__unifiedScriptResult.Outputs[0]!;
+        return (bool)__unifiedScriptResult.ReturnValue!;
+    }
+
+    public bool BlueprintSuggestProjectileVelocity(global::Finare.Unreal.UnrealObject? worldContextObject, out global::Finare.Unreal.UnrealVector tossVelocity, global::Finare.Unreal.UnrealVector startLocation, global::Finare.Unreal.UnrealVector endLocation, float launchSpeed, float overrideGravityZ, ESuggestProjVelocityTraceOption traceOption, float collisionRadius, bool bFavorHighArc, bool bDrawDebug)
+        => BlueprintSuggestProjectileVelocity(worldContextObject, out tossVelocity, startLocation, endLocation, launchSpeed, overrideGravityZ, traceOption, collisionRadius, bFavorHighArc, bDrawDebug, false);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Predict Projectile Path (Advanced)", Category = "Game", Tooltip = "Predict the arc of a virtual projectile affected by gravity with collision checks along the arc.\nReturns true if it hit something.\n\n@param PredictParams                          Input params to the trace (start location, velocity, time to simulate, etc).\n@param PredictResult                          Output result of the trace (Hit result, array of location/velocity/times for each trace step, etc).\n@return                                                       True if hit something along the path (if tracing with collision).", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public bool Blueprint_PredictProjectilePath_Advanced(global::Finare.Unreal.UnrealObject? worldContextObject, PredictProjectilePathParams predictParams, out PredictProjectilePathResult predictResult)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x68D73D5EE7C7D619UL,
+            "/Script/Engine.GameplayStatics:Blueprint_PredictProjectilePath_Advanced",
+            typeof(bool),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, worldContextObject),
+                new(typeof(PredictProjectilePathParams), global::Finare.Unreal.UnrealParameterDirection.Input, predictParams),
+                new(typeof(PredictProjectilePathResult), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+            ]);
+        predictResult = (PredictProjectilePathResult)__unifiedScriptResult.Outputs[0]!;
+        return (bool)__unifiedScriptResult.ReturnValue!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Predict Projectile Path By ObjectType", Category = "Game", Tooltip = "Predict the arc of a virtual projectile affected by gravity with collision checks along the arc. Returns a list of positions of the simulated arc and the destination reached by the simulation.\nReturns true if it hit something.\n\n@param OutPathPositions                       Predicted projectile path. Ordered series of positions from StartPos to the end. Includes location at point of impact if it hit something.\n@param OutHit                                         Predicted hit result, if the projectile will hit something\n@param OutLastTraceDestination        Goal position of the final trace it did. Will not be in the path if there is a hit.\n@param StartPos                                       First start trace location\n@param LaunchVelocity                         Velocity the \u0022virtual projectile\u0022 is launched at\n@param bTracePath                                     Trace along the entire path to look for blocking hits\n@param ProjectileRadius                       Radius of the virtual projectile to sweep against the environment\n@param ObjectTypes                            ObjectTypes to trace against, if bTracePath is true.\n@param bTraceComplex                          Use TraceComplex (trace against triangles not primitives)\n@param ActorsToIgnore                         Actors to exclude from the traces\n@param DrawDebugType                          Debug type (one-frame, duration, persistent)\n@param DrawDebugTime                          Duration of debug lines (only relevant for DrawDebugType::Duration)\n@param SimFrequency                           Determines size of each sub-step in the simulation (chopping up MaxSimTime)\n@param MaxSimTime                                     Maximum simulation time for the virtual projectile.\n@param OverrideGravityZ                       Optional override of Gravity (if 0, uses WorldGravityZ)\n@return                                                       True if hit something along the path if tracing for collision.", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public bool Blueprint_PredictProjectilePath_ByObjectType(global::Finare.Unreal.UnrealObject? worldContextObject, out HitResult outHit, out global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealVector> outPathPositions, out global::Finare.Unreal.UnrealVector outLastTraceDestination, global::Finare.Unreal.UnrealVector startPos, global::Finare.Unreal.UnrealVector launchVelocity, bool bTracePath, float projectileRadius, global::System.Collections.Generic.IReadOnlyList<EObjectTypeQuery> objectTypes, bool bTraceComplex, global::System.Collections.Generic.IReadOnlyList<Actor?> actorsToIgnore, EDrawDebugTrace drawDebugType, float drawDebugTime, float simFrequency, float maxSimTime, float overrideGravityZ)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x1207B9BE652CF821UL,
+            "/Script/Engine.GameplayStatics:Blueprint_PredictProjectilePath_ByObjectType",
+            typeof(bool),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, worldContextObject),
+                new(typeof(HitResult), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealVector>), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, startPos),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, launchVelocity),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bTracePath),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, projectileRadius),
+                new(typeof(global::System.Collections.Generic.IReadOnlyList<EObjectTypeQuery>), global::Finare.Unreal.UnrealParameterDirection.Input, objectTypes),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bTraceComplex),
+                new(typeof(global::System.Collections.Generic.IReadOnlyList<Actor>), global::Finare.Unreal.UnrealParameterDirection.Input, actorsToIgnore),
+                new(typeof(EDrawDebugTrace), global::Finare.Unreal.UnrealParameterDirection.Input, drawDebugType),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, drawDebugTime),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, simFrequency),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, maxSimTime),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, overrideGravityZ),
+            ]);
+        outHit = (HitResult)__unifiedScriptResult.Outputs[0]!;
+        outPathPositions = (global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealVector>)__unifiedScriptResult.Outputs[1]!;
+        outLastTraceDestination = (global::Finare.Unreal.UnrealVector)__unifiedScriptResult.Outputs[2]!;
+        return (bool)__unifiedScriptResult.ReturnValue!;
+    }
+
+    public bool Blueprint_PredictProjectilePath_ByObjectType(global::Finare.Unreal.UnrealObject? worldContextObject, out HitResult outHit, out global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealVector> outPathPositions, out global::Finare.Unreal.UnrealVector outLastTraceDestination, global::Finare.Unreal.UnrealVector startPos, global::Finare.Unreal.UnrealVector launchVelocity, bool bTracePath, float projectileRadius, global::System.Collections.Generic.IReadOnlyList<EObjectTypeQuery> objectTypes, bool bTraceComplex, global::System.Collections.Generic.IReadOnlyList<Actor?> actorsToIgnore, EDrawDebugTrace drawDebugType, float drawDebugTime, float simFrequency, float maxSimTime)
+        => Blueprint_PredictProjectilePath_ByObjectType(worldContextObject, out outHit, out outPathPositions, out outLastTraceDestination, startPos, launchVelocity, bTracePath, projectileRadius, objectTypes, bTraceComplex, actorsToIgnore, drawDebugType, drawDebugTime, simFrequency, maxSimTime, 0.000000f);
+
+    public bool Blueprint_PredictProjectilePath_ByObjectType(global::Finare.Unreal.UnrealObject? worldContextObject, out HitResult outHit, out global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealVector> outPathPositions, out global::Finare.Unreal.UnrealVector outLastTraceDestination, global::Finare.Unreal.UnrealVector startPos, global::Finare.Unreal.UnrealVector launchVelocity, bool bTracePath, float projectileRadius, global::System.Collections.Generic.IReadOnlyList<EObjectTypeQuery> objectTypes, bool bTraceComplex, global::System.Collections.Generic.IReadOnlyList<Actor?> actorsToIgnore, EDrawDebugTrace drawDebugType, float drawDebugTime, float simFrequency)
+        => Blueprint_PredictProjectilePath_ByObjectType(worldContextObject, out outHit, out outPathPositions, out outLastTraceDestination, startPos, launchVelocity, bTracePath, projectileRadius, objectTypes, bTraceComplex, actorsToIgnore, drawDebugType, drawDebugTime, simFrequency, 2.000000f, 0.000000f);
+
+    public bool Blueprint_PredictProjectilePath_ByObjectType(global::Finare.Unreal.UnrealObject? worldContextObject, out HitResult outHit, out global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealVector> outPathPositions, out global::Finare.Unreal.UnrealVector outLastTraceDestination, global::Finare.Unreal.UnrealVector startPos, global::Finare.Unreal.UnrealVector launchVelocity, bool bTracePath, float projectileRadius, global::System.Collections.Generic.IReadOnlyList<EObjectTypeQuery> objectTypes, bool bTraceComplex, global::System.Collections.Generic.IReadOnlyList<Actor?> actorsToIgnore, EDrawDebugTrace drawDebugType, float drawDebugTime)
+        => Blueprint_PredictProjectilePath_ByObjectType(worldContextObject, out outHit, out outPathPositions, out outLastTraceDestination, startPos, launchVelocity, bTracePath, projectileRadius, objectTypes, bTraceComplex, actorsToIgnore, drawDebugType, drawDebugTime, 15.000000f, 2.000000f, 0.000000f);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Predict Projectile Path By TraceChannel", Category = "Game", Tooltip = "Predict the arc of a virtual projectile affected by gravity with collision checks along the arc. Returns a list of positions of the simulated arc and the destination reached by the simulation.\nReturns true if it hit something (if tracing with collision).\n\n@param OutPathPositions                       Predicted projectile path. Ordered series of positions from StartPos to the end. Includes location at point of impact if it hit something.\n@param OutHit                                         Predicted hit result, if the projectile will hit something\n@param OutLastTraceDestination        Goal position of the final trace it did. Will not be in the path if there is a hit.\n@param StartPos                                       First start trace location\n@param LaunchVelocity                         Velocity the \u0022virtual projectile\u0022 is launched at\n@param bTracePath                                     Trace along the entire path to look for blocking hits\n@param ProjectileRadius                       Radius of the virtual projectile to sweep against the environment\n@param TraceChannel                           TraceChannel to trace against, if bTracePath is true.\n@param bTraceComplex                          Use TraceComplex (trace against triangles not primitives)\n@param ActorsToIgnore                         Actors to exclude from the traces\n@param DrawDebugType                          Debug type (one-frame, duration, persistent)\n@param DrawDebugTime                          Duration of debug lines (only relevant for DrawDebugType::Duration)\n@param SimFrequency                           Determines size of each sub-step in the simulation (chopping up MaxSimTime)\n@param MaxSimTime                                     Maximum simulation time for the virtual projectile.\n@param OverrideGravityZ                       Optional override of Gravity (if 0, uses WorldGravityZ)\n@return                                                       True if hit something along the path (if tracing with collision).", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public bool Blueprint_PredictProjectilePath_ByTraceChannel(global::Finare.Unreal.UnrealObject? worldContextObject, out HitResult outHit, out global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealVector> outPathPositions, out global::Finare.Unreal.UnrealVector outLastTraceDestination, global::Finare.Unreal.UnrealVector startPos, global::Finare.Unreal.UnrealVector launchVelocity, bool bTracePath, float projectileRadius, ECollisionChannel traceChannel, bool bTraceComplex, global::System.Collections.Generic.IReadOnlyList<Actor?> actorsToIgnore, EDrawDebugTrace drawDebugType, float drawDebugTime, float simFrequency, float maxSimTime, float overrideGravityZ)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0xCB3DCD6C7858AF8EUL,
+            "/Script/Engine.GameplayStatics:Blueprint_PredictProjectilePath_ByTraceChannel",
+            typeof(bool),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, worldContextObject),
+                new(typeof(HitResult), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealVector>), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, startPos),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, launchVelocity),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bTracePath),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, projectileRadius),
+                new(typeof(ECollisionChannel), global::Finare.Unreal.UnrealParameterDirection.Input, traceChannel),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bTraceComplex),
+                new(typeof(global::System.Collections.Generic.IReadOnlyList<Actor>), global::Finare.Unreal.UnrealParameterDirection.Input, actorsToIgnore),
+                new(typeof(EDrawDebugTrace), global::Finare.Unreal.UnrealParameterDirection.Input, drawDebugType),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, drawDebugTime),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, simFrequency),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, maxSimTime),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, overrideGravityZ),
+            ]);
+        outHit = (HitResult)__unifiedScriptResult.Outputs[0]!;
+        outPathPositions = (global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealVector>)__unifiedScriptResult.Outputs[1]!;
+        outLastTraceDestination = (global::Finare.Unreal.UnrealVector)__unifiedScriptResult.Outputs[2]!;
+        return (bool)__unifiedScriptResult.ReturnValue!;
+    }
+
+    public bool Blueprint_PredictProjectilePath_ByTraceChannel(global::Finare.Unreal.UnrealObject? worldContextObject, out HitResult outHit, out global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealVector> outPathPositions, out global::Finare.Unreal.UnrealVector outLastTraceDestination, global::Finare.Unreal.UnrealVector startPos, global::Finare.Unreal.UnrealVector launchVelocity, bool bTracePath, float projectileRadius, ECollisionChannel traceChannel, bool bTraceComplex, global::System.Collections.Generic.IReadOnlyList<Actor?> actorsToIgnore, EDrawDebugTrace drawDebugType, float drawDebugTime, float simFrequency, float maxSimTime)
+        => Blueprint_PredictProjectilePath_ByTraceChannel(worldContextObject, out outHit, out outPathPositions, out outLastTraceDestination, startPos, launchVelocity, bTracePath, projectileRadius, traceChannel, bTraceComplex, actorsToIgnore, drawDebugType, drawDebugTime, simFrequency, maxSimTime, 0.000000f);
+
+    public bool Blueprint_PredictProjectilePath_ByTraceChannel(global::Finare.Unreal.UnrealObject? worldContextObject, out HitResult outHit, out global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealVector> outPathPositions, out global::Finare.Unreal.UnrealVector outLastTraceDestination, global::Finare.Unreal.UnrealVector startPos, global::Finare.Unreal.UnrealVector launchVelocity, bool bTracePath, float projectileRadius, ECollisionChannel traceChannel, bool bTraceComplex, global::System.Collections.Generic.IReadOnlyList<Actor?> actorsToIgnore, EDrawDebugTrace drawDebugType, float drawDebugTime, float simFrequency)
+        => Blueprint_PredictProjectilePath_ByTraceChannel(worldContextObject, out outHit, out outPathPositions, out outLastTraceDestination, startPos, launchVelocity, bTracePath, projectileRadius, traceChannel, bTraceComplex, actorsToIgnore, drawDebugType, drawDebugTime, simFrequency, 2.000000f, 0.000000f);
+
+    public bool Blueprint_PredictProjectilePath_ByTraceChannel(global::Finare.Unreal.UnrealObject? worldContextObject, out HitResult outHit, out global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealVector> outPathPositions, out global::Finare.Unreal.UnrealVector outLastTraceDestination, global::Finare.Unreal.UnrealVector startPos, global::Finare.Unreal.UnrealVector launchVelocity, bool bTracePath, float projectileRadius, ECollisionChannel traceChannel, bool bTraceComplex, global::System.Collections.Generic.IReadOnlyList<Actor?> actorsToIgnore, EDrawDebugTrace drawDebugType, float drawDebugTime)
+        => Blueprint_PredictProjectilePath_ByTraceChannel(worldContextObject, out outHit, out outPathPositions, out outLastTraceDestination, startPos, launchVelocity, bTracePath, projectileRadius, traceChannel, bTraceComplex, actorsToIgnore, drawDebugType, drawDebugTime, 15.000000f, 2.000000f, 0.000000f);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Break Hit Result", Category = "Collision", Tooltip = "Extracts data from a HitResult.\n@param Hit                   The source HitResult.\n@param bBlockingHit  True if there was a blocking hit, false otherwise.\n@param bInitialOverlap True if the hit started in an initial overlap. In this case some other values should be interpreted differently. Time will be 0, ImpactPoint will equal Location, and normals will be equal and indicate a depenetration vector.\n@param Time                  \u0027Time\u0027 of impact along trace direction ranging from [0.0 to 1.0) if there is a hit, indicating time between start and end. Equals 1.0 if there is no hit.\n@param Distance              The distance from the TraceStart to the Location in world space. This value is 0 if there was an initial overlap (trace started inside another colliding object).\n@param Location              Location of the hit in world space. If this was a swept shape test, this is the location where we can place the shape in the world where it will not penetrate.\n@param Normal                Normal of the hit in world space, for the object that was swept (e.g. for a sphere trace this points towards the sphere\u0027s center). Equal to ImpactNormal for line tests.\n@param ImpactPoint   Location of the actual contact point of the trace shape with the surface of the hit object. Equal to Location in the case of an initial overlap.\n@param ImpactNormal  Normal of the hit in world space, for the object that was hit by the sweep.\n@param PhysMat               Physical material that was hit. Must set bReturnPhysicalMaterial to true in the query params for this to be returned.\n@param HitActor              Actor hit by the trace.\n@param HitComponent  PrimitiveComponent hit by the trace.\n@param HitBoneName   Name of the bone hit (valid only if we hit a skeletal mesh).\n@param BoneName              Name of the trace bone hit (valid only if we hit a skeletal mesh).\n@param HitItem               Primitive-specific data recording which item in the primitive was hit\n@param ElementIndex  If colliding with a primitive with multiple parts, index of the part that was hit.\n@param FaceIndex             If colliding with trimesh or landscape, index of face that was hit.")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void BreakHitResult(HitResult hit, out bool bBlockingHit, out bool bInitialOverlap, out float time, out float distance, out global::Finare.Unreal.UnrealVector location, out global::Finare.Unreal.UnrealVector impactPoint, out global::Finare.Unreal.UnrealVector normal, out global::Finare.Unreal.UnrealVector impactNormal, out global::Finare.Unreal.UnrealObject? physMat, out Actor? hitActor, out global::Finare.Unreal.UnrealObject? hitComponent, out global::Finare.Unreal.UnrealName hitBoneName, out global::Finare.Unreal.UnrealName boneName, out int hitItem, out int elementIndex, out int faceIndex, out global::Finare.Unreal.UnrealVector traceStart, out global::Finare.Unreal.UnrealVector traceEnd)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x478103444F47AF2CUL,
+            "/Script/Engine.GameplayStatics:BreakHitResult",
+            typeof(void),
+            [
+                new(typeof(HitResult), global::Finare.Unreal.UnrealParameterDirection.Input, hit),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(Actor), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(global::Finare.Unreal.UnrealName), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(global::Finare.Unreal.UnrealName), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(int), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(int), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(int), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+            ]);
+        bBlockingHit = (bool)__unifiedScriptResult.Outputs[0]!;
+        bInitialOverlap = (bool)__unifiedScriptResult.Outputs[1]!;
+        time = (float)__unifiedScriptResult.Outputs[2]!;
+        distance = (float)__unifiedScriptResult.Outputs[3]!;
+        location = (global::Finare.Unreal.UnrealVector)__unifiedScriptResult.Outputs[4]!;
+        impactPoint = (global::Finare.Unreal.UnrealVector)__unifiedScriptResult.Outputs[5]!;
+        normal = (global::Finare.Unreal.UnrealVector)__unifiedScriptResult.Outputs[6]!;
+        impactNormal = (global::Finare.Unreal.UnrealVector)__unifiedScriptResult.Outputs[7]!;
+        physMat = (global::Finare.Unreal.UnrealObject?)__unifiedScriptResult.Outputs[8]!;
+        hitActor = (Actor?)__unifiedScriptResult.Outputs[9]!;
+        hitComponent = (global::Finare.Unreal.UnrealObject?)__unifiedScriptResult.Outputs[10]!;
+        hitBoneName = (global::Finare.Unreal.UnrealName)__unifiedScriptResult.Outputs[11]!;
+        boneName = (global::Finare.Unreal.UnrealName)__unifiedScriptResult.Outputs[12]!;
+        hitItem = (int)__unifiedScriptResult.Outputs[13]!;
+        elementIndex = (int)__unifiedScriptResult.Outputs[14]!;
+        faceIndex = (int)__unifiedScriptResult.Outputs[15]!;
+        traceStart = (global::Finare.Unreal.UnrealVector)__unifiedScriptResult.Outputs[16]!;
+        traceEnd = (global::Finare.Unreal.UnrealVector)__unifiedScriptResult.Outputs[17]!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Cancel Async Loading", Category = "Game", Tooltip = "Does nothing")]
+    [global::System.Obsolete("Does nothing, do not use.")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void CancelAsyncLoading()
+        => Invoke(0x1351088D743BA74FUL, "/Script/Engine.GameplayStatics:CancelAsyncLoading");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Clear Sound Mix Class Override", Category = "Audio", Tooltip = "Clears any existing override of the Sound Class Adjuster in the given Sound Mix\n@param InSoundMixModifier The sound mix to modify.\n@param InSoundClass The sound class in the sound mix to clear overrides from.\n@param FadeOutTime The interpolation time to use to go from the current sound class adjuster override values to the non-override values.", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void ClearSoundMixClassOverride(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? inSoundMixModifier, global::Finare.Unreal.UnrealObject? inSoundClass, float fadeOutTime)
+        => Invoke<global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealObject?, float>(0xF47C4189D4F2B94FUL, "/Script/Engine.GameplayStatics:ClearSoundMixClassOverride", worldContextObject, inSoundMixModifier, inSoundClass, fadeOutTime);
+
+    public void ClearSoundMixClassOverride(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? inSoundMixModifier, global::Finare.Unreal.UnrealObject? inSoundClass)
+        => ClearSoundMixClassOverride(worldContextObject, inSoundMixModifier, inSoundClass, 1.000000f);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Clear Sound Mix Modifiers", Category = "Audio", Tooltip = "Clear all sound mix modifiers from the audio system", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void ClearSoundMixModifiers(global::Finare.Unreal.UnrealObject? worldContextObject)
+        => Invoke<global::Finare.Unreal.UnrealObject?>(0x032FB74658F496B9UL, "/Script/Engine.GameplayStatics:ClearSoundMixModifiers", worldContextObject);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Create Local Player", Category = "Game", Tooltip = "Create a new local player for this game, for cases like local multiplayer.\n\n@param ControllerId             The ID of the physical controller that the should control the newly created player. A value of -1 specifies to use the next available ID\n@param bSpawnPlayerController   Whether a player controller should be spawned immediately for this player. If false a player controller will not be created automatically until transition to the next map.\n@return                         The created player controller if one is created.", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public global::Finare.Unreal.UnrealObject? CreatePlayer(global::Finare.Unreal.UnrealObject? worldContextObject, int controllerId, bool bSpawnPlayerController)
+        => Invoke<global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealObject?, int, bool>(0x324B3AA9162CB678UL, "/Script/Engine.GameplayStatics:CreatePlayer", worldContextObject, controllerId, bSpawnPlayerController);
+
+    public global::Finare.Unreal.UnrealObject? CreatePlayer(global::Finare.Unreal.UnrealObject? worldContextObject, int controllerId)
+        => CreatePlayer(worldContextObject, controllerId, true);
+
+    public global::Finare.Unreal.UnrealObject? CreatePlayer(global::Finare.Unreal.UnrealObject? worldContextObject)
+        => CreatePlayer(worldContextObject, -1, true);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Create Save Game Object", Category = "SaveGame", Tooltip = "Create a new, empty SaveGame object to set data on and then pass to SaveGameToSlot.\n@param       SaveGameClass   Class of SaveGame to create\n@return                                      New SaveGame object to write data to")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public global::Finare.Unreal.UnrealObject? CreateSaveGameObject(global::Finare.Unreal.UnrealClassHandle saveGameClass)
+        => Invoke<global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealClassHandle>(0xB1345455B61B9199UL, "/Script/Engine.GameplayStatics:CreateSaveGameObject", saveGameClass);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Create Sound 2D", Category = "Audio", Tooltip = "This function allows users to create Audio Components in advance of playback with settings specifically for non-spatialized,\nnon-distance-attenuated sounds. Audio Components created using this function by default will not have Spatialization applied.\n@param Sound - Sound to create.\n@param VolumeMultiplier - A linear scalar multiplied with the volume, in order to make the sound louder or softer.\n@param PitchMultiplier - A linear scalar multiplied with the pitch.\n@param StartTime - How far into the sound to begin playback at\n@param ConcurrencySettings - Override concurrency settings package to play sound with\n@param PersistAcrossLevelTransition - Whether the sound should continue to play when the map it was played in is unloaded\n@param bAutoDestroy - Whether the returned audio component will be automatically cleaned up when the sound finishes\n                                              (by completing or stopping), or whether it can be reactivated\n@return An audio component to manipulate the created sound", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public global::Finare.Unreal.UnrealObject? CreateSound2D(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? sound, float volumeMultiplier, float pitchMultiplier, float startTime, global::Finare.Unreal.UnrealObject? concurrencySettings, bool bPersistAcrossLevelTransition, bool bAutoDestroy)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0xDB810CAFC6D53CCAUL,
+            "/Script/Engine.GameplayStatics:CreateSound2D",
+            typeof(global::Finare.Unreal.UnrealObject),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, worldContextObject),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, sound),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, volumeMultiplier),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, pitchMultiplier),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, startTime),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, concurrencySettings),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bPersistAcrossLevelTransition),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bAutoDestroy),
+            ]);
+        return (global::Finare.Unreal.UnrealObject?)__unifiedScriptResult.ReturnValue!;
+    }
+
+    public global::Finare.Unreal.UnrealObject? CreateSound2D(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? sound, float volumeMultiplier, float pitchMultiplier, float startTime, global::Finare.Unreal.UnrealObject? concurrencySettings, bool bPersistAcrossLevelTransition)
+        => CreateSound2D(worldContextObject, sound, volumeMultiplier, pitchMultiplier, startTime, concurrencySettings, bPersistAcrossLevelTransition, true);
+
+    public global::Finare.Unreal.UnrealObject? CreateSound2D(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? sound, float volumeMultiplier, float pitchMultiplier, float startTime, global::Finare.Unreal.UnrealObject? concurrencySettings)
+        => CreateSound2D(worldContextObject, sound, volumeMultiplier, pitchMultiplier, startTime, concurrencySettings, false, true);
+
+    public global::Finare.Unreal.UnrealObject? CreateSound2D(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? sound, float volumeMultiplier, float pitchMultiplier, float startTime)
+        => CreateSound2D(worldContextObject, sound, volumeMultiplier, pitchMultiplier, startTime, default, false, true);
+
+    public global::Finare.Unreal.UnrealObject? CreateSound2D(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? sound, float volumeMultiplier, float pitchMultiplier)
+        => CreateSound2D(worldContextObject, sound, volumeMultiplier, pitchMultiplier, 0.000000f, default, false, true);
+
+    public global::Finare.Unreal.UnrealObject? CreateSound2D(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? sound, float volumeMultiplier)
+        => CreateSound2D(worldContextObject, sound, volumeMultiplier, 1.000000f, 0.000000f, default, false, true);
+
+    public global::Finare.Unreal.UnrealObject? CreateSound2D(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? sound)
+        => CreateSound2D(worldContextObject, sound, 1.000000f, 1.000000f, 0.000000f, default, false, true);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Deactivate Reverb Effect", Category = "Audio", Tooltip = "Deactivates a Reverb Effect that was applied outside of an Audio Volume\n\n@param TagName Tag associated with Reverb Effect to remove", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void DeactivateReverbEffect(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealName tagName)
+        => Invoke<global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealName>(0x29B0E3AD2D63638EUL, "/Script/Engine.GameplayStatics:DeactivateReverbEffect", worldContextObject, tagName);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Delete Game in Slot", Category = "SaveGame", Tooltip = "Delete a save game in a particular slot.\n@param SlotName                      Name of save game slot to delete.\n@param UserIndex                     The platform user index that identifies the user doing the saving, ignored on some platforms.\n@return                                      True if a file was actually able to be deleted. use DoesSaveGameExist to distinguish between delete failures and failure due to file not existing.")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public bool DeleteGameInSlot(string slotName, int userIndex)
+        => Invoke<bool, string, int>(0xFCF8FFA225D9635BUL, "/Script/Engine.GameplayStatics:DeleteGameInSlot", slotName, userIndex);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Deproject Scene Capture Component to World", Category = "Camera", Tooltip = "Transforms the given 2D UV coordinate into a 3D world-space point and direction.\n@param SceneCaptureComponent2D       Deproject using this scene capture component\u0027s view.\n@param ScreenPosition                        UV in scene capture render target to deproject.\n@param WorldPosition                         (out) Corresponding 3D position on camera near plane, in world space.\n@param WorldDirection                        (out) World space direction vector away from the camera at the given 2d point.")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public bool DeprojectSceneCaptureComponentToWorld(global::Finare.Unreal.UnrealObject? sceneCaptureComponent2D, Vector2D targetUV, out global::Finare.Unreal.UnrealVector worldPosition, out global::Finare.Unreal.UnrealVector worldDirection)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x51869D63C4DA9227UL,
+            "/Script/Engine.GameplayStatics:DeprojectSceneCaptureComponentToWorld",
+            typeof(bool),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, sceneCaptureComponent2D),
+                new(typeof(Vector2D), global::Finare.Unreal.UnrealParameterDirection.Input, targetUV),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+            ]);
+        worldPosition = (global::Finare.Unreal.UnrealVector)__unifiedScriptResult.Outputs[0]!;
+        worldDirection = (global::Finare.Unreal.UnrealVector)__unifiedScriptResult.Outputs[1]!;
+        return (bool)__unifiedScriptResult.ReturnValue!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Deproject Scene Capture to World", Category = "Camera", Tooltip = "Transforms the given 2D UV coordinate into a 3D world-space point and direction.\n@param SceneCapture2D        Deproject using this scene capture\u0027s view.\n@param ScreenPosition        UV in scene capture render target to deproject.\n@param WorldPosition         (out) Corresponding 3D position on camera near plane, in world space.\n@param WorldDirection        (out) World space direction vector away from the camera at the given 2d point.")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public bool DeprojectSceneCaptureToWorld(global::Finare.Unreal.UnrealObject? sceneCapture2D, Vector2D targetUV, out global::Finare.Unreal.UnrealVector worldPosition, out global::Finare.Unreal.UnrealVector worldDirection)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x3AC8159AAF6953B8UL,
+            "/Script/Engine.GameplayStatics:DeprojectSceneCaptureToWorld",
+            typeof(bool),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, sceneCapture2D),
+                new(typeof(Vector2D), global::Finare.Unreal.UnrealParameterDirection.Input, targetUV),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+            ]);
+        worldPosition = (global::Finare.Unreal.UnrealVector)__unifiedScriptResult.Outputs[0]!;
+        worldDirection = (global::Finare.Unreal.UnrealVector)__unifiedScriptResult.Outputs[1]!;
+        return (bool)__unifiedScriptResult.ReturnValue!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Deproject Screen to World", Category = "Camera", Tooltip = "Transforms the given 2D screen space coordinate into a 3D world-space point and direction.\n@param Player                        Deproject using this player\u0027s view.\n@param ScreenPosition        2D screen space to deproject.\n@param WorldPosition         (out) Corresponding 3D position in world space.\n@param WorldDirection        (out) World space direction vector away from the camera at the given 2d point.")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public bool DeprojectScreenToWorld(global::Finare.Unreal.UnrealObject? player, Vector2D screenPosition, out global::Finare.Unreal.UnrealVector worldPosition, out global::Finare.Unreal.UnrealVector worldDirection)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x5DBEC89A1460F866UL,
+            "/Script/Engine.GameplayStatics:DeprojectScreenToWorld",
+            typeof(bool),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, player),
+                new(typeof(Vector2D), global::Finare.Unreal.UnrealParameterDirection.Input, screenPosition),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+            ]);
+        worldPosition = (global::Finare.Unreal.UnrealVector)__unifiedScriptResult.Outputs[0]!;
+        worldDirection = (global::Finare.Unreal.UnrealVector)__unifiedScriptResult.Outputs[1]!;
+        return (bool)__unifiedScriptResult.ReturnValue!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Does Save Game Exist", Category = "SaveGame", Tooltip = "See if a save game exists with the specified name.\n@param SlotName                      Name of save game slot.\n@param UserIndex                     The platform user index that identifies the user doing the saving, ignored on some platforms.")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public bool DoesSaveGameExist(string slotName, int userIndex)
+        => Invoke<bool, string, int>(0xB4738DE22A7CEAB6UL, "/Script/Engine.GameplayStatics:DoesSaveGameExist", slotName, userIndex);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Enable Live Streaming", Category = "Game", Tooltip = "Toggle live DVR streaming.\n@param Enable                        If true enable streaming, otherwise disable.")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void EnableLiveStreaming(bool enable)
+        => Invoke<bool>(0x02418AD873878F34UL, "/Script/Engine.GameplayStatics:EnableLiveStreaming", enable);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Find Collision UV", Category = "Collision", Tooltip = "Try and find the UV for a collision impact. Note this ONLY works if \u0027Support UV From Hit Results\u0027 is enabled in Physics Settings.")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public bool FindCollisionUV(HitResult hit, int uVChannel, out Vector2D uV)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x7CD67772B5C7F4A1UL,
+            "/Script/Engine.GameplayStatics:FindCollisionUV",
+            typeof(bool),
+            [
+                new(typeof(HitResult), global::Finare.Unreal.UnrealParameterDirection.Input, hit),
+                new(typeof(int), global::Finare.Unreal.UnrealParameterDirection.Input, uVChannel),
+                new(typeof(Vector2D), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+            ]);
+        uV = (Vector2D)__unifiedScriptResult.Outputs[0]!;
+        return (bool)__unifiedScriptResult.ReturnValue!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Find Nearest Actor", Category = "Actor", Tooltip = "Returns an Actor nearest to Origin from ActorsToCheck array.\n@param  Origin                  World Location from which the distance is measured.\n@param  ActorsToCheck   Array of Actors to examine and return Actor nearest to Origin.\n@param  Distance        Distance from Origin to the returned Actor.\n@return                         Nearest Actor.")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public Actor? FindNearestActor(global::Finare.Unreal.UnrealVector origin, global::System.Collections.Generic.IReadOnlyList<Actor?> actorsToCheck, out float distance)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x72356F6F04A91425UL,
+            "/Script/Engine.GameplayStatics:FindNearestActor",
+            typeof(Actor),
+            [
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, origin),
+                new(typeof(global::System.Collections.Generic.IReadOnlyList<Actor>), global::Finare.Unreal.UnrealParameterDirection.Input, actorsToCheck),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+            ]);
+        distance = (float)__unifiedScriptResult.Outputs[0]!;
+        return (Actor?)__unifiedScriptResult.ReturnValue!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Finish Spawning Actor", Category = "Spawning", Tooltip = "\u0027Finish\u0027 spawning an actor.  This will run the construction script.")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public Actor? FinishSpawningActor(Actor? actor, global::Finare.Unreal.UnrealTransform spawnTransform, ESpawnActorScaleMethod transformScaleMethod)
+        => Invoke<Actor?, Actor?, global::Finare.Unreal.UnrealTransform, ESpawnActorScaleMethod>(0x201D135E311F2834UL, "/Script/Engine.GameplayStatics:FinishSpawningActor", actor, spawnTransform, transformScaleMethod);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Flush Level Streaming", Category = "Game", Tooltip = "Flushes level streaming in blocking fashion and returns when all sub-levels are loaded / visible / hidden", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void FlushLevelStreaming(global::Finare.Unreal.UnrealObject? worldContextObject)
+        => Invoke<global::Finare.Unreal.UnrealObject?>(0x6AA719FA5DD6B2DBUL, "/Script/Engine.GameplayStatics:FlushLevelStreaming", worldContextObject);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Accurate Real Time", Category = "Utilities|Time", Tooltip = "Returns time in seconds since the application was started. Unlike the other time functions this is accurate to the exact time this function is called instead of set once per frame.")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void GetAccurateRealTime(out int seconds, out double partialSeconds)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x4B7B4C061B3A12FCUL,
+            "/Script/Engine.GameplayStatics:GetAccurateRealTime",
+            typeof(void),
+            [
+                new(typeof(int), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(double), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+            ]);
+        seconds = (int)__unifiedScriptResult.Outputs[0]!;
+        partialSeconds = (double)__unifiedScriptResult.Outputs[1]!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Active Spatial Plugin Name", Category = "Audio", Tooltip = "Get currently active Audio Spatialization Plugin name", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public global::Finare.Unreal.UnrealName GetActiveSpatialPluginName(global::Finare.Unreal.UnrealObject? worldContextObject)
+        => Invoke<global::Finare.Unreal.UnrealName, global::Finare.Unreal.UnrealObject?>(0xB20C53E4B4AD5EFFUL, "/Script/Engine.GameplayStatics:GetActiveSpatialPluginName", worldContextObject);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Actor Array Average Location", Category = "Transformation", Tooltip = "Find the average location (centroid) of an array of Actors")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public global::Finare.Unreal.UnrealVector GetActorArrayAverageLocation(global::System.Collections.Generic.IReadOnlyList<Actor?> actors)
+        => Invoke<global::Finare.Unreal.UnrealVector, global::System.Collections.Generic.IReadOnlyList<Actor?>>(0x97FE3DFFDE436743UL, "/Script/Engine.GameplayStatics:GetActorArrayAverageLocation", actors);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Actor Array Bounds", Category = "Collision", Tooltip = "Bind the bounds of an array of Actors")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void GetActorArrayBounds(global::System.Collections.Generic.IReadOnlyList<Actor?> actors, bool bOnlyCollidingComponents, out global::Finare.Unreal.UnrealVector center, out global::Finare.Unreal.UnrealVector boxExtent)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x484D744D8335B5BCUL,
+            "/Script/Engine.GameplayStatics:GetActorArrayBounds",
+            typeof(void),
+            [
+                new(typeof(global::System.Collections.Generic.IReadOnlyList<Actor>), global::Finare.Unreal.UnrealParameterDirection.Input, actors),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bOnlyCollidingComponents),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+            ]);
+        center = (global::Finare.Unreal.UnrealVector)__unifiedScriptResult.Outputs[0]!;
+        boxExtent = (global::Finare.Unreal.UnrealVector)__unifiedScriptResult.Outputs[1]!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Actor Of Class", Category = "Actor", Tooltip = "Find the first Actor in the world of the specified class.\n@param  ActorClass      Class of Actor to find. Must be specified or result will be empty.\n@return                         Actor of the specified class.", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public Actor? GetActorOfClass(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealClassHandle actorClass)
+        => Invoke<Actor?, global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealClassHandle>(0xC0ACF3AAC296C04FUL, "/Script/Engine.GameplayStatics:GetActorOfClass", worldContextObject, actorClass);
 
     [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get All Actors Of Class", Category = "Actor", Tooltip = "Find all Actors in the world of the specified class.\nThis will be slow if there are many actors of the specified class.\n@param  ActorClass      Class of Actor to find. Must be specified or result array will be empty.\n@param  OutActors       Output array of Actors of the specified class.", WorldContextParameter = "WorldContextObject")]
     [global::Finare.Unreal.UnrealStaticFunctionAttribute]
@@ -311,6 +2773,1188 @@ public partial class GameplayStatics : global::Finare.Unreal.UnrealStaticService
             ]);
         outActors = (global::System.Collections.Generic.IReadOnlyList<Actor?>)__unifiedScriptResult.Outputs[0]!;
     }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get All Actors Of Class with Tag", Category = "Actor", Tooltip = "Find all Actors in the world of the specified class with the specified tag.\nThis will be slow if there are many actors of the specified class.\n@param  Tag                     Tag to find. Must be specified or result array will be empty.\n@param  ActorClass      Class of Actor to find. Must be specified or result array will be empty.\n@param  OutActors       Output array of Actors of the specified tag.", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void GetAllActorsOfClassWithTag(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealClassHandle actorClass, global::Finare.Unreal.UnrealName tag, out global::System.Collections.Generic.IReadOnlyList<Actor?> outActors)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0xFD9570072A85B841UL,
+            "/Script/Engine.GameplayStatics:GetAllActorsOfClassWithTag",
+            typeof(void),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, worldContextObject),
+                new(typeof(global::Finare.Unreal.UnrealClassHandle), global::Finare.Unreal.UnrealParameterDirection.Input, actorClass),
+                new(typeof(global::Finare.Unreal.UnrealName), global::Finare.Unreal.UnrealParameterDirection.Input, tag),
+                new(typeof(global::System.Collections.Generic.IReadOnlyList<Actor>), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+            ]);
+        outActors = (global::System.Collections.Generic.IReadOnlyList<Actor?>)__unifiedScriptResult.Outputs[0]!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get All Actors with Interface", Category = "Actor", Tooltip = "Find all Actors in the world with the specified interface.\nThis is a very slow operation, as it will search over every actor in the world.\n@param  Interface       Interface to find. Must be specified or result array will be empty.\n@param  OutActors       Output array of Actors of the specified interface.", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void GetAllActorsWithInterface(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealClassHandle @interface, out global::System.Collections.Generic.IReadOnlyList<Actor?> outActors)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0xC1BA3B33346D3A9BUL,
+            "/Script/Engine.GameplayStatics:GetAllActorsWithInterface",
+            typeof(void),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, worldContextObject),
+                new(typeof(global::Finare.Unreal.UnrealClassHandle), global::Finare.Unreal.UnrealParameterDirection.Input, @interface),
+                new(typeof(global::System.Collections.Generic.IReadOnlyList<Actor>), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+            ]);
+        outActors = (global::System.Collections.Generic.IReadOnlyList<Actor?>)__unifiedScriptResult.Outputs[0]!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get All Actors with Tag", Category = "Actor", Tooltip = "Find all Actors in the world with the specified tag.\nThis is a very slow operation, as it will search over every actor in the world.\n@param  Tag                     Tag to find. Must be specified or result array will be empty.\n@param  OutActors       Output array of Actors of the specified tag.", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void GetAllActorsWithTag(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealName tag, out global::System.Collections.Generic.IReadOnlyList<Actor?> outActors)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0xF40BEBF3C4455C98UL,
+            "/Script/Engine.GameplayStatics:GetAllActorsWithTag",
+            typeof(void),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, worldContextObject),
+                new(typeof(global::Finare.Unreal.UnrealName), global::Finare.Unreal.UnrealParameterDirection.Input, tag),
+                new(typeof(global::System.Collections.Generic.IReadOnlyList<Actor>), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+            ]);
+        outActors = (global::System.Collections.Generic.IReadOnlyList<Actor?>)__unifiedScriptResult.Outputs[0]!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Audio Time Seconds", Category = "Utilities|Time", Tooltip = "Returns time in seconds since world was brought up for play, IS stopped when game pauses, NOT dilated/clamped.", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public double GetAudioTimeSeconds(global::Finare.Unreal.UnrealObject? worldContextObject)
+        => Invoke<double, global::Finare.Unreal.UnrealObject?>(0xC893DD7D12CC16AFUL, "/Script/Engine.GameplayStatics:GetAudioTimeSeconds", worldContextObject);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Available Spatial Plugin Names", Category = "Audio", Tooltip = "Get list of available Audio Spatialization Plugin names", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealName> GetAvailableSpatialPluginNames(global::Finare.Unreal.UnrealObject? worldContextObject)
+        => Invoke<global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealName>, global::Finare.Unreal.UnrealObject?>(0x693CC2439199F76BUL, "/Script/Engine.GameplayStatics:GetAvailableSpatialPluginNames", worldContextObject);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Closest Listener Location", Category = "Audio", Tooltip = "Finds and returns the position of the closest listener to the specified location\n@param Location                                              The location from which we\u0027d like to find the closest listener, in world space.\n@param MaximumRange                                  The maximum distance away from Location that a listener can be.\n@param bAllowAttenuationOverride             True for the adjusted listener position (if attenuation override is set), false for the raw listener position (for panning)\n@param ListenerPosition                              [Out] The position of the closest listener in world space, if found.\n@return true if we\u0027ve successfully found a listener within MaximumRange of Location, otherwise false.\n@note This will always return false if there is no audio device, or the audio device is disabled.", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public bool GetClosestListenerLocation(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealVector location, float maximumRange, bool bAllowAttenuationOverride, out global::Finare.Unreal.UnrealVector listenerPosition)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x5E4ECE31185EDC2DUL,
+            "/Script/Engine.GameplayStatics:GetClosestListenerLocation",
+            typeof(bool),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, worldContextObject),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, location),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, maximumRange),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bAllowAttenuationOverride),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+            ]);
+        listenerPosition = (global::Finare.Unreal.UnrealVector)__unifiedScriptResult.Outputs[0]!;
+        return (bool)__unifiedScriptResult.ReturnValue!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Current Level Name", Category = "Game", Tooltip = "Get the name of the currently-open level.\n\n@param bRemovePrefixString    remove any streaming- or editor- added prefixes from the level name.", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public string GetCurrentLevelName(global::Finare.Unreal.UnrealObject? worldContextObject, bool bRemovePrefixString)
+        => Invoke<string, global::Finare.Unreal.UnrealObject?, bool>(0xEF83266315FBFFFDUL, "/Script/Engine.GameplayStatics:GetCurrentLevelName", worldContextObject, bRemovePrefixString);
+
+    public string GetCurrentLevelName(global::Finare.Unreal.UnrealObject? worldContextObject)
+        => GetCurrentLevelName(worldContextObject, true);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Current Reverb Effect", Category = "Audio", Tooltip = "Returns the highest priority reverb settings currently active from any source (Audio Volumes or manual settings).", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public global::Finare.Unreal.UnrealObject? GetCurrentReverbEffect(global::Finare.Unreal.UnrealObject? worldContextObject)
+        => Invoke<global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealObject?>(0x2146367FA9E84885UL, "/Script/Engine.GameplayStatics:GetCurrentReverbEffect", worldContextObject);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Enable World Rendering", Category = "Rendering", Tooltip = "Returns the world rendering state\n@return      Whether the world should be rendered or not", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public bool GetEnableWorldRendering(global::Finare.Unreal.UnrealObject? worldContextObject)
+        => Invoke<bool, global::Finare.Unreal.UnrealObject?>(0x68D0876B2736AFD4UL, "/Script/Engine.GameplayStatics:GetEnableWorldRendering", worldContextObject);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Game Instance", Category = "Game", Tooltip = "Returns the game instance object", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public global::Finare.Unreal.UnrealObject? GetGameInstance(global::Finare.Unreal.UnrealObject? worldContextObject)
+        => Invoke<global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealObject?>(0x658230EBE16536BAUL, "/Script/Engine.GameplayStatics:GetGameInstance", worldContextObject);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Game Mode", Category = "Game", Tooltip = "Returns the current GameModeBase or Null if it can\u0027t be retrieved, such as on the client", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public global::Finare.Unreal.UnrealObject? GetGameMode(global::Finare.Unreal.UnrealObject? worldContextObject)
+        => Invoke<global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealObject?>(0x50C3E419D89D0DCAUL, "/Script/Engine.GameplayStatics:GetGameMode", worldContextObject);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Game State", Category = "Game", Tooltip = "Returns the current GameStateBase or Null if it can\u0027t be retrieved", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public global::Finare.Unreal.UnrealObject? GetGameState(global::Finare.Unreal.UnrealObject? worldContextObject)
+        => Invoke<global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealObject?>(0x8E33FDA6A49760BEUL, "/Script/Engine.GameplayStatics:GetGameState", worldContextObject);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Global Time Dilation", Category = "Utilities|Time", Tooltip = "Gets the current global time dilation.\n@return Current time dilation.", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public float GetGlobalTimeDilation(global::Finare.Unreal.UnrealObject? worldContextObject)
+        => Invoke<float, global::Finare.Unreal.UnrealObject?>(0x86114FE73963A0EFUL, "/Script/Engine.GameplayStatics:GetGlobalTimeDilation", worldContextObject);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Int Option", Category = "Game Options", Tooltip = "Find an option in the options string and return it as an integer.\n@param Options               The string containing the options.\n@param Key                   The key to find the value of in Options.\n@return                              The value associated with Key as an integer if Key found in Options string, otherwise DefaultValue.", ThreadSafe = true)]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public int GetIntOption(string options, string key, int defaultValue)
+        => Invoke<int, string, string, int>(0xFE3E6203B523C711UL, "/Script/Engine.GameplayStatics:GetIntOption", options, key, defaultValue);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Key Value", Category = "Game Options", Tooltip = "Break up a key=value pair into its key and value.\n@param Pair                  The string containing a pair to split apart.\n@param Key                   (out) Key portion of Pair. If no = in string will be the same as Pair.\n@param Value                 (out) Value portion of Pair. If no = in string will be empty.", ThreadSafe = true)]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void GetKeyValue(string pair, out string key, out string value)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x6F11AE61A931E68FUL,
+            "/Script/Engine.GameplayStatics:GetKeyValue",
+            typeof(void),
+            [
+                new(typeof(string), global::Finare.Unreal.UnrealParameterDirection.Input, pair),
+                new(typeof(string), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(string), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+            ]);
+        key = (string)__unifiedScriptResult.Outputs[0]!;
+        value = (string)__unifiedScriptResult.Outputs[1]!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Max Audio Channel Count", Category = "Audio", Tooltip = "Retrieves the max voice count currently used by the audio engine.", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public int GetMaxAudioChannelCount(global::Finare.Unreal.UnrealObject? worldContextObject)
+        => Invoke<int, global::Finare.Unreal.UnrealObject?>(0x29A7A7C53C340C39UL, "/Script/Engine.GameplayStatics:GetMaxAudioChannelCount", worldContextObject);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Num Local Player Controllers", Category = "Game", Tooltip = "Returns the number of fully initialized local players, this will be 0 on dedicated servers.\nIndexes up to this can be used as PlayerIndex parameters for the following functions, and you are guaranteed to get a local player controller.", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public int GetNumLocalPlayerControllers(global::Finare.Unreal.UnrealObject? worldContextObject)
+        => Invoke<int, global::Finare.Unreal.UnrealObject?>(0x21BA4A26C00F8A4EUL, "/Script/Engine.GameplayStatics:GetNumLocalPlayerControllers", worldContextObject);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Num Player Controllers", Category = "Game", Tooltip = "Returns the total number of available player controllers, including remote players when called on a server.\nIndexes up to this can be used as PlayerIndex parameters for the following functions.", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public int GetNumPlayerControllers(global::Finare.Unreal.UnrealObject? worldContextObject)
+        => Invoke<int, global::Finare.Unreal.UnrealObject?>(0x0599BF9F2C563921UL, "/Script/Engine.GameplayStatics:GetNumPlayerControllers", worldContextObject);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Num Player States", Category = "Game", Tooltip = "Returns the number of active player states, there is one player state for every connected player even if they are a remote client.\nIndexes up to this can be use as PlayerStateIndex parameters for other functions.", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public int GetNumPlayerStates(global::Finare.Unreal.UnrealObject? worldContextObject)
+        => Invoke<int, global::Finare.Unreal.UnrealObject?>(0x5DBA0712987A0BF2UL, "/Script/Engine.GameplayStatics:GetNumPlayerStates", worldContextObject);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Class", Category = "Utilities", Tooltip = "Returns the class of a passed in Object, will always be valid if Object is not NULL")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public global::Finare.Unreal.UnrealClassHandle GetObjectClass(global::Finare.Unreal.UnrealObject? @object)
+        => Invoke<global::Finare.Unreal.UnrealClassHandle, global::Finare.Unreal.UnrealObject?>(0xEBF2DAB5F9DE959CUL, "/Script/Engine.GameplayStatics:GetObjectClass", @object);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Platform Name", Category = "Game", Tooltip = "Returns the string name of the current platform, to perform different behavior based on platform.\n(Platform names include Windows, Mac, Linux, IOS, Android, consoles, etc.).")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public string GetPlatformName()
+        => Invoke<string>(0x4F0FD440F59674CBUL, "/Script/Engine.GameplayStatics:GetPlatformName");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Player Camera Manager", Category = "Game", Tooltip = "Returns the camera manager for the Player Controller at the specified player index.\nThis will not include remote clients with no player controller.\n\n@param PlayerIndex   Index in the player controller list, starting first with local players and then available remote ones", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public global::Finare.Unreal.UnrealObject? GetPlayerCameraManager(global::Finare.Unreal.UnrealObject? worldContextObject, int playerIndex)
+        => Invoke<global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealObject?, int>(0x29BC2B214DE08F5CUL, "/Script/Engine.GameplayStatics:GetPlayerCameraManager", worldContextObject, playerIndex);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Player Character", Category = "Game", Tooltip = "Returns the pawn for the player controller at the specified player index, will return null if the pawn is not a character.\nThis will not include characters of remote clients with no available player controller, you can iterate the PlayerStates list for that.\n\n@param PlayerIndex   Index in the player controller list, starting first with local players and then available remote ones", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public global::Finare.Unreal.UnrealObject? GetPlayerCharacter(global::Finare.Unreal.UnrealObject? worldContextObject, int playerIndex)
+        => Invoke<global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealObject?, int>(0x33519BA991069621UL, "/Script/Engine.GameplayStatics:GetPlayerCharacter", worldContextObject, playerIndex);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Player Controller", Category = "Game", Tooltip = "Returns the player controller found while iterating through the local and available remote player controllers.\nOn a network client, this will only include local players as remote player controllers are not available.\nThe index will be consistent as long as no new players join or leave, but it will not be the same across different clients and servers.\n\n@param PlayerIndex   Index in the player controller list, starting first with local players and then available remote ones", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public global::Finare.Unreal.UnrealObject? GetPlayerController(global::Finare.Unreal.UnrealObject? worldContextObject, int playerIndex)
+        => Invoke<global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealObject?, int>(0xCF687F15F7B84666UL, "/Script/Engine.GameplayStatics:GetPlayerController", worldContextObject, playerIndex);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Local Player Controller From ID", Category = "Game", Tooltip = "Returns the player controller with the specified physical controller ID. This only works for local players.\n\n@param ControllerID  Physical controller ID, the same value returned from Get Player Controller ID", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public global::Finare.Unreal.UnrealObject? GetPlayerControllerFromID(global::Finare.Unreal.UnrealObject? worldContextObject, int controllerID)
+        => Invoke<global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealObject?, int>(0x04932C6B3A43C68FUL, "/Script/Engine.GameplayStatics:GetPlayerControllerFromID", worldContextObject, controllerID);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Local Player Controller ID", Category = "Game", Tooltip = "Gets what physical controller ID a player is using. This only works for local player controllers.\n\n@param Player        The player controller of the player to get the ID of\n@return                      The ID of the passed in player. -1 if there is no physical controller assigned to the passed in player")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public int GetPlayerControllerID(global::Finare.Unreal.UnrealObject? player)
+        => Invoke<int, global::Finare.Unreal.UnrealObject?>(0x1D1C3A9D9F1C76FBUL, "/Script/Engine.GameplayStatics:GetPlayerControllerID", player);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Player Pawn", Category = "Game", Tooltip = "Returns the pawn for the player controller at the specified player index.\nThis will not include pawns of remote clients with no available player controller, you can use the player states list for that.\n\n@param PlayerIndex   Index in the player controller list, starting first with local players and then available remote ones", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public global::Finare.Unreal.UnrealObject? GetPlayerPawn(global::Finare.Unreal.UnrealObject? worldContextObject, int playerIndex)
+        => Invoke<global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealObject?, int>(0x6774F84E98F3C23CUL, "/Script/Engine.GameplayStatics:GetPlayerPawn", worldContextObject, playerIndex);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Player State", Category = "Game", Tooltip = "Returns the player state at the given index in the game state\u0027s PlayerArray.\nThis will work on both the client and server and the index will be consistent.\nAfter initial replication, all clients and the server will have access to PlayerStates for all connected players.\n\n@param PlayerStateIndex      Index into the game state\u0027s PlayerArray", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public global::Finare.Unreal.UnrealObject? GetPlayerState(global::Finare.Unreal.UnrealObject? worldContextObject, int playerStateIndex)
+        => Invoke<global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealObject?, int>(0xA87094DDCC10B3CBUL, "/Script/Engine.GameplayStatics:GetPlayerState", worldContextObject, playerStateIndex);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Real Time Seconds", Category = "Utilities|Time", Tooltip = "Returns time in seconds since world was brought up for play, does NOT stop when game pauses, NOT dilated/clamped", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public double GetRealTimeSeconds(global::Finare.Unreal.UnrealObject? worldContextObject)
+        => Invoke<double, global::Finare.Unreal.UnrealObject?>(0x58BB43513320804FUL, "/Script/Engine.GameplayStatics:GetRealTimeSeconds", worldContextObject);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Streaming Level", Category = "Game", Tooltip = "Returns level streaming object with specified level package name", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public global::Finare.Unreal.UnrealObject? GetStreamingLevel(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealName packageName)
+        => Invoke<global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealName>(0x5DBA179C9BA89C59UL, "/Script/Engine.GameplayStatics:GetStreamingLevel", worldContextObject, packageName);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Surface Type", Category = "Collision", Tooltip = "Returns the EPhysicalSurface type of the given Hit.\nTo edit surface type for your project, use ProjectSettings/Physics/PhysicalSurface section")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public EPhysicalSurface GetSurfaceType(HitResult hit)
+        => Invoke<EPhysicalSurface, HitResult>(0x56A55AD7680F07D2UL, "/Script/Engine.GameplayStatics:GetSurfaceType", hit);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Time Seconds", Category = "Utilities|Time", Tooltip = "Returns time in seconds since world was brought up for play, adjusted by time dilation and IS stopped when game pauses", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public double GetTimeSeconds(global::Finare.Unreal.UnrealObject? worldContextObject)
+        => Invoke<double, global::Finare.Unreal.UnrealObject?>(0x0B5D96C49D47D4B3UL, "/Script/Engine.GameplayStatics:GetTimeSeconds", worldContextObject);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Unpaused Time Seconds", Category = "Utilities|Time", Tooltip = "Returns time in seconds since world was brought up for play, adjusted by time dilation and IS NOT stopped when game pauses", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public double GetUnpausedTimeSeconds(global::Finare.Unreal.UnrealObject? worldContextObject)
+        => Invoke<double, global::Finare.Unreal.UnrealObject?>(0xAF719D6766E2A790UL, "/Script/Engine.GameplayStatics:GetUnpausedTimeSeconds", worldContextObject);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get View Projection Matrix", Category = "Camera", Tooltip = "Returns the View Matrix, Projection Matrix and the View x Projection Matrix for a given view\n@param DesiredView                   FMinimalViewInfo struct for a camera.\n@param ViewMatrix                    (out) Corresponding View Matrix\n@param ProjectionMatrix              (out) Corresponding Projection Matrix\n@param ViewProjectionMatrix  (out) Corresponding View x Projection Matrix")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void GetViewProjectionMatrix(MinimalViewInfo desiredView, out Matrix viewMatrix, out Matrix projectionMatrix, out Matrix viewProjectionMatrix)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x1AC1E306F963395AUL,
+            "/Script/Engine.GameplayStatics:GetViewProjectionMatrix",
+            typeof(void),
+            [
+                new(typeof(MinimalViewInfo), global::Finare.Unreal.UnrealParameterDirection.Input, desiredView),
+                new(typeof(Matrix), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(Matrix), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(Matrix), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+            ]);
+        viewMatrix = (Matrix)__unifiedScriptResult.Outputs[0]!;
+        projectionMatrix = (Matrix)__unifiedScriptResult.Outputs[1]!;
+        viewProjectionMatrix = (Matrix)__unifiedScriptResult.Outputs[2]!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Viewport Mouse Capture Mode", Category = "Viewport", Tooltip = "Returns the current viewport mouse capture mode", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public EMouseCaptureMode GetViewportMouseCaptureMode(global::Finare.Unreal.UnrealObject? worldContextObject)
+        => Invoke<EMouseCaptureMode, global::Finare.Unreal.UnrealObject?>(0x73D1DFE6B0EA22A5UL, "/Script/Engine.GameplayStatics:GetViewportMouseCaptureMode", worldContextObject);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get World Delta Seconds", Category = "Utilities|Time", Tooltip = "Returns the frame delta time in seconds, adjusted by time dilation.", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public double GetWorldDeltaSeconds(global::Finare.Unreal.UnrealObject? worldContextObject)
+        => Invoke<double, global::Finare.Unreal.UnrealObject?>(0x18E7DBB978E167CEUL, "/Script/Engine.GameplayStatics:GetWorldDeltaSeconds", worldContextObject);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get World Origin Location", Category = "Game", Tooltip = "Returns world origin current location.", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public IntVector GetWorldOriginLocation(global::Finare.Unreal.UnrealObject? worldContextObject)
+        => Invoke<IntVector, global::Finare.Unreal.UnrealObject?>(0x764873423826CA08UL, "/Script/Engine.GameplayStatics:GetWorldOriginLocation", worldContextObject);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Grass Overlapping Sphere Count", Category = "Foliage", Tooltip = "Counts how many grass foliage instances overlap a given sphere.\n\n@param        Mesh                    The static mesh we are interested in counting.\n@param        CenterPosition  The center position of the sphere.\n@param        Radius                  The radius of the sphere.\n\n@return Number of foliage instances with their mesh set to Mesh that overlap the sphere.", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public int GrassOverlappingSphereCount(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? staticMesh, global::Finare.Unreal.UnrealVector centerPosition, float radius)
+        => Invoke<int, global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealVector, float>(0x8B12480E80E5F79CUL, "/Script/Engine.GameplayStatics:GrassOverlappingSphereCount", worldContextObject, staticMesh, centerPosition, radius);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Has Launch Option", Category = "Utilities", Tooltip = "Checks the commandline to see if the desired option was specified on the commandline (e.g. -demobuild)\n@return                               True if the launch option was specified on the commandline, false otherwise")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public bool HasLaunchOption(string optionToCheck)
+        => Invoke<bool, string>(0x0CAF081BF9D69E75UL, "/Script/Engine.GameplayStatics:HasLaunchOption", optionToCheck);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Has Option", Category = "Game Options", Tooltip = "Returns whether a key exists in an options string.\n@param Options               The string containing the options.\n@param Key                   The key to determine if it exists in Options.\n@return                              Whether Key was found in Options.", ThreadSafe = true)]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public bool HasOption(string options, string inKey)
+        => Invoke<bool, string, string>(0xC90B1873DB76AFDEUL, "/Script/Engine.GameplayStatics:HasOption", options, inKey);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Is Any Local Player Camera Within Range", Category = "Game", Tooltip = "Determines if any local player controller\u0027s camera is within range of the specified location.\n@param Location              The location from which test range\n@param MaximumRange  The distance away from Location to test range\n@note This will always return false on dedicated servers.", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public bool IsAnyLocalPlayerCameraWithinRange(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealVector location, float maximumRange)
+        => Invoke<bool, global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealVector, float>(0xD8CA910EB126E452UL, "/Script/Engine.GameplayStatics:IsAnyLocalPlayerCameraWithinRange", worldContextObject, location, maximumRange);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Is Game Paused", Category = "Game", Tooltip = "Returns the game\u0027s paused state\n@return      Whether the game is currently paused or not", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public bool IsGamePaused(global::Finare.Unreal.UnrealObject? worldContextObject)
+        => Invoke<bool, global::Finare.Unreal.UnrealObject?>(0xB398506286C815D9UL, "/Script/Engine.GameplayStatics:IsGamePaused", worldContextObject);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Is Splitscreen Force Disabled", Category = "Viewport", Tooltip = "Returns the split screen state\n@return      Whether the game viewport is split screen or not", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public bool IsSplitscreenForceDisabled(global::Finare.Unreal.UnrealObject? worldContextObject)
+        => Invoke<bool, global::Finare.Unreal.UnrealObject?>(0x12CB5B664A5D49B2UL, "/Script/Engine.GameplayStatics:IsSplitscreenForceDisabled", worldContextObject);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Load Game from Slot", Category = "SaveGame", Tooltip = "Load the contents from a given slot.\n@param SlotName                      Name of the save game slot to load from.\n@param UserIndex                     The platform user index that identifies the user doing the saving, ignored on some platforms.\n@return                                      Object containing loaded game state (nullptr if load fails)")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public global::Finare.Unreal.UnrealObject? LoadGameFromSlot(string slotName, int userIndex)
+        => Invoke<global::Finare.Unreal.UnrealObject?, string, int>(0x0FFD419462516753UL, "/Script/Engine.GameplayStatics:LoadGameFromSlot", slotName, userIndex);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Load Stream Level (by Name)", Category = "Game", Tooltip = "Stream the level (by Name); Calling again before it finishes has no effect", WorldContextParameter = "WorldContextObject", Latent = true, LatentInfoParameter = "LatentInfo")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void LoadStreamLevel(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealName levelName, bool bMakeVisibleAfterLoad, bool bShouldBlockOnLoad, LatentActionInfo latentInfo)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0xEE0143AA4333A8D9UL,
+            "/Script/Engine.GameplayStatics:LoadStreamLevel",
+            typeof(void),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, worldContextObject),
+                new(typeof(global::Finare.Unreal.UnrealName), global::Finare.Unreal.UnrealParameterDirection.Input, levelName),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bMakeVisibleAfterLoad),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bShouldBlockOnLoad),
+                new(typeof(LatentActionInfo), global::Finare.Unreal.UnrealParameterDirection.Input, latentInfo),
+            ]);
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Load Stream Level (by Object Reference)", Category = "Game", Tooltip = "Stream the level (by Object Reference); Calling again before it finishes has no effect", WorldContextParameter = "WorldContextObject", Latent = true, LatentInfoParameter = "LatentInfo")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void LoadStreamLevelBySoftObjectPtr(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealSoftObjectHandle level, bool bMakeVisibleAfterLoad, bool bShouldBlockOnLoad, LatentActionInfo latentInfo)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0xF3C8990BB2B68553UL,
+            "/Script/Engine.GameplayStatics:LoadStreamLevelBySoftObjectPtr",
+            typeof(void),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, worldContextObject),
+                new(typeof(global::Finare.Unreal.UnrealSoftObjectHandle), global::Finare.Unreal.UnrealParameterDirection.Input, level),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bMakeVisibleAfterLoad),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bShouldBlockOnLoad),
+                new(typeof(LatentActionInfo), global::Finare.Unreal.UnrealParameterDirection.Input, latentInfo),
+            ]);
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Make Hit Result", Category = "Collision", Tooltip = "Create a HitResult struct\n@param Hit                   The source HitResult.\n@param bBlockingHit  True if there was a blocking hit, false otherwise.\n@param bInitialOverlap True if the hit started in an initial overlap. In this case some other values should be interpreted differently. Time will be 0, ImpactPoint will equal Location, and normals will be equal and indicate a depenetration vector.\n@param Time                  \u0027Time\u0027 of impact along trace direction ranging from [0.0 to 1.0) if there is a hit, indicating time between start and end. Equals 1.0 if there is no hit.\n@param Distance              The distance from the TraceStart to the Location in world space. This value is 0 if there was an initial overlap (trace started inside another colliding object).\n@param Location              Location of the hit in world space. If this was a swept shape test, this is the location where we can place the shape in the world where it will not penetrate.\n@param Normal                Normal of the hit in world space, for the object that was swept (e.g. for a sphere trace this points towards the sphere\u0027s center). Equal to ImpactNormal for line tests.\n@param ImpactPoint   Location of the actual contact point of the trace shape with the surface of the hit object. Equal to Location in the case of an initial overlap.\n@param ImpactNormal  Normal of the hit in world space, for the object that was hit by the sweep.\n@param PhysMat               Physical material that was hit. Must set bReturnPhysicalMaterial to true in the query params for this to be returned.\n@param HitActor              Actor hit by the trace.\n@param HitComponent  PrimitiveComponent hit by the trace.\n@param HitBoneName   Name of the bone hit (valid only if we hit a skeletal mesh).\n@param BoneName              Name of the trace bone hit (valid only if we hit a skeletal mesh).\n@param HitItem               Primitive-specific data recording which item in the primitive was hit\n@param ElementIndex  If colliding with a primitive with multiple parts, index of the part that was hit.\n@param FaceIndex             If colliding with trimesh or landscape, index of face that was hit.")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public HitResult MakeHitResult(bool bBlockingHit, bool bInitialOverlap, float time, float distance, global::Finare.Unreal.UnrealVector location, global::Finare.Unreal.UnrealVector impactPoint, global::Finare.Unreal.UnrealVector normal, global::Finare.Unreal.UnrealVector impactNormal, global::Finare.Unreal.UnrealObject? physMat, Actor? hitActor, global::Finare.Unreal.UnrealObject? hitComponent, global::Finare.Unreal.UnrealName hitBoneName, global::Finare.Unreal.UnrealName boneName, int hitItem, int elementIndex, int faceIndex, global::Finare.Unreal.UnrealVector traceStart, global::Finare.Unreal.UnrealVector traceEnd)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x84EB9D563A4878E9UL,
+            "/Script/Engine.GameplayStatics:MakeHitResult",
+            typeof(HitResult),
+            [
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bBlockingHit),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bInitialOverlap),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, time),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, distance),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, location),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, impactPoint),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, normal),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, impactNormal),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, physMat),
+                new(typeof(Actor), global::Finare.Unreal.UnrealParameterDirection.Input, hitActor),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, hitComponent),
+                new(typeof(global::Finare.Unreal.UnrealName), global::Finare.Unreal.UnrealParameterDirection.Input, hitBoneName),
+                new(typeof(global::Finare.Unreal.UnrealName), global::Finare.Unreal.UnrealParameterDirection.Input, boneName),
+                new(typeof(int), global::Finare.Unreal.UnrealParameterDirection.Input, hitItem),
+                new(typeof(int), global::Finare.Unreal.UnrealParameterDirection.Input, elementIndex),
+                new(typeof(int), global::Finare.Unreal.UnrealParameterDirection.Input, faceIndex),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, traceStart),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, traceEnd),
+            ]);
+        return (HitResult)__unifiedScriptResult.ReturnValue!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "IsA", Category = "Utilities", Tooltip = "Returns whether or not the object passed in is of (or inherits from) the class type.\n@return True if the object is of (or inherits from) the class type.")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public bool ObjectIsA(global::Finare.Unreal.UnrealObject? @object, global::Finare.Unreal.UnrealClassHandle objectClass)
+        => Invoke<bool, global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealClassHandle>(0x4D95889AEFCF869DUL, "/Script/Engine.GameplayStatics:ObjectIsA", @object, objectClass);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Open Level (by Name)", Category = "Game", Tooltip = "Travel to another level\n\n@param       LevelName                       the level to open\n@param       bAbsolute                       if true options are reset, if false options are carried over from current level\n@param       Options                         a string of options to use for the travel URL", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void OpenLevel(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealName levelName, bool bAbsolute, string options)
+        => Invoke<global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealName, bool, string>(0x169A5A2B14C07841UL, "/Script/Engine.GameplayStatics:OpenLevel", worldContextObject, levelName, bAbsolute, options);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Open Level (by Object Reference)", Category = "Game", Tooltip = "Travel to another level\n\n@param       Level                           the level to open\n@param       bAbsolute                       if true options are reset, if false options are carried over from current level\n@param       Options                         a string of options to use for the travel URL", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void OpenLevelBySoftObjectPtr(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealSoftObjectHandle level, bool bAbsolute, string options)
+        => Invoke<global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealSoftObjectHandle, bool, string>(0x6099CF48CDA9580BUL, "/Script/Engine.GameplayStatics:OpenLevelBySoftObjectPtr", worldContextObject, level, bAbsolute, options);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Parse Option", Category = "Game Options", Tooltip = "Find an option in the options string and return it.\n@param Options               The string containing the options.\n@param Key                   The key to find the value of in Options.\n@return                              The value associated with Key if Key found in Options string.", ThreadSafe = true)]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public string ParseOption(string options, string key)
+        => Invoke<string, string, string>(0xB9D2A93B4164B855UL, "/Script/Engine.GameplayStatics:ParseOption", options, key);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Play Dialogue 2D", Category = "Audio", Tooltip = "Plays a dialogue directly with no attenuation, perfect for UI.\n\n* Fire and Forget.\n* Not Replicated.\n@param Dialogue - dialogue to play\n@param Context - context the dialogue is to play in\n@param VolumeMultiplier - A linear scalar multiplied with the volume, in order to make the sound louder or softer.\n@param PitchMultiplier - A linear scalar multiplied with the pitch.\n@param StartTime - How far in to the dialogue to begin playback at", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void PlayDialogue2D(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? dialogue, DialogueContext context, float volumeMultiplier, float pitchMultiplier, float startTime)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x6C1B13B92610E447UL,
+            "/Script/Engine.GameplayStatics:PlayDialogue2D",
+            typeof(void),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, worldContextObject),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, dialogue),
+                new(typeof(DialogueContext), global::Finare.Unreal.UnrealParameterDirection.Input, context),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, volumeMultiplier),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, pitchMultiplier),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, startTime),
+            ]);
+    }
+
+    public void PlayDialogue2D(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? dialogue, DialogueContext context, float volumeMultiplier, float pitchMultiplier)
+        => PlayDialogue2D(worldContextObject, dialogue, context, volumeMultiplier, pitchMultiplier, 0.000000f);
+
+    public void PlayDialogue2D(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? dialogue, DialogueContext context, float volumeMultiplier)
+        => PlayDialogue2D(worldContextObject, dialogue, context, volumeMultiplier, 1.000000f, 0.000000f);
+
+    public void PlayDialogue2D(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? dialogue, DialogueContext context)
+        => PlayDialogue2D(worldContextObject, dialogue, context, 1.000000f, 1.000000f, 0.000000f);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Play Dialogue at Location", Category = "Audio", Tooltip = "Plays a dialogue at the given location. This is a fire and forget sound and does not travel with any actor.\n    Replication is also not handled at this point.\n@param Dialogue - dialogue to play\n@param Context - context the dialogue is to play in\n@param Location - World position to play dialogue at\n@param Rotation - World rotation to play dialogue at\n@param VolumeMultiplier - A linear scalar multiplied with the volume, in order to make the sound louder or softer.\n@param PitchMultiplier - A linear scalar multiplied with the pitch.\n@param StartTime - How far in to the dialogue to begin playback at\n@param AttenuationSettings - Override attenuation settings package to play sound with", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void PlayDialogueAtLocation(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? dialogue, DialogueContext context, global::Finare.Unreal.UnrealVector location, global::Finare.Unreal.UnrealRotator rotation, float volumeMultiplier, float pitchMultiplier, float startTime, global::Finare.Unreal.UnrealObject? attenuationSettings)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x4CE460D76E58562BUL,
+            "/Script/Engine.GameplayStatics:PlayDialogueAtLocation",
+            typeof(void),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, worldContextObject),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, dialogue),
+                new(typeof(DialogueContext), global::Finare.Unreal.UnrealParameterDirection.Input, context),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, location),
+                new(typeof(global::Finare.Unreal.UnrealRotator), global::Finare.Unreal.UnrealParameterDirection.Input, rotation),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, volumeMultiplier),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, pitchMultiplier),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, startTime),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, attenuationSettings),
+            ]);
+    }
+
+    public void PlayDialogueAtLocation(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? dialogue, DialogueContext context, global::Finare.Unreal.UnrealVector location, global::Finare.Unreal.UnrealRotator rotation, float volumeMultiplier, float pitchMultiplier, float startTime)
+        => PlayDialogueAtLocation(worldContextObject, dialogue, context, location, rotation, volumeMultiplier, pitchMultiplier, startTime, default);
+
+    public void PlayDialogueAtLocation(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? dialogue, DialogueContext context, global::Finare.Unreal.UnrealVector location, global::Finare.Unreal.UnrealRotator rotation, float volumeMultiplier, float pitchMultiplier)
+        => PlayDialogueAtLocation(worldContextObject, dialogue, context, location, rotation, volumeMultiplier, pitchMultiplier, 0.000000f, default);
+
+    public void PlayDialogueAtLocation(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? dialogue, DialogueContext context, global::Finare.Unreal.UnrealVector location, global::Finare.Unreal.UnrealRotator rotation, float volumeMultiplier)
+        => PlayDialogueAtLocation(worldContextObject, dialogue, context, location, rotation, volumeMultiplier, 1.000000f, 0.000000f, default);
+
+    public void PlayDialogueAtLocation(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? dialogue, DialogueContext context, global::Finare.Unreal.UnrealVector location, global::Finare.Unreal.UnrealRotator rotation)
+        => PlayDialogueAtLocation(worldContextObject, dialogue, context, location, rotation, 1.000000f, 1.000000f, 0.000000f, default);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Play Sound 2D", Category = "Audio", Tooltip = "Plays a sound directly with no attenuation, perfect for UI sounds.\n\n* Fire and Forget.\n* Not Replicated.\n@param Sound - Sound to play.\n@param VolumeMultiplier - A linear scalar multiplied with the volume, in order to make the sound louder or softer.\n@param PitchMultiplier - A linear scalar multiplied with the pitch.\n@param StartTime - How far in to the sound to begin playback at\n@param ConcurrencySettings - Override concurrency settings package to play sound with\n@param OwningActor - The actor to use as the \u0022owner\u0022 for concurrency settings purposes.\n                                             Allows PlaySound calls to do a concurrency limit per owner.\n@param bIsUISound - True if sound is UI related, else false", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void PlaySound2D(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? sound, float volumeMultiplier, float pitchMultiplier, float startTime, global::Finare.Unreal.UnrealObject? concurrencySettings, Actor? owningActor, bool bIsUISound)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0xE9B5FDBC15985F1CUL,
+            "/Script/Engine.GameplayStatics:PlaySound2D",
+            typeof(void),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, worldContextObject),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, sound),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, volumeMultiplier),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, pitchMultiplier),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, startTime),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, concurrencySettings),
+                new(typeof(Actor), global::Finare.Unreal.UnrealParameterDirection.Input, owningActor),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bIsUISound),
+            ]);
+    }
+
+    public void PlaySound2D(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? sound, float volumeMultiplier, float pitchMultiplier, float startTime, global::Finare.Unreal.UnrealObject? concurrencySettings, Actor? owningActor)
+        => PlaySound2D(worldContextObject, sound, volumeMultiplier, pitchMultiplier, startTime, concurrencySettings, owningActor, true);
+
+    public void PlaySound2D(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? sound, float volumeMultiplier, float pitchMultiplier, float startTime, global::Finare.Unreal.UnrealObject? concurrencySettings)
+        => PlaySound2D(worldContextObject, sound, volumeMultiplier, pitchMultiplier, startTime, concurrencySettings, default, true);
+
+    public void PlaySound2D(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? sound, float volumeMultiplier, float pitchMultiplier, float startTime)
+        => PlaySound2D(worldContextObject, sound, volumeMultiplier, pitchMultiplier, startTime, default, default, true);
+
+    public void PlaySound2D(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? sound, float volumeMultiplier, float pitchMultiplier)
+        => PlaySound2D(worldContextObject, sound, volumeMultiplier, pitchMultiplier, 0.000000f, default, default, true);
+
+    public void PlaySound2D(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? sound, float volumeMultiplier)
+        => PlaySound2D(worldContextObject, sound, volumeMultiplier, 1.000000f, 0.000000f, default, default, true);
+
+    public void PlaySound2D(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? sound)
+        => PlaySound2D(worldContextObject, sound, 1.000000f, 1.000000f, 0.000000f, default, default, true);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Play Sound at Location", Category = "Audio", Tooltip = "Plays a sound at the given location. This is a fire and forget sound and does not travel with any actor.\nReplication is also not handled at this point.\n@param Sound - sound to play\n@param Location - World position to play sound at\n@param Rotation - World rotation to play sound at\n@param VolumeMultiplier - A linear scalar multiplied with the volume, in order to make the sound louder or softer.\n@param PitchMultiplier - A linear scalar multiplied with the pitch.\n@param StartTime - How far in to the sound to begin playback at\n@param AttenuationSettings - Override attenuation settings package to play sound with\n@param ConcurrencySettings - Override concurrency settings package to play sound with\n@param OwningActor - The actor to use as the \u0022owner\u0022 for concurrency settings purposes. Allows PlaySound calls\n                                             to do a concurrency limit per owner.", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void PlaySoundAtLocation(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? sound, global::Finare.Unreal.UnrealVector location, global::Finare.Unreal.UnrealRotator rotation, float volumeMultiplier, float pitchMultiplier, float startTime, global::Finare.Unreal.UnrealObject? attenuationSettings, global::Finare.Unreal.UnrealObject? concurrencySettings, Actor? owningActor, global::Finare.Unreal.UnrealObject? initialParams)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0xE3B1860A5AC33820UL,
+            "/Script/Engine.GameplayStatics:PlaySoundAtLocation",
+            typeof(void),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, worldContextObject),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, sound),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, location),
+                new(typeof(global::Finare.Unreal.UnrealRotator), global::Finare.Unreal.UnrealParameterDirection.Input, rotation),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, volumeMultiplier),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, pitchMultiplier),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, startTime),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, attenuationSettings),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, concurrencySettings),
+                new(typeof(Actor), global::Finare.Unreal.UnrealParameterDirection.Input, owningActor),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, initialParams),
+            ]);
+    }
+
+    public void PlaySoundAtLocation(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? sound, global::Finare.Unreal.UnrealVector location, global::Finare.Unreal.UnrealRotator rotation, float volumeMultiplier, float pitchMultiplier, float startTime, global::Finare.Unreal.UnrealObject? attenuationSettings, global::Finare.Unreal.UnrealObject? concurrencySettings, Actor? owningActor)
+        => PlaySoundAtLocation(worldContextObject, sound, location, rotation, volumeMultiplier, pitchMultiplier, startTime, attenuationSettings, concurrencySettings, owningActor, default);
+
+    public void PlaySoundAtLocation(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? sound, global::Finare.Unreal.UnrealVector location, global::Finare.Unreal.UnrealRotator rotation, float volumeMultiplier, float pitchMultiplier, float startTime, global::Finare.Unreal.UnrealObject? attenuationSettings, global::Finare.Unreal.UnrealObject? concurrencySettings)
+        => PlaySoundAtLocation(worldContextObject, sound, location, rotation, volumeMultiplier, pitchMultiplier, startTime, attenuationSettings, concurrencySettings, default, default);
+
+    public void PlaySoundAtLocation(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? sound, global::Finare.Unreal.UnrealVector location, global::Finare.Unreal.UnrealRotator rotation, float volumeMultiplier, float pitchMultiplier, float startTime, global::Finare.Unreal.UnrealObject? attenuationSettings)
+        => PlaySoundAtLocation(worldContextObject, sound, location, rotation, volumeMultiplier, pitchMultiplier, startTime, attenuationSettings, default, default, default);
+
+    public void PlaySoundAtLocation(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? sound, global::Finare.Unreal.UnrealVector location, global::Finare.Unreal.UnrealRotator rotation, float volumeMultiplier, float pitchMultiplier, float startTime)
+        => PlaySoundAtLocation(worldContextObject, sound, location, rotation, volumeMultiplier, pitchMultiplier, startTime, default, default, default, default);
+
+    public void PlaySoundAtLocation(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? sound, global::Finare.Unreal.UnrealVector location, global::Finare.Unreal.UnrealRotator rotation, float volumeMultiplier, float pitchMultiplier)
+        => PlaySoundAtLocation(worldContextObject, sound, location, rotation, volumeMultiplier, pitchMultiplier, 0.000000f, default, default, default, default);
+
+    public void PlaySoundAtLocation(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? sound, global::Finare.Unreal.UnrealVector location, global::Finare.Unreal.UnrealRotator rotation, float volumeMultiplier)
+        => PlaySoundAtLocation(worldContextObject, sound, location, rotation, volumeMultiplier, 1.000000f, 0.000000f, default, default, default, default);
+
+    public void PlaySoundAtLocation(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? sound, global::Finare.Unreal.UnrealVector location, global::Finare.Unreal.UnrealRotator rotation)
+        => PlaySoundAtLocation(worldContextObject, sound, location, rotation, 1.000000f, 1.000000f, 0.000000f, default, default, default, default);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Play World Camera Shake", Category = "Camera", Tooltip = "Plays an in-world camera shake that affects all nearby local players, with distance-based attenuation. Does not replicate.\n@param WorldContextObject - Object that we can obtain a world context from\n@param Shake - Camera shake asset to use\n@param Epicenter - location to place the effect in world space\n@param InnerRadius - Cameras inside this radius are ignored\n@param OuterRadius - Cameras outside of InnerRadius and inside this are effected\n@param Falloff - Affects falloff of effect as it nears OuterRadius\n@param bOrientShakeTowardsEpicenter - Changes the rotation of shake to point towards epicenter instead of forward", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void PlayWorldCameraShake(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealClassHandle shake, global::Finare.Unreal.UnrealVector epicenter, float innerRadius, float outerRadius, float falloff, bool bOrientShakeTowardsEpicenter)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x23AC78407C75C2CCUL,
+            "/Script/Engine.GameplayStatics:PlayWorldCameraShake",
+            typeof(void),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, worldContextObject),
+                new(typeof(global::Finare.Unreal.UnrealClassHandle), global::Finare.Unreal.UnrealParameterDirection.Input, shake),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, epicenter),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, innerRadius),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, outerRadius),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, falloff),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bOrientShakeTowardsEpicenter),
+            ]);
+    }
+
+    public void PlayWorldCameraShake(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealClassHandle shake, global::Finare.Unreal.UnrealVector epicenter, float innerRadius, float outerRadius, float falloff)
+        => PlayWorldCameraShake(worldContextObject, shake, epicenter, innerRadius, outerRadius, falloff, false);
+
+    public void PlayWorldCameraShake(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealClassHandle shake, global::Finare.Unreal.UnrealVector epicenter, float innerRadius, float outerRadius)
+        => PlayWorldCameraShake(worldContextObject, shake, epicenter, innerRadius, outerRadius, 1.000000f, false);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Pop Sound Mix Modifier", Category = "Audio", Tooltip = "Pop a sound mix modifier from the audio system\n    @param InSoundMixModifier The Sound Mix Modifier to remove from the system", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void PopSoundMixModifier(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? inSoundMixModifier)
+        => Invoke<global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealObject?>(0xDF4DE2F75D4FFD36UL, "/Script/Engine.GameplayStatics:PopSoundMixModifier", worldContextObject, inSoundMixModifier);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Prime All Sounds in Sound Class", Category = "Audio", Tooltip = "Primes the sound waves in the given USoundClass, caching the first chunk of streamed audio.")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void PrimeAllSoundsInSoundClass(global::Finare.Unreal.UnrealObject? inSoundClass)
+        => Invoke<global::Finare.Unreal.UnrealObject?>(0xB81A6680678E03F1UL, "/Script/Engine.GameplayStatics:PrimeAllSoundsInSoundClass", inSoundClass);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Prime Sound", Category = "Audio", Tooltip = "Primes the sound, caching the first chunk of streamed audio.")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void PrimeSound(global::Finare.Unreal.UnrealObject? inSound)
+        => Invoke<global::Finare.Unreal.UnrealObject?>(0x08140E49969CF44FUL, "/Script/Engine.GameplayStatics:PrimeSound", inSound);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Project World to Screen", Category = "Camera", Tooltip = "Transforms the given 3D world-space point into a its 2D screen space coordinate.\n@param Player                        Project using this player\u0027s view.\n@param WorldPosition         World position to project.\n@param ScreenPosition        (out) Corresponding 2D position in screen space\n@param bPlayerViewportRelative       Should this be relative to the player viewport subregion (useful when using player attached widgets in split screen)")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public bool ProjectWorldToScreen(global::Finare.Unreal.UnrealObject? player, global::Finare.Unreal.UnrealVector worldPosition, out Vector2D screenPosition, bool bPlayerViewportRelative)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x38C05B13F3DBD24BUL,
+            "/Script/Engine.GameplayStatics:ProjectWorldToScreen",
+            typeof(bool),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, player),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, worldPosition),
+                new(typeof(Vector2D), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bPlayerViewportRelative),
+            ]);
+        screenPosition = (Vector2D)__unifiedScriptResult.Outputs[0]!;
+        return (bool)__unifiedScriptResult.ReturnValue!;
+    }
+
+    public bool ProjectWorldToScreen(global::Finare.Unreal.UnrealObject? player, global::Finare.Unreal.UnrealVector worldPosition, out Vector2D screenPosition)
+        => ProjectWorldToScreen(player, worldPosition, out screenPosition, false);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Push Sound Mix Modifier", Category = "Audio", Tooltip = "Push a sound mix modifier onto the audio system\n@param InSoundMixModifier The Sound Mix Modifier to add to the system", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void PushSoundMixModifier(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? inSoundMixModifier)
+        => Invoke<global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealObject?>(0xA8FF97E65EBEE14FUL, "/Script/Engine.GameplayStatics:PushSoundMixModifier", worldContextObject, inSoundMixModifier);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Rebase Local Origin Onto Zero", Category = "Game", Tooltip = "Returns origin based position for local world location.", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public global::Finare.Unreal.UnrealVector RebaseLocalOriginOntoZero(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealVector worldLocation)
+        => Invoke<global::Finare.Unreal.UnrealVector, global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealVector>(0x3668ED365E07135CUL, "/Script/Engine.GameplayStatics:RebaseLocalOriginOntoZero", worldContextObject, worldLocation);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Rebase Zero Origin Onto Local", Category = "Game", Tooltip = "Returns local location for origin based position.", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public global::Finare.Unreal.UnrealVector RebaseZeroOriginOntoLocal(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealVector worldLocation)
+        => Invoke<global::Finare.Unreal.UnrealVector, global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealVector>(0x147563482AC0EF34UL, "/Script/Engine.GameplayStatics:RebaseZeroOriginOntoLocal", worldContextObject, worldLocation);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Remove Local Player", Category = "Game", Tooltip = "Removes a local player from this game.\n\n@param Player                        The player controller of the player to be removed\n@param bDestroyPawn          Whether the controlled pawn should be deleted as well")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void RemovePlayer(global::Finare.Unreal.UnrealObject? player, bool bDestroyPawn)
+        => Invoke<global::Finare.Unreal.UnrealObject?, bool>(0x2812083F97E76EF8UL, "/Script/Engine.GameplayStatics:RemovePlayer", player, bDestroyPawn);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Save Game to Slot", Category = "SaveGame", Tooltip = "Save the contents of the SaveGameObject to a platform-specific save slot/file.\n@note This will write out all non-transient properties, the SaveGame property flag is not checked\n\n@param SaveGameObject        Object that contains data about the save game that we want to write out\n@param SlotName                      Name of save game slot to save to.\n@param UserIndex                     The platform user index that identifies the user doing the saving, ignored on some platforms.\n@return                                      Whether we successfully saved this information")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public bool SaveGameToSlot(global::Finare.Unreal.UnrealObject? saveGameObject, string slotName, int userIndex)
+        => Invoke<bool, global::Finare.Unreal.UnrealObject?, string, int>(0xD4C64A614A32A713UL, "/Script/Engine.GameplayStatics:SaveGameToSlot", saveGameObject, slotName, userIndex);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Active Spatial Plugin by Name", Category = "Audio", Tooltip = "Get list of available Audio Spatialization Plugins", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public bool SetActiveSpatialPluginByName(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealName inPluginName)
+        => Invoke<bool, global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealName>(0xB21075A9755B47DEUL, "/Script/Engine.GameplayStatics:SetActiveSpatialPluginByName", worldContextObject, inPluginName);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Base Sound Mix", Category = "Audio", Tooltip = "Set the sound mix of the audio system for special EQing", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void SetBaseSoundMix(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? inSoundMix)
+        => Invoke<global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealObject?>(0x1A587D5430364269UL, "/Script/Engine.GameplayStatics:SetBaseSoundMix", worldContextObject, inSoundMix);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Enable World Rendering", Category = "Rendering", Tooltip = "Enabled rendering of the world\n@param       bEnable         Whether the world should be rendered or not", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void SetEnableWorldRendering(global::Finare.Unreal.UnrealObject? worldContextObject, bool bEnable)
+        => Invoke<global::Finare.Unreal.UnrealObject?, bool>(0x5AD334557A00A9B0UL, "/Script/Engine.GameplayStatics:SetEnableWorldRendering", worldContextObject, bEnable);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Force Disable Splitscreen", Category = "Viewport", Tooltip = "Enables split screen\n@param       bDisable                Whether the viewport should split screen between local players or not", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void SetForceDisableSplitscreen(global::Finare.Unreal.UnrealObject? worldContextObject, bool bDisable)
+        => Invoke<global::Finare.Unreal.UnrealObject?, bool>(0x9CEE3CC5BCB0DF42UL, "/Script/Engine.GameplayStatics:SetForceDisableSplitscreen", worldContextObject, bDisable);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Game Paused", Category = "Game", Tooltip = "Sets the game\u0027s paused state\n@param       bPaused         Whether the game should be paused or not\n@return      Whether the game was successfully paused/unpaused", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public bool SetGamePaused(global::Finare.Unreal.UnrealObject? worldContextObject, bool bPaused)
+        => Invoke<bool, global::Finare.Unreal.UnrealObject?, bool>(0x1BF7F5247DBC737FUL, "/Script/Engine.GameplayStatics:SetGamePaused", worldContextObject, bPaused);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Global Listener Focus Parameters", Category = "Audio", Tooltip = "Sets the global listener focus parameters, which will scale focus behavior of sounds based on their focus azimuth\nsettings in their attenuation settings.\n\n* Fire and Forget.\n* Not Replicated.\n@param FocusAzimuthScale - An angle scale value used to scale the azimuth angle that defines where sounds are in-focus.\n@param NonFocusAzimuthScale- An angle scale value used to scale the azimuth angle that defines where sounds are out-of-focus.\n@param FocusDistanceScale - A distance scale value to use for sounds which are in-focus. Values \u003C 1.0 will reduce perceived\n                                                        distance to sounds, values \u003E 1.0 will increase perceived distance to in-focus sounds.\n@param NonFocusDistanceScale - A distance scale value to use for sounds which are out-of-focus. Values \u003C 1.0 will reduce\n                                                               perceived distance to sounds, values \u003E 1.0 will increase perceived distance to in-focus sounds.\n@param FocusVolumeScale- A volume attenuation value to use for sounds which are in-focus.\n@param NonFocusVolumeScale- A volume attenuation value to use for sounds which are out-of-focus.\n@param FocusPriorityScale - A priority scale value (\u003E 0.0) to use for sounds which are in-focus. Values \u003C 1.0 will reduce\n                                                        the priority of in-focus sounds, values \u003E 1.0 will increase the priority of in-focus sounds.\n@param NonFocusPriorityScale - A priority scale value (\u003E 0.0) to use for sounds which are out-of-focus. Values \u003C 1.0 will\n                                                               reduce the priority of sounds out-of-focus sounds, values \u003E 1.0 will increase the priority of\n                                                               out-of-focus sounds.", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void SetGlobalListenerFocusParameters(global::Finare.Unreal.UnrealObject? worldContextObject, float focusAzimuthScale, float nonFocusAzimuthScale, float focusDistanceScale, float nonFocusDistanceScale, float focusVolumeScale, float nonFocusVolumeScale, float focusPriorityScale, float nonFocusPriorityScale)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0xDD988F40B3B2FB9CUL,
+            "/Script/Engine.GameplayStatics:SetGlobalListenerFocusParameters",
+            typeof(void),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, worldContextObject),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, focusAzimuthScale),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, nonFocusAzimuthScale),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, focusDistanceScale),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, nonFocusDistanceScale),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, focusVolumeScale),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, nonFocusVolumeScale),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, focusPriorityScale),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, nonFocusPriorityScale),
+            ]);
+    }
+
+    public void SetGlobalListenerFocusParameters(global::Finare.Unreal.UnrealObject? worldContextObject, float focusAzimuthScale, float nonFocusAzimuthScale, float focusDistanceScale, float nonFocusDistanceScale, float focusVolumeScale, float nonFocusVolumeScale, float focusPriorityScale)
+        => SetGlobalListenerFocusParameters(worldContextObject, focusAzimuthScale, nonFocusAzimuthScale, focusDistanceScale, nonFocusDistanceScale, focusVolumeScale, nonFocusVolumeScale, focusPriorityScale, 1.000000f);
+
+    public void SetGlobalListenerFocusParameters(global::Finare.Unreal.UnrealObject? worldContextObject, float focusAzimuthScale, float nonFocusAzimuthScale, float focusDistanceScale, float nonFocusDistanceScale, float focusVolumeScale, float nonFocusVolumeScale)
+        => SetGlobalListenerFocusParameters(worldContextObject, focusAzimuthScale, nonFocusAzimuthScale, focusDistanceScale, nonFocusDistanceScale, focusVolumeScale, nonFocusVolumeScale, 1.000000f, 1.000000f);
+
+    public void SetGlobalListenerFocusParameters(global::Finare.Unreal.UnrealObject? worldContextObject, float focusAzimuthScale, float nonFocusAzimuthScale, float focusDistanceScale, float nonFocusDistanceScale, float focusVolumeScale)
+        => SetGlobalListenerFocusParameters(worldContextObject, focusAzimuthScale, nonFocusAzimuthScale, focusDistanceScale, nonFocusDistanceScale, focusVolumeScale, 1.000000f, 1.000000f, 1.000000f);
+
+    public void SetGlobalListenerFocusParameters(global::Finare.Unreal.UnrealObject? worldContextObject, float focusAzimuthScale, float nonFocusAzimuthScale, float focusDistanceScale, float nonFocusDistanceScale)
+        => SetGlobalListenerFocusParameters(worldContextObject, focusAzimuthScale, nonFocusAzimuthScale, focusDistanceScale, nonFocusDistanceScale, 1.000000f, 1.000000f, 1.000000f, 1.000000f);
+
+    public void SetGlobalListenerFocusParameters(global::Finare.Unreal.UnrealObject? worldContextObject, float focusAzimuthScale, float nonFocusAzimuthScale, float focusDistanceScale)
+        => SetGlobalListenerFocusParameters(worldContextObject, focusAzimuthScale, nonFocusAzimuthScale, focusDistanceScale, 1.000000f, 1.000000f, 1.000000f, 1.000000f, 1.000000f);
+
+    public void SetGlobalListenerFocusParameters(global::Finare.Unreal.UnrealObject? worldContextObject, float focusAzimuthScale, float nonFocusAzimuthScale)
+        => SetGlobalListenerFocusParameters(worldContextObject, focusAzimuthScale, nonFocusAzimuthScale, 1.000000f, 1.000000f, 1.000000f, 1.000000f, 1.000000f, 1.000000f);
+
+    public void SetGlobalListenerFocusParameters(global::Finare.Unreal.UnrealObject? worldContextObject, float focusAzimuthScale)
+        => SetGlobalListenerFocusParameters(worldContextObject, focusAzimuthScale, 1.000000f, 1.000000f, 1.000000f, 1.000000f, 1.000000f, 1.000000f, 1.000000f);
+
+    public void SetGlobalListenerFocusParameters(global::Finare.Unreal.UnrealObject? worldContextObject)
+        => SetGlobalListenerFocusParameters(worldContextObject, 1.000000f, 1.000000f, 1.000000f, 1.000000f, 1.000000f, 1.000000f, 1.000000f, 1.000000f);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Global Pitch Modulation", Category = "Audio", Tooltip = "Sets a global pitch modulation scalar that will apply to all non-UI sounds\n\n* Fire and Forget.\n* Not Replicated.\n@param PitchModulation - A pitch modulation value to globally set.\n@param TimeSec - A time value to linearly interpolate the global modulation pitch over from it\u0027s current value.", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void SetGlobalPitchModulation(global::Finare.Unreal.UnrealObject? worldContextObject, float pitchModulation, float timeSec)
+        => Invoke<global::Finare.Unreal.UnrealObject?, float, float>(0xA7A7B99DAC5E2570UL, "/Script/Engine.GameplayStatics:SetGlobalPitchModulation", worldContextObject, pitchModulation, timeSec);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Global Time Dilation", Category = "Utilities|Time", Tooltip = "Sets the global time dilation.\n@param       TimeDilation    value to set the global time dilation to", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void SetGlobalTimeDilation(global::Finare.Unreal.UnrealObject? worldContextObject, float timeDilation)
+        => Invoke<global::Finare.Unreal.UnrealObject?, float>(0x9CCD40D3C3A8BCCBUL, "/Script/Engine.GameplayStatics:SetGlobalTimeDilation", worldContextObject, timeDilation);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Max Audio Channels Scaled", Category = "Audio", Tooltip = "Sets the max number of voices (also known as \u0022channels\u0022) dynamically by percentage. E.g. if you want to temporarily\nreduce voice count by 50%, use 0.50. Later, you can return to the original max voice count by using 1.0.\n@param MaxChannelCountScale The percentage of the original voice count to set the max number of voices to", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void SetMaxAudioChannelsScaled(global::Finare.Unreal.UnrealObject? worldContextObject, float maxChannelCountScale)
+        => Invoke<global::Finare.Unreal.UnrealObject?, float>(0x80E2C225C30D1941UL, "/Script/Engine.GameplayStatics:SetMaxAudioChannelsScaled", worldContextObject, maxChannelCountScale);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Local Player Controller ID", Category = "Game", Tooltip = "Sets what physical controller ID a player should be using. This only works for local player controllers.\n\n@param Player                        The player controller of the player to change the controller ID of\n@param ControllerId          The controller ID to assign to this player")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void SetPlayerControllerID(global::Finare.Unreal.UnrealObject? player, int controllerId)
+        => Invoke<global::Finare.Unreal.UnrealObject?, int>(0x2881B2756696D807UL, "/Script/Engine.GameplayStatics:SetPlayerControllerID", player, controllerId);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Sound Class Distance Scale", Category = "Audio", Tooltip = "Linearly interpolates the attenuation distance scale value from it\u0027s current attenuation distance override value\n(1.0f it not overridden) to its new attenuation distance override, over the given amount of time\n\n* Fire and Forget.\n* Not Replicated.\n@param SoundClass - Sound class to to use to set the attenuation distance scale on.\n@param DistanceAttenuationScale - A scalar for the attenuation distance used for computing distance attenuation.\n@param TimeSec - A time value to linearly interpolate from the current distance attenuation scale value to the new value.", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void SetSoundClassDistanceScale(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? soundClass, float distanceAttenuationScale, float timeSec)
+        => Invoke<global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealObject?, float, float>(0xE56ACE3DFA4FE8EDUL, "/Script/Engine.GameplayStatics:SetSoundClassDistanceScale", worldContextObject, soundClass, distanceAttenuationScale, timeSec);
+
+    public void SetSoundClassDistanceScale(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? soundClass, float distanceAttenuationScale)
+        => SetSoundClassDistanceScale(worldContextObject, soundClass, distanceAttenuationScale, 0.000000f);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Sound Mix Class Override", Category = "Audio", Tooltip = "Overrides the sound class adjuster in the given sound mix. If the sound class does not exist in the input sound mix,\n    the sound class adjuster will be added to the list of active sound mix modifiers.\n@param InSoundMixModifier The sound mix to modify.\n@param InSoundClass The sound class to override (or add) in the sound mix.\n@param Volume The volume scale to set the sound class adjuster to.\n@param Pitch The pitch scale to set the sound class adjuster to.\n@param FadeInTime The interpolation time to use to go from the current sound class adjuster values to the new values.\n@param bApplyToChildren Whether or not to apply this override to the sound class\u0027 children or to just the specified sound class.", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void SetSoundMixClassOverride(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? inSoundMixModifier, global::Finare.Unreal.UnrealObject? inSoundClass, float volume, float pitch, float fadeInTime, bool bApplyToChildren)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x8F25E6E5FD8BB1BCUL,
+            "/Script/Engine.GameplayStatics:SetSoundMixClassOverride",
+            typeof(void),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, worldContextObject),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, inSoundMixModifier),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, inSoundClass),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, volume),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, pitch),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, fadeInTime),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bApplyToChildren),
+            ]);
+    }
+
+    public void SetSoundMixClassOverride(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? inSoundMixModifier, global::Finare.Unreal.UnrealObject? inSoundClass, float volume, float pitch, float fadeInTime)
+        => SetSoundMixClassOverride(worldContextObject, inSoundMixModifier, inSoundClass, volume, pitch, fadeInTime, true);
+
+    public void SetSoundMixClassOverride(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? inSoundMixModifier, global::Finare.Unreal.UnrealObject? inSoundClass, float volume, float pitch)
+        => SetSoundMixClassOverride(worldContextObject, inSoundMixModifier, inSoundClass, volume, pitch, 1.000000f, true);
+
+    public void SetSoundMixClassOverride(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? inSoundMixModifier, global::Finare.Unreal.UnrealObject? inSoundClass, float volume)
+        => SetSoundMixClassOverride(worldContextObject, inSoundMixModifier, inSoundClass, volume, 1.000000f, 1.000000f, true);
+
+    public void SetSoundMixClassOverride(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? inSoundMixModifier, global::Finare.Unreal.UnrealObject? inSoundClass)
+        => SetSoundMixClassOverride(worldContextObject, inSoundMixModifier, inSoundClass, 1.000000f, 1.000000f, 1.000000f, true);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Subtitles Enabled", Category = "Audio|Subtitles", Tooltip = "Will set subtitles to be enabled or disabled.\n@param bEnabled will enable subtitle drawing if true, disable if false.")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void SetSubtitlesEnabled(bool bEnabled)
+        => Invoke<bool>(0x606E0068F81B24D5UL, "/Script/Engine.GameplayStatics:SetSubtitlesEnabled", bEnabled);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set Viewport Mouse Capture Mode", Category = "Viewport", Tooltip = "Sets the current viewport mouse capture mode", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void SetViewportMouseCaptureMode(global::Finare.Unreal.UnrealObject? worldContextObject, EMouseCaptureMode mouseCaptureMode)
+        => Invoke<global::Finare.Unreal.UnrealObject?, EMouseCaptureMode>(0x821A7D8AEE7ACEC1UL, "/Script/Engine.GameplayStatics:SetViewportMouseCaptureMode", worldContextObject, mouseCaptureMode);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Set World Origin Location", Category = "Game", Tooltip = "Requests a new location for a world origin.", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void SetWorldOriginLocation(global::Finare.Unreal.UnrealObject? worldContextObject, IntVector newLocation)
+        => Invoke<global::Finare.Unreal.UnrealObject?, IntVector>(0x9BAB525A5F65D41CUL, "/Script/Engine.GameplayStatics:SetWorldOriginLocation", worldContextObject, newLocation);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Spawn Decal at Location", Category = "Rendering|Decal", Tooltip = "Spawns a decal at the given location and rotation, fire and forget. Does not replicate.\n@param DecalMaterial - decal\u0027s material\n@param DecalSize - size of decal\n@param Location - location to place the decal in world space\n@param Rotation - rotation to place the decal in world space\n@param LifeSpan - destroy decal component after time runs out (0 = infinite)", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public global::Finare.Unreal.UnrealObject? SpawnDecalAtLocation(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? decalMaterial, global::Finare.Unreal.UnrealVector decalSize, global::Finare.Unreal.UnrealVector location, global::Finare.Unreal.UnrealRotator rotation, float lifeSpan)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x28DF3CE6AECFD737UL,
+            "/Script/Engine.GameplayStatics:SpawnDecalAtLocation",
+            typeof(global::Finare.Unreal.UnrealObject),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, worldContextObject),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, decalMaterial),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, decalSize),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, location),
+                new(typeof(global::Finare.Unreal.UnrealRotator), global::Finare.Unreal.UnrealParameterDirection.Input, rotation),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, lifeSpan),
+            ]);
+        return (global::Finare.Unreal.UnrealObject?)__unifiedScriptResult.ReturnValue!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Spawn Decal Attached", Category = "Rendering|Decal", Tooltip = "Spawns a decal attached to and following the specified component. Does not replicate.\n@param DecalMaterial - decal\u0027s material\n@param DecalSize - size of decal\n@param AttachComponent - Component to attach to.\n@param AttachPointName - Optional named point within the AttachComponent to spawn the emitter at\n@param Location - Depending on the value of Location Type this is either a relative offset from the attach component/point or an absolute world position that will be translated to a relative offset\n@param Rotation - Depending on the value of LocationType this is either a relative offset from the attach component/point or an absolute world rotation that will be translated to a realative offset\n@param LocationType - Specifies whether Location is a relative offset or an absolute world position\n@param LifeSpan - destroy decal component after time runs out (0 = infinite)")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public global::Finare.Unreal.UnrealObject? SpawnDecalAttached(global::Finare.Unreal.UnrealObject? decalMaterial, global::Finare.Unreal.UnrealVector decalSize, global::Finare.Unreal.UnrealObject? attachToComponent, global::Finare.Unreal.UnrealName attachPointName, global::Finare.Unreal.UnrealVector location, global::Finare.Unreal.UnrealRotator rotation, EAttachLocation locationType, float lifeSpan)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x826557A153C8820DUL,
+            "/Script/Engine.GameplayStatics:SpawnDecalAttached",
+            typeof(global::Finare.Unreal.UnrealObject),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, decalMaterial),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, decalSize),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, attachToComponent),
+                new(typeof(global::Finare.Unreal.UnrealName), global::Finare.Unreal.UnrealParameterDirection.Input, attachPointName),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, location),
+                new(typeof(global::Finare.Unreal.UnrealRotator), global::Finare.Unreal.UnrealParameterDirection.Input, rotation),
+                new(typeof(EAttachLocation), global::Finare.Unreal.UnrealParameterDirection.Input, locationType),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, lifeSpan),
+            ]);
+        return (global::Finare.Unreal.UnrealObject?)__unifiedScriptResult.ReturnValue!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Spawn Dialogue 2D", Category = "Audio", Tooltip = "Spawns a DialogueWave, a special type of Asset that requires Context data in order to resolve a specific SoundBase,\nwhich is then passed on to the new Audio Component. Audio Components created using this function by default will not\nhave Spatialization applied. Sound instances will begin playing upon spawning this Audio Component.\n\n* Not Replicated.\n@param Dialogue - dialogue to play\n@param Context - context the dialogue is to play in\n@param VolumeMultiplier - A linear scalar multiplied with the volume, in order to make the sound louder or softer.\n@param PitchMultiplier - A linear scalar multiplied with the pitch.\n@param StartTime - How far in to the dialogue to begin playback at\n@param bAutoDestroy - Whether the returned audio component will be automatically cleaned up when the sound\n                                              finishes (by completing or stopping) or whether it can be reactivated\n@return An audio component to manipulate the spawned sound", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public global::Finare.Unreal.UnrealObject? SpawnDialogue2D(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? dialogue, DialogueContext context, float volumeMultiplier, float pitchMultiplier, float startTime, bool bAutoDestroy)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x0C1CFE03B8D33778UL,
+            "/Script/Engine.GameplayStatics:SpawnDialogue2D",
+            typeof(global::Finare.Unreal.UnrealObject),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, worldContextObject),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, dialogue),
+                new(typeof(DialogueContext), global::Finare.Unreal.UnrealParameterDirection.Input, context),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, volumeMultiplier),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, pitchMultiplier),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, startTime),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bAutoDestroy),
+            ]);
+        return (global::Finare.Unreal.UnrealObject?)__unifiedScriptResult.ReturnValue!;
+    }
+
+    public global::Finare.Unreal.UnrealObject? SpawnDialogue2D(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? dialogue, DialogueContext context, float volumeMultiplier, float pitchMultiplier, float startTime)
+        => SpawnDialogue2D(worldContextObject, dialogue, context, volumeMultiplier, pitchMultiplier, startTime, true);
+
+    public global::Finare.Unreal.UnrealObject? SpawnDialogue2D(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? dialogue, DialogueContext context, float volumeMultiplier, float pitchMultiplier)
+        => SpawnDialogue2D(worldContextObject, dialogue, context, volumeMultiplier, pitchMultiplier, 0.000000f, true);
+
+    public global::Finare.Unreal.UnrealObject? SpawnDialogue2D(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? dialogue, DialogueContext context, float volumeMultiplier)
+        => SpawnDialogue2D(worldContextObject, dialogue, context, volumeMultiplier, 1.000000f, 0.000000f, true);
+
+    public global::Finare.Unreal.UnrealObject? SpawnDialogue2D(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? dialogue, DialogueContext context)
+        => SpawnDialogue2D(worldContextObject, dialogue, context, 1.000000f, 1.000000f, 0.000000f, true);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Spawn Dialogue at Location", Category = "Audio", Tooltip = "Spawns a DialogueWave, a special type of Asset that requires Context data in order to resolve a specific SoundBase,\nwhich is then passed on to the new Audio Component. This function allows users to create and play Audio Components at a\nspecific World Location and Rotation. Useful for spatialized and/or distance-attenuated dialogue.\n@param Dialogue - Dialogue to play\n@param Context - Context the dialogue is to play in\n@param Location - World position to play dialogue at\n@param Rotation - World rotation to play dialogue at\n@param VolumeMultiplier - A linear scalar multiplied with the volume, in order to make the sound louder or softer.\n@param PitchMultiplier - A linear scalar multiplied with the pitch.\n@param StartTime - How far into the dialogue to begin playback at\n@param AttenuationSettings - Override attenuation settings package to play sound with\n@param bAutoDestroy - Whether the returned audio component will be automatically cleaned up when the sound finishes\n                                             (by completing or stopping) or whether it can be reactivated\n@return Audio Component to manipulate the playing dialogue with", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public global::Finare.Unreal.UnrealObject? SpawnDialogueAtLocation(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? dialogue, DialogueContext context, global::Finare.Unreal.UnrealVector location, global::Finare.Unreal.UnrealRotator rotation, float volumeMultiplier, float pitchMultiplier, float startTime, global::Finare.Unreal.UnrealObject? attenuationSettings, bool bAutoDestroy)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x4FD7358B5E335924UL,
+            "/Script/Engine.GameplayStatics:SpawnDialogueAtLocation",
+            typeof(global::Finare.Unreal.UnrealObject),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, worldContextObject),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, dialogue),
+                new(typeof(DialogueContext), global::Finare.Unreal.UnrealParameterDirection.Input, context),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, location),
+                new(typeof(global::Finare.Unreal.UnrealRotator), global::Finare.Unreal.UnrealParameterDirection.Input, rotation),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, volumeMultiplier),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, pitchMultiplier),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, startTime),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, attenuationSettings),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bAutoDestroy),
+            ]);
+        return (global::Finare.Unreal.UnrealObject?)__unifiedScriptResult.ReturnValue!;
+    }
+
+    public global::Finare.Unreal.UnrealObject? SpawnDialogueAtLocation(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? dialogue, DialogueContext context, global::Finare.Unreal.UnrealVector location, global::Finare.Unreal.UnrealRotator rotation, float volumeMultiplier, float pitchMultiplier, float startTime, global::Finare.Unreal.UnrealObject? attenuationSettings)
+        => SpawnDialogueAtLocation(worldContextObject, dialogue, context, location, rotation, volumeMultiplier, pitchMultiplier, startTime, attenuationSettings, true);
+
+    public global::Finare.Unreal.UnrealObject? SpawnDialogueAtLocation(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? dialogue, DialogueContext context, global::Finare.Unreal.UnrealVector location, global::Finare.Unreal.UnrealRotator rotation, float volumeMultiplier, float pitchMultiplier, float startTime)
+        => SpawnDialogueAtLocation(worldContextObject, dialogue, context, location, rotation, volumeMultiplier, pitchMultiplier, startTime, default, true);
+
+    public global::Finare.Unreal.UnrealObject? SpawnDialogueAtLocation(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? dialogue, DialogueContext context, global::Finare.Unreal.UnrealVector location, global::Finare.Unreal.UnrealRotator rotation, float volumeMultiplier, float pitchMultiplier)
+        => SpawnDialogueAtLocation(worldContextObject, dialogue, context, location, rotation, volumeMultiplier, pitchMultiplier, 0.000000f, default, true);
+
+    public global::Finare.Unreal.UnrealObject? SpawnDialogueAtLocation(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? dialogue, DialogueContext context, global::Finare.Unreal.UnrealVector location, global::Finare.Unreal.UnrealRotator rotation, float volumeMultiplier)
+        => SpawnDialogueAtLocation(worldContextObject, dialogue, context, location, rotation, volumeMultiplier, 1.000000f, 0.000000f, default, true);
+
+    public global::Finare.Unreal.UnrealObject? SpawnDialogueAtLocation(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? dialogue, DialogueContext context, global::Finare.Unreal.UnrealVector location, global::Finare.Unreal.UnrealRotator rotation)
+        => SpawnDialogueAtLocation(worldContextObject, dialogue, context, location, rotation, 1.000000f, 1.000000f, 0.000000f, default, true);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Spawn Dialogue Attached", Category = "Audio", Tooltip = "Spawns a DialogueWave, a special type of Asset that requires Context data in order to resolve a specific SoundBase,\n    which is then passed on to the new Audio Component. This function allows users to create and play Audio Components\n    attached to a specific Scene Component. Useful for spatialized and/or distance-attenuated dialogue that needs to\n    follow another object in space.\n@param Dialogue - dialogue to play\n@param Context - context the dialogue is to play in\n@param AttachComponent - Component to attach to.\n@param AttachPointName - Optional named point within the AttachComponent to play the sound at\n@param Location - Depending on the value of Location Type this is either a relative offset from the\n                                     attach component/point or an absolute world position that will be translated to a relative offset\n@param Rotation - Depending on the value of Location Type this is either a relative offset from the\n                                     attach component/point or an absolute world rotation that will be translated to a relative offset\n@param LocationType - Specifies whether Location is a relative offset or an absolute world position\n@param bStopWhenAttachedToDestroyed - Specifies whether the sound should stop playing when the owner its attached\n                                                                             to is destroyed.\n@param VolumeMultiplier - A linear scalar multiplied with the volume, in order to make the sound louder or softer.\n@param PitchMultiplier - A linear scalar multiplied with the pitch.\n@param StartTime - How far in to the dialogue to begin playback at\n@param AttenuationSettings - Override attenuation settings package to play sound with\n@param bAutoDestroy - Whether the returned audio component will be automatically cleaned up when the sound finishes\n                                             (by completing or stopping) or whether it can be reactivated\n@return Audio Component to manipulate the playing dialogue with")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public global::Finare.Unreal.UnrealObject? SpawnDialogueAttached(global::Finare.Unreal.UnrealObject? dialogue, DialogueContext context, global::Finare.Unreal.UnrealObject? attachToComponent, global::Finare.Unreal.UnrealName attachPointName, global::Finare.Unreal.UnrealVector location, global::Finare.Unreal.UnrealRotator rotation, EAttachLocation locationType, bool bStopWhenAttachedToDestroyed, float volumeMultiplier, float pitchMultiplier, float startTime, global::Finare.Unreal.UnrealObject? attenuationSettings, bool bAutoDestroy)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0xBC283867C23D0F2EUL,
+            "/Script/Engine.GameplayStatics:SpawnDialogueAttached",
+            typeof(global::Finare.Unreal.UnrealObject),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, dialogue),
+                new(typeof(DialogueContext), global::Finare.Unreal.UnrealParameterDirection.Input, context),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, attachToComponent),
+                new(typeof(global::Finare.Unreal.UnrealName), global::Finare.Unreal.UnrealParameterDirection.Input, attachPointName),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, location),
+                new(typeof(global::Finare.Unreal.UnrealRotator), global::Finare.Unreal.UnrealParameterDirection.Input, rotation),
+                new(typeof(EAttachLocation), global::Finare.Unreal.UnrealParameterDirection.Input, locationType),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bStopWhenAttachedToDestroyed),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, volumeMultiplier),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, pitchMultiplier),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, startTime),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, attenuationSettings),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bAutoDestroy),
+            ]);
+        return (global::Finare.Unreal.UnrealObject?)__unifiedScriptResult.ReturnValue!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Spawn Emitter at Location", Category = "Effects", Tooltip = "Plays the specified effect at the given location and rotation, fire and forget. The system will go away when the effect is complete. Does not replicate.\n@param WorldContextObject - Object that we can obtain a world context from\n@param EmitterTemplate - particle system to create\n@param Location - location to place the effect in world space\n@param Rotation - rotation to place the effect in world space\n@param Scale - scale to create the effect at\n@param bAutoDestroy - Whether the component will automatically be destroyed when the particle system completes playing or whether it can be reactivated\n@param PoolingMethod - Method used for pooling this component. Defaults to none.\n@param bAutoActivate - Whether the component will be automatically activated on creation.", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public global::Finare.Unreal.UnrealObject? SpawnEmitterAtLocation(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? emitterTemplate, global::Finare.Unreal.UnrealVector location, global::Finare.Unreal.UnrealRotator rotation, global::Finare.Unreal.UnrealVector scale, bool bAutoDestroy, EPSCPoolMethod poolingMethod, bool bAutoActivateSystem)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x74BA8F74B1BA2644UL,
+            "/Script/Engine.GameplayStatics:SpawnEmitterAtLocation",
+            typeof(global::Finare.Unreal.UnrealObject),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, worldContextObject),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, emitterTemplate),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, location),
+                new(typeof(global::Finare.Unreal.UnrealRotator), global::Finare.Unreal.UnrealParameterDirection.Input, rotation),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, scale),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bAutoDestroy),
+                new(typeof(EPSCPoolMethod), global::Finare.Unreal.UnrealParameterDirection.Input, poolingMethod),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bAutoActivateSystem),
+            ]);
+        return (global::Finare.Unreal.UnrealObject?)__unifiedScriptResult.ReturnValue!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Spawn Emitter Attached", Category = "Effects", Tooltip = "Plays the specified effect attached to and following the specified component. The system will go away when the effect is complete. Does not replicate.\n@param EmitterTemplate - particle system to create\n@param AttachComponent - Component to attach to.\n@param AttachPointName - Optional named point within the AttachComponent to spawn the emitter at\n@param Location - Depending on the value of LocationType this is either a relative offset from the attach component/point or an absolute world location that will be translated to a relative offset (if LocationType is KeepWorldPosition).\n@param Rotation - Depending on the value of LocationType this is either a relative offset from the attach component/point or an absolute world rotation that will be translated to a relative offset (if LocationType is KeepWorldPosition).\n@param Scale - Depending on the value of LocationType this is either a relative scale from the attach component or an absolute world scale that will be translated to a relative scale (if LocationType is KeepWorldPosition).\n@param LocationType - Specifies whether Location is a relative offset or an absolute world position\n@param bAutoDestroy - Whether the component will automatically be destroyed when the particle system completes playing or whether it can be reactivated\n@param PoolingMethod - Method used for pooling this component. Defaults to none.\n@param bAutoActivate - Whether the component will be automatically activated on creation.")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public global::Finare.Unreal.UnrealObject? SpawnEmitterAttached(global::Finare.Unreal.UnrealObject? emitterTemplate, global::Finare.Unreal.UnrealObject? attachToComponent, global::Finare.Unreal.UnrealName attachPointName, global::Finare.Unreal.UnrealVector location, global::Finare.Unreal.UnrealRotator rotation, global::Finare.Unreal.UnrealVector scale, EAttachLocation locationType, bool bAutoDestroy, EPSCPoolMethod poolingMethod, bool bAutoActivate)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0xD159BA0FDF42458EUL,
+            "/Script/Engine.GameplayStatics:SpawnEmitterAttached",
+            typeof(global::Finare.Unreal.UnrealObject),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, emitterTemplate),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, attachToComponent),
+                new(typeof(global::Finare.Unreal.UnrealName), global::Finare.Unreal.UnrealParameterDirection.Input, attachPointName),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, location),
+                new(typeof(global::Finare.Unreal.UnrealRotator), global::Finare.Unreal.UnrealParameterDirection.Input, rotation),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, scale),
+                new(typeof(EAttachLocation), global::Finare.Unreal.UnrealParameterDirection.Input, locationType),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bAutoDestroy),
+                new(typeof(EPSCPoolMethod), global::Finare.Unreal.UnrealParameterDirection.Input, poolingMethod),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bAutoActivate),
+            ]);
+        return (global::Finare.Unreal.UnrealObject?)__unifiedScriptResult.ReturnValue!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Spawn Force Feedback at Location", Category = "ForceFeedback", Tooltip = "Plays a force feedback effect at the given location. This is a fire and forget effect and does not travel with any actor. Replication is also not handled at this point.\n@param ForceFeedbackEffect - effect to play\n@param Location - World position to center the effect at\n@param Rotation - World rotation to center the effect at\n@param IntensityMultiplier - Intensity multiplier\n@param StartTime - How far in to the feedback effect to begin playback at\n@param AttenuationSettings - Override attenuation settings package to play effect with\n@param bAutoDestroy - Whether the returned force feedback component will be automatically cleaned up when the feedback pattern finishes (by completing or stopping) or whether it can be reactivated\n@return Force Feedback Component to manipulate the playing feedback effect with", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public global::Finare.Unreal.UnrealObject? SpawnForceFeedbackAtLocation(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? forceFeedbackEffect, global::Finare.Unreal.UnrealVector location, global::Finare.Unreal.UnrealRotator rotation, bool bLooping, float intensityMultiplier, float startTime, global::Finare.Unreal.UnrealObject? attenuationSettings, bool bAutoDestroy)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0xDC0BE58402FEEDC6UL,
+            "/Script/Engine.GameplayStatics:SpawnForceFeedbackAtLocation",
+            typeof(global::Finare.Unreal.UnrealObject),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, worldContextObject),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, forceFeedbackEffect),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, location),
+                new(typeof(global::Finare.Unreal.UnrealRotator), global::Finare.Unreal.UnrealParameterDirection.Input, rotation),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bLooping),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, intensityMultiplier),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, startTime),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, attenuationSettings),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bAutoDestroy),
+            ]);
+        return (global::Finare.Unreal.UnrealObject?)__unifiedScriptResult.ReturnValue!;
+    }
+
+    public global::Finare.Unreal.UnrealObject? SpawnForceFeedbackAtLocation(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? forceFeedbackEffect, global::Finare.Unreal.UnrealVector location, global::Finare.Unreal.UnrealRotator rotation, bool bLooping, float intensityMultiplier, float startTime, global::Finare.Unreal.UnrealObject? attenuationSettings)
+        => SpawnForceFeedbackAtLocation(worldContextObject, forceFeedbackEffect, location, rotation, bLooping, intensityMultiplier, startTime, attenuationSettings, true);
+
+    public global::Finare.Unreal.UnrealObject? SpawnForceFeedbackAtLocation(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? forceFeedbackEffect, global::Finare.Unreal.UnrealVector location, global::Finare.Unreal.UnrealRotator rotation, bool bLooping, float intensityMultiplier, float startTime)
+        => SpawnForceFeedbackAtLocation(worldContextObject, forceFeedbackEffect, location, rotation, bLooping, intensityMultiplier, startTime, default, true);
+
+    public global::Finare.Unreal.UnrealObject? SpawnForceFeedbackAtLocation(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? forceFeedbackEffect, global::Finare.Unreal.UnrealVector location, global::Finare.Unreal.UnrealRotator rotation, bool bLooping, float intensityMultiplier)
+        => SpawnForceFeedbackAtLocation(worldContextObject, forceFeedbackEffect, location, rotation, bLooping, intensityMultiplier, 0.000000f, default, true);
+
+    public global::Finare.Unreal.UnrealObject? SpawnForceFeedbackAtLocation(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? forceFeedbackEffect, global::Finare.Unreal.UnrealVector location, global::Finare.Unreal.UnrealRotator rotation, bool bLooping)
+        => SpawnForceFeedbackAtLocation(worldContextObject, forceFeedbackEffect, location, rotation, bLooping, 1.000000f, 0.000000f, default, true);
+
+    public global::Finare.Unreal.UnrealObject? SpawnForceFeedbackAtLocation(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? forceFeedbackEffect, global::Finare.Unreal.UnrealVector location, global::Finare.Unreal.UnrealRotator rotation)
+        => SpawnForceFeedbackAtLocation(worldContextObject, forceFeedbackEffect, location, rotation, false, 1.000000f, 0.000000f, default, true);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Spawn Force Feedback Attached", Category = "ForceFeedback", Tooltip = "Plays a force feedback effect attached to and following the specified component. This is a fire and forget effect. Replication is also not handled at this point.\n@param ForceFeedbackEffect - effect to play\n@param AttachComponent - Component to attach to.\n@param AttachPointName - Optional named point within the AttachComponent to attach to\n@param Location - Depending on the value of Location Type this is either a relative offset from the attach component/point or an absolute world position that will be translated to a relative offset\n@param Rotation - Depending on the value of Location Type this is either a relative offset from the attach component/point or an absolute world rotation that will be translated to a relative offset\n@param LocationType - Specifies whether Location is a relative offset or an absolute world position\n@param bStopWhenAttachedToDestroyed - Specifies whether the feedback effect should stop playing when the owner of the attach to component is destroyed.\n@param IntensityMultiplier - Intensity multiplier\n@param StartTime - How far in to the feedback effect to begin playback at\n@param AttenuationSettings - Override attenuation settings package to play effect with\n@param bAutoDestroy - Whether the returned force feedback component will be automatically cleaned up when the feedback patern finishes (by completing or stopping) or whether it can be reactivated\n@return Force Feedback Component to manipulate the playing feedback effect with")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public global::Finare.Unreal.UnrealObject? SpawnForceFeedbackAttached(global::Finare.Unreal.UnrealObject? forceFeedbackEffect, global::Finare.Unreal.UnrealObject? attachToComponent, global::Finare.Unreal.UnrealName attachPointName, global::Finare.Unreal.UnrealVector location, global::Finare.Unreal.UnrealRotator rotation, EAttachLocation locationType, bool bStopWhenAttachedToDestroyed, bool bLooping, float intensityMultiplier, float startTime, global::Finare.Unreal.UnrealObject? attenuationSettings, bool bAutoDestroy)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x304A3F0885F3069CUL,
+            "/Script/Engine.GameplayStatics:SpawnForceFeedbackAttached",
+            typeof(global::Finare.Unreal.UnrealObject),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, forceFeedbackEffect),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, attachToComponent),
+                new(typeof(global::Finare.Unreal.UnrealName), global::Finare.Unreal.UnrealParameterDirection.Input, attachPointName),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, location),
+                new(typeof(global::Finare.Unreal.UnrealRotator), global::Finare.Unreal.UnrealParameterDirection.Input, rotation),
+                new(typeof(EAttachLocation), global::Finare.Unreal.UnrealParameterDirection.Input, locationType),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bStopWhenAttachedToDestroyed),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bLooping),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, intensityMultiplier),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, startTime),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, attenuationSettings),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bAutoDestroy),
+            ]);
+        return (global::Finare.Unreal.UnrealObject?)__unifiedScriptResult.ReturnValue!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Spawn Object", Category = "Spawning", Tooltip = "--- Create Object")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public global::Finare.Unreal.UnrealObject? SpawnObject(global::Finare.Unreal.UnrealClassHandle objectClass, global::Finare.Unreal.UnrealObject? outer)
+        => Invoke<global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealClassHandle, global::Finare.Unreal.UnrealObject?>(0xDB3D9822F2D3BCCFUL, "/Script/Engine.GameplayStatics:SpawnObject", objectClass, outer);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Spawn Sound 2D", Category = "Audio", Tooltip = "This function allows users to create Audio Components with settings specifically for non-spatialized,\nnon-distance-attenuated sounds. Audio Components created using this function by default will not have\nSpatialization applied. Sound instances will begin playing upon spawning this Audio Component.\n\n* Not Replicated.\n@param Sound - Sound to play.\n@param VolumeMultiplier - A linear scalar multiplied with the volume, in order to make the sound louder or softer.\n@param PitchMultiplier - A linear scalar multiplied with the pitch.\n@param StartTime - How far in to the sound to begin playback at\n@param ConcurrencySettings - Override concurrency settings package to play sound with\n@param PersistAcrossLevelTransition - Whether the sound should continue to play when the map it was played in is unloaded\n@param bAutoDestroy - Whether the returned audio component will be automatically cleaned up when the sound finishes\n                                              (by completing or stopping) or whether it can be reactivated\n@return An audio component to manipulate the spawned sound", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public global::Finare.Unreal.UnrealObject? SpawnSound2D(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? sound, float volumeMultiplier, float pitchMultiplier, float startTime, global::Finare.Unreal.UnrealObject? concurrencySettings, bool bPersistAcrossLevelTransition, bool bAutoDestroy)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x4BF2E1E0AC2405C1UL,
+            "/Script/Engine.GameplayStatics:SpawnSound2D",
+            typeof(global::Finare.Unreal.UnrealObject),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, worldContextObject),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, sound),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, volumeMultiplier),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, pitchMultiplier),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, startTime),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, concurrencySettings),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bPersistAcrossLevelTransition),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bAutoDestroy),
+            ]);
+        return (global::Finare.Unreal.UnrealObject?)__unifiedScriptResult.ReturnValue!;
+    }
+
+    public global::Finare.Unreal.UnrealObject? SpawnSound2D(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? sound, float volumeMultiplier, float pitchMultiplier, float startTime, global::Finare.Unreal.UnrealObject? concurrencySettings, bool bPersistAcrossLevelTransition)
+        => SpawnSound2D(worldContextObject, sound, volumeMultiplier, pitchMultiplier, startTime, concurrencySettings, bPersistAcrossLevelTransition, true);
+
+    public global::Finare.Unreal.UnrealObject? SpawnSound2D(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? sound, float volumeMultiplier, float pitchMultiplier, float startTime, global::Finare.Unreal.UnrealObject? concurrencySettings)
+        => SpawnSound2D(worldContextObject, sound, volumeMultiplier, pitchMultiplier, startTime, concurrencySettings, false, true);
+
+    public global::Finare.Unreal.UnrealObject? SpawnSound2D(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? sound, float volumeMultiplier, float pitchMultiplier, float startTime)
+        => SpawnSound2D(worldContextObject, sound, volumeMultiplier, pitchMultiplier, startTime, default, false, true);
+
+    public global::Finare.Unreal.UnrealObject? SpawnSound2D(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? sound, float volumeMultiplier, float pitchMultiplier)
+        => SpawnSound2D(worldContextObject, sound, volumeMultiplier, pitchMultiplier, 0.000000f, default, false, true);
+
+    public global::Finare.Unreal.UnrealObject? SpawnSound2D(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? sound, float volumeMultiplier)
+        => SpawnSound2D(worldContextObject, sound, volumeMultiplier, 1.000000f, 0.000000f, default, false, true);
+
+    public global::Finare.Unreal.UnrealObject? SpawnSound2D(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? sound)
+        => SpawnSound2D(worldContextObject, sound, 1.000000f, 1.000000f, 0.000000f, default, false, true);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Spawn Sound at Location", Category = "Audio", Tooltip = "Spawns a sound at the given location. This does not travel with any actor. Replication is also not handled at this point.\n@param Sound - sound to play\n@param Location - World position to play sound at\n@param Rotation - World rotation to play sound at\n@param VolumeMultiplier - A linear scalar multiplied with the volume, in order to make the sound louder or softer.\n@param PitchMultiplier - A linear scalar multiplied with the pitch.\n@param StartTime - How far in to the sound to begin playback at\n@param AttenuationSettings - Override attenuation settings package to play sound with\n@param ConcurrencySettings - Override concurrency settings package to play sound with\n@param bAutoDestroy - Whether the returned audio component will be automatically cleaned up when the sound finishes\n                                              (by completing or stopping) or whether it can be reactivated\n@return An audio component to manipulate the spawned sound", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public global::Finare.Unreal.UnrealObject? SpawnSoundAtLocation(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? sound, global::Finare.Unreal.UnrealVector location, global::Finare.Unreal.UnrealRotator rotation, float volumeMultiplier, float pitchMultiplier, float startTime, global::Finare.Unreal.UnrealObject? attenuationSettings, global::Finare.Unreal.UnrealObject? concurrencySettings, bool bAutoDestroy)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x62A5D043396E5AA1UL,
+            "/Script/Engine.GameplayStatics:SpawnSoundAtLocation",
+            typeof(global::Finare.Unreal.UnrealObject),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, worldContextObject),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, sound),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, location),
+                new(typeof(global::Finare.Unreal.UnrealRotator), global::Finare.Unreal.UnrealParameterDirection.Input, rotation),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, volumeMultiplier),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, pitchMultiplier),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, startTime),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, attenuationSettings),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, concurrencySettings),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bAutoDestroy),
+            ]);
+        return (global::Finare.Unreal.UnrealObject?)__unifiedScriptResult.ReturnValue!;
+    }
+
+    public global::Finare.Unreal.UnrealObject? SpawnSoundAtLocation(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? sound, global::Finare.Unreal.UnrealVector location, global::Finare.Unreal.UnrealRotator rotation, float volumeMultiplier, float pitchMultiplier, float startTime, global::Finare.Unreal.UnrealObject? attenuationSettings, global::Finare.Unreal.UnrealObject? concurrencySettings)
+        => SpawnSoundAtLocation(worldContextObject, sound, location, rotation, volumeMultiplier, pitchMultiplier, startTime, attenuationSettings, concurrencySettings, true);
+
+    public global::Finare.Unreal.UnrealObject? SpawnSoundAtLocation(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? sound, global::Finare.Unreal.UnrealVector location, global::Finare.Unreal.UnrealRotator rotation, float volumeMultiplier, float pitchMultiplier, float startTime, global::Finare.Unreal.UnrealObject? attenuationSettings)
+        => SpawnSoundAtLocation(worldContextObject, sound, location, rotation, volumeMultiplier, pitchMultiplier, startTime, attenuationSettings, default, true);
+
+    public global::Finare.Unreal.UnrealObject? SpawnSoundAtLocation(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? sound, global::Finare.Unreal.UnrealVector location, global::Finare.Unreal.UnrealRotator rotation, float volumeMultiplier, float pitchMultiplier, float startTime)
+        => SpawnSoundAtLocation(worldContextObject, sound, location, rotation, volumeMultiplier, pitchMultiplier, startTime, default, default, true);
+
+    public global::Finare.Unreal.UnrealObject? SpawnSoundAtLocation(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? sound, global::Finare.Unreal.UnrealVector location, global::Finare.Unreal.UnrealRotator rotation, float volumeMultiplier, float pitchMultiplier)
+        => SpawnSoundAtLocation(worldContextObject, sound, location, rotation, volumeMultiplier, pitchMultiplier, 0.000000f, default, default, true);
+
+    public global::Finare.Unreal.UnrealObject? SpawnSoundAtLocation(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? sound, global::Finare.Unreal.UnrealVector location, global::Finare.Unreal.UnrealRotator rotation, float volumeMultiplier)
+        => SpawnSoundAtLocation(worldContextObject, sound, location, rotation, volumeMultiplier, 1.000000f, 0.000000f, default, default, true);
+
+    public global::Finare.Unreal.UnrealObject? SpawnSoundAtLocation(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? sound, global::Finare.Unreal.UnrealVector location, global::Finare.Unreal.UnrealRotator rotation)
+        => SpawnSoundAtLocation(worldContextObject, sound, location, rotation, 1.000000f, 1.000000f, 0.000000f, default, default, true);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Spawn Sound Attached", Category = "Audio", Tooltip = "This function allows users to create and play Audio Components attached to a specific Scene Component.\nUseful for spatialized and/or distance-attenuated sounds that need to follow another object in space.\n@param Sound - sound to play\n@param AttachComponent - Component to attach to.\n@param AttachPointName - Optional named point within the AttachComponent to play the sound at\n@param Location - Depending on the value of Location Type this is either a relative offset from\n                                     the attach component/point or an absolute world position that will be translated to a relative offset\n@param Rotation - Depending on the value of Location Type this is either a relative offset from\n                                     the attach component/point or an absolute world rotation that will be translated to a relative offset\n@param LocationType - Specifies whether Location is a relative offset or an absolute world position\n@param bStopWhenAttachedToDestroyed - Specifies whether the sound should stop playing when the\n                                                                             owner of the attach to component is destroyed.\n@param VolumeMultiplier - A linear scalar multiplied with the volume, in order to make the sound louder or softer.\n@param PitchMultiplier - A linear scalar multiplied with the pitch.\n@param StartTime - How far in to the sound to begin playback at\n@param AttenuationSettings - Override attenuation settings package to play sound with\n@param ConcurrencySettings - Override concurrency settings package to play sound with\n@param bAutoDestroy - Whether the returned audio component will be automatically cleaned up when the sound finishes\n                                             (by completing or stopping) or whether it can be reactivated\n@return An audio component to manipulate the spawned sound")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public global::Finare.Unreal.UnrealObject? SpawnSoundAttached(global::Finare.Unreal.UnrealObject? sound, global::Finare.Unreal.UnrealObject? attachToComponent, global::Finare.Unreal.UnrealName attachPointName, global::Finare.Unreal.UnrealVector location, global::Finare.Unreal.UnrealRotator rotation, EAttachLocation locationType, bool bStopWhenAttachedToDestroyed, float volumeMultiplier, float pitchMultiplier, float startTime, global::Finare.Unreal.UnrealObject? attenuationSettings, global::Finare.Unreal.UnrealObject? concurrencySettings, bool bAutoDestroy)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0xB15DEAC057C66643UL,
+            "/Script/Engine.GameplayStatics:SpawnSoundAttached",
+            typeof(global::Finare.Unreal.UnrealObject),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, sound),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, attachToComponent),
+                new(typeof(global::Finare.Unreal.UnrealName), global::Finare.Unreal.UnrealParameterDirection.Input, attachPointName),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, location),
+                new(typeof(global::Finare.Unreal.UnrealRotator), global::Finare.Unreal.UnrealParameterDirection.Input, rotation),
+                new(typeof(EAttachLocation), global::Finare.Unreal.UnrealParameterDirection.Input, locationType),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bStopWhenAttachedToDestroyed),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, volumeMultiplier),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, pitchMultiplier),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, startTime),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, attenuationSettings),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, concurrencySettings),
+                new(typeof(bool), global::Finare.Unreal.UnrealParameterDirection.Input, bAutoDestroy),
+            ]);
+        return (global::Finare.Unreal.UnrealObject?)__unifiedScriptResult.ReturnValue!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Suggest Projectile Velocity Custom Arc", Category = "Game", Tooltip = "Returns the launch velocity needed for a projectile at rest at StartPos to land on EndPos.\nAssumes a medium arc (e.g. 45 deg on level ground). Projectile velocity is variable and unconstrained.\nDoes no tracing.\n\n@param OutLaunchVelocity                      Returns the launch velocity required to reach the EndPos\n@param StartPos                                       Start position of the simulation\n@param EndPos                                         Desired end location for the simulation\n@param OverrideGravityZ                       Optional override of WorldGravityZ\n@param ArcParam                                       Change height of arc between 0.0-1.0 where 0.5 is the default medium arc, 0 is up, and 1 is directly toward EndPos.", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public bool SuggestProjectileVelocity_CustomArc(global::Finare.Unreal.UnrealObject? worldContextObject, out global::Finare.Unreal.UnrealVector outLaunchVelocity, global::Finare.Unreal.UnrealVector startPos, global::Finare.Unreal.UnrealVector endPos, float overrideGravityZ, float arcParam)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x52E5F562C4E7116FUL,
+            "/Script/Engine.GameplayStatics:SuggestProjectileVelocity_CustomArc",
+            typeof(bool),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, worldContextObject),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, startPos),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, endPos),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, overrideGravityZ),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, arcParam),
+            ]);
+        outLaunchVelocity = (global::Finare.Unreal.UnrealVector)__unifiedScriptResult.Outputs[0]!;
+        return (bool)__unifiedScriptResult.ReturnValue!;
+    }
+
+    public bool SuggestProjectileVelocity_CustomArc(global::Finare.Unreal.UnrealObject? worldContextObject, out global::Finare.Unreal.UnrealVector outLaunchVelocity, global::Finare.Unreal.UnrealVector startPos, global::Finare.Unreal.UnrealVector endPos, float overrideGravityZ)
+        => SuggestProjectileVelocity_CustomArc(worldContextObject, out outLaunchVelocity, startPos, endPos, overrideGravityZ, 0.500000f);
+
+    public bool SuggestProjectileVelocity_CustomArc(global::Finare.Unreal.UnrealObject? worldContextObject, out global::Finare.Unreal.UnrealVector outLaunchVelocity, global::Finare.Unreal.UnrealVector startPos, global::Finare.Unreal.UnrealVector endPos)
+        => SuggestProjectileVelocity_CustomArc(worldContextObject, out outLaunchVelocity, startPos, endPos, 0.000000f, 0.500000f);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Suggest Projectile Velocity Moving Target", Category = "Game", Tooltip = "Returns a launch velocity need for a projectile to hit the TargetActor in TimeToTarget seconds based on the TargetActor\u0027s current velocity.\nThis assumes the projectile is only accelerated by gravity (i.e. no outside forces), and that the TargetActor is moving at a constant velocity.\n\n@param OutLaunchVelocity                     The launch velocity returned from this calculation\n@param ProjectileStartLocation       Location the projectile is launched from\n@param TargetActor                           Actor that the projectile should hit in TimeToTarget seconds\n@param TargetLocationOffset          Offset to apply to the location the projectile is aiming for\n@param GravityZOverride                      Optional override of WorldGravityZ\n@param TimeToTarget                          Time (in seconds) between the projectile being launched and the projectile hitting the TargetActor - clamped to be at least 0.1", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public bool SuggestProjectileVelocity_MovingTarget(global::Finare.Unreal.UnrealObject? worldContextObject, out global::Finare.Unreal.UnrealVector outLaunchVelocity, global::Finare.Unreal.UnrealVector projectileStartLocation, Actor? targetActor, global::Finare.Unreal.UnrealVector targetLocationOffset, double gravityZOverride, double timeToTarget, EDrawDebugTrace drawDebugType, float drawDebugTime, LinearColor drawDebugColor)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0x1725ACE8476BE669UL,
+            "/Script/Engine.GameplayStatics:SuggestProjectileVelocity_MovingTarget",
+            typeof(bool),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, worldContextObject),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, projectileStartLocation),
+                new(typeof(Actor), global::Finare.Unreal.UnrealParameterDirection.Input, targetActor),
+                new(typeof(global::Finare.Unreal.UnrealVector), global::Finare.Unreal.UnrealParameterDirection.Input, targetLocationOffset),
+                new(typeof(double), global::Finare.Unreal.UnrealParameterDirection.Input, gravityZOverride),
+                new(typeof(double), global::Finare.Unreal.UnrealParameterDirection.Input, timeToTarget),
+                new(typeof(EDrawDebugTrace), global::Finare.Unreal.UnrealParameterDirection.Input, drawDebugType),
+                new(typeof(float), global::Finare.Unreal.UnrealParameterDirection.Input, drawDebugTime),
+                new(typeof(LinearColor), global::Finare.Unreal.UnrealParameterDirection.Input, drawDebugColor),
+            ]);
+        outLaunchVelocity = (global::Finare.Unreal.UnrealVector)__unifiedScriptResult.Outputs[0]!;
+        return (bool)__unifiedScriptResult.ReturnValue!;
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Transform First Person to World", Category = "Camera", Tooltip = "Transforms a first person space location back into world space. This function is the inverse of TransformWorldToFirstPerson.\n@param ViewInfo                                      FMinimalViewInfo struct holding the first person camera parameters.\n@param FirstPersonPosition           First person space position to transform.\n@param bScaleWasIgnoredOnInput       Should be set to true if FirstPersonPosition was computed with TransformWorldToFirstPerson and the bIgnoreFirstPersonScale parameter set to true.")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public global::Finare.Unreal.UnrealVector TransformFirstPersonToWorld(MinimalViewInfo viewInfo, global::Finare.Unreal.UnrealVector firstPersonPosition, bool bScaleWasIgnoredOnInput)
+        => Invoke<global::Finare.Unreal.UnrealVector, MinimalViewInfo, global::Finare.Unreal.UnrealVector, bool>(0x04187CA7B6426815UL, "/Script/Engine.GameplayStatics:TransformFirstPersonToWorld", viewInfo, firstPersonPosition, bScaleWasIgnoredOnInput);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Transform World to First Person", Category = "Camera", Tooltip = "Transforms a world space location into \u0022first person space\u0022. This function mirrors the morphing that is applied to first person primitives\nwhen they are rendered on the GPU, so it can be used for spawning objects (e.g. projectiles or ejected shell casings) relative to the morphed\nfirst person geometry on screen.\n@param ViewInfo                                      FMinimalViewInfo struct holding the first person camera parameters.\n@param WorldPosition                         World space position to transform.\n@param bIgnoreFirstPersonScale       Ignores the scaling that is applied to first person primitives which can be useful when spawning full size world space projectiles relative to a first person weapon.")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public global::Finare.Unreal.UnrealVector TransformWorldToFirstPerson(MinimalViewInfo viewInfo, global::Finare.Unreal.UnrealVector worldPosition, bool bIgnoreFirstPersonScale)
+        => Invoke<global::Finare.Unreal.UnrealVector, MinimalViewInfo, global::Finare.Unreal.UnrealVector, bool>(0x0A4729D0B393DF03UL, "/Script/Engine.GameplayStatics:TransformWorldToFirstPerson", viewInfo, worldPosition, bIgnoreFirstPersonScale);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Un Retain All Sounds in Sound Class", Category = "Audio", Tooltip = "Iterate through all sound waves and releases handles to retained chunks. (If the chunk is not being played it will be up for eviction)")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void UnRetainAllSoundsInSoundClass(global::Finare.Unreal.UnrealObject? inSoundClass)
+        => Invoke<global::Finare.Unreal.UnrealObject?>(0x13D6D8D02F14EE10UL, "/Script/Engine.GameplayStatics:UnRetainAllSoundsInSoundClass", inSoundClass);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Unload Stream Level (by Name)", Category = "Game", Tooltip = "Unload a streamed in level (by Name)", WorldContextParameter = "WorldContextObject", Latent = true, LatentInfoParameter = "LatentInfo")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void UnloadStreamLevel(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealName levelName, LatentActionInfo latentInfo, bool bShouldBlockOnUnload)
+        => Invoke<global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealName, LatentActionInfo, bool>(0x81547D3FC3E81F88UL, "/Script/Engine.GameplayStatics:UnloadStreamLevel", worldContextObject, levelName, latentInfo, bShouldBlockOnUnload);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Unload Stream Level (by Object Reference)", Category = "Game", Tooltip = "Unload a streamed in level (by Object Reference)", WorldContextParameter = "WorldContextObject", Latent = true, LatentInfoParameter = "LatentInfo")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public void UnloadStreamLevelBySoftObjectPtr(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealSoftObjectHandle level, LatentActionInfo latentInfo, bool bShouldBlockOnUnload)
+        => Invoke<global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealSoftObjectHandle, LatentActionInfo, bool>(0xC901B3023FF088F4UL, "/Script/Engine.GameplayStatics:UnloadStreamLevelBySoftObjectPtr", worldContextObject, level, latentInfo, bShouldBlockOnUnload);
 }
 
 [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Hit Result", Tooltip = "Structure containing information about one hit of a trace, such as point of impact and surface normal at that point.")]
@@ -425,6 +4069,3495 @@ public sealed class HitResultNativeView : global::Finare.Unreal.UnrealNativeView
         set => Field<bool>("bStartPenetrating").Value = value;
     }
 }
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Latent Action Info", Tooltip = "Latent action info")]
+[global::Finare.Unreal.UnrealInheritanceAttribute(null)]
+[global::Finare.Unreal.UnrealStructAttribute("/Script/Engine.LatentActionInfo", "FLatentActionInfo")]
+[global::Finare.Unreal.UnrealValueAttribute]
+[global::Finare.Unreal.UnrealWireTypeAttribute(typeof(__FinareWire_335A6BCFCDF11B1B3AC5A5418C13E20B34B60A01307894D5C357CC6350B62E84))]
+public readonly record struct LatentActionInfo(
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(0, "CallbackTarget")] global::Finare.Unreal.UnrealObject? CallbackTarget,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(1, "ExecutionFunction")] global::Finare.Unreal.UnrealName ExecutionFunction,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(2, "Linkage")] int Linkage,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(3, "UUID")] int UUID);
+
+public sealed class LatentActionInfoNativeView : global::Finare.Unreal.UnrealNativeView
+{
+    public LatentActionInfoNativeView(global::Finare.Unreal.UnrealObject owner, string path) : base(owner, path) { }
+    public global::Finare.Unreal.UnrealObject? CallbackTarget
+    {
+        get => Field<global::Finare.Unreal.UnrealObject?>("CallbackTarget").Value;
+        set => Field<global::Finare.Unreal.UnrealObject?>("CallbackTarget").Value = value;
+    }
+    public global::Finare.Unreal.UnrealName ExecutionFunction
+    {
+        get => Field<global::Finare.Unreal.UnrealName>("ExecutionFunction").Value;
+        set => Field<global::Finare.Unreal.UnrealName>("ExecutionFunction").Value = value;
+    }
+    public int Linkage
+    {
+        get => Field<int>("Linkage").Value;
+        set => Field<int>("Linkage").Value = value;
+    }
+    public int UUID
+    {
+        get => Field<int>("UUID").Value;
+        set => Field<int>("UUID").Value = value;
+    }
+}
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Latent Action Info", Tooltip = "Latent action info")]
+[global::Finare.Unreal.UnrealInheritanceAttribute(null)]
+[global::Finare.Unreal.UnrealStructAttribute("/Script/Engine.LatentActionInfo", "FLatentActionInfo")]
+[global::Finare.Unreal.UnrealValueAttribute]
+internal readonly record struct __FinareWire_335A6BCFCDF11B1B3AC5A5418C13E20B34B60A01307894D5C357CC6350B62E84(
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(0, "CallbackTarget")] global::Finare.Unreal.UnrealObjectHandle CallbackTarget,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(1, "ExecutionFunction")] global::Finare.Unreal.UnrealName ExecutionFunction,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(2, "Linkage")] int Linkage,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(3, "UUID")] int UUID);
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Matte Box Flag", Tooltip = "Matte Box Flag")]
+[global::Finare.Unreal.UnrealInheritanceAttribute(null)]
+[global::Finare.Unreal.UnrealStructAttribute("/Script/Engine.MatteBoxFlag", "FMatteBoxFlag")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct MatteBoxFlag(
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(0, "Length")] float Length,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(1, "Pitch")] float Pitch,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(2, "Roll")] float Roll);
+
+public sealed class MatteBoxFlagNativeView : global::Finare.Unreal.UnrealNativeView
+{
+    public MatteBoxFlagNativeView(global::Finare.Unreal.UnrealObject owner, string path) : base(owner, path) { }
+    public float Length
+    {
+        get => Field<float>("Length").Value;
+        set => Field<float>("Length").Value = value;
+    }
+    public float Pitch
+    {
+        get => Field<float>("Pitch").Value;
+        set => Field<float>("Pitch").Value = value;
+    }
+    public float Roll
+    {
+        get => Field<float>("Roll").Value;
+        set => Field<float>("Roll").Value = value;
+    }
+}
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Minimal View Info", Tooltip = "Minimal View Info")]
+[global::Finare.Unreal.UnrealInheritanceAttribute(null)]
+[global::Finare.Unreal.UnrealStructAttribute("/Script/Engine.MinimalViewInfo", "FMinimalViewInfo")]
+[global::Finare.Unreal.UnrealValueAttribute]
+[global::Finare.Unreal.UnrealWireTypeAttribute(typeof(__FinareWire_5D8598777BB537C9A347E2BB30205BC356EB6C43BFECFF3B86305EB25FE88AC4))]
+public readonly record struct MinimalViewInfo(
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(0, "AspectRatio")] float AspectRatio,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(1, "AsymmetricCropFraction")] Vector4f AsymmetricCropFraction,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(2, "AutoPlaneShift")] float AutoPlaneShift,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(3, "CropFraction")] float CropFraction,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(4, "DesiredFOV")] float DesiredFOV,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(5, "FOV")] float FOV,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(6, "FirstPersonFOV")] float FirstPersonFOV,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(7, "FirstPersonScale")] float FirstPersonScale,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(8, "Location")] global::Finare.Unreal.UnrealVector Location,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(9, "OffCenterProjectionOffset")] Vector2D OffCenterProjectionOffset,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(10, "OrthoFarClipPlane")] float OrthoFarClipPlane,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(11, "OrthoNearClipPlane")] float OrthoNearClipPlane,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(12, "OrthoWidth")] float OrthoWidth,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(13, "OverscanResolutionFraction")] float OverscanResolutionFraction,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(14, "PerspectiveNearClipPlane")] float PerspectiveNearClipPlane,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(15, "PostProcessBlendWeight")] float PostProcessBlendWeight,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(16, "PostProcessSettings")] PostProcessSettings PostProcessSettings,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(17, "ProjectionMode")] ECameraProjectionMode ProjectionMode,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(18, "Rotation")] global::Finare.Unreal.UnrealRotator Rotation,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(19, "bAutoCalculateOrthoPlanes")] bool bAutoCalculateOrthoPlanes,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(20, "bConstrainAspectRatio")] bool bConstrainAspectRatio,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(21, "bUpdateOrthoPlanes")] bool bUpdateOrthoPlanes,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(22, "bUseCameraHeightAsViewTarget")] bool bUseCameraHeightAsViewTarget,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(23, "bUseFieldOfViewForLOD")] bool bUseFieldOfViewForLOD,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(24, "bUseFirstPersonParameters")] bool bUseFirstPersonParameters);
+
+public sealed class MinimalViewInfoNativeView : global::Finare.Unreal.UnrealNativeView
+{
+    public MinimalViewInfoNativeView(global::Finare.Unreal.UnrealObject owner, string path) : base(owner, path) { }
+    public float AspectRatio
+    {
+        get => Field<float>("AspectRatio").Value;
+        set => Field<float>("AspectRatio").Value = value;
+    }
+    public Vector4fNativeView AsymmetricCropFraction => new(OwnerForView, FieldPath("AsymmetricCropFraction"));
+    public float AutoPlaneShift
+    {
+        get => Field<float>("AutoPlaneShift").Value;
+        set => Field<float>("AutoPlaneShift").Value = value;
+    }
+    public float CropFraction
+    {
+        get => Field<float>("CropFraction").Value;
+        set => Field<float>("CropFraction").Value = value;
+    }
+    public float DesiredFOV
+    {
+        get => Field<float>("DesiredFOV").Value;
+        set => Field<float>("DesiredFOV").Value = value;
+    }
+    public float FOV
+    {
+        get => Field<float>("FOV").Value;
+        set => Field<float>("FOV").Value = value;
+    }
+    public float FirstPersonFOV
+    {
+        get => Field<float>("FirstPersonFOV").Value;
+        set => Field<float>("FirstPersonFOV").Value = value;
+    }
+    public float FirstPersonScale
+    {
+        get => Field<float>("FirstPersonScale").Value;
+        set => Field<float>("FirstPersonScale").Value = value;
+    }
+    public global::Finare.Unreal.UnrealVector Location
+    {
+        get => Field<global::Finare.Unreal.UnrealVector>("Location").Value;
+        set => Field<global::Finare.Unreal.UnrealVector>("Location").Value = value;
+    }
+    public Vector2DNativeView OffCenterProjectionOffset => new(OwnerForView, FieldPath("OffCenterProjectionOffset"));
+    public float OrthoFarClipPlane
+    {
+        get => Field<float>("OrthoFarClipPlane").Value;
+        set => Field<float>("OrthoFarClipPlane").Value = value;
+    }
+    public float OrthoNearClipPlane
+    {
+        get => Field<float>("OrthoNearClipPlane").Value;
+        set => Field<float>("OrthoNearClipPlane").Value = value;
+    }
+    public float OrthoWidth
+    {
+        get => Field<float>("OrthoWidth").Value;
+        set => Field<float>("OrthoWidth").Value = value;
+    }
+    public float OverscanResolutionFraction
+    {
+        get => Field<float>("OverscanResolutionFraction").Value;
+        set => Field<float>("OverscanResolutionFraction").Value = value;
+    }
+    public float PerspectiveNearClipPlane
+    {
+        get => Field<float>("PerspectiveNearClipPlane").Value;
+        set => Field<float>("PerspectiveNearClipPlane").Value = value;
+    }
+    public float PostProcessBlendWeight
+    {
+        get => Field<float>("PostProcessBlendWeight").Value;
+        set => Field<float>("PostProcessBlendWeight").Value = value;
+    }
+    public PostProcessSettingsNativeView PostProcessSettings => new(OwnerForView, FieldPath("PostProcessSettings"));
+    public ECameraProjectionMode ProjectionMode
+    {
+        get => Field<ECameraProjectionMode>("ProjectionMode").Value;
+        set => Field<ECameraProjectionMode>("ProjectionMode").Value = value;
+    }
+    public global::Finare.Unreal.UnrealRotator Rotation
+    {
+        get => Field<global::Finare.Unreal.UnrealRotator>("Rotation").Value;
+        set => Field<global::Finare.Unreal.UnrealRotator>("Rotation").Value = value;
+    }
+    public bool bAutoCalculateOrthoPlanes
+    {
+        get => Field<bool>("bAutoCalculateOrthoPlanes").Value;
+        set => Field<bool>("bAutoCalculateOrthoPlanes").Value = value;
+    }
+    public bool bConstrainAspectRatio
+    {
+        get => Field<bool>("bConstrainAspectRatio").Value;
+        set => Field<bool>("bConstrainAspectRatio").Value = value;
+    }
+    public bool bUpdateOrthoPlanes
+    {
+        get => Field<bool>("bUpdateOrthoPlanes").Value;
+        set => Field<bool>("bUpdateOrthoPlanes").Value = value;
+    }
+    public bool bUseCameraHeightAsViewTarget
+    {
+        get => Field<bool>("bUseCameraHeightAsViewTarget").Value;
+        set => Field<bool>("bUseCameraHeightAsViewTarget").Value = value;
+    }
+    public bool bUseFieldOfViewForLOD
+    {
+        get => Field<bool>("bUseFieldOfViewForLOD").Value;
+        set => Field<bool>("bUseFieldOfViewForLOD").Value = value;
+    }
+    public bool bUseFirstPersonParameters
+    {
+        get => Field<bool>("bUseFirstPersonParameters").Value;
+        set => Field<bool>("bUseFirstPersonParameters").Value = value;
+    }
+}
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Minimal View Info", Tooltip = "Minimal View Info")]
+[global::Finare.Unreal.UnrealInheritanceAttribute(null)]
+[global::Finare.Unreal.UnrealStructAttribute("/Script/Engine.MinimalViewInfo", "FMinimalViewInfo")]
+[global::Finare.Unreal.UnrealValueAttribute]
+internal readonly record struct __FinareWire_5D8598777BB537C9A347E2BB30205BC356EB6C43BFECFF3B86305EB25FE88AC4(
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(0, "AspectRatio")] float AspectRatio,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(1, "AsymmetricCropFraction")] Vector4f AsymmetricCropFraction,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(2, "AutoPlaneShift")] float AutoPlaneShift,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(3, "CropFraction")] float CropFraction,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(4, "DesiredFOV")] float DesiredFOV,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(5, "FOV")] float FOV,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(6, "FirstPersonFOV")] float FirstPersonFOV,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(7, "FirstPersonScale")] float FirstPersonScale,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(8, "Location")] global::Finare.Unreal.UnrealVector Location,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(9, "OffCenterProjectionOffset")] Vector2D OffCenterProjectionOffset,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(10, "OrthoFarClipPlane")] float OrthoFarClipPlane,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(11, "OrthoNearClipPlane")] float OrthoNearClipPlane,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(12, "OrthoWidth")] float OrthoWidth,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(13, "OverscanResolutionFraction")] float OverscanResolutionFraction,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(14, "PerspectiveNearClipPlane")] float PerspectiveNearClipPlane,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(15, "PostProcessBlendWeight")] float PostProcessBlendWeight,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(16, "PostProcessSettings")] __FinareWire_FC6B4EE63109A7311BCE7720314ED7D6BF217062AB3A2DF05D7B2964B57FED81 PostProcessSettings,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(17, "ProjectionMode")] ECameraProjectionMode ProjectionMode,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(18, "Rotation")] global::Finare.Unreal.UnrealRotator Rotation,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(19, "bAutoCalculateOrthoPlanes")] bool bAutoCalculateOrthoPlanes,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(20, "bConstrainAspectRatio")] bool bConstrainAspectRatio,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(21, "bUpdateOrthoPlanes")] bool bUpdateOrthoPlanes,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(22, "bUseCameraHeightAsViewTarget")] bool bUseCameraHeightAsViewTarget,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(23, "bUseFieldOfViewForLOD")] bool bUseFieldOfViewForLOD,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(24, "bUseFirstPersonParameters")] bool bUseFirstPersonParameters);
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Post Process Settings", Tooltip = "To be able to use struct PostProcessSettings. // Each property consists of a bool to enable it (by default off),\n// the variable declaration and further down the default value for it.\n// The comment should include the meaning and usable range.")]
+[global::Finare.Unreal.UnrealInheritanceAttribute(null)]
+[global::Finare.Unreal.UnrealStructAttribute("/Script/Engine.PostProcessSettings", "FPostProcessSettings")]
+[global::Finare.Unreal.UnrealValueAttribute]
+[global::Finare.Unreal.UnrealWireTypeAttribute(typeof(__FinareWire_FC6B4EE63109A7311BCE7720314ED7D6BF217062AB3A2DF05D7B2964B57FED81))]
+public readonly record struct PostProcessSettings(
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(0, "AmbientCubemap")] global::Finare.Unreal.UnrealObject? AmbientCubemap,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(1, "AmbientCubemapIntensity")] float AmbientCubemapIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(2, "AmbientCubemapTint")] LinearColor AmbientCubemapTint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(3, "AmbientOcclusionBias")] float AmbientOcclusionBias,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(4, "AmbientOcclusionFadeDistance")] float AmbientOcclusionFadeDistance,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(5, "AmbientOcclusionFadeRadius")] float AmbientOcclusionFadeRadius,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(6, "AmbientOcclusionIntensity")] float AmbientOcclusionIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(7, "AmbientOcclusionMipBlend")] float AmbientOcclusionMipBlend,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(8, "AmbientOcclusionMipScale")] float AmbientOcclusionMipScale,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(9, "AmbientOcclusionMipThreshold")] float AmbientOcclusionMipThreshold,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(10, "AmbientOcclusionPower")] float AmbientOcclusionPower,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(11, "AmbientOcclusionQuality")] float AmbientOcclusionQuality,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(12, "AmbientOcclusionRadius")] float AmbientOcclusionRadius,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(13, "AmbientOcclusionRadiusInWS")] bool AmbientOcclusionRadiusInWS,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(14, "AmbientOcclusionStaticFraction")] float AmbientOcclusionStaticFraction,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(15, "AmbientOcclusionTemporalBlendWeight")] float AmbientOcclusionTemporalBlendWeight,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(16, "AutoExposureApplyPhysicalCameraExposure")] bool AutoExposureApplyPhysicalCameraExposure,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(17, "AutoExposureBias")] float AutoExposureBias,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(18, "AutoExposureBiasBackup")] float AutoExposureBiasBackup,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(19, "AutoExposureBiasCurve")] global::Finare.Unreal.UnrealObject? AutoExposureBiasCurve,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(20, "AutoExposureHighPercent")] float AutoExposureHighPercent,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(21, "AutoExposureLowPercent")] float AutoExposureLowPercent,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(22, "AutoExposureMaxBrightness")] float AutoExposureMaxBrightness,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(23, "AutoExposureMeterMask")] global::Finare.Unreal.UnrealObject? AutoExposureMeterMask,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(24, "AutoExposureMethod")] EAutoExposureMethod AutoExposureMethod,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(25, "AutoExposureMinBrightness")] float AutoExposureMinBrightness,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(26, "AutoExposureSpeedDown")] float AutoExposureSpeedDown,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(27, "AutoExposureSpeedUp")] float AutoExposureSpeedUp,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(28, "Bloom1Size")] float Bloom1Size,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(29, "Bloom1Tint")] LinearColor Bloom1Tint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(30, "Bloom2Size")] float Bloom2Size,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(31, "Bloom2Tint")] LinearColor Bloom2Tint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(32, "Bloom3Size")] float Bloom3Size,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(33, "Bloom3Tint")] LinearColor Bloom3Tint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(34, "Bloom4Size")] float Bloom4Size,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(35, "Bloom4Tint")] LinearColor Bloom4Tint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(36, "Bloom5Size")] float Bloom5Size,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(37, "Bloom5Tint")] LinearColor Bloom5Tint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(38, "Bloom6Size")] float Bloom6Size,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(39, "Bloom6Tint")] LinearColor Bloom6Tint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(40, "BloomConvolutionBufferScale")] float BloomConvolutionBufferScale,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(41, "BloomConvolutionCenterUV")] Vector2D BloomConvolutionCenterUV,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(42, "BloomConvolutionIntensity")] float BloomConvolutionIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(43, "BloomConvolutionPreFilterMax")] float BloomConvolutionPreFilterMax,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(44, "BloomConvolutionPreFilterMin")] float BloomConvolutionPreFilterMin,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(45, "BloomConvolutionPreFilterMult")] float BloomConvolutionPreFilterMult,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(46, "BloomConvolutionScatterDispersion")] float BloomConvolutionScatterDispersion,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(47, "BloomConvolutionSize")] float BloomConvolutionSize,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(48, "BloomConvolutionTexture")] global::Finare.Unreal.UnrealObject? BloomConvolutionTexture,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(49, "BloomDirtMask")] global::Finare.Unreal.UnrealObject? BloomDirtMask,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(50, "BloomDirtMaskIntensity")] float BloomDirtMaskIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(51, "BloomDirtMaskTint")] LinearColor BloomDirtMaskTint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(52, "BloomGaussianIntensity")] float BloomGaussianIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(53, "BloomIntensity")] float BloomIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(54, "BloomMethod")] EBloomMethod BloomMethod,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(55, "BloomSizeScale")] float BloomSizeScale,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(56, "BloomThreshold")] float BloomThreshold,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(57, "BlueCorrection")] float BlueCorrection,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(58, "CameraISO")] float CameraISO,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(59, "CameraShutterSpeed")] float CameraShutterSpeed,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(60, "ChromaticAberrationStartOffset")] float ChromaticAberrationStartOffset,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(61, "ColorContrast")] Vector4 ColorContrast,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(62, "ColorContrastHighlights")] Vector4 ColorContrastHighlights,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(63, "ColorContrastMidtones")] Vector4 ColorContrastMidtones,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(64, "ColorContrastShadows")] Vector4 ColorContrastShadows,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(65, "ColorCorrectionHighlightsMax")] float ColorCorrectionHighlightsMax,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(66, "ColorCorrectionHighlightsMin")] float ColorCorrectionHighlightsMin,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(67, "ColorCorrectionShadowsMax")] float ColorCorrectionShadowsMax,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(68, "ColorGain")] Vector4 ColorGain,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(69, "ColorGainHighlights")] Vector4 ColorGainHighlights,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(70, "ColorGainMidtones")] Vector4 ColorGainMidtones,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(71, "ColorGainShadows")] Vector4 ColorGainShadows,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(72, "ColorGamma")] Vector4 ColorGamma,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(73, "ColorGammaHighlights")] Vector4 ColorGammaHighlights,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(74, "ColorGammaMidtones")] Vector4 ColorGammaMidtones,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(75, "ColorGammaShadows")] Vector4 ColorGammaShadows,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(76, "ColorGradingIntensity")] float ColorGradingIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(77, "ColorGradingLUT")] global::Finare.Unreal.UnrealObject? ColorGradingLUT,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(78, "ColorOffset")] Vector4 ColorOffset,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(79, "ColorOffsetHighlights")] Vector4 ColorOffsetHighlights,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(80, "ColorOffsetMidtones")] Vector4 ColorOffsetMidtones,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(81, "ColorOffsetShadows")] Vector4 ColorOffsetShadows,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(82, "ColorSaturation")] Vector4 ColorSaturation,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(83, "ColorSaturationHighlights")] Vector4 ColorSaturationHighlights,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(84, "ColorSaturationMidtones")] Vector4 ColorSaturationMidtones,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(85, "ColorSaturationShadows")] Vector4 ColorSaturationShadows,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(86, "DepthOfFieldAspectRatioScalar")] float DepthOfFieldAspectRatioScalar,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(87, "DepthOfFieldBarrelLength")] float DepthOfFieldBarrelLength,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(88, "DepthOfFieldBarrelRadius")] float DepthOfFieldBarrelRadius,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(89, "DepthOfFieldBladeCount")] int DepthOfFieldBladeCount,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(90, "DepthOfFieldDepthBlurAmount")] float DepthOfFieldDepthBlurAmount,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(91, "DepthOfFieldDepthBlurRadius")] float DepthOfFieldDepthBlurRadius,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(92, "DepthOfFieldEnabled")] bool DepthOfFieldEnabled,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(93, "DepthOfFieldFarBlurSize")] float DepthOfFieldFarBlurSize,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(94, "DepthOfFieldFarTransitionRegion")] float DepthOfFieldFarTransitionRegion,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(95, "DepthOfFieldFocalDistance")] float DepthOfFieldFocalDistance,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(96, "DepthOfFieldFocalRegion")] float DepthOfFieldFocalRegion,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(97, "DepthOfFieldFstop")] float DepthOfFieldFstop,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(98, "DepthOfFieldMinFstop")] float DepthOfFieldMinFstop,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(99, "DepthOfFieldNearBlurSize")] float DepthOfFieldNearBlurSize,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(100, "DepthOfFieldNearTransitionRegion")] float DepthOfFieldNearTransitionRegion,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(101, "DepthOfFieldOcclusion")] float DepthOfFieldOcclusion,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(102, "DepthOfFieldPetzvalBokeh")] float DepthOfFieldPetzvalBokeh,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(103, "DepthOfFieldPetzvalBokehFalloff")] float DepthOfFieldPetzvalBokehFalloff,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(104, "DepthOfFieldPetzvalExclusionBoxExtents")] Vector2f DepthOfFieldPetzvalExclusionBoxExtents,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(105, "DepthOfFieldPetzvalExclusionBoxRadius")] float DepthOfFieldPetzvalExclusionBoxRadius,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(106, "DepthOfFieldScale")] float DepthOfFieldScale,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(107, "DepthOfFieldSensorWidth")] float DepthOfFieldSensorWidth,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(108, "DepthOfFieldSkyFocusDistance")] float DepthOfFieldSkyFocusDistance,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(109, "DepthOfFieldSqueezeFactor")] float DepthOfFieldSqueezeFactor,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(110, "DepthOfFieldUseHairDepth")] bool DepthOfFieldUseHairDepth,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(111, "DepthOfFieldVignetteSize")] float DepthOfFieldVignetteSize,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(112, "DynamicGlobalIlluminationMethod")] EDynamicGlobalIlluminationMethod DynamicGlobalIlluminationMethod,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(113, "ExpandGamut")] float ExpandGamut,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(114, "FilmBlackClip")] float FilmBlackClip,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(115, "FilmGrainHighlightsMax")] float FilmGrainHighlightsMax,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(116, "FilmGrainHighlightsMin")] float FilmGrainHighlightsMin,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(117, "FilmGrainIntensity")] float FilmGrainIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(118, "FilmGrainIntensityHighlights")] float FilmGrainIntensityHighlights,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(119, "FilmGrainIntensityMidtones")] float FilmGrainIntensityMidtones,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(120, "FilmGrainIntensityShadows")] float FilmGrainIntensityShadows,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(121, "FilmGrainScale")] Vector2f FilmGrainScale,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(122, "FilmGrainShadowsMax")] float FilmGrainShadowsMax,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(123, "FilmGrainTexture")] global::Finare.Unreal.UnrealObject? FilmGrainTexture,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(124, "FilmShoulder")] float FilmShoulder,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(125, "FilmSlope")] float FilmSlope,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(126, "FilmToe")] float FilmToe,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(127, "FilmWhiteClip")] float FilmWhiteClip,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(128, "HistogramLogMax")] float HistogramLogMax,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(129, "HistogramLogMin")] float HistogramLogMin,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(130, "IndirectLightingColor")] LinearColor IndirectLightingColor,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(131, "IndirectLightingIntensity")] float IndirectLightingIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(132, "LensFlareBokehShape")] global::Finare.Unreal.UnrealObject? LensFlareBokehShape,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(133, "LensFlareBokehSize")] float LensFlareBokehSize,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(134, "LensFlareIntensity")] float LensFlareIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(135, "LensFlareThreshold")] float LensFlareThreshold,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(136, "LensFlareTint")] LinearColor LensFlareTint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(137, "LocalExposureBlurredLuminanceBlend")] float LocalExposureBlurredLuminanceBlend,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(138, "LocalExposureBlurredLuminanceKernelSizePercent")] float LocalExposureBlurredLuminanceKernelSizePercent,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(139, "LocalExposureDetailStrength")] float LocalExposureDetailStrength,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(140, "LocalExposureHighlightContrastCurve")] global::Finare.Unreal.UnrealObject? LocalExposureHighlightContrastCurve,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(141, "LocalExposureHighlightContrastScale")] float LocalExposureHighlightContrastScale,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(142, "LocalExposureHighlightThreshold")] float LocalExposureHighlightThreshold,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(143, "LocalExposureHighlightThresholdStrength")] float LocalExposureHighlightThresholdStrength,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(144, "LocalExposureMethod")] ELocalExposureMethod LocalExposureMethod,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(145, "LocalExposureMiddleGreyBias")] float LocalExposureMiddleGreyBias,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(146, "LocalExposureShadowContrastCurve")] global::Finare.Unreal.UnrealObject? LocalExposureShadowContrastCurve,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(147, "LocalExposureShadowContrastScale")] float LocalExposureShadowContrastScale,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(148, "LocalExposureShadowThreshold")] float LocalExposureShadowThreshold,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(149, "LocalExposureShadowThresholdStrength")] float LocalExposureShadowThresholdStrength,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(150, "LumenAmbientOcclusionIntensity")] float LumenAmbientOcclusionIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(151, "LumenDiffuseColorBoost")] float LumenDiffuseColorBoost,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(152, "LumenFinalGatherLightingUpdateSpeed")] float LumenFinalGatherLightingUpdateSpeed,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(153, "LumenFinalGatherQuality")] float LumenFinalGatherQuality,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(154, "LumenFinalGatherScreenTraces")] bool LumenFinalGatherScreenTraces,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(155, "LumenFrontLayerTranslucencyReflections")] bool LumenFrontLayerTranslucencyReflections,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(156, "LumenFullSkylightLeakingDistance")] float LumenFullSkylightLeakingDistance,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(157, "LumenMaxReflectionBounces")] int LumenMaxReflectionBounces,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(158, "LumenMaxRefractionBounces")] int LumenMaxRefractionBounces,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(159, "LumenMaxRoughnessToTraceReflections")] float LumenMaxRoughnessToTraceReflections,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(160, "LumenMaxTraceDistance")] float LumenMaxTraceDistance,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(161, "LumenRayLightingMode")] ELumenRayLightingModeOverride LumenRayLightingMode,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(162, "LumenReflectionQuality")] float LumenReflectionQuality,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(163, "LumenReflectionsScreenTraces")] bool LumenReflectionsScreenTraces,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(164, "LumenSceneDetail")] float LumenSceneDetail,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(165, "LumenSceneLightingQuality")] float LumenSceneLightingQuality,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(166, "LumenSceneLightingUpdateSpeed")] float LumenSceneLightingUpdateSpeed,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(167, "LumenSceneViewDistance")] float LumenSceneViewDistance,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(168, "LumenSkylightLeaking")] float LumenSkylightLeaking,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(169, "LumenSkylightLeakingTint")] LinearColor LumenSkylightLeakingTint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(170, "LumenSurfaceCacheResolution")] float LumenSurfaceCacheResolution,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(171, "MegaLightsFrontLayerTranslucency")] bool MegaLightsFrontLayerTranslucency,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(172, "MotionBlurAmount")] float MotionBlurAmount,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(173, "MotionBlurMax")] float MotionBlurMax,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(174, "MotionBlurPerObjectSize")] float MotionBlurPerObjectSize,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(175, "MotionBlurTargetFPS")] int MotionBlurTargetFPS,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(176, "PathTracingEnableDenoiser")] bool PathTracingEnableDenoiser,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(177, "PathTracingEnableEmissiveMaterials")] bool PathTracingEnableEmissiveMaterials,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(178, "PathTracingEnableReferenceAtmosphere")] bool PathTracingEnableReferenceAtmosphere,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(179, "PathTracingEnableReferenceDOF")] bool PathTracingEnableReferenceDOF,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(180, "PathTracingIncludeDiffuse")] bool PathTracingIncludeDiffuse,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(181, "PathTracingIncludeEmissive")] bool PathTracingIncludeEmissive,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(182, "PathTracingIncludeIndirectDiffuse")] bool PathTracingIncludeIndirectDiffuse,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(183, "PathTracingIncludeIndirectSpecular")] bool PathTracingIncludeIndirectSpecular,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(184, "PathTracingIncludeIndirectVolume")] bool PathTracingIncludeIndirectVolume,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(185, "PathTracingIncludeSpecular")] bool PathTracingIncludeSpecular,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(186, "PathTracingIncludeVolume")] bool PathTracingIncludeVolume,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(187, "PathTracingMaxBounces")] int PathTracingMaxBounces,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(188, "PathTracingMaxPathIntensity")] float PathTracingMaxPathIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(189, "PathTracingSamplesPerPixel")] int PathTracingSamplesPerPixel,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(190, "RayTracingAO")] bool RayTracingAO,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(191, "RayTracingAOIntensity")] float RayTracingAOIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(192, "RayTracingAORadius")] float RayTracingAORadius,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(193, "RayTracingAOSamplesPerPixel")] int RayTracingAOSamplesPerPixel,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(194, "RayTracingTranslucencyMaxPrimaryHitEvents")] int RayTracingTranslucencyMaxPrimaryHitEvents,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(195, "RayTracingTranslucencyMaxRoughness")] float RayTracingTranslucencyMaxRoughness,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(196, "RayTracingTranslucencyMaxSecondaryHitEvents")] int RayTracingTranslucencyMaxSecondaryHitEvents,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(197, "RayTracingTranslucencyRefraction")] bool RayTracingTranslucencyRefraction,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(198, "RayTracingTranslucencyRefractionRays")] int RayTracingTranslucencyRefractionRays,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(199, "RayTracingTranslucencySamplesPerPixel")] int RayTracingTranslucencySamplesPerPixel,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(200, "RayTracingTranslucencyShadows")] EReflectedAndRefractedRayTracedShadows RayTracingTranslucencyShadows,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(201, "RayTracingTranslucencyUseRayTracedRefraction")] bool RayTracingTranslucencyUseRayTracedRefraction,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(202, "ReflectionMethod")] EReflectionMethod ReflectionMethod,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(203, "SceneColorTint")] LinearColor SceneColorTint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(204, "SceneFringeIntensity")] float SceneFringeIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(205, "ScreenSpaceReflectionIntensity")] float ScreenSpaceReflectionIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(206, "ScreenSpaceReflectionMaxRoughness")] float ScreenSpaceReflectionMaxRoughness,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(207, "ScreenSpaceReflectionQuality")] float ScreenSpaceReflectionQuality,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(208, "Sharpen")] float Sharpen,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(209, "TemperatureType")] ETemperatureMethod TemperatureType,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(210, "ToneCurveAmount")] float ToneCurveAmount,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(211, "TonemappingMethod")] ETonemappingMethod TonemappingMethod,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(212, "TranslucencyType")] ETranslucencyType TranslucencyType,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(213, "UserFlags")] int UserFlags,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(214, "VignetteCenter")] Vector2f VignetteCenter,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(215, "VignetteColor")] LinearColor VignetteColor,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(216, "VignetteIntensity")] float VignetteIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(217, "VignetteSize")] Vector2f VignetteSize,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(218, "VignetteSoftness")] float VignetteSoftness,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(219, "VignetteTexture")] global::Finare.Unreal.UnrealObject? VignetteTexture,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(220, "VignetteType")] EVignetteType VignetteType,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(221, "WeightedBlendables")] WeightedBlendables WeightedBlendables,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(222, "WhiteTemp")] float WhiteTemp,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(223, "WhiteTint")] float WhiteTint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(224, "bMegaLights")] bool bMegaLights,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(225, "bMobileHQGaussian")] bool bMobileHQGaussian,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(226, "bOverride_AmbientCubemapIntensity")] bool bOverride_AmbientCubemapIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(227, "bOverride_AmbientCubemapTint")] bool bOverride_AmbientCubemapTint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(228, "bOverride_AmbientOcclusionBias")] bool bOverride_AmbientOcclusionBias,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(229, "bOverride_AmbientOcclusionFadeDistance")] bool bOverride_AmbientOcclusionFadeDistance,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(230, "bOverride_AmbientOcclusionFadeRadius")] bool bOverride_AmbientOcclusionFadeRadius,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(231, "bOverride_AmbientOcclusionIntensity")] bool bOverride_AmbientOcclusionIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(232, "bOverride_AmbientOcclusionMipBlend")] bool bOverride_AmbientOcclusionMipBlend,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(233, "bOverride_AmbientOcclusionMipScale")] bool bOverride_AmbientOcclusionMipScale,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(234, "bOverride_AmbientOcclusionMipThreshold")] bool bOverride_AmbientOcclusionMipThreshold,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(235, "bOverride_AmbientOcclusionPower")] bool bOverride_AmbientOcclusionPower,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(236, "bOverride_AmbientOcclusionQuality")] bool bOverride_AmbientOcclusionQuality,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(237, "bOverride_AmbientOcclusionRadius")] bool bOverride_AmbientOcclusionRadius,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(238, "bOverride_AmbientOcclusionRadiusInWS")] bool bOverride_AmbientOcclusionRadiusInWS,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(239, "bOverride_AmbientOcclusionStaticFraction")] bool bOverride_AmbientOcclusionStaticFraction,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(240, "bOverride_AmbientOcclusionTemporalBlendWeight")] bool bOverride_AmbientOcclusionTemporalBlendWeight,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(241, "bOverride_AutoExposureApplyPhysicalCameraExposure")] bool bOverride_AutoExposureApplyPhysicalCameraExposure,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(242, "bOverride_AutoExposureBias")] bool bOverride_AutoExposureBias,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(243, "bOverride_AutoExposureBiasBackup")] bool bOverride_AutoExposureBiasBackup,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(244, "bOverride_AutoExposureBiasCurve")] bool bOverride_AutoExposureBiasCurve,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(245, "bOverride_AutoExposureHighPercent")] bool bOverride_AutoExposureHighPercent,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(246, "bOverride_AutoExposureLowPercent")] bool bOverride_AutoExposureLowPercent,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(247, "bOverride_AutoExposureMaxBrightness")] bool bOverride_AutoExposureMaxBrightness,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(248, "bOverride_AutoExposureMeterMask")] bool bOverride_AutoExposureMeterMask,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(249, "bOverride_AutoExposureMethod")] bool bOverride_AutoExposureMethod,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(250, "bOverride_AutoExposureMinBrightness")] bool bOverride_AutoExposureMinBrightness,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(251, "bOverride_AutoExposureSpeedDown")] bool bOverride_AutoExposureSpeedDown,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(252, "bOverride_AutoExposureSpeedUp")] bool bOverride_AutoExposureSpeedUp,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(253, "bOverride_Bloom1Size")] bool bOverride_Bloom1Size,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(254, "bOverride_Bloom1Tint")] bool bOverride_Bloom1Tint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(255, "bOverride_Bloom2Size")] bool bOverride_Bloom2Size,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(256, "bOverride_Bloom2Tint")] bool bOverride_Bloom2Tint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(257, "bOverride_Bloom3Size")] bool bOverride_Bloom3Size,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(258, "bOverride_Bloom3Tint")] bool bOverride_Bloom3Tint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(259, "bOverride_Bloom4Size")] bool bOverride_Bloom4Size,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(260, "bOverride_Bloom4Tint")] bool bOverride_Bloom4Tint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(261, "bOverride_Bloom5Size")] bool bOverride_Bloom5Size,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(262, "bOverride_Bloom5Tint")] bool bOverride_Bloom5Tint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(263, "bOverride_Bloom6Size")] bool bOverride_Bloom6Size,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(264, "bOverride_Bloom6Tint")] bool bOverride_Bloom6Tint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(265, "bOverride_BloomConvolutionBufferScale")] bool bOverride_BloomConvolutionBufferScale,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(266, "bOverride_BloomConvolutionCenterUV")] bool bOverride_BloomConvolutionCenterUV,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(267, "bOverride_BloomConvolutionIntensity")] bool bOverride_BloomConvolutionIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(268, "bOverride_BloomConvolutionPreFilterMax")] bool bOverride_BloomConvolutionPreFilterMax,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(269, "bOverride_BloomConvolutionPreFilterMin")] bool bOverride_BloomConvolutionPreFilterMin,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(270, "bOverride_BloomConvolutionPreFilterMult")] bool bOverride_BloomConvolutionPreFilterMult,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(271, "bOverride_BloomConvolutionScatterDispersion")] bool bOverride_BloomConvolutionScatterDispersion,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(272, "bOverride_BloomConvolutionSize")] bool bOverride_BloomConvolutionSize,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(273, "bOverride_BloomConvolutionTexture")] bool bOverride_BloomConvolutionTexture,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(274, "bOverride_BloomDirtMask")] bool bOverride_BloomDirtMask,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(275, "bOverride_BloomDirtMaskIntensity")] bool bOverride_BloomDirtMaskIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(276, "bOverride_BloomDirtMaskTint")] bool bOverride_BloomDirtMaskTint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(277, "bOverride_BloomGaussianIntensity")] bool bOverride_BloomGaussianIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(278, "bOverride_BloomIntensity")] bool bOverride_BloomIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(279, "bOverride_BloomMethod")] bool bOverride_BloomMethod,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(280, "bOverride_BloomSizeScale")] bool bOverride_BloomSizeScale,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(281, "bOverride_BloomThreshold")] bool bOverride_BloomThreshold,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(282, "bOverride_BlueCorrection")] bool bOverride_BlueCorrection,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(283, "bOverride_CameraISO")] bool bOverride_CameraISO,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(284, "bOverride_CameraShutterSpeed")] bool bOverride_CameraShutterSpeed,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(285, "bOverride_ChromaticAberrationStartOffset")] bool bOverride_ChromaticAberrationStartOffset,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(286, "bOverride_ColorContrast")] bool bOverride_ColorContrast,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(287, "bOverride_ColorContrastHighlights")] bool bOverride_ColorContrastHighlights,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(288, "bOverride_ColorContrastMidtones")] bool bOverride_ColorContrastMidtones,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(289, "bOverride_ColorContrastShadows")] bool bOverride_ColorContrastShadows,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(290, "bOverride_ColorCorrectionHighlightsMax")] bool bOverride_ColorCorrectionHighlightsMax,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(291, "bOverride_ColorCorrectionHighlightsMin")] bool bOverride_ColorCorrectionHighlightsMin,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(292, "bOverride_ColorCorrectionShadowsMax")] bool bOverride_ColorCorrectionShadowsMax,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(293, "bOverride_ColorGain")] bool bOverride_ColorGain,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(294, "bOverride_ColorGainHighlights")] bool bOverride_ColorGainHighlights,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(295, "bOverride_ColorGainMidtones")] bool bOverride_ColorGainMidtones,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(296, "bOverride_ColorGainShadows")] bool bOverride_ColorGainShadows,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(297, "bOverride_ColorGamma")] bool bOverride_ColorGamma,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(298, "bOverride_ColorGammaHighlights")] bool bOverride_ColorGammaHighlights,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(299, "bOverride_ColorGammaMidtones")] bool bOverride_ColorGammaMidtones,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(300, "bOverride_ColorGammaShadows")] bool bOverride_ColorGammaShadows,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(301, "bOverride_ColorGradingIntensity")] bool bOverride_ColorGradingIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(302, "bOverride_ColorGradingLUT")] bool bOverride_ColorGradingLUT,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(303, "bOverride_ColorOffset")] bool bOverride_ColorOffset,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(304, "bOverride_ColorOffsetHighlights")] bool bOverride_ColorOffsetHighlights,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(305, "bOverride_ColorOffsetMidtones")] bool bOverride_ColorOffsetMidtones,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(306, "bOverride_ColorOffsetShadows")] bool bOverride_ColorOffsetShadows,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(307, "bOverride_ColorSaturation")] bool bOverride_ColorSaturation,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(308, "bOverride_ColorSaturationHighlights")] bool bOverride_ColorSaturationHighlights,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(309, "bOverride_ColorSaturationMidtones")] bool bOverride_ColorSaturationMidtones,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(310, "bOverride_ColorSaturationShadows")] bool bOverride_ColorSaturationShadows,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(311, "bOverride_DepthOfFieldAspectRatioScalar")] bool bOverride_DepthOfFieldAspectRatioScalar,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(312, "bOverride_DepthOfFieldBarrelLength")] bool bOverride_DepthOfFieldBarrelLength,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(313, "bOverride_DepthOfFieldBarrelRadius")] bool bOverride_DepthOfFieldBarrelRadius,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(314, "bOverride_DepthOfFieldBladeCount")] bool bOverride_DepthOfFieldBladeCount,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(315, "bOverride_DepthOfFieldDepthBlurAmount")] bool bOverride_DepthOfFieldDepthBlurAmount,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(316, "bOverride_DepthOfFieldDepthBlurRadius")] bool bOverride_DepthOfFieldDepthBlurRadius,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(317, "bOverride_DepthOfFieldEnabled")] bool bOverride_DepthOfFieldEnabled,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(318, "bOverride_DepthOfFieldFarBlurSize")] bool bOverride_DepthOfFieldFarBlurSize,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(319, "bOverride_DepthOfFieldFarTransitionRegion")] bool bOverride_DepthOfFieldFarTransitionRegion,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(320, "bOverride_DepthOfFieldFocalDistance")] bool bOverride_DepthOfFieldFocalDistance,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(321, "bOverride_DepthOfFieldFocalRegion")] bool bOverride_DepthOfFieldFocalRegion,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(322, "bOverride_DepthOfFieldFstop")] bool bOverride_DepthOfFieldFstop,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(323, "bOverride_DepthOfFieldMatteBoxFlags")] bool bOverride_DepthOfFieldMatteBoxFlags,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(324, "bOverride_DepthOfFieldMinFstop")] bool bOverride_DepthOfFieldMinFstop,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(325, "bOverride_DepthOfFieldNearBlurSize")] bool bOverride_DepthOfFieldNearBlurSize,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(326, "bOverride_DepthOfFieldNearTransitionRegion")] bool bOverride_DepthOfFieldNearTransitionRegion,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(327, "bOverride_DepthOfFieldOcclusion")] bool bOverride_DepthOfFieldOcclusion,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(328, "bOverride_DepthOfFieldPetzvalBokeh")] bool bOverride_DepthOfFieldPetzvalBokeh,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(329, "bOverride_DepthOfFieldPetzvalBokehFalloff")] bool bOverride_DepthOfFieldPetzvalBokehFalloff,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(330, "bOverride_DepthOfFieldPetzvalExclusionBoxExtents")] bool bOverride_DepthOfFieldPetzvalExclusionBoxExtents,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(331, "bOverride_DepthOfFieldPetzvalExclusionBoxRadius")] bool bOverride_DepthOfFieldPetzvalExclusionBoxRadius,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(332, "bOverride_DepthOfFieldScale")] bool bOverride_DepthOfFieldScale,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(333, "bOverride_DepthOfFieldSensorWidth")] bool bOverride_DepthOfFieldSensorWidth,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(334, "bOverride_DepthOfFieldSkyFocusDistance")] bool bOverride_DepthOfFieldSkyFocusDistance,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(335, "bOverride_DepthOfFieldSqueezeFactor")] bool bOverride_DepthOfFieldSqueezeFactor,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(336, "bOverride_DepthOfFieldUseHairDepth")] bool bOverride_DepthOfFieldUseHairDepth,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(337, "bOverride_DepthOfFieldVignetteSize")] bool bOverride_DepthOfFieldVignetteSize,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(338, "bOverride_DynamicGlobalIlluminationMethod")] bool bOverride_DynamicGlobalIlluminationMethod,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(339, "bOverride_ExpandGamut")] bool bOverride_ExpandGamut,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(340, "bOverride_FilmBlackClip")] bool bOverride_FilmBlackClip,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(341, "bOverride_FilmGrainHighlightsMax")] bool bOverride_FilmGrainHighlightsMax,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(342, "bOverride_FilmGrainHighlightsMin")] bool bOverride_FilmGrainHighlightsMin,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(343, "bOverride_FilmGrainIntensity")] bool bOverride_FilmGrainIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(344, "bOverride_FilmGrainIntensityHighlights")] bool bOverride_FilmGrainIntensityHighlights,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(345, "bOverride_FilmGrainIntensityMidtones")] bool bOverride_FilmGrainIntensityMidtones,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(346, "bOverride_FilmGrainIntensityShadows")] bool bOverride_FilmGrainIntensityShadows,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(347, "bOverride_FilmGrainScale")] bool bOverride_FilmGrainScale,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(348, "bOverride_FilmGrainShadowsMax")] bool bOverride_FilmGrainShadowsMax,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(349, "bOverride_FilmGrainTexture")] bool bOverride_FilmGrainTexture,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(350, "bOverride_FilmShoulder")] bool bOverride_FilmShoulder,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(351, "bOverride_FilmSlope")] bool bOverride_FilmSlope,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(352, "bOverride_FilmToe")] bool bOverride_FilmToe,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(353, "bOverride_FilmWhiteClip")] bool bOverride_FilmWhiteClip,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(354, "bOverride_HistogramLogMax")] bool bOverride_HistogramLogMax,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(355, "bOverride_HistogramLogMin")] bool bOverride_HistogramLogMin,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(356, "bOverride_IndirectLightingColor")] bool bOverride_IndirectLightingColor,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(357, "bOverride_IndirectLightingIntensity")] bool bOverride_IndirectLightingIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(358, "bOverride_LensFlareBokehShape")] bool bOverride_LensFlareBokehShape,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(359, "bOverride_LensFlareBokehSize")] bool bOverride_LensFlareBokehSize,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(360, "bOverride_LensFlareIntensity")] bool bOverride_LensFlareIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(361, "bOverride_LensFlareThreshold")] bool bOverride_LensFlareThreshold,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(362, "bOverride_LensFlareTint")] bool bOverride_LensFlareTint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(363, "bOverride_LensFlareTints")] bool bOverride_LensFlareTints,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(364, "bOverride_LocalExposureBlurredLuminanceBlend")] bool bOverride_LocalExposureBlurredLuminanceBlend,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(365, "bOverride_LocalExposureBlurredLuminanceKernelSizePercent")] bool bOverride_LocalExposureBlurredLuminanceKernelSizePercent,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(366, "bOverride_LocalExposureDetailStrength")] bool bOverride_LocalExposureDetailStrength,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(367, "bOverride_LocalExposureHighlightContrastCurve")] bool bOverride_LocalExposureHighlightContrastCurve,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(368, "bOverride_LocalExposureHighlightContrastScale")] bool bOverride_LocalExposureHighlightContrastScale,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(369, "bOverride_LocalExposureHighlightThreshold")] bool bOverride_LocalExposureHighlightThreshold,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(370, "bOverride_LocalExposureHighlightThresholdStrength")] bool bOverride_LocalExposureHighlightThresholdStrength,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(371, "bOverride_LocalExposureMethod")] bool bOverride_LocalExposureMethod,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(372, "bOverride_LocalExposureMiddleGreyBias")] bool bOverride_LocalExposureMiddleGreyBias,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(373, "bOverride_LocalExposureShadowContrastCurve")] bool bOverride_LocalExposureShadowContrastCurve,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(374, "bOverride_LocalExposureShadowContrastScale")] bool bOverride_LocalExposureShadowContrastScale,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(375, "bOverride_LocalExposureShadowThreshold")] bool bOverride_LocalExposureShadowThreshold,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(376, "bOverride_LocalExposureShadowThresholdStrength")] bool bOverride_LocalExposureShadowThresholdStrength,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(377, "bOverride_LumenAmbientOcclusionIntensity")] bool bOverride_LumenAmbientOcclusionIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(378, "bOverride_LumenDiffuseColorBoost")] bool bOverride_LumenDiffuseColorBoost,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(379, "bOverride_LumenFinalGatherLightingUpdateSpeed")] bool bOverride_LumenFinalGatherLightingUpdateSpeed,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(380, "bOverride_LumenFinalGatherQuality")] bool bOverride_LumenFinalGatherQuality,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(381, "bOverride_LumenFinalGatherScreenTraces")] bool bOverride_LumenFinalGatherScreenTraces,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(382, "bOverride_LumenFrontLayerTranslucencyReflections")] bool bOverride_LumenFrontLayerTranslucencyReflections,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(383, "bOverride_LumenFullSkylightLeakingDistance")] bool bOverride_LumenFullSkylightLeakingDistance,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(384, "bOverride_LumenMaxReflectionBounces")] bool bOverride_LumenMaxReflectionBounces,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(385, "bOverride_LumenMaxRefractionBounces")] bool bOverride_LumenMaxRefractionBounces,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(386, "bOverride_LumenMaxRoughnessToTraceReflections")] bool bOverride_LumenMaxRoughnessToTraceReflections,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(387, "bOverride_LumenMaxTraceDistance")] bool bOverride_LumenMaxTraceDistance,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(388, "bOverride_LumenRayLightingMode")] bool bOverride_LumenRayLightingMode,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(389, "bOverride_LumenReflectionQuality")] bool bOverride_LumenReflectionQuality,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(390, "bOverride_LumenReflectionsScreenTraces")] bool bOverride_LumenReflectionsScreenTraces,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(391, "bOverride_LumenSceneDetail")] bool bOverride_LumenSceneDetail,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(392, "bOverride_LumenSceneLightingQuality")] bool bOverride_LumenSceneLightingQuality,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(393, "bOverride_LumenSceneLightingUpdateSpeed")] bool bOverride_LumenSceneLightingUpdateSpeed,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(394, "bOverride_LumenSceneViewDistance")] bool bOverride_LumenSceneViewDistance,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(395, "bOverride_LumenSkylightLeaking")] bool bOverride_LumenSkylightLeaking,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(396, "bOverride_LumenSkylightLeakingTint")] bool bOverride_LumenSkylightLeakingTint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(397, "bOverride_LumenSurfaceCacheResolution")] bool bOverride_LumenSurfaceCacheResolution,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(398, "bOverride_MegaLightsFrontLayerTranslucency")] bool bOverride_MegaLightsFrontLayerTranslucency,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(399, "bOverride_MobileHQGaussian")] bool bOverride_MobileHQGaussian,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(400, "bOverride_MotionBlurAmount")] bool bOverride_MotionBlurAmount,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(401, "bOverride_MotionBlurMax")] bool bOverride_MotionBlurMax,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(402, "bOverride_MotionBlurPerObjectSize")] bool bOverride_MotionBlurPerObjectSize,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(403, "bOverride_MotionBlurTargetFPS")] bool bOverride_MotionBlurTargetFPS,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(404, "bOverride_PathTracingEnableDenoiser")] bool bOverride_PathTracingEnableDenoiser,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(405, "bOverride_PathTracingEnableEmissiveMaterials")] bool bOverride_PathTracingEnableEmissiveMaterials,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(406, "bOverride_PathTracingEnableReferenceAtmosphere")] bool bOverride_PathTracingEnableReferenceAtmosphere,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(407, "bOverride_PathTracingEnableReferenceDOF")] bool bOverride_PathTracingEnableReferenceDOF,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(408, "bOverride_PathTracingIncludeDiffuse")] bool bOverride_PathTracingIncludeDiffuse,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(409, "bOverride_PathTracingIncludeEmissive")] bool bOverride_PathTracingIncludeEmissive,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(410, "bOverride_PathTracingIncludeIndirectDiffuse")] bool bOverride_PathTracingIncludeIndirectDiffuse,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(411, "bOverride_PathTracingIncludeIndirectSpecular")] bool bOverride_PathTracingIncludeIndirectSpecular,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(412, "bOverride_PathTracingIncludeIndirectVolume")] bool bOverride_PathTracingIncludeIndirectVolume,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(413, "bOverride_PathTracingIncludeSpecular")] bool bOverride_PathTracingIncludeSpecular,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(414, "bOverride_PathTracingIncludeVolume")] bool bOverride_PathTracingIncludeVolume,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(415, "bOverride_PathTracingMaxBounces")] bool bOverride_PathTracingMaxBounces,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(416, "bOverride_PathTracingMaxPathIntensity")] bool bOverride_PathTracingMaxPathIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(417, "bOverride_PathTracingSamplesPerPixel")] bool bOverride_PathTracingSamplesPerPixel,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(418, "bOverride_RayTracingAO")] bool bOverride_RayTracingAO,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(419, "bOverride_RayTracingAOIntensity")] bool bOverride_RayTracingAOIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(420, "bOverride_RayTracingAORadius")] bool bOverride_RayTracingAORadius,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(421, "bOverride_RayTracingAOSamplesPerPixel")] bool bOverride_RayTracingAOSamplesPerPixel,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(422, "bOverride_RayTracingGI")] bool bOverride_RayTracingGI,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(423, "bOverride_RayTracingGIMaxBounces")] bool bOverride_RayTracingGIMaxBounces,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(424, "bOverride_RayTracingGISamplesPerPixel")] bool bOverride_RayTracingGISamplesPerPixel,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(425, "bOverride_RayTracingReflectionsMaxBounces")] bool bOverride_RayTracingReflectionsMaxBounces,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(426, "bOverride_RayTracingReflectionsMaxRoughness")] bool bOverride_RayTracingReflectionsMaxRoughness,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(427, "bOverride_RayTracingReflectionsSamplesPerPixel")] bool bOverride_RayTracingReflectionsSamplesPerPixel,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(428, "bOverride_RayTracingReflectionsShadows")] bool bOverride_RayTracingReflectionsShadows,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(429, "bOverride_RayTracingReflectionsTranslucency")] bool bOverride_RayTracingReflectionsTranslucency,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(430, "bOverride_RayTracingTranslucencyMaxPrimaryHitEvents")] bool bOverride_RayTracingTranslucencyMaxPrimaryHitEvents,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(431, "bOverride_RayTracingTranslucencyMaxRoughness")] bool bOverride_RayTracingTranslucencyMaxRoughness,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(432, "bOverride_RayTracingTranslucencyMaxSecondaryHitEvents")] bool bOverride_RayTracingTranslucencyMaxSecondaryHitEvents,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(433, "bOverride_RayTracingTranslucencyRefraction")] bool bOverride_RayTracingTranslucencyRefraction,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(434, "bOverride_RayTracingTranslucencyRefractionRays")] bool bOverride_RayTracingTranslucencyRefractionRays,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(435, "bOverride_RayTracingTranslucencySamplesPerPixel")] bool bOverride_RayTracingTranslucencySamplesPerPixel,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(436, "bOverride_RayTracingTranslucencyShadows")] bool bOverride_RayTracingTranslucencyShadows,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(437, "bOverride_RayTracingTranslucencyUseRayTracedRefraction")] bool bOverride_RayTracingTranslucencyUseRayTracedRefraction,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(438, "bOverride_ReflectionMethod")] bool bOverride_ReflectionMethod,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(439, "bOverride_SceneColorTint")] bool bOverride_SceneColorTint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(440, "bOverride_SceneFringeIntensity")] bool bOverride_SceneFringeIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(441, "bOverride_ScreenSpaceReflectionIntensity")] bool bOverride_ScreenSpaceReflectionIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(442, "bOverride_ScreenSpaceReflectionMaxRoughness")] bool bOverride_ScreenSpaceReflectionMaxRoughness,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(443, "bOverride_ScreenSpaceReflectionQuality")] bool bOverride_ScreenSpaceReflectionQuality,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(444, "bOverride_ScreenSpaceReflectionRoughnessScale")] bool bOverride_ScreenSpaceReflectionRoughnessScale,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(445, "bOverride_Sharpen")] bool bOverride_Sharpen,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(446, "bOverride_TemperatureType")] bool bOverride_TemperatureType,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(447, "bOverride_ToneCurveAmount")] bool bOverride_ToneCurveAmount,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(448, "bOverride_TonemappingMethod")] bool bOverride_TonemappingMethod,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(449, "bOverride_TranslucencyType")] bool bOverride_TranslucencyType,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(450, "bOverride_UserFlags")] bool bOverride_UserFlags,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(451, "bOverride_VignetteCenter")] bool bOverride_VignetteCenter,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(452, "bOverride_VignetteColor")] bool bOverride_VignetteColor,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(453, "bOverride_VignetteIntensity")] bool bOverride_VignetteIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(454, "bOverride_VignetteSize")] bool bOverride_VignetteSize,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(455, "bOverride_VignetteSoftness")] bool bOverride_VignetteSoftness,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(456, "bOverride_VignetteTexture")] bool bOverride_VignetteTexture,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(457, "bOverride_VignetteType")] bool bOverride_VignetteType,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(458, "bOverride_WhiteTemp")] bool bOverride_WhiteTemp,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(459, "bOverride_WhiteTint")] bool bOverride_WhiteTint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(460, "bOverride_bMegaLights")] bool bOverride_bMegaLights);
+
+public sealed class PostProcessSettingsNativeView : global::Finare.Unreal.UnrealNativeView
+{
+    public PostProcessSettingsNativeView(global::Finare.Unreal.UnrealObject owner, string path) : base(owner, path) { }
+    public global::Finare.Unreal.UnrealObject? AmbientCubemap
+    {
+        get => Field<global::Finare.Unreal.UnrealObject?>("AmbientCubemap").Value;
+        set => Field<global::Finare.Unreal.UnrealObject?>("AmbientCubemap").Value = value;
+    }
+    public float AmbientCubemapIntensity
+    {
+        get => Field<float>("AmbientCubemapIntensity").Value;
+        set => Field<float>("AmbientCubemapIntensity").Value = value;
+    }
+    public LinearColorNativeView AmbientCubemapTint => new(OwnerForView, FieldPath("AmbientCubemapTint"));
+    public float AmbientOcclusionBias
+    {
+        get => Field<float>("AmbientOcclusionBias").Value;
+        set => Field<float>("AmbientOcclusionBias").Value = value;
+    }
+    public float AmbientOcclusionFadeDistance
+    {
+        get => Field<float>("AmbientOcclusionFadeDistance").Value;
+        set => Field<float>("AmbientOcclusionFadeDistance").Value = value;
+    }
+    public float AmbientOcclusionFadeRadius
+    {
+        get => Field<float>("AmbientOcclusionFadeRadius").Value;
+        set => Field<float>("AmbientOcclusionFadeRadius").Value = value;
+    }
+    public float AmbientOcclusionIntensity
+    {
+        get => Field<float>("AmbientOcclusionIntensity").Value;
+        set => Field<float>("AmbientOcclusionIntensity").Value = value;
+    }
+    public float AmbientOcclusionMipBlend
+    {
+        get => Field<float>("AmbientOcclusionMipBlend").Value;
+        set => Field<float>("AmbientOcclusionMipBlend").Value = value;
+    }
+    public float AmbientOcclusionMipScale
+    {
+        get => Field<float>("AmbientOcclusionMipScale").Value;
+        set => Field<float>("AmbientOcclusionMipScale").Value = value;
+    }
+    public float AmbientOcclusionMipThreshold
+    {
+        get => Field<float>("AmbientOcclusionMipThreshold").Value;
+        set => Field<float>("AmbientOcclusionMipThreshold").Value = value;
+    }
+    public float AmbientOcclusionPower
+    {
+        get => Field<float>("AmbientOcclusionPower").Value;
+        set => Field<float>("AmbientOcclusionPower").Value = value;
+    }
+    public float AmbientOcclusionQuality
+    {
+        get => Field<float>("AmbientOcclusionQuality").Value;
+        set => Field<float>("AmbientOcclusionQuality").Value = value;
+    }
+    public float AmbientOcclusionRadius
+    {
+        get => Field<float>("AmbientOcclusionRadius").Value;
+        set => Field<float>("AmbientOcclusionRadius").Value = value;
+    }
+    public bool AmbientOcclusionRadiusInWS
+    {
+        get => Field<bool>("AmbientOcclusionRadiusInWS").Value;
+        set => Field<bool>("AmbientOcclusionRadiusInWS").Value = value;
+    }
+    public float AmbientOcclusionStaticFraction
+    {
+        get => Field<float>("AmbientOcclusionStaticFraction").Value;
+        set => Field<float>("AmbientOcclusionStaticFraction").Value = value;
+    }
+    public float AmbientOcclusionTemporalBlendWeight
+    {
+        get => Field<float>("AmbientOcclusionTemporalBlendWeight").Value;
+        set => Field<float>("AmbientOcclusionTemporalBlendWeight").Value = value;
+    }
+    public bool AutoExposureApplyPhysicalCameraExposure
+    {
+        get => Field<bool>("AutoExposureApplyPhysicalCameraExposure").Value;
+        set => Field<bool>("AutoExposureApplyPhysicalCameraExposure").Value = value;
+    }
+    public float AutoExposureBias
+    {
+        get => Field<float>("AutoExposureBias").Value;
+        set => Field<float>("AutoExposureBias").Value = value;
+    }
+    public float AutoExposureBiasBackup
+    {
+        get => Field<float>("AutoExposureBiasBackup").Value;
+        set => Field<float>("AutoExposureBiasBackup").Value = value;
+    }
+    public global::Finare.Unreal.UnrealObject? AutoExposureBiasCurve
+    {
+        get => Field<global::Finare.Unreal.UnrealObject?>("AutoExposureBiasCurve").Value;
+        set => Field<global::Finare.Unreal.UnrealObject?>("AutoExposureBiasCurve").Value = value;
+    }
+    public float AutoExposureHighPercent
+    {
+        get => Field<float>("AutoExposureHighPercent").Value;
+        set => Field<float>("AutoExposureHighPercent").Value = value;
+    }
+    public float AutoExposureLowPercent
+    {
+        get => Field<float>("AutoExposureLowPercent").Value;
+        set => Field<float>("AutoExposureLowPercent").Value = value;
+    }
+    public float AutoExposureMaxBrightness
+    {
+        get => Field<float>("AutoExposureMaxBrightness").Value;
+        set => Field<float>("AutoExposureMaxBrightness").Value = value;
+    }
+    public global::Finare.Unreal.UnrealObject? AutoExposureMeterMask
+    {
+        get => Field<global::Finare.Unreal.UnrealObject?>("AutoExposureMeterMask").Value;
+        set => Field<global::Finare.Unreal.UnrealObject?>("AutoExposureMeterMask").Value = value;
+    }
+    public EAutoExposureMethod AutoExposureMethod
+    {
+        get => Field<EAutoExposureMethod>("AutoExposureMethod").Value;
+        set => Field<EAutoExposureMethod>("AutoExposureMethod").Value = value;
+    }
+    public float AutoExposureMinBrightness
+    {
+        get => Field<float>("AutoExposureMinBrightness").Value;
+        set => Field<float>("AutoExposureMinBrightness").Value = value;
+    }
+    public float AutoExposureSpeedDown
+    {
+        get => Field<float>("AutoExposureSpeedDown").Value;
+        set => Field<float>("AutoExposureSpeedDown").Value = value;
+    }
+    public float AutoExposureSpeedUp
+    {
+        get => Field<float>("AutoExposureSpeedUp").Value;
+        set => Field<float>("AutoExposureSpeedUp").Value = value;
+    }
+    public float Bloom1Size
+    {
+        get => Field<float>("Bloom1Size").Value;
+        set => Field<float>("Bloom1Size").Value = value;
+    }
+    public LinearColorNativeView Bloom1Tint => new(OwnerForView, FieldPath("Bloom1Tint"));
+    public float Bloom2Size
+    {
+        get => Field<float>("Bloom2Size").Value;
+        set => Field<float>("Bloom2Size").Value = value;
+    }
+    public LinearColorNativeView Bloom2Tint => new(OwnerForView, FieldPath("Bloom2Tint"));
+    public float Bloom3Size
+    {
+        get => Field<float>("Bloom3Size").Value;
+        set => Field<float>("Bloom3Size").Value = value;
+    }
+    public LinearColorNativeView Bloom3Tint => new(OwnerForView, FieldPath("Bloom3Tint"));
+    public float Bloom4Size
+    {
+        get => Field<float>("Bloom4Size").Value;
+        set => Field<float>("Bloom4Size").Value = value;
+    }
+    public LinearColorNativeView Bloom4Tint => new(OwnerForView, FieldPath("Bloom4Tint"));
+    public float Bloom5Size
+    {
+        get => Field<float>("Bloom5Size").Value;
+        set => Field<float>("Bloom5Size").Value = value;
+    }
+    public LinearColorNativeView Bloom5Tint => new(OwnerForView, FieldPath("Bloom5Tint"));
+    public float Bloom6Size
+    {
+        get => Field<float>("Bloom6Size").Value;
+        set => Field<float>("Bloom6Size").Value = value;
+    }
+    public LinearColorNativeView Bloom6Tint => new(OwnerForView, FieldPath("Bloom6Tint"));
+    public float BloomConvolutionBufferScale
+    {
+        get => Field<float>("BloomConvolutionBufferScale").Value;
+        set => Field<float>("BloomConvolutionBufferScale").Value = value;
+    }
+    public Vector2DNativeView BloomConvolutionCenterUV => new(OwnerForView, FieldPath("BloomConvolutionCenterUV"));
+    public float BloomConvolutionIntensity
+    {
+        get => Field<float>("BloomConvolutionIntensity").Value;
+        set => Field<float>("BloomConvolutionIntensity").Value = value;
+    }
+    public float BloomConvolutionPreFilterMax
+    {
+        get => Field<float>("BloomConvolutionPreFilterMax").Value;
+        set => Field<float>("BloomConvolutionPreFilterMax").Value = value;
+    }
+    public float BloomConvolutionPreFilterMin
+    {
+        get => Field<float>("BloomConvolutionPreFilterMin").Value;
+        set => Field<float>("BloomConvolutionPreFilterMin").Value = value;
+    }
+    public float BloomConvolutionPreFilterMult
+    {
+        get => Field<float>("BloomConvolutionPreFilterMult").Value;
+        set => Field<float>("BloomConvolutionPreFilterMult").Value = value;
+    }
+    public float BloomConvolutionScatterDispersion
+    {
+        get => Field<float>("BloomConvolutionScatterDispersion").Value;
+        set => Field<float>("BloomConvolutionScatterDispersion").Value = value;
+    }
+    public float BloomConvolutionSize
+    {
+        get => Field<float>("BloomConvolutionSize").Value;
+        set => Field<float>("BloomConvolutionSize").Value = value;
+    }
+    public global::Finare.Unreal.UnrealObject? BloomConvolutionTexture
+    {
+        get => Field<global::Finare.Unreal.UnrealObject?>("BloomConvolutionTexture").Value;
+        set => Field<global::Finare.Unreal.UnrealObject?>("BloomConvolutionTexture").Value = value;
+    }
+    public global::Finare.Unreal.UnrealObject? BloomDirtMask
+    {
+        get => Field<global::Finare.Unreal.UnrealObject?>("BloomDirtMask").Value;
+        set => Field<global::Finare.Unreal.UnrealObject?>("BloomDirtMask").Value = value;
+    }
+    public float BloomDirtMaskIntensity
+    {
+        get => Field<float>("BloomDirtMaskIntensity").Value;
+        set => Field<float>("BloomDirtMaskIntensity").Value = value;
+    }
+    public LinearColorNativeView BloomDirtMaskTint => new(OwnerForView, FieldPath("BloomDirtMaskTint"));
+    public float BloomGaussianIntensity
+    {
+        get => Field<float>("BloomGaussianIntensity").Value;
+        set => Field<float>("BloomGaussianIntensity").Value = value;
+    }
+    public float BloomIntensity
+    {
+        get => Field<float>("BloomIntensity").Value;
+        set => Field<float>("BloomIntensity").Value = value;
+    }
+    public EBloomMethod BloomMethod
+    {
+        get => Field<EBloomMethod>("BloomMethod").Value;
+        set => Field<EBloomMethod>("BloomMethod").Value = value;
+    }
+    public float BloomSizeScale
+    {
+        get => Field<float>("BloomSizeScale").Value;
+        set => Field<float>("BloomSizeScale").Value = value;
+    }
+    public float BloomThreshold
+    {
+        get => Field<float>("BloomThreshold").Value;
+        set => Field<float>("BloomThreshold").Value = value;
+    }
+    public float BlueCorrection
+    {
+        get => Field<float>("BlueCorrection").Value;
+        set => Field<float>("BlueCorrection").Value = value;
+    }
+    public float CameraISO
+    {
+        get => Field<float>("CameraISO").Value;
+        set => Field<float>("CameraISO").Value = value;
+    }
+    public float CameraShutterSpeed
+    {
+        get => Field<float>("CameraShutterSpeed").Value;
+        set => Field<float>("CameraShutterSpeed").Value = value;
+    }
+    public float ChromaticAberrationStartOffset
+    {
+        get => Field<float>("ChromaticAberrationStartOffset").Value;
+        set => Field<float>("ChromaticAberrationStartOffset").Value = value;
+    }
+    public Vector4NativeView ColorContrast => new(OwnerForView, FieldPath("ColorContrast"));
+    public Vector4NativeView ColorContrastHighlights => new(OwnerForView, FieldPath("ColorContrastHighlights"));
+    public Vector4NativeView ColorContrastMidtones => new(OwnerForView, FieldPath("ColorContrastMidtones"));
+    public Vector4NativeView ColorContrastShadows => new(OwnerForView, FieldPath("ColorContrastShadows"));
+    public float ColorCorrectionHighlightsMax
+    {
+        get => Field<float>("ColorCorrectionHighlightsMax").Value;
+        set => Field<float>("ColorCorrectionHighlightsMax").Value = value;
+    }
+    public float ColorCorrectionHighlightsMin
+    {
+        get => Field<float>("ColorCorrectionHighlightsMin").Value;
+        set => Field<float>("ColorCorrectionHighlightsMin").Value = value;
+    }
+    public float ColorCorrectionShadowsMax
+    {
+        get => Field<float>("ColorCorrectionShadowsMax").Value;
+        set => Field<float>("ColorCorrectionShadowsMax").Value = value;
+    }
+    public Vector4NativeView ColorGain => new(OwnerForView, FieldPath("ColorGain"));
+    public Vector4NativeView ColorGainHighlights => new(OwnerForView, FieldPath("ColorGainHighlights"));
+    public Vector4NativeView ColorGainMidtones => new(OwnerForView, FieldPath("ColorGainMidtones"));
+    public Vector4NativeView ColorGainShadows => new(OwnerForView, FieldPath("ColorGainShadows"));
+    public Vector4NativeView ColorGamma => new(OwnerForView, FieldPath("ColorGamma"));
+    public Vector4NativeView ColorGammaHighlights => new(OwnerForView, FieldPath("ColorGammaHighlights"));
+    public Vector4NativeView ColorGammaMidtones => new(OwnerForView, FieldPath("ColorGammaMidtones"));
+    public Vector4NativeView ColorGammaShadows => new(OwnerForView, FieldPath("ColorGammaShadows"));
+    public float ColorGradingIntensity
+    {
+        get => Field<float>("ColorGradingIntensity").Value;
+        set => Field<float>("ColorGradingIntensity").Value = value;
+    }
+    public global::Finare.Unreal.UnrealObject? ColorGradingLUT
+    {
+        get => Field<global::Finare.Unreal.UnrealObject?>("ColorGradingLUT").Value;
+        set => Field<global::Finare.Unreal.UnrealObject?>("ColorGradingLUT").Value = value;
+    }
+    public Vector4NativeView ColorOffset => new(OwnerForView, FieldPath("ColorOffset"));
+    public Vector4NativeView ColorOffsetHighlights => new(OwnerForView, FieldPath("ColorOffsetHighlights"));
+    public Vector4NativeView ColorOffsetMidtones => new(OwnerForView, FieldPath("ColorOffsetMidtones"));
+    public Vector4NativeView ColorOffsetShadows => new(OwnerForView, FieldPath("ColorOffsetShadows"));
+    public Vector4NativeView ColorSaturation => new(OwnerForView, FieldPath("ColorSaturation"));
+    public Vector4NativeView ColorSaturationHighlights => new(OwnerForView, FieldPath("ColorSaturationHighlights"));
+    public Vector4NativeView ColorSaturationMidtones => new(OwnerForView, FieldPath("ColorSaturationMidtones"));
+    public Vector4NativeView ColorSaturationShadows => new(OwnerForView, FieldPath("ColorSaturationShadows"));
+    public float DepthOfFieldAspectRatioScalar
+    {
+        get => Field<float>("DepthOfFieldAspectRatioScalar").Value;
+        set => Field<float>("DepthOfFieldAspectRatioScalar").Value = value;
+    }
+    public float DepthOfFieldBarrelLength
+    {
+        get => Field<float>("DepthOfFieldBarrelLength").Value;
+        set => Field<float>("DepthOfFieldBarrelLength").Value = value;
+    }
+    public float DepthOfFieldBarrelRadius
+    {
+        get => Field<float>("DepthOfFieldBarrelRadius").Value;
+        set => Field<float>("DepthOfFieldBarrelRadius").Value = value;
+    }
+    public int DepthOfFieldBladeCount
+    {
+        get => Field<int>("DepthOfFieldBladeCount").Value;
+        set => Field<int>("DepthOfFieldBladeCount").Value = value;
+    }
+    public float DepthOfFieldDepthBlurAmount
+    {
+        get => Field<float>("DepthOfFieldDepthBlurAmount").Value;
+        set => Field<float>("DepthOfFieldDepthBlurAmount").Value = value;
+    }
+    public float DepthOfFieldDepthBlurRadius
+    {
+        get => Field<float>("DepthOfFieldDepthBlurRadius").Value;
+        set => Field<float>("DepthOfFieldDepthBlurRadius").Value = value;
+    }
+    public bool DepthOfFieldEnabled
+    {
+        get => Field<bool>("DepthOfFieldEnabled").Value;
+        set => Field<bool>("DepthOfFieldEnabled").Value = value;
+    }
+    public float DepthOfFieldFarBlurSize
+    {
+        get => Field<float>("DepthOfFieldFarBlurSize").Value;
+        set => Field<float>("DepthOfFieldFarBlurSize").Value = value;
+    }
+    public float DepthOfFieldFarTransitionRegion
+    {
+        get => Field<float>("DepthOfFieldFarTransitionRegion").Value;
+        set => Field<float>("DepthOfFieldFarTransitionRegion").Value = value;
+    }
+    public float DepthOfFieldFocalDistance
+    {
+        get => Field<float>("DepthOfFieldFocalDistance").Value;
+        set => Field<float>("DepthOfFieldFocalDistance").Value = value;
+    }
+    public float DepthOfFieldFocalRegion
+    {
+        get => Field<float>("DepthOfFieldFocalRegion").Value;
+        set => Field<float>("DepthOfFieldFocalRegion").Value = value;
+    }
+    public float DepthOfFieldFstop
+    {
+        get => Field<float>("DepthOfFieldFstop").Value;
+        set => Field<float>("DepthOfFieldFstop").Value = value;
+    }
+    public float DepthOfFieldMinFstop
+    {
+        get => Field<float>("DepthOfFieldMinFstop").Value;
+        set => Field<float>("DepthOfFieldMinFstop").Value = value;
+    }
+    public float DepthOfFieldNearBlurSize
+    {
+        get => Field<float>("DepthOfFieldNearBlurSize").Value;
+        set => Field<float>("DepthOfFieldNearBlurSize").Value = value;
+    }
+    public float DepthOfFieldNearTransitionRegion
+    {
+        get => Field<float>("DepthOfFieldNearTransitionRegion").Value;
+        set => Field<float>("DepthOfFieldNearTransitionRegion").Value = value;
+    }
+    public float DepthOfFieldOcclusion
+    {
+        get => Field<float>("DepthOfFieldOcclusion").Value;
+        set => Field<float>("DepthOfFieldOcclusion").Value = value;
+    }
+    public float DepthOfFieldPetzvalBokeh
+    {
+        get => Field<float>("DepthOfFieldPetzvalBokeh").Value;
+        set => Field<float>("DepthOfFieldPetzvalBokeh").Value = value;
+    }
+    public float DepthOfFieldPetzvalBokehFalloff
+    {
+        get => Field<float>("DepthOfFieldPetzvalBokehFalloff").Value;
+        set => Field<float>("DepthOfFieldPetzvalBokehFalloff").Value = value;
+    }
+    public Vector2fNativeView DepthOfFieldPetzvalExclusionBoxExtents => new(OwnerForView, FieldPath("DepthOfFieldPetzvalExclusionBoxExtents"));
+    public float DepthOfFieldPetzvalExclusionBoxRadius
+    {
+        get => Field<float>("DepthOfFieldPetzvalExclusionBoxRadius").Value;
+        set => Field<float>("DepthOfFieldPetzvalExclusionBoxRadius").Value = value;
+    }
+    public float DepthOfFieldScale
+    {
+        get => Field<float>("DepthOfFieldScale").Value;
+        set => Field<float>("DepthOfFieldScale").Value = value;
+    }
+    public float DepthOfFieldSensorWidth
+    {
+        get => Field<float>("DepthOfFieldSensorWidth").Value;
+        set => Field<float>("DepthOfFieldSensorWidth").Value = value;
+    }
+    public float DepthOfFieldSkyFocusDistance
+    {
+        get => Field<float>("DepthOfFieldSkyFocusDistance").Value;
+        set => Field<float>("DepthOfFieldSkyFocusDistance").Value = value;
+    }
+    public float DepthOfFieldSqueezeFactor
+    {
+        get => Field<float>("DepthOfFieldSqueezeFactor").Value;
+        set => Field<float>("DepthOfFieldSqueezeFactor").Value = value;
+    }
+    public bool DepthOfFieldUseHairDepth
+    {
+        get => Field<bool>("DepthOfFieldUseHairDepth").Value;
+        set => Field<bool>("DepthOfFieldUseHairDepth").Value = value;
+    }
+    public float DepthOfFieldVignetteSize
+    {
+        get => Field<float>("DepthOfFieldVignetteSize").Value;
+        set => Field<float>("DepthOfFieldVignetteSize").Value = value;
+    }
+    public EDynamicGlobalIlluminationMethod DynamicGlobalIlluminationMethod
+    {
+        get => Field<EDynamicGlobalIlluminationMethod>("DynamicGlobalIlluminationMethod").Value;
+        set => Field<EDynamicGlobalIlluminationMethod>("DynamicGlobalIlluminationMethod").Value = value;
+    }
+    public float ExpandGamut
+    {
+        get => Field<float>("ExpandGamut").Value;
+        set => Field<float>("ExpandGamut").Value = value;
+    }
+    public float FilmBlackClip
+    {
+        get => Field<float>("FilmBlackClip").Value;
+        set => Field<float>("FilmBlackClip").Value = value;
+    }
+    public float FilmGrainHighlightsMax
+    {
+        get => Field<float>("FilmGrainHighlightsMax").Value;
+        set => Field<float>("FilmGrainHighlightsMax").Value = value;
+    }
+    public float FilmGrainHighlightsMin
+    {
+        get => Field<float>("FilmGrainHighlightsMin").Value;
+        set => Field<float>("FilmGrainHighlightsMin").Value = value;
+    }
+    public float FilmGrainIntensity
+    {
+        get => Field<float>("FilmGrainIntensity").Value;
+        set => Field<float>("FilmGrainIntensity").Value = value;
+    }
+    public float FilmGrainIntensityHighlights
+    {
+        get => Field<float>("FilmGrainIntensityHighlights").Value;
+        set => Field<float>("FilmGrainIntensityHighlights").Value = value;
+    }
+    public float FilmGrainIntensityMidtones
+    {
+        get => Field<float>("FilmGrainIntensityMidtones").Value;
+        set => Field<float>("FilmGrainIntensityMidtones").Value = value;
+    }
+    public float FilmGrainIntensityShadows
+    {
+        get => Field<float>("FilmGrainIntensityShadows").Value;
+        set => Field<float>("FilmGrainIntensityShadows").Value = value;
+    }
+    public Vector2fNativeView FilmGrainScale => new(OwnerForView, FieldPath("FilmGrainScale"));
+    public float FilmGrainShadowsMax
+    {
+        get => Field<float>("FilmGrainShadowsMax").Value;
+        set => Field<float>("FilmGrainShadowsMax").Value = value;
+    }
+    public global::Finare.Unreal.UnrealObject? FilmGrainTexture
+    {
+        get => Field<global::Finare.Unreal.UnrealObject?>("FilmGrainTexture").Value;
+        set => Field<global::Finare.Unreal.UnrealObject?>("FilmGrainTexture").Value = value;
+    }
+    public float FilmShoulder
+    {
+        get => Field<float>("FilmShoulder").Value;
+        set => Field<float>("FilmShoulder").Value = value;
+    }
+    public float FilmSlope
+    {
+        get => Field<float>("FilmSlope").Value;
+        set => Field<float>("FilmSlope").Value = value;
+    }
+    public float FilmToe
+    {
+        get => Field<float>("FilmToe").Value;
+        set => Field<float>("FilmToe").Value = value;
+    }
+    public float FilmWhiteClip
+    {
+        get => Field<float>("FilmWhiteClip").Value;
+        set => Field<float>("FilmWhiteClip").Value = value;
+    }
+    public float HistogramLogMax
+    {
+        get => Field<float>("HistogramLogMax").Value;
+        set => Field<float>("HistogramLogMax").Value = value;
+    }
+    public float HistogramLogMin
+    {
+        get => Field<float>("HistogramLogMin").Value;
+        set => Field<float>("HistogramLogMin").Value = value;
+    }
+    public LinearColorNativeView IndirectLightingColor => new(OwnerForView, FieldPath("IndirectLightingColor"));
+    public float IndirectLightingIntensity
+    {
+        get => Field<float>("IndirectLightingIntensity").Value;
+        set => Field<float>("IndirectLightingIntensity").Value = value;
+    }
+    public global::Finare.Unreal.UnrealObject? LensFlareBokehShape
+    {
+        get => Field<global::Finare.Unreal.UnrealObject?>("LensFlareBokehShape").Value;
+        set => Field<global::Finare.Unreal.UnrealObject?>("LensFlareBokehShape").Value = value;
+    }
+    public float LensFlareBokehSize
+    {
+        get => Field<float>("LensFlareBokehSize").Value;
+        set => Field<float>("LensFlareBokehSize").Value = value;
+    }
+    public float LensFlareIntensity
+    {
+        get => Field<float>("LensFlareIntensity").Value;
+        set => Field<float>("LensFlareIntensity").Value = value;
+    }
+    public float LensFlareThreshold
+    {
+        get => Field<float>("LensFlareThreshold").Value;
+        set => Field<float>("LensFlareThreshold").Value = value;
+    }
+    public LinearColorNativeView LensFlareTint => new(OwnerForView, FieldPath("LensFlareTint"));
+    public float LocalExposureBlurredLuminanceBlend
+    {
+        get => Field<float>("LocalExposureBlurredLuminanceBlend").Value;
+        set => Field<float>("LocalExposureBlurredLuminanceBlend").Value = value;
+    }
+    public float LocalExposureBlurredLuminanceKernelSizePercent
+    {
+        get => Field<float>("LocalExposureBlurredLuminanceKernelSizePercent").Value;
+        set => Field<float>("LocalExposureBlurredLuminanceKernelSizePercent").Value = value;
+    }
+    public float LocalExposureDetailStrength
+    {
+        get => Field<float>("LocalExposureDetailStrength").Value;
+        set => Field<float>("LocalExposureDetailStrength").Value = value;
+    }
+    public global::Finare.Unreal.UnrealObject? LocalExposureHighlightContrastCurve
+    {
+        get => Field<global::Finare.Unreal.UnrealObject?>("LocalExposureHighlightContrastCurve").Value;
+        set => Field<global::Finare.Unreal.UnrealObject?>("LocalExposureHighlightContrastCurve").Value = value;
+    }
+    public float LocalExposureHighlightContrastScale
+    {
+        get => Field<float>("LocalExposureHighlightContrastScale").Value;
+        set => Field<float>("LocalExposureHighlightContrastScale").Value = value;
+    }
+    public float LocalExposureHighlightThreshold
+    {
+        get => Field<float>("LocalExposureHighlightThreshold").Value;
+        set => Field<float>("LocalExposureHighlightThreshold").Value = value;
+    }
+    public float LocalExposureHighlightThresholdStrength
+    {
+        get => Field<float>("LocalExposureHighlightThresholdStrength").Value;
+        set => Field<float>("LocalExposureHighlightThresholdStrength").Value = value;
+    }
+    public ELocalExposureMethod LocalExposureMethod
+    {
+        get => Field<ELocalExposureMethod>("LocalExposureMethod").Value;
+        set => Field<ELocalExposureMethod>("LocalExposureMethod").Value = value;
+    }
+    public float LocalExposureMiddleGreyBias
+    {
+        get => Field<float>("LocalExposureMiddleGreyBias").Value;
+        set => Field<float>("LocalExposureMiddleGreyBias").Value = value;
+    }
+    public global::Finare.Unreal.UnrealObject? LocalExposureShadowContrastCurve
+    {
+        get => Field<global::Finare.Unreal.UnrealObject?>("LocalExposureShadowContrastCurve").Value;
+        set => Field<global::Finare.Unreal.UnrealObject?>("LocalExposureShadowContrastCurve").Value = value;
+    }
+    public float LocalExposureShadowContrastScale
+    {
+        get => Field<float>("LocalExposureShadowContrastScale").Value;
+        set => Field<float>("LocalExposureShadowContrastScale").Value = value;
+    }
+    public float LocalExposureShadowThreshold
+    {
+        get => Field<float>("LocalExposureShadowThreshold").Value;
+        set => Field<float>("LocalExposureShadowThreshold").Value = value;
+    }
+    public float LocalExposureShadowThresholdStrength
+    {
+        get => Field<float>("LocalExposureShadowThresholdStrength").Value;
+        set => Field<float>("LocalExposureShadowThresholdStrength").Value = value;
+    }
+    public float LumenAmbientOcclusionIntensity
+    {
+        get => Field<float>("LumenAmbientOcclusionIntensity").Value;
+        set => Field<float>("LumenAmbientOcclusionIntensity").Value = value;
+    }
+    public float LumenDiffuseColorBoost
+    {
+        get => Field<float>("LumenDiffuseColorBoost").Value;
+        set => Field<float>("LumenDiffuseColorBoost").Value = value;
+    }
+    public float LumenFinalGatherLightingUpdateSpeed
+    {
+        get => Field<float>("LumenFinalGatherLightingUpdateSpeed").Value;
+        set => Field<float>("LumenFinalGatherLightingUpdateSpeed").Value = value;
+    }
+    public float LumenFinalGatherQuality
+    {
+        get => Field<float>("LumenFinalGatherQuality").Value;
+        set => Field<float>("LumenFinalGatherQuality").Value = value;
+    }
+    public bool LumenFinalGatherScreenTraces
+    {
+        get => Field<bool>("LumenFinalGatherScreenTraces").Value;
+        set => Field<bool>("LumenFinalGatherScreenTraces").Value = value;
+    }
+    public bool LumenFrontLayerTranslucencyReflections
+    {
+        get => Field<bool>("LumenFrontLayerTranslucencyReflections").Value;
+        set => Field<bool>("LumenFrontLayerTranslucencyReflections").Value = value;
+    }
+    public float LumenFullSkylightLeakingDistance
+    {
+        get => Field<float>("LumenFullSkylightLeakingDistance").Value;
+        set => Field<float>("LumenFullSkylightLeakingDistance").Value = value;
+    }
+    public int LumenMaxReflectionBounces
+    {
+        get => Field<int>("LumenMaxReflectionBounces").Value;
+        set => Field<int>("LumenMaxReflectionBounces").Value = value;
+    }
+    public int LumenMaxRefractionBounces
+    {
+        get => Field<int>("LumenMaxRefractionBounces").Value;
+        set => Field<int>("LumenMaxRefractionBounces").Value = value;
+    }
+    public float LumenMaxRoughnessToTraceReflections
+    {
+        get => Field<float>("LumenMaxRoughnessToTraceReflections").Value;
+        set => Field<float>("LumenMaxRoughnessToTraceReflections").Value = value;
+    }
+    public float LumenMaxTraceDistance
+    {
+        get => Field<float>("LumenMaxTraceDistance").Value;
+        set => Field<float>("LumenMaxTraceDistance").Value = value;
+    }
+    public ELumenRayLightingModeOverride LumenRayLightingMode
+    {
+        get => Field<ELumenRayLightingModeOverride>("LumenRayLightingMode").Value;
+        set => Field<ELumenRayLightingModeOverride>("LumenRayLightingMode").Value = value;
+    }
+    public float LumenReflectionQuality
+    {
+        get => Field<float>("LumenReflectionQuality").Value;
+        set => Field<float>("LumenReflectionQuality").Value = value;
+    }
+    public bool LumenReflectionsScreenTraces
+    {
+        get => Field<bool>("LumenReflectionsScreenTraces").Value;
+        set => Field<bool>("LumenReflectionsScreenTraces").Value = value;
+    }
+    public float LumenSceneDetail
+    {
+        get => Field<float>("LumenSceneDetail").Value;
+        set => Field<float>("LumenSceneDetail").Value = value;
+    }
+    public float LumenSceneLightingQuality
+    {
+        get => Field<float>("LumenSceneLightingQuality").Value;
+        set => Field<float>("LumenSceneLightingQuality").Value = value;
+    }
+    public float LumenSceneLightingUpdateSpeed
+    {
+        get => Field<float>("LumenSceneLightingUpdateSpeed").Value;
+        set => Field<float>("LumenSceneLightingUpdateSpeed").Value = value;
+    }
+    public float LumenSceneViewDistance
+    {
+        get => Field<float>("LumenSceneViewDistance").Value;
+        set => Field<float>("LumenSceneViewDistance").Value = value;
+    }
+    public float LumenSkylightLeaking
+    {
+        get => Field<float>("LumenSkylightLeaking").Value;
+        set => Field<float>("LumenSkylightLeaking").Value = value;
+    }
+    public LinearColorNativeView LumenSkylightLeakingTint => new(OwnerForView, FieldPath("LumenSkylightLeakingTint"));
+    public float LumenSurfaceCacheResolution
+    {
+        get => Field<float>("LumenSurfaceCacheResolution").Value;
+        set => Field<float>("LumenSurfaceCacheResolution").Value = value;
+    }
+    public bool MegaLightsFrontLayerTranslucency
+    {
+        get => Field<bool>("MegaLightsFrontLayerTranslucency").Value;
+        set => Field<bool>("MegaLightsFrontLayerTranslucency").Value = value;
+    }
+    public float MotionBlurAmount
+    {
+        get => Field<float>("MotionBlurAmount").Value;
+        set => Field<float>("MotionBlurAmount").Value = value;
+    }
+    public float MotionBlurMax
+    {
+        get => Field<float>("MotionBlurMax").Value;
+        set => Field<float>("MotionBlurMax").Value = value;
+    }
+    public float MotionBlurPerObjectSize
+    {
+        get => Field<float>("MotionBlurPerObjectSize").Value;
+        set => Field<float>("MotionBlurPerObjectSize").Value = value;
+    }
+    public int MotionBlurTargetFPS
+    {
+        get => Field<int>("MotionBlurTargetFPS").Value;
+        set => Field<int>("MotionBlurTargetFPS").Value = value;
+    }
+    public bool PathTracingEnableDenoiser
+    {
+        get => Field<bool>("PathTracingEnableDenoiser").Value;
+        set => Field<bool>("PathTracingEnableDenoiser").Value = value;
+    }
+    public bool PathTracingEnableEmissiveMaterials
+    {
+        get => Field<bool>("PathTracingEnableEmissiveMaterials").Value;
+        set => Field<bool>("PathTracingEnableEmissiveMaterials").Value = value;
+    }
+    public bool PathTracingEnableReferenceAtmosphere
+    {
+        get => Field<bool>("PathTracingEnableReferenceAtmosphere").Value;
+        set => Field<bool>("PathTracingEnableReferenceAtmosphere").Value = value;
+    }
+    public bool PathTracingEnableReferenceDOF
+    {
+        get => Field<bool>("PathTracingEnableReferenceDOF").Value;
+        set => Field<bool>("PathTracingEnableReferenceDOF").Value = value;
+    }
+    public bool PathTracingIncludeDiffuse
+    {
+        get => Field<bool>("PathTracingIncludeDiffuse").Value;
+        set => Field<bool>("PathTracingIncludeDiffuse").Value = value;
+    }
+    public bool PathTracingIncludeEmissive
+    {
+        get => Field<bool>("PathTracingIncludeEmissive").Value;
+        set => Field<bool>("PathTracingIncludeEmissive").Value = value;
+    }
+    public bool PathTracingIncludeIndirectDiffuse
+    {
+        get => Field<bool>("PathTracingIncludeIndirectDiffuse").Value;
+        set => Field<bool>("PathTracingIncludeIndirectDiffuse").Value = value;
+    }
+    public bool PathTracingIncludeIndirectSpecular
+    {
+        get => Field<bool>("PathTracingIncludeIndirectSpecular").Value;
+        set => Field<bool>("PathTracingIncludeIndirectSpecular").Value = value;
+    }
+    public bool PathTracingIncludeIndirectVolume
+    {
+        get => Field<bool>("PathTracingIncludeIndirectVolume").Value;
+        set => Field<bool>("PathTracingIncludeIndirectVolume").Value = value;
+    }
+    public bool PathTracingIncludeSpecular
+    {
+        get => Field<bool>("PathTracingIncludeSpecular").Value;
+        set => Field<bool>("PathTracingIncludeSpecular").Value = value;
+    }
+    public bool PathTracingIncludeVolume
+    {
+        get => Field<bool>("PathTracingIncludeVolume").Value;
+        set => Field<bool>("PathTracingIncludeVolume").Value = value;
+    }
+    public int PathTracingMaxBounces
+    {
+        get => Field<int>("PathTracingMaxBounces").Value;
+        set => Field<int>("PathTracingMaxBounces").Value = value;
+    }
+    public float PathTracingMaxPathIntensity
+    {
+        get => Field<float>("PathTracingMaxPathIntensity").Value;
+        set => Field<float>("PathTracingMaxPathIntensity").Value = value;
+    }
+    public int PathTracingSamplesPerPixel
+    {
+        get => Field<int>("PathTracingSamplesPerPixel").Value;
+        set => Field<int>("PathTracingSamplesPerPixel").Value = value;
+    }
+    public bool RayTracingAO
+    {
+        get => Field<bool>("RayTracingAO").Value;
+        set => Field<bool>("RayTracingAO").Value = value;
+    }
+    public float RayTracingAOIntensity
+    {
+        get => Field<float>("RayTracingAOIntensity").Value;
+        set => Field<float>("RayTracingAOIntensity").Value = value;
+    }
+    public float RayTracingAORadius
+    {
+        get => Field<float>("RayTracingAORadius").Value;
+        set => Field<float>("RayTracingAORadius").Value = value;
+    }
+    public int RayTracingAOSamplesPerPixel
+    {
+        get => Field<int>("RayTracingAOSamplesPerPixel").Value;
+        set => Field<int>("RayTracingAOSamplesPerPixel").Value = value;
+    }
+    public int RayTracingTranslucencyMaxPrimaryHitEvents
+    {
+        get => Field<int>("RayTracingTranslucencyMaxPrimaryHitEvents").Value;
+        set => Field<int>("RayTracingTranslucencyMaxPrimaryHitEvents").Value = value;
+    }
+    public float RayTracingTranslucencyMaxRoughness
+    {
+        get => Field<float>("RayTracingTranslucencyMaxRoughness").Value;
+        set => Field<float>("RayTracingTranslucencyMaxRoughness").Value = value;
+    }
+    public int RayTracingTranslucencyMaxSecondaryHitEvents
+    {
+        get => Field<int>("RayTracingTranslucencyMaxSecondaryHitEvents").Value;
+        set => Field<int>("RayTracingTranslucencyMaxSecondaryHitEvents").Value = value;
+    }
+    public bool RayTracingTranslucencyRefraction
+    {
+        get => Field<bool>("RayTracingTranslucencyRefraction").Value;
+        set => Field<bool>("RayTracingTranslucencyRefraction").Value = value;
+    }
+    public int RayTracingTranslucencyRefractionRays
+    {
+        get => Field<int>("RayTracingTranslucencyRefractionRays").Value;
+        set => Field<int>("RayTracingTranslucencyRefractionRays").Value = value;
+    }
+    public int RayTracingTranslucencySamplesPerPixel
+    {
+        get => Field<int>("RayTracingTranslucencySamplesPerPixel").Value;
+        set => Field<int>("RayTracingTranslucencySamplesPerPixel").Value = value;
+    }
+    public EReflectedAndRefractedRayTracedShadows RayTracingTranslucencyShadows
+    {
+        get => Field<EReflectedAndRefractedRayTracedShadows>("RayTracingTranslucencyShadows").Value;
+        set => Field<EReflectedAndRefractedRayTracedShadows>("RayTracingTranslucencyShadows").Value = value;
+    }
+    public bool RayTracingTranslucencyUseRayTracedRefraction
+    {
+        get => Field<bool>("RayTracingTranslucencyUseRayTracedRefraction").Value;
+        set => Field<bool>("RayTracingTranslucencyUseRayTracedRefraction").Value = value;
+    }
+    public EReflectionMethod ReflectionMethod
+    {
+        get => Field<EReflectionMethod>("ReflectionMethod").Value;
+        set => Field<EReflectionMethod>("ReflectionMethod").Value = value;
+    }
+    public LinearColorNativeView SceneColorTint => new(OwnerForView, FieldPath("SceneColorTint"));
+    public float SceneFringeIntensity
+    {
+        get => Field<float>("SceneFringeIntensity").Value;
+        set => Field<float>("SceneFringeIntensity").Value = value;
+    }
+    public float ScreenSpaceReflectionIntensity
+    {
+        get => Field<float>("ScreenSpaceReflectionIntensity").Value;
+        set => Field<float>("ScreenSpaceReflectionIntensity").Value = value;
+    }
+    public float ScreenSpaceReflectionMaxRoughness
+    {
+        get => Field<float>("ScreenSpaceReflectionMaxRoughness").Value;
+        set => Field<float>("ScreenSpaceReflectionMaxRoughness").Value = value;
+    }
+    public float ScreenSpaceReflectionQuality
+    {
+        get => Field<float>("ScreenSpaceReflectionQuality").Value;
+        set => Field<float>("ScreenSpaceReflectionQuality").Value = value;
+    }
+    public float Sharpen
+    {
+        get => Field<float>("Sharpen").Value;
+        set => Field<float>("Sharpen").Value = value;
+    }
+    public ETemperatureMethod TemperatureType
+    {
+        get => Field<ETemperatureMethod>("TemperatureType").Value;
+        set => Field<ETemperatureMethod>("TemperatureType").Value = value;
+    }
+    public float ToneCurveAmount
+    {
+        get => Field<float>("ToneCurveAmount").Value;
+        set => Field<float>("ToneCurveAmount").Value = value;
+    }
+    public ETonemappingMethod TonemappingMethod
+    {
+        get => Field<ETonemappingMethod>("TonemappingMethod").Value;
+        set => Field<ETonemappingMethod>("TonemappingMethod").Value = value;
+    }
+    public ETranslucencyType TranslucencyType
+    {
+        get => Field<ETranslucencyType>("TranslucencyType").Value;
+        set => Field<ETranslucencyType>("TranslucencyType").Value = value;
+    }
+    public int UserFlags
+    {
+        get => Field<int>("UserFlags").Value;
+        set => Field<int>("UserFlags").Value = value;
+    }
+    public Vector2fNativeView VignetteCenter => new(OwnerForView, FieldPath("VignetteCenter"));
+    public LinearColorNativeView VignetteColor => new(OwnerForView, FieldPath("VignetteColor"));
+    public float VignetteIntensity
+    {
+        get => Field<float>("VignetteIntensity").Value;
+        set => Field<float>("VignetteIntensity").Value = value;
+    }
+    public Vector2fNativeView VignetteSize => new(OwnerForView, FieldPath("VignetteSize"));
+    public float VignetteSoftness
+    {
+        get => Field<float>("VignetteSoftness").Value;
+        set => Field<float>("VignetteSoftness").Value = value;
+    }
+    public global::Finare.Unreal.UnrealObject? VignetteTexture
+    {
+        get => Field<global::Finare.Unreal.UnrealObject?>("VignetteTexture").Value;
+        set => Field<global::Finare.Unreal.UnrealObject?>("VignetteTexture").Value = value;
+    }
+    public EVignetteType VignetteType
+    {
+        get => Field<EVignetteType>("VignetteType").Value;
+        set => Field<EVignetteType>("VignetteType").Value = value;
+    }
+    public WeightedBlendablesNativeView WeightedBlendables => new(OwnerForView, FieldPath("WeightedBlendables"));
+    public float WhiteTemp
+    {
+        get => Field<float>("WhiteTemp").Value;
+        set => Field<float>("WhiteTemp").Value = value;
+    }
+    public float WhiteTint
+    {
+        get => Field<float>("WhiteTint").Value;
+        set => Field<float>("WhiteTint").Value = value;
+    }
+    public bool bMegaLights
+    {
+        get => Field<bool>("bMegaLights").Value;
+        set => Field<bool>("bMegaLights").Value = value;
+    }
+    public bool bMobileHQGaussian
+    {
+        get => Field<bool>("bMobileHQGaussian").Value;
+        set => Field<bool>("bMobileHQGaussian").Value = value;
+    }
+    public bool bOverride_AmbientCubemapIntensity
+    {
+        get => Field<bool>("bOverride_AmbientCubemapIntensity").Value;
+        set => Field<bool>("bOverride_AmbientCubemapIntensity").Value = value;
+    }
+    public bool bOverride_AmbientCubemapTint
+    {
+        get => Field<bool>("bOverride_AmbientCubemapTint").Value;
+        set => Field<bool>("bOverride_AmbientCubemapTint").Value = value;
+    }
+    public bool bOverride_AmbientOcclusionBias
+    {
+        get => Field<bool>("bOverride_AmbientOcclusionBias").Value;
+        set => Field<bool>("bOverride_AmbientOcclusionBias").Value = value;
+    }
+    public bool bOverride_AmbientOcclusionFadeDistance
+    {
+        get => Field<bool>("bOverride_AmbientOcclusionFadeDistance").Value;
+        set => Field<bool>("bOverride_AmbientOcclusionFadeDistance").Value = value;
+    }
+    public bool bOverride_AmbientOcclusionFadeRadius
+    {
+        get => Field<bool>("bOverride_AmbientOcclusionFadeRadius").Value;
+        set => Field<bool>("bOverride_AmbientOcclusionFadeRadius").Value = value;
+    }
+    public bool bOverride_AmbientOcclusionIntensity
+    {
+        get => Field<bool>("bOverride_AmbientOcclusionIntensity").Value;
+        set => Field<bool>("bOverride_AmbientOcclusionIntensity").Value = value;
+    }
+    public bool bOverride_AmbientOcclusionMipBlend
+    {
+        get => Field<bool>("bOverride_AmbientOcclusionMipBlend").Value;
+        set => Field<bool>("bOverride_AmbientOcclusionMipBlend").Value = value;
+    }
+    public bool bOverride_AmbientOcclusionMipScale
+    {
+        get => Field<bool>("bOverride_AmbientOcclusionMipScale").Value;
+        set => Field<bool>("bOverride_AmbientOcclusionMipScale").Value = value;
+    }
+    public bool bOverride_AmbientOcclusionMipThreshold
+    {
+        get => Field<bool>("bOverride_AmbientOcclusionMipThreshold").Value;
+        set => Field<bool>("bOverride_AmbientOcclusionMipThreshold").Value = value;
+    }
+    public bool bOverride_AmbientOcclusionPower
+    {
+        get => Field<bool>("bOverride_AmbientOcclusionPower").Value;
+        set => Field<bool>("bOverride_AmbientOcclusionPower").Value = value;
+    }
+    public bool bOverride_AmbientOcclusionQuality
+    {
+        get => Field<bool>("bOverride_AmbientOcclusionQuality").Value;
+        set => Field<bool>("bOverride_AmbientOcclusionQuality").Value = value;
+    }
+    public bool bOverride_AmbientOcclusionRadius
+    {
+        get => Field<bool>("bOverride_AmbientOcclusionRadius").Value;
+        set => Field<bool>("bOverride_AmbientOcclusionRadius").Value = value;
+    }
+    public bool bOverride_AmbientOcclusionRadiusInWS
+    {
+        get => Field<bool>("bOverride_AmbientOcclusionRadiusInWS").Value;
+        set => Field<bool>("bOverride_AmbientOcclusionRadiusInWS").Value = value;
+    }
+    public bool bOverride_AmbientOcclusionStaticFraction
+    {
+        get => Field<bool>("bOverride_AmbientOcclusionStaticFraction").Value;
+        set => Field<bool>("bOverride_AmbientOcclusionStaticFraction").Value = value;
+    }
+    public bool bOverride_AmbientOcclusionTemporalBlendWeight
+    {
+        get => Field<bool>("bOverride_AmbientOcclusionTemporalBlendWeight").Value;
+        set => Field<bool>("bOverride_AmbientOcclusionTemporalBlendWeight").Value = value;
+    }
+    public bool bOverride_AutoExposureApplyPhysicalCameraExposure
+    {
+        get => Field<bool>("bOverride_AutoExposureApplyPhysicalCameraExposure").Value;
+        set => Field<bool>("bOverride_AutoExposureApplyPhysicalCameraExposure").Value = value;
+    }
+    public bool bOverride_AutoExposureBias
+    {
+        get => Field<bool>("bOverride_AutoExposureBias").Value;
+        set => Field<bool>("bOverride_AutoExposureBias").Value = value;
+    }
+    public bool bOverride_AutoExposureBiasBackup
+    {
+        get => Field<bool>("bOverride_AutoExposureBiasBackup").Value;
+        set => Field<bool>("bOverride_AutoExposureBiasBackup").Value = value;
+    }
+    public bool bOverride_AutoExposureBiasCurve
+    {
+        get => Field<bool>("bOverride_AutoExposureBiasCurve").Value;
+        set => Field<bool>("bOverride_AutoExposureBiasCurve").Value = value;
+    }
+    public bool bOverride_AutoExposureHighPercent
+    {
+        get => Field<bool>("bOverride_AutoExposureHighPercent").Value;
+        set => Field<bool>("bOverride_AutoExposureHighPercent").Value = value;
+    }
+    public bool bOverride_AutoExposureLowPercent
+    {
+        get => Field<bool>("bOverride_AutoExposureLowPercent").Value;
+        set => Field<bool>("bOverride_AutoExposureLowPercent").Value = value;
+    }
+    public bool bOverride_AutoExposureMaxBrightness
+    {
+        get => Field<bool>("bOverride_AutoExposureMaxBrightness").Value;
+        set => Field<bool>("bOverride_AutoExposureMaxBrightness").Value = value;
+    }
+    public bool bOverride_AutoExposureMeterMask
+    {
+        get => Field<bool>("bOverride_AutoExposureMeterMask").Value;
+        set => Field<bool>("bOverride_AutoExposureMeterMask").Value = value;
+    }
+    public bool bOverride_AutoExposureMethod
+    {
+        get => Field<bool>("bOverride_AutoExposureMethod").Value;
+        set => Field<bool>("bOverride_AutoExposureMethod").Value = value;
+    }
+    public bool bOverride_AutoExposureMinBrightness
+    {
+        get => Field<bool>("bOverride_AutoExposureMinBrightness").Value;
+        set => Field<bool>("bOverride_AutoExposureMinBrightness").Value = value;
+    }
+    public bool bOverride_AutoExposureSpeedDown
+    {
+        get => Field<bool>("bOverride_AutoExposureSpeedDown").Value;
+        set => Field<bool>("bOverride_AutoExposureSpeedDown").Value = value;
+    }
+    public bool bOverride_AutoExposureSpeedUp
+    {
+        get => Field<bool>("bOverride_AutoExposureSpeedUp").Value;
+        set => Field<bool>("bOverride_AutoExposureSpeedUp").Value = value;
+    }
+    public bool bOverride_Bloom1Size
+    {
+        get => Field<bool>("bOverride_Bloom1Size").Value;
+        set => Field<bool>("bOverride_Bloom1Size").Value = value;
+    }
+    public bool bOverride_Bloom1Tint
+    {
+        get => Field<bool>("bOverride_Bloom1Tint").Value;
+        set => Field<bool>("bOverride_Bloom1Tint").Value = value;
+    }
+    public bool bOverride_Bloom2Size
+    {
+        get => Field<bool>("bOverride_Bloom2Size").Value;
+        set => Field<bool>("bOverride_Bloom2Size").Value = value;
+    }
+    public bool bOverride_Bloom2Tint
+    {
+        get => Field<bool>("bOverride_Bloom2Tint").Value;
+        set => Field<bool>("bOverride_Bloom2Tint").Value = value;
+    }
+    public bool bOverride_Bloom3Size
+    {
+        get => Field<bool>("bOverride_Bloom3Size").Value;
+        set => Field<bool>("bOverride_Bloom3Size").Value = value;
+    }
+    public bool bOverride_Bloom3Tint
+    {
+        get => Field<bool>("bOverride_Bloom3Tint").Value;
+        set => Field<bool>("bOverride_Bloom3Tint").Value = value;
+    }
+    public bool bOverride_Bloom4Size
+    {
+        get => Field<bool>("bOverride_Bloom4Size").Value;
+        set => Field<bool>("bOverride_Bloom4Size").Value = value;
+    }
+    public bool bOverride_Bloom4Tint
+    {
+        get => Field<bool>("bOverride_Bloom4Tint").Value;
+        set => Field<bool>("bOverride_Bloom4Tint").Value = value;
+    }
+    public bool bOverride_Bloom5Size
+    {
+        get => Field<bool>("bOverride_Bloom5Size").Value;
+        set => Field<bool>("bOverride_Bloom5Size").Value = value;
+    }
+    public bool bOverride_Bloom5Tint
+    {
+        get => Field<bool>("bOverride_Bloom5Tint").Value;
+        set => Field<bool>("bOverride_Bloom5Tint").Value = value;
+    }
+    public bool bOverride_Bloom6Size
+    {
+        get => Field<bool>("bOverride_Bloom6Size").Value;
+        set => Field<bool>("bOverride_Bloom6Size").Value = value;
+    }
+    public bool bOverride_Bloom6Tint
+    {
+        get => Field<bool>("bOverride_Bloom6Tint").Value;
+        set => Field<bool>("bOverride_Bloom6Tint").Value = value;
+    }
+    public bool bOverride_BloomConvolutionBufferScale
+    {
+        get => Field<bool>("bOverride_BloomConvolutionBufferScale").Value;
+        set => Field<bool>("bOverride_BloomConvolutionBufferScale").Value = value;
+    }
+    public bool bOverride_BloomConvolutionCenterUV
+    {
+        get => Field<bool>("bOverride_BloomConvolutionCenterUV").Value;
+        set => Field<bool>("bOverride_BloomConvolutionCenterUV").Value = value;
+    }
+    public bool bOverride_BloomConvolutionIntensity
+    {
+        get => Field<bool>("bOverride_BloomConvolutionIntensity").Value;
+        set => Field<bool>("bOverride_BloomConvolutionIntensity").Value = value;
+    }
+    public bool bOverride_BloomConvolutionPreFilterMax
+    {
+        get => Field<bool>("bOverride_BloomConvolutionPreFilterMax").Value;
+        set => Field<bool>("bOverride_BloomConvolutionPreFilterMax").Value = value;
+    }
+    public bool bOverride_BloomConvolutionPreFilterMin
+    {
+        get => Field<bool>("bOverride_BloomConvolutionPreFilterMin").Value;
+        set => Field<bool>("bOverride_BloomConvolutionPreFilterMin").Value = value;
+    }
+    public bool bOverride_BloomConvolutionPreFilterMult
+    {
+        get => Field<bool>("bOverride_BloomConvolutionPreFilterMult").Value;
+        set => Field<bool>("bOverride_BloomConvolutionPreFilterMult").Value = value;
+    }
+    public bool bOverride_BloomConvolutionScatterDispersion
+    {
+        get => Field<bool>("bOverride_BloomConvolutionScatterDispersion").Value;
+        set => Field<bool>("bOverride_BloomConvolutionScatterDispersion").Value = value;
+    }
+    public bool bOverride_BloomConvolutionSize
+    {
+        get => Field<bool>("bOverride_BloomConvolutionSize").Value;
+        set => Field<bool>("bOverride_BloomConvolutionSize").Value = value;
+    }
+    public bool bOverride_BloomConvolutionTexture
+    {
+        get => Field<bool>("bOverride_BloomConvolutionTexture").Value;
+        set => Field<bool>("bOverride_BloomConvolutionTexture").Value = value;
+    }
+    public bool bOverride_BloomDirtMask
+    {
+        get => Field<bool>("bOverride_BloomDirtMask").Value;
+        set => Field<bool>("bOverride_BloomDirtMask").Value = value;
+    }
+    public bool bOverride_BloomDirtMaskIntensity
+    {
+        get => Field<bool>("bOverride_BloomDirtMaskIntensity").Value;
+        set => Field<bool>("bOverride_BloomDirtMaskIntensity").Value = value;
+    }
+    public bool bOverride_BloomDirtMaskTint
+    {
+        get => Field<bool>("bOverride_BloomDirtMaskTint").Value;
+        set => Field<bool>("bOverride_BloomDirtMaskTint").Value = value;
+    }
+    public bool bOverride_BloomGaussianIntensity
+    {
+        get => Field<bool>("bOverride_BloomGaussianIntensity").Value;
+        set => Field<bool>("bOverride_BloomGaussianIntensity").Value = value;
+    }
+    public bool bOverride_BloomIntensity
+    {
+        get => Field<bool>("bOverride_BloomIntensity").Value;
+        set => Field<bool>("bOverride_BloomIntensity").Value = value;
+    }
+    public bool bOverride_BloomMethod
+    {
+        get => Field<bool>("bOverride_BloomMethod").Value;
+        set => Field<bool>("bOverride_BloomMethod").Value = value;
+    }
+    public bool bOverride_BloomSizeScale
+    {
+        get => Field<bool>("bOverride_BloomSizeScale").Value;
+        set => Field<bool>("bOverride_BloomSizeScale").Value = value;
+    }
+    public bool bOverride_BloomThreshold
+    {
+        get => Field<bool>("bOverride_BloomThreshold").Value;
+        set => Field<bool>("bOverride_BloomThreshold").Value = value;
+    }
+    public bool bOverride_BlueCorrection
+    {
+        get => Field<bool>("bOverride_BlueCorrection").Value;
+        set => Field<bool>("bOverride_BlueCorrection").Value = value;
+    }
+    public bool bOverride_CameraISO
+    {
+        get => Field<bool>("bOverride_CameraISO").Value;
+        set => Field<bool>("bOverride_CameraISO").Value = value;
+    }
+    public bool bOverride_CameraShutterSpeed
+    {
+        get => Field<bool>("bOverride_CameraShutterSpeed").Value;
+        set => Field<bool>("bOverride_CameraShutterSpeed").Value = value;
+    }
+    public bool bOverride_ChromaticAberrationStartOffset
+    {
+        get => Field<bool>("bOverride_ChromaticAberrationStartOffset").Value;
+        set => Field<bool>("bOverride_ChromaticAberrationStartOffset").Value = value;
+    }
+    public bool bOverride_ColorContrast
+    {
+        get => Field<bool>("bOverride_ColorContrast").Value;
+        set => Field<bool>("bOverride_ColorContrast").Value = value;
+    }
+    public bool bOverride_ColorContrastHighlights
+    {
+        get => Field<bool>("bOverride_ColorContrastHighlights").Value;
+        set => Field<bool>("bOverride_ColorContrastHighlights").Value = value;
+    }
+    public bool bOverride_ColorContrastMidtones
+    {
+        get => Field<bool>("bOverride_ColorContrastMidtones").Value;
+        set => Field<bool>("bOverride_ColorContrastMidtones").Value = value;
+    }
+    public bool bOverride_ColorContrastShadows
+    {
+        get => Field<bool>("bOverride_ColorContrastShadows").Value;
+        set => Field<bool>("bOverride_ColorContrastShadows").Value = value;
+    }
+    public bool bOverride_ColorCorrectionHighlightsMax
+    {
+        get => Field<bool>("bOverride_ColorCorrectionHighlightsMax").Value;
+        set => Field<bool>("bOverride_ColorCorrectionHighlightsMax").Value = value;
+    }
+    public bool bOverride_ColorCorrectionHighlightsMin
+    {
+        get => Field<bool>("bOverride_ColorCorrectionHighlightsMin").Value;
+        set => Field<bool>("bOverride_ColorCorrectionHighlightsMin").Value = value;
+    }
+    public bool bOverride_ColorCorrectionShadowsMax
+    {
+        get => Field<bool>("bOverride_ColorCorrectionShadowsMax").Value;
+        set => Field<bool>("bOverride_ColorCorrectionShadowsMax").Value = value;
+    }
+    public bool bOverride_ColorGain
+    {
+        get => Field<bool>("bOverride_ColorGain").Value;
+        set => Field<bool>("bOverride_ColorGain").Value = value;
+    }
+    public bool bOverride_ColorGainHighlights
+    {
+        get => Field<bool>("bOverride_ColorGainHighlights").Value;
+        set => Field<bool>("bOverride_ColorGainHighlights").Value = value;
+    }
+    public bool bOverride_ColorGainMidtones
+    {
+        get => Field<bool>("bOverride_ColorGainMidtones").Value;
+        set => Field<bool>("bOverride_ColorGainMidtones").Value = value;
+    }
+    public bool bOverride_ColorGainShadows
+    {
+        get => Field<bool>("bOverride_ColorGainShadows").Value;
+        set => Field<bool>("bOverride_ColorGainShadows").Value = value;
+    }
+    public bool bOverride_ColorGamma
+    {
+        get => Field<bool>("bOverride_ColorGamma").Value;
+        set => Field<bool>("bOverride_ColorGamma").Value = value;
+    }
+    public bool bOverride_ColorGammaHighlights
+    {
+        get => Field<bool>("bOverride_ColorGammaHighlights").Value;
+        set => Field<bool>("bOverride_ColorGammaHighlights").Value = value;
+    }
+    public bool bOverride_ColorGammaMidtones
+    {
+        get => Field<bool>("bOverride_ColorGammaMidtones").Value;
+        set => Field<bool>("bOverride_ColorGammaMidtones").Value = value;
+    }
+    public bool bOverride_ColorGammaShadows
+    {
+        get => Field<bool>("bOverride_ColorGammaShadows").Value;
+        set => Field<bool>("bOverride_ColorGammaShadows").Value = value;
+    }
+    public bool bOverride_ColorGradingIntensity
+    {
+        get => Field<bool>("bOverride_ColorGradingIntensity").Value;
+        set => Field<bool>("bOverride_ColorGradingIntensity").Value = value;
+    }
+    public bool bOverride_ColorGradingLUT
+    {
+        get => Field<bool>("bOverride_ColorGradingLUT").Value;
+        set => Field<bool>("bOverride_ColorGradingLUT").Value = value;
+    }
+    public bool bOverride_ColorOffset
+    {
+        get => Field<bool>("bOverride_ColorOffset").Value;
+        set => Field<bool>("bOverride_ColorOffset").Value = value;
+    }
+    public bool bOverride_ColorOffsetHighlights
+    {
+        get => Field<bool>("bOverride_ColorOffsetHighlights").Value;
+        set => Field<bool>("bOverride_ColorOffsetHighlights").Value = value;
+    }
+    public bool bOverride_ColorOffsetMidtones
+    {
+        get => Field<bool>("bOverride_ColorOffsetMidtones").Value;
+        set => Field<bool>("bOverride_ColorOffsetMidtones").Value = value;
+    }
+    public bool bOverride_ColorOffsetShadows
+    {
+        get => Field<bool>("bOverride_ColorOffsetShadows").Value;
+        set => Field<bool>("bOverride_ColorOffsetShadows").Value = value;
+    }
+    public bool bOverride_ColorSaturation
+    {
+        get => Field<bool>("bOverride_ColorSaturation").Value;
+        set => Field<bool>("bOverride_ColorSaturation").Value = value;
+    }
+    public bool bOverride_ColorSaturationHighlights
+    {
+        get => Field<bool>("bOverride_ColorSaturationHighlights").Value;
+        set => Field<bool>("bOverride_ColorSaturationHighlights").Value = value;
+    }
+    public bool bOverride_ColorSaturationMidtones
+    {
+        get => Field<bool>("bOverride_ColorSaturationMidtones").Value;
+        set => Field<bool>("bOverride_ColorSaturationMidtones").Value = value;
+    }
+    public bool bOverride_ColorSaturationShadows
+    {
+        get => Field<bool>("bOverride_ColorSaturationShadows").Value;
+        set => Field<bool>("bOverride_ColorSaturationShadows").Value = value;
+    }
+    public bool bOverride_DepthOfFieldAspectRatioScalar
+    {
+        get => Field<bool>("bOverride_DepthOfFieldAspectRatioScalar").Value;
+        set => Field<bool>("bOverride_DepthOfFieldAspectRatioScalar").Value = value;
+    }
+    public bool bOverride_DepthOfFieldBarrelLength
+    {
+        get => Field<bool>("bOverride_DepthOfFieldBarrelLength").Value;
+        set => Field<bool>("bOverride_DepthOfFieldBarrelLength").Value = value;
+    }
+    public bool bOverride_DepthOfFieldBarrelRadius
+    {
+        get => Field<bool>("bOverride_DepthOfFieldBarrelRadius").Value;
+        set => Field<bool>("bOverride_DepthOfFieldBarrelRadius").Value = value;
+    }
+    public bool bOverride_DepthOfFieldBladeCount
+    {
+        get => Field<bool>("bOverride_DepthOfFieldBladeCount").Value;
+        set => Field<bool>("bOverride_DepthOfFieldBladeCount").Value = value;
+    }
+    public bool bOverride_DepthOfFieldDepthBlurAmount
+    {
+        get => Field<bool>("bOverride_DepthOfFieldDepthBlurAmount").Value;
+        set => Field<bool>("bOverride_DepthOfFieldDepthBlurAmount").Value = value;
+    }
+    public bool bOverride_DepthOfFieldDepthBlurRadius
+    {
+        get => Field<bool>("bOverride_DepthOfFieldDepthBlurRadius").Value;
+        set => Field<bool>("bOverride_DepthOfFieldDepthBlurRadius").Value = value;
+    }
+    public bool bOverride_DepthOfFieldEnabled
+    {
+        get => Field<bool>("bOverride_DepthOfFieldEnabled").Value;
+        set => Field<bool>("bOverride_DepthOfFieldEnabled").Value = value;
+    }
+    public bool bOverride_DepthOfFieldFarBlurSize
+    {
+        get => Field<bool>("bOverride_DepthOfFieldFarBlurSize").Value;
+        set => Field<bool>("bOverride_DepthOfFieldFarBlurSize").Value = value;
+    }
+    public bool bOverride_DepthOfFieldFarTransitionRegion
+    {
+        get => Field<bool>("bOverride_DepthOfFieldFarTransitionRegion").Value;
+        set => Field<bool>("bOverride_DepthOfFieldFarTransitionRegion").Value = value;
+    }
+    public bool bOverride_DepthOfFieldFocalDistance
+    {
+        get => Field<bool>("bOverride_DepthOfFieldFocalDistance").Value;
+        set => Field<bool>("bOverride_DepthOfFieldFocalDistance").Value = value;
+    }
+    public bool bOverride_DepthOfFieldFocalRegion
+    {
+        get => Field<bool>("bOverride_DepthOfFieldFocalRegion").Value;
+        set => Field<bool>("bOverride_DepthOfFieldFocalRegion").Value = value;
+    }
+    public bool bOverride_DepthOfFieldFstop
+    {
+        get => Field<bool>("bOverride_DepthOfFieldFstop").Value;
+        set => Field<bool>("bOverride_DepthOfFieldFstop").Value = value;
+    }
+    public bool bOverride_DepthOfFieldMatteBoxFlags
+    {
+        get => Field<bool>("bOverride_DepthOfFieldMatteBoxFlags").Value;
+        set => Field<bool>("bOverride_DepthOfFieldMatteBoxFlags").Value = value;
+    }
+    public bool bOverride_DepthOfFieldMinFstop
+    {
+        get => Field<bool>("bOverride_DepthOfFieldMinFstop").Value;
+        set => Field<bool>("bOverride_DepthOfFieldMinFstop").Value = value;
+    }
+    public bool bOverride_DepthOfFieldNearBlurSize
+    {
+        get => Field<bool>("bOverride_DepthOfFieldNearBlurSize").Value;
+        set => Field<bool>("bOverride_DepthOfFieldNearBlurSize").Value = value;
+    }
+    public bool bOverride_DepthOfFieldNearTransitionRegion
+    {
+        get => Field<bool>("bOverride_DepthOfFieldNearTransitionRegion").Value;
+        set => Field<bool>("bOverride_DepthOfFieldNearTransitionRegion").Value = value;
+    }
+    public bool bOverride_DepthOfFieldOcclusion
+    {
+        get => Field<bool>("bOverride_DepthOfFieldOcclusion").Value;
+        set => Field<bool>("bOverride_DepthOfFieldOcclusion").Value = value;
+    }
+    public bool bOverride_DepthOfFieldPetzvalBokeh
+    {
+        get => Field<bool>("bOverride_DepthOfFieldPetzvalBokeh").Value;
+        set => Field<bool>("bOverride_DepthOfFieldPetzvalBokeh").Value = value;
+    }
+    public bool bOverride_DepthOfFieldPetzvalBokehFalloff
+    {
+        get => Field<bool>("bOverride_DepthOfFieldPetzvalBokehFalloff").Value;
+        set => Field<bool>("bOverride_DepthOfFieldPetzvalBokehFalloff").Value = value;
+    }
+    public bool bOverride_DepthOfFieldPetzvalExclusionBoxExtents
+    {
+        get => Field<bool>("bOverride_DepthOfFieldPetzvalExclusionBoxExtents").Value;
+        set => Field<bool>("bOverride_DepthOfFieldPetzvalExclusionBoxExtents").Value = value;
+    }
+    public bool bOverride_DepthOfFieldPetzvalExclusionBoxRadius
+    {
+        get => Field<bool>("bOverride_DepthOfFieldPetzvalExclusionBoxRadius").Value;
+        set => Field<bool>("bOverride_DepthOfFieldPetzvalExclusionBoxRadius").Value = value;
+    }
+    public bool bOverride_DepthOfFieldScale
+    {
+        get => Field<bool>("bOverride_DepthOfFieldScale").Value;
+        set => Field<bool>("bOverride_DepthOfFieldScale").Value = value;
+    }
+    public bool bOverride_DepthOfFieldSensorWidth
+    {
+        get => Field<bool>("bOverride_DepthOfFieldSensorWidth").Value;
+        set => Field<bool>("bOverride_DepthOfFieldSensorWidth").Value = value;
+    }
+    public bool bOverride_DepthOfFieldSkyFocusDistance
+    {
+        get => Field<bool>("bOverride_DepthOfFieldSkyFocusDistance").Value;
+        set => Field<bool>("bOverride_DepthOfFieldSkyFocusDistance").Value = value;
+    }
+    public bool bOverride_DepthOfFieldSqueezeFactor
+    {
+        get => Field<bool>("bOverride_DepthOfFieldSqueezeFactor").Value;
+        set => Field<bool>("bOverride_DepthOfFieldSqueezeFactor").Value = value;
+    }
+    public bool bOverride_DepthOfFieldUseHairDepth
+    {
+        get => Field<bool>("bOverride_DepthOfFieldUseHairDepth").Value;
+        set => Field<bool>("bOverride_DepthOfFieldUseHairDepth").Value = value;
+    }
+    public bool bOverride_DepthOfFieldVignetteSize
+    {
+        get => Field<bool>("bOverride_DepthOfFieldVignetteSize").Value;
+        set => Field<bool>("bOverride_DepthOfFieldVignetteSize").Value = value;
+    }
+    public bool bOverride_DynamicGlobalIlluminationMethod
+    {
+        get => Field<bool>("bOverride_DynamicGlobalIlluminationMethod").Value;
+        set => Field<bool>("bOverride_DynamicGlobalIlluminationMethod").Value = value;
+    }
+    public bool bOverride_ExpandGamut
+    {
+        get => Field<bool>("bOverride_ExpandGamut").Value;
+        set => Field<bool>("bOverride_ExpandGamut").Value = value;
+    }
+    public bool bOverride_FilmBlackClip
+    {
+        get => Field<bool>("bOverride_FilmBlackClip").Value;
+        set => Field<bool>("bOverride_FilmBlackClip").Value = value;
+    }
+    public bool bOverride_FilmGrainHighlightsMax
+    {
+        get => Field<bool>("bOverride_FilmGrainHighlightsMax").Value;
+        set => Field<bool>("bOverride_FilmGrainHighlightsMax").Value = value;
+    }
+    public bool bOverride_FilmGrainHighlightsMin
+    {
+        get => Field<bool>("bOverride_FilmGrainHighlightsMin").Value;
+        set => Field<bool>("bOverride_FilmGrainHighlightsMin").Value = value;
+    }
+    public bool bOverride_FilmGrainIntensity
+    {
+        get => Field<bool>("bOverride_FilmGrainIntensity").Value;
+        set => Field<bool>("bOverride_FilmGrainIntensity").Value = value;
+    }
+    public bool bOverride_FilmGrainIntensityHighlights
+    {
+        get => Field<bool>("bOverride_FilmGrainIntensityHighlights").Value;
+        set => Field<bool>("bOverride_FilmGrainIntensityHighlights").Value = value;
+    }
+    public bool bOverride_FilmGrainIntensityMidtones
+    {
+        get => Field<bool>("bOverride_FilmGrainIntensityMidtones").Value;
+        set => Field<bool>("bOverride_FilmGrainIntensityMidtones").Value = value;
+    }
+    public bool bOverride_FilmGrainIntensityShadows
+    {
+        get => Field<bool>("bOverride_FilmGrainIntensityShadows").Value;
+        set => Field<bool>("bOverride_FilmGrainIntensityShadows").Value = value;
+    }
+    public bool bOverride_FilmGrainScale
+    {
+        get => Field<bool>("bOverride_FilmGrainScale").Value;
+        set => Field<bool>("bOverride_FilmGrainScale").Value = value;
+    }
+    public bool bOverride_FilmGrainShadowsMax
+    {
+        get => Field<bool>("bOverride_FilmGrainShadowsMax").Value;
+        set => Field<bool>("bOverride_FilmGrainShadowsMax").Value = value;
+    }
+    public bool bOverride_FilmGrainTexture
+    {
+        get => Field<bool>("bOverride_FilmGrainTexture").Value;
+        set => Field<bool>("bOverride_FilmGrainTexture").Value = value;
+    }
+    public bool bOverride_FilmShoulder
+    {
+        get => Field<bool>("bOverride_FilmShoulder").Value;
+        set => Field<bool>("bOverride_FilmShoulder").Value = value;
+    }
+    public bool bOverride_FilmSlope
+    {
+        get => Field<bool>("bOverride_FilmSlope").Value;
+        set => Field<bool>("bOverride_FilmSlope").Value = value;
+    }
+    public bool bOverride_FilmToe
+    {
+        get => Field<bool>("bOverride_FilmToe").Value;
+        set => Field<bool>("bOverride_FilmToe").Value = value;
+    }
+    public bool bOverride_FilmWhiteClip
+    {
+        get => Field<bool>("bOverride_FilmWhiteClip").Value;
+        set => Field<bool>("bOverride_FilmWhiteClip").Value = value;
+    }
+    public bool bOverride_HistogramLogMax
+    {
+        get => Field<bool>("bOverride_HistogramLogMax").Value;
+        set => Field<bool>("bOverride_HistogramLogMax").Value = value;
+    }
+    public bool bOverride_HistogramLogMin
+    {
+        get => Field<bool>("bOverride_HistogramLogMin").Value;
+        set => Field<bool>("bOverride_HistogramLogMin").Value = value;
+    }
+    public bool bOverride_IndirectLightingColor
+    {
+        get => Field<bool>("bOverride_IndirectLightingColor").Value;
+        set => Field<bool>("bOverride_IndirectLightingColor").Value = value;
+    }
+    public bool bOverride_IndirectLightingIntensity
+    {
+        get => Field<bool>("bOverride_IndirectLightingIntensity").Value;
+        set => Field<bool>("bOverride_IndirectLightingIntensity").Value = value;
+    }
+    public bool bOverride_LensFlareBokehShape
+    {
+        get => Field<bool>("bOverride_LensFlareBokehShape").Value;
+        set => Field<bool>("bOverride_LensFlareBokehShape").Value = value;
+    }
+    public bool bOverride_LensFlareBokehSize
+    {
+        get => Field<bool>("bOverride_LensFlareBokehSize").Value;
+        set => Field<bool>("bOverride_LensFlareBokehSize").Value = value;
+    }
+    public bool bOverride_LensFlareIntensity
+    {
+        get => Field<bool>("bOverride_LensFlareIntensity").Value;
+        set => Field<bool>("bOverride_LensFlareIntensity").Value = value;
+    }
+    public bool bOverride_LensFlareThreshold
+    {
+        get => Field<bool>("bOverride_LensFlareThreshold").Value;
+        set => Field<bool>("bOverride_LensFlareThreshold").Value = value;
+    }
+    public bool bOverride_LensFlareTint
+    {
+        get => Field<bool>("bOverride_LensFlareTint").Value;
+        set => Field<bool>("bOverride_LensFlareTint").Value = value;
+    }
+    public bool bOverride_LensFlareTints
+    {
+        get => Field<bool>("bOverride_LensFlareTints").Value;
+        set => Field<bool>("bOverride_LensFlareTints").Value = value;
+    }
+    public bool bOverride_LocalExposureBlurredLuminanceBlend
+    {
+        get => Field<bool>("bOverride_LocalExposureBlurredLuminanceBlend").Value;
+        set => Field<bool>("bOverride_LocalExposureBlurredLuminanceBlend").Value = value;
+    }
+    public bool bOverride_LocalExposureBlurredLuminanceKernelSizePercent
+    {
+        get => Field<bool>("bOverride_LocalExposureBlurredLuminanceKernelSizePercent").Value;
+        set => Field<bool>("bOverride_LocalExposureBlurredLuminanceKernelSizePercent").Value = value;
+    }
+    public bool bOverride_LocalExposureDetailStrength
+    {
+        get => Field<bool>("bOverride_LocalExposureDetailStrength").Value;
+        set => Field<bool>("bOverride_LocalExposureDetailStrength").Value = value;
+    }
+    public bool bOverride_LocalExposureHighlightContrastCurve
+    {
+        get => Field<bool>("bOverride_LocalExposureHighlightContrastCurve").Value;
+        set => Field<bool>("bOverride_LocalExposureHighlightContrastCurve").Value = value;
+    }
+    public bool bOverride_LocalExposureHighlightContrastScale
+    {
+        get => Field<bool>("bOverride_LocalExposureHighlightContrastScale").Value;
+        set => Field<bool>("bOverride_LocalExposureHighlightContrastScale").Value = value;
+    }
+    public bool bOverride_LocalExposureHighlightThreshold
+    {
+        get => Field<bool>("bOverride_LocalExposureHighlightThreshold").Value;
+        set => Field<bool>("bOverride_LocalExposureHighlightThreshold").Value = value;
+    }
+    public bool bOverride_LocalExposureHighlightThresholdStrength
+    {
+        get => Field<bool>("bOverride_LocalExposureHighlightThresholdStrength").Value;
+        set => Field<bool>("bOverride_LocalExposureHighlightThresholdStrength").Value = value;
+    }
+    public bool bOverride_LocalExposureMethod
+    {
+        get => Field<bool>("bOverride_LocalExposureMethod").Value;
+        set => Field<bool>("bOverride_LocalExposureMethod").Value = value;
+    }
+    public bool bOverride_LocalExposureMiddleGreyBias
+    {
+        get => Field<bool>("bOverride_LocalExposureMiddleGreyBias").Value;
+        set => Field<bool>("bOverride_LocalExposureMiddleGreyBias").Value = value;
+    }
+    public bool bOverride_LocalExposureShadowContrastCurve
+    {
+        get => Field<bool>("bOverride_LocalExposureShadowContrastCurve").Value;
+        set => Field<bool>("bOverride_LocalExposureShadowContrastCurve").Value = value;
+    }
+    public bool bOverride_LocalExposureShadowContrastScale
+    {
+        get => Field<bool>("bOverride_LocalExposureShadowContrastScale").Value;
+        set => Field<bool>("bOverride_LocalExposureShadowContrastScale").Value = value;
+    }
+    public bool bOverride_LocalExposureShadowThreshold
+    {
+        get => Field<bool>("bOverride_LocalExposureShadowThreshold").Value;
+        set => Field<bool>("bOverride_LocalExposureShadowThreshold").Value = value;
+    }
+    public bool bOverride_LocalExposureShadowThresholdStrength
+    {
+        get => Field<bool>("bOverride_LocalExposureShadowThresholdStrength").Value;
+        set => Field<bool>("bOverride_LocalExposureShadowThresholdStrength").Value = value;
+    }
+    public bool bOverride_LumenAmbientOcclusionIntensity
+    {
+        get => Field<bool>("bOverride_LumenAmbientOcclusionIntensity").Value;
+        set => Field<bool>("bOverride_LumenAmbientOcclusionIntensity").Value = value;
+    }
+    public bool bOverride_LumenDiffuseColorBoost
+    {
+        get => Field<bool>("bOverride_LumenDiffuseColorBoost").Value;
+        set => Field<bool>("bOverride_LumenDiffuseColorBoost").Value = value;
+    }
+    public bool bOverride_LumenFinalGatherLightingUpdateSpeed
+    {
+        get => Field<bool>("bOverride_LumenFinalGatherLightingUpdateSpeed").Value;
+        set => Field<bool>("bOverride_LumenFinalGatherLightingUpdateSpeed").Value = value;
+    }
+    public bool bOverride_LumenFinalGatherQuality
+    {
+        get => Field<bool>("bOverride_LumenFinalGatherQuality").Value;
+        set => Field<bool>("bOverride_LumenFinalGatherQuality").Value = value;
+    }
+    public bool bOverride_LumenFinalGatherScreenTraces
+    {
+        get => Field<bool>("bOverride_LumenFinalGatherScreenTraces").Value;
+        set => Field<bool>("bOverride_LumenFinalGatherScreenTraces").Value = value;
+    }
+    public bool bOverride_LumenFrontLayerTranslucencyReflections
+    {
+        get => Field<bool>("bOverride_LumenFrontLayerTranslucencyReflections").Value;
+        set => Field<bool>("bOverride_LumenFrontLayerTranslucencyReflections").Value = value;
+    }
+    public bool bOverride_LumenFullSkylightLeakingDistance
+    {
+        get => Field<bool>("bOverride_LumenFullSkylightLeakingDistance").Value;
+        set => Field<bool>("bOverride_LumenFullSkylightLeakingDistance").Value = value;
+    }
+    public bool bOverride_LumenMaxReflectionBounces
+    {
+        get => Field<bool>("bOverride_LumenMaxReflectionBounces").Value;
+        set => Field<bool>("bOverride_LumenMaxReflectionBounces").Value = value;
+    }
+    public bool bOverride_LumenMaxRefractionBounces
+    {
+        get => Field<bool>("bOverride_LumenMaxRefractionBounces").Value;
+        set => Field<bool>("bOverride_LumenMaxRefractionBounces").Value = value;
+    }
+    public bool bOverride_LumenMaxRoughnessToTraceReflections
+    {
+        get => Field<bool>("bOverride_LumenMaxRoughnessToTraceReflections").Value;
+        set => Field<bool>("bOverride_LumenMaxRoughnessToTraceReflections").Value = value;
+    }
+    public bool bOverride_LumenMaxTraceDistance
+    {
+        get => Field<bool>("bOverride_LumenMaxTraceDistance").Value;
+        set => Field<bool>("bOverride_LumenMaxTraceDistance").Value = value;
+    }
+    public bool bOverride_LumenRayLightingMode
+    {
+        get => Field<bool>("bOverride_LumenRayLightingMode").Value;
+        set => Field<bool>("bOverride_LumenRayLightingMode").Value = value;
+    }
+    public bool bOverride_LumenReflectionQuality
+    {
+        get => Field<bool>("bOverride_LumenReflectionQuality").Value;
+        set => Field<bool>("bOverride_LumenReflectionQuality").Value = value;
+    }
+    public bool bOverride_LumenReflectionsScreenTraces
+    {
+        get => Field<bool>("bOverride_LumenReflectionsScreenTraces").Value;
+        set => Field<bool>("bOverride_LumenReflectionsScreenTraces").Value = value;
+    }
+    public bool bOverride_LumenSceneDetail
+    {
+        get => Field<bool>("bOverride_LumenSceneDetail").Value;
+        set => Field<bool>("bOverride_LumenSceneDetail").Value = value;
+    }
+    public bool bOverride_LumenSceneLightingQuality
+    {
+        get => Field<bool>("bOverride_LumenSceneLightingQuality").Value;
+        set => Field<bool>("bOverride_LumenSceneLightingQuality").Value = value;
+    }
+    public bool bOverride_LumenSceneLightingUpdateSpeed
+    {
+        get => Field<bool>("bOverride_LumenSceneLightingUpdateSpeed").Value;
+        set => Field<bool>("bOverride_LumenSceneLightingUpdateSpeed").Value = value;
+    }
+    public bool bOverride_LumenSceneViewDistance
+    {
+        get => Field<bool>("bOverride_LumenSceneViewDistance").Value;
+        set => Field<bool>("bOverride_LumenSceneViewDistance").Value = value;
+    }
+    public bool bOverride_LumenSkylightLeaking
+    {
+        get => Field<bool>("bOverride_LumenSkylightLeaking").Value;
+        set => Field<bool>("bOverride_LumenSkylightLeaking").Value = value;
+    }
+    public bool bOverride_LumenSkylightLeakingTint
+    {
+        get => Field<bool>("bOverride_LumenSkylightLeakingTint").Value;
+        set => Field<bool>("bOverride_LumenSkylightLeakingTint").Value = value;
+    }
+    public bool bOverride_LumenSurfaceCacheResolution
+    {
+        get => Field<bool>("bOverride_LumenSurfaceCacheResolution").Value;
+        set => Field<bool>("bOverride_LumenSurfaceCacheResolution").Value = value;
+    }
+    public bool bOverride_MegaLightsFrontLayerTranslucency
+    {
+        get => Field<bool>("bOverride_MegaLightsFrontLayerTranslucency").Value;
+        set => Field<bool>("bOverride_MegaLightsFrontLayerTranslucency").Value = value;
+    }
+    public bool bOverride_MobileHQGaussian
+    {
+        get => Field<bool>("bOverride_MobileHQGaussian").Value;
+        set => Field<bool>("bOverride_MobileHQGaussian").Value = value;
+    }
+    public bool bOverride_MotionBlurAmount
+    {
+        get => Field<bool>("bOverride_MotionBlurAmount").Value;
+        set => Field<bool>("bOverride_MotionBlurAmount").Value = value;
+    }
+    public bool bOverride_MotionBlurMax
+    {
+        get => Field<bool>("bOverride_MotionBlurMax").Value;
+        set => Field<bool>("bOverride_MotionBlurMax").Value = value;
+    }
+    public bool bOverride_MotionBlurPerObjectSize
+    {
+        get => Field<bool>("bOverride_MotionBlurPerObjectSize").Value;
+        set => Field<bool>("bOverride_MotionBlurPerObjectSize").Value = value;
+    }
+    public bool bOverride_MotionBlurTargetFPS
+    {
+        get => Field<bool>("bOverride_MotionBlurTargetFPS").Value;
+        set => Field<bool>("bOverride_MotionBlurTargetFPS").Value = value;
+    }
+    public bool bOverride_PathTracingEnableDenoiser
+    {
+        get => Field<bool>("bOverride_PathTracingEnableDenoiser").Value;
+        set => Field<bool>("bOverride_PathTracingEnableDenoiser").Value = value;
+    }
+    public bool bOverride_PathTracingEnableEmissiveMaterials
+    {
+        get => Field<bool>("bOverride_PathTracingEnableEmissiveMaterials").Value;
+        set => Field<bool>("bOverride_PathTracingEnableEmissiveMaterials").Value = value;
+    }
+    public bool bOverride_PathTracingEnableReferenceAtmosphere
+    {
+        get => Field<bool>("bOverride_PathTracingEnableReferenceAtmosphere").Value;
+        set => Field<bool>("bOverride_PathTracingEnableReferenceAtmosphere").Value = value;
+    }
+    public bool bOverride_PathTracingEnableReferenceDOF
+    {
+        get => Field<bool>("bOverride_PathTracingEnableReferenceDOF").Value;
+        set => Field<bool>("bOverride_PathTracingEnableReferenceDOF").Value = value;
+    }
+    public bool bOverride_PathTracingIncludeDiffuse
+    {
+        get => Field<bool>("bOverride_PathTracingIncludeDiffuse").Value;
+        set => Field<bool>("bOverride_PathTracingIncludeDiffuse").Value = value;
+    }
+    public bool bOverride_PathTracingIncludeEmissive
+    {
+        get => Field<bool>("bOverride_PathTracingIncludeEmissive").Value;
+        set => Field<bool>("bOverride_PathTracingIncludeEmissive").Value = value;
+    }
+    public bool bOverride_PathTracingIncludeIndirectDiffuse
+    {
+        get => Field<bool>("bOverride_PathTracingIncludeIndirectDiffuse").Value;
+        set => Field<bool>("bOverride_PathTracingIncludeIndirectDiffuse").Value = value;
+    }
+    public bool bOverride_PathTracingIncludeIndirectSpecular
+    {
+        get => Field<bool>("bOverride_PathTracingIncludeIndirectSpecular").Value;
+        set => Field<bool>("bOverride_PathTracingIncludeIndirectSpecular").Value = value;
+    }
+    public bool bOverride_PathTracingIncludeIndirectVolume
+    {
+        get => Field<bool>("bOverride_PathTracingIncludeIndirectVolume").Value;
+        set => Field<bool>("bOverride_PathTracingIncludeIndirectVolume").Value = value;
+    }
+    public bool bOverride_PathTracingIncludeSpecular
+    {
+        get => Field<bool>("bOverride_PathTracingIncludeSpecular").Value;
+        set => Field<bool>("bOverride_PathTracingIncludeSpecular").Value = value;
+    }
+    public bool bOverride_PathTracingIncludeVolume
+    {
+        get => Field<bool>("bOverride_PathTracingIncludeVolume").Value;
+        set => Field<bool>("bOverride_PathTracingIncludeVolume").Value = value;
+    }
+    public bool bOverride_PathTracingMaxBounces
+    {
+        get => Field<bool>("bOverride_PathTracingMaxBounces").Value;
+        set => Field<bool>("bOverride_PathTracingMaxBounces").Value = value;
+    }
+    public bool bOverride_PathTracingMaxPathIntensity
+    {
+        get => Field<bool>("bOverride_PathTracingMaxPathIntensity").Value;
+        set => Field<bool>("bOverride_PathTracingMaxPathIntensity").Value = value;
+    }
+    public bool bOverride_PathTracingSamplesPerPixel
+    {
+        get => Field<bool>("bOverride_PathTracingSamplesPerPixel").Value;
+        set => Field<bool>("bOverride_PathTracingSamplesPerPixel").Value = value;
+    }
+    public bool bOverride_RayTracingAO
+    {
+        get => Field<bool>("bOverride_RayTracingAO").Value;
+        set => Field<bool>("bOverride_RayTracingAO").Value = value;
+    }
+    public bool bOverride_RayTracingAOIntensity
+    {
+        get => Field<bool>("bOverride_RayTracingAOIntensity").Value;
+        set => Field<bool>("bOverride_RayTracingAOIntensity").Value = value;
+    }
+    public bool bOverride_RayTracingAORadius
+    {
+        get => Field<bool>("bOverride_RayTracingAORadius").Value;
+        set => Field<bool>("bOverride_RayTracingAORadius").Value = value;
+    }
+    public bool bOverride_RayTracingAOSamplesPerPixel
+    {
+        get => Field<bool>("bOverride_RayTracingAOSamplesPerPixel").Value;
+        set => Field<bool>("bOverride_RayTracingAOSamplesPerPixel").Value = value;
+    }
+    public bool bOverride_RayTracingGI
+    {
+        get => Field<bool>("bOverride_RayTracingGI").Value;
+        set => Field<bool>("bOverride_RayTracingGI").Value = value;
+    }
+    public bool bOverride_RayTracingGIMaxBounces
+    {
+        get => Field<bool>("bOverride_RayTracingGIMaxBounces").Value;
+        set => Field<bool>("bOverride_RayTracingGIMaxBounces").Value = value;
+    }
+    public bool bOverride_RayTracingGISamplesPerPixel
+    {
+        get => Field<bool>("bOverride_RayTracingGISamplesPerPixel").Value;
+        set => Field<bool>("bOverride_RayTracingGISamplesPerPixel").Value = value;
+    }
+    public bool bOverride_RayTracingReflectionsMaxBounces
+    {
+        get => Field<bool>("bOverride_RayTracingReflectionsMaxBounces").Value;
+        set => Field<bool>("bOverride_RayTracingReflectionsMaxBounces").Value = value;
+    }
+    public bool bOverride_RayTracingReflectionsMaxRoughness
+    {
+        get => Field<bool>("bOverride_RayTracingReflectionsMaxRoughness").Value;
+        set => Field<bool>("bOverride_RayTracingReflectionsMaxRoughness").Value = value;
+    }
+    public bool bOverride_RayTracingReflectionsSamplesPerPixel
+    {
+        get => Field<bool>("bOverride_RayTracingReflectionsSamplesPerPixel").Value;
+        set => Field<bool>("bOverride_RayTracingReflectionsSamplesPerPixel").Value = value;
+    }
+    public bool bOverride_RayTracingReflectionsShadows
+    {
+        get => Field<bool>("bOverride_RayTracingReflectionsShadows").Value;
+        set => Field<bool>("bOverride_RayTracingReflectionsShadows").Value = value;
+    }
+    public bool bOverride_RayTracingReflectionsTranslucency
+    {
+        get => Field<bool>("bOverride_RayTracingReflectionsTranslucency").Value;
+        set => Field<bool>("bOverride_RayTracingReflectionsTranslucency").Value = value;
+    }
+    public bool bOverride_RayTracingTranslucencyMaxPrimaryHitEvents
+    {
+        get => Field<bool>("bOverride_RayTracingTranslucencyMaxPrimaryHitEvents").Value;
+        set => Field<bool>("bOverride_RayTracingTranslucencyMaxPrimaryHitEvents").Value = value;
+    }
+    public bool bOverride_RayTracingTranslucencyMaxRoughness
+    {
+        get => Field<bool>("bOverride_RayTracingTranslucencyMaxRoughness").Value;
+        set => Field<bool>("bOverride_RayTracingTranslucencyMaxRoughness").Value = value;
+    }
+    public bool bOverride_RayTracingTranslucencyMaxSecondaryHitEvents
+    {
+        get => Field<bool>("bOverride_RayTracingTranslucencyMaxSecondaryHitEvents").Value;
+        set => Field<bool>("bOverride_RayTracingTranslucencyMaxSecondaryHitEvents").Value = value;
+    }
+    public bool bOverride_RayTracingTranslucencyRefraction
+    {
+        get => Field<bool>("bOverride_RayTracingTranslucencyRefraction").Value;
+        set => Field<bool>("bOverride_RayTracingTranslucencyRefraction").Value = value;
+    }
+    public bool bOverride_RayTracingTranslucencyRefractionRays
+    {
+        get => Field<bool>("bOverride_RayTracingTranslucencyRefractionRays").Value;
+        set => Field<bool>("bOverride_RayTracingTranslucencyRefractionRays").Value = value;
+    }
+    public bool bOverride_RayTracingTranslucencySamplesPerPixel
+    {
+        get => Field<bool>("bOverride_RayTracingTranslucencySamplesPerPixel").Value;
+        set => Field<bool>("bOverride_RayTracingTranslucencySamplesPerPixel").Value = value;
+    }
+    public bool bOverride_RayTracingTranslucencyShadows
+    {
+        get => Field<bool>("bOverride_RayTracingTranslucencyShadows").Value;
+        set => Field<bool>("bOverride_RayTracingTranslucencyShadows").Value = value;
+    }
+    public bool bOverride_RayTracingTranslucencyUseRayTracedRefraction
+    {
+        get => Field<bool>("bOverride_RayTracingTranslucencyUseRayTracedRefraction").Value;
+        set => Field<bool>("bOverride_RayTracingTranslucencyUseRayTracedRefraction").Value = value;
+    }
+    public bool bOverride_ReflectionMethod
+    {
+        get => Field<bool>("bOverride_ReflectionMethod").Value;
+        set => Field<bool>("bOverride_ReflectionMethod").Value = value;
+    }
+    public bool bOverride_SceneColorTint
+    {
+        get => Field<bool>("bOverride_SceneColorTint").Value;
+        set => Field<bool>("bOverride_SceneColorTint").Value = value;
+    }
+    public bool bOverride_SceneFringeIntensity
+    {
+        get => Field<bool>("bOverride_SceneFringeIntensity").Value;
+        set => Field<bool>("bOverride_SceneFringeIntensity").Value = value;
+    }
+    public bool bOverride_ScreenSpaceReflectionIntensity
+    {
+        get => Field<bool>("bOverride_ScreenSpaceReflectionIntensity").Value;
+        set => Field<bool>("bOverride_ScreenSpaceReflectionIntensity").Value = value;
+    }
+    public bool bOverride_ScreenSpaceReflectionMaxRoughness
+    {
+        get => Field<bool>("bOverride_ScreenSpaceReflectionMaxRoughness").Value;
+        set => Field<bool>("bOverride_ScreenSpaceReflectionMaxRoughness").Value = value;
+    }
+    public bool bOverride_ScreenSpaceReflectionQuality
+    {
+        get => Field<bool>("bOverride_ScreenSpaceReflectionQuality").Value;
+        set => Field<bool>("bOverride_ScreenSpaceReflectionQuality").Value = value;
+    }
+    public bool bOverride_ScreenSpaceReflectionRoughnessScale
+    {
+        get => Field<bool>("bOverride_ScreenSpaceReflectionRoughnessScale").Value;
+        set => Field<bool>("bOverride_ScreenSpaceReflectionRoughnessScale").Value = value;
+    }
+    public bool bOverride_Sharpen
+    {
+        get => Field<bool>("bOverride_Sharpen").Value;
+        set => Field<bool>("bOverride_Sharpen").Value = value;
+    }
+    public bool bOverride_TemperatureType
+    {
+        get => Field<bool>("bOverride_TemperatureType").Value;
+        set => Field<bool>("bOverride_TemperatureType").Value = value;
+    }
+    public bool bOverride_ToneCurveAmount
+    {
+        get => Field<bool>("bOverride_ToneCurveAmount").Value;
+        set => Field<bool>("bOverride_ToneCurveAmount").Value = value;
+    }
+    public bool bOverride_TonemappingMethod
+    {
+        get => Field<bool>("bOverride_TonemappingMethod").Value;
+        set => Field<bool>("bOverride_TonemappingMethod").Value = value;
+    }
+    public bool bOverride_TranslucencyType
+    {
+        get => Field<bool>("bOverride_TranslucencyType").Value;
+        set => Field<bool>("bOverride_TranslucencyType").Value = value;
+    }
+    public bool bOverride_UserFlags
+    {
+        get => Field<bool>("bOverride_UserFlags").Value;
+        set => Field<bool>("bOverride_UserFlags").Value = value;
+    }
+    public bool bOverride_VignetteCenter
+    {
+        get => Field<bool>("bOverride_VignetteCenter").Value;
+        set => Field<bool>("bOverride_VignetteCenter").Value = value;
+    }
+    public bool bOverride_VignetteColor
+    {
+        get => Field<bool>("bOverride_VignetteColor").Value;
+        set => Field<bool>("bOverride_VignetteColor").Value = value;
+    }
+    public bool bOverride_VignetteIntensity
+    {
+        get => Field<bool>("bOverride_VignetteIntensity").Value;
+        set => Field<bool>("bOverride_VignetteIntensity").Value = value;
+    }
+    public bool bOverride_VignetteSize
+    {
+        get => Field<bool>("bOverride_VignetteSize").Value;
+        set => Field<bool>("bOverride_VignetteSize").Value = value;
+    }
+    public bool bOverride_VignetteSoftness
+    {
+        get => Field<bool>("bOverride_VignetteSoftness").Value;
+        set => Field<bool>("bOverride_VignetteSoftness").Value = value;
+    }
+    public bool bOverride_VignetteTexture
+    {
+        get => Field<bool>("bOverride_VignetteTexture").Value;
+        set => Field<bool>("bOverride_VignetteTexture").Value = value;
+    }
+    public bool bOverride_VignetteType
+    {
+        get => Field<bool>("bOverride_VignetteType").Value;
+        set => Field<bool>("bOverride_VignetteType").Value = value;
+    }
+    public bool bOverride_WhiteTemp
+    {
+        get => Field<bool>("bOverride_WhiteTemp").Value;
+        set => Field<bool>("bOverride_WhiteTemp").Value = value;
+    }
+    public bool bOverride_WhiteTint
+    {
+        get => Field<bool>("bOverride_WhiteTint").Value;
+        set => Field<bool>("bOverride_WhiteTint").Value = value;
+    }
+    public bool bOverride_bMegaLights
+    {
+        get => Field<bool>("bOverride_bMegaLights").Value;
+        set => Field<bool>("bOverride_bMegaLights").Value = value;
+    }
+}
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Post Process Settings", Tooltip = "To be able to use struct PostProcessSettings. // Each property consists of a bool to enable it (by default off),\n// the variable declaration and further down the default value for it.\n// The comment should include the meaning and usable range.")]
+[global::Finare.Unreal.UnrealInheritanceAttribute(null)]
+[global::Finare.Unreal.UnrealStructAttribute("/Script/Engine.PostProcessSettings", "FPostProcessSettings")]
+[global::Finare.Unreal.UnrealValueAttribute]
+internal readonly record struct __FinareWire_FC6B4EE63109A7311BCE7720314ED7D6BF217062AB3A2DF05D7B2964B57FED81(
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(0, "AmbientCubemap")] global::Finare.Unreal.UnrealObjectHandle AmbientCubemap,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(1, "AmbientCubemapIntensity")] float AmbientCubemapIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(2, "AmbientCubemapTint")] LinearColor AmbientCubemapTint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(3, "AmbientOcclusionBias")] float AmbientOcclusionBias,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(4, "AmbientOcclusionFadeDistance")] float AmbientOcclusionFadeDistance,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(5, "AmbientOcclusionFadeRadius")] float AmbientOcclusionFadeRadius,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(6, "AmbientOcclusionIntensity")] float AmbientOcclusionIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(7, "AmbientOcclusionMipBlend")] float AmbientOcclusionMipBlend,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(8, "AmbientOcclusionMipScale")] float AmbientOcclusionMipScale,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(9, "AmbientOcclusionMipThreshold")] float AmbientOcclusionMipThreshold,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(10, "AmbientOcclusionPower")] float AmbientOcclusionPower,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(11, "AmbientOcclusionQuality")] float AmbientOcclusionQuality,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(12, "AmbientOcclusionRadius")] float AmbientOcclusionRadius,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(13, "AmbientOcclusionRadiusInWS")] bool AmbientOcclusionRadiusInWS,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(14, "AmbientOcclusionStaticFraction")] float AmbientOcclusionStaticFraction,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(15, "AmbientOcclusionTemporalBlendWeight")] float AmbientOcclusionTemporalBlendWeight,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(16, "AutoExposureApplyPhysicalCameraExposure")] bool AutoExposureApplyPhysicalCameraExposure,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(17, "AutoExposureBias")] float AutoExposureBias,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(18, "AutoExposureBiasBackup")] float AutoExposureBiasBackup,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(19, "AutoExposureBiasCurve")] global::Finare.Unreal.UnrealObjectHandle AutoExposureBiasCurve,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(20, "AutoExposureHighPercent")] float AutoExposureHighPercent,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(21, "AutoExposureLowPercent")] float AutoExposureLowPercent,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(22, "AutoExposureMaxBrightness")] float AutoExposureMaxBrightness,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(23, "AutoExposureMeterMask")] global::Finare.Unreal.UnrealObjectHandle AutoExposureMeterMask,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(24, "AutoExposureMethod")] EAutoExposureMethod AutoExposureMethod,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(25, "AutoExposureMinBrightness")] float AutoExposureMinBrightness,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(26, "AutoExposureSpeedDown")] float AutoExposureSpeedDown,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(27, "AutoExposureSpeedUp")] float AutoExposureSpeedUp,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(28, "Bloom1Size")] float Bloom1Size,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(29, "Bloom1Tint")] LinearColor Bloom1Tint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(30, "Bloom2Size")] float Bloom2Size,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(31, "Bloom2Tint")] LinearColor Bloom2Tint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(32, "Bloom3Size")] float Bloom3Size,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(33, "Bloom3Tint")] LinearColor Bloom3Tint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(34, "Bloom4Size")] float Bloom4Size,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(35, "Bloom4Tint")] LinearColor Bloom4Tint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(36, "Bloom5Size")] float Bloom5Size,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(37, "Bloom5Tint")] LinearColor Bloom5Tint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(38, "Bloom6Size")] float Bloom6Size,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(39, "Bloom6Tint")] LinearColor Bloom6Tint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(40, "BloomConvolutionBufferScale")] float BloomConvolutionBufferScale,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(41, "BloomConvolutionCenterUV")] Vector2D BloomConvolutionCenterUV,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(42, "BloomConvolutionIntensity")] float BloomConvolutionIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(43, "BloomConvolutionPreFilterMax")] float BloomConvolutionPreFilterMax,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(44, "BloomConvolutionPreFilterMin")] float BloomConvolutionPreFilterMin,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(45, "BloomConvolutionPreFilterMult")] float BloomConvolutionPreFilterMult,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(46, "BloomConvolutionScatterDispersion")] float BloomConvolutionScatterDispersion,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(47, "BloomConvolutionSize")] float BloomConvolutionSize,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(48, "BloomConvolutionTexture")] global::Finare.Unreal.UnrealObjectHandle BloomConvolutionTexture,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(49, "BloomDirtMask")] global::Finare.Unreal.UnrealObjectHandle BloomDirtMask,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(50, "BloomDirtMaskIntensity")] float BloomDirtMaskIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(51, "BloomDirtMaskTint")] LinearColor BloomDirtMaskTint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(52, "BloomGaussianIntensity")] float BloomGaussianIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(53, "BloomIntensity")] float BloomIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(54, "BloomMethod")] EBloomMethod BloomMethod,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(55, "BloomSizeScale")] float BloomSizeScale,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(56, "BloomThreshold")] float BloomThreshold,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(57, "BlueCorrection")] float BlueCorrection,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(58, "CameraISO")] float CameraISO,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(59, "CameraShutterSpeed")] float CameraShutterSpeed,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(60, "ChromaticAberrationStartOffset")] float ChromaticAberrationStartOffset,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(61, "ColorContrast")] Vector4 ColorContrast,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(62, "ColorContrastHighlights")] Vector4 ColorContrastHighlights,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(63, "ColorContrastMidtones")] Vector4 ColorContrastMidtones,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(64, "ColorContrastShadows")] Vector4 ColorContrastShadows,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(65, "ColorCorrectionHighlightsMax")] float ColorCorrectionHighlightsMax,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(66, "ColorCorrectionHighlightsMin")] float ColorCorrectionHighlightsMin,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(67, "ColorCorrectionShadowsMax")] float ColorCorrectionShadowsMax,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(68, "ColorGain")] Vector4 ColorGain,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(69, "ColorGainHighlights")] Vector4 ColorGainHighlights,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(70, "ColorGainMidtones")] Vector4 ColorGainMidtones,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(71, "ColorGainShadows")] Vector4 ColorGainShadows,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(72, "ColorGamma")] Vector4 ColorGamma,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(73, "ColorGammaHighlights")] Vector4 ColorGammaHighlights,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(74, "ColorGammaMidtones")] Vector4 ColorGammaMidtones,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(75, "ColorGammaShadows")] Vector4 ColorGammaShadows,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(76, "ColorGradingIntensity")] float ColorGradingIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(77, "ColorGradingLUT")] global::Finare.Unreal.UnrealObjectHandle ColorGradingLUT,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(78, "ColorOffset")] Vector4 ColorOffset,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(79, "ColorOffsetHighlights")] Vector4 ColorOffsetHighlights,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(80, "ColorOffsetMidtones")] Vector4 ColorOffsetMidtones,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(81, "ColorOffsetShadows")] Vector4 ColorOffsetShadows,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(82, "ColorSaturation")] Vector4 ColorSaturation,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(83, "ColorSaturationHighlights")] Vector4 ColorSaturationHighlights,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(84, "ColorSaturationMidtones")] Vector4 ColorSaturationMidtones,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(85, "ColorSaturationShadows")] Vector4 ColorSaturationShadows,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(86, "DepthOfFieldAspectRatioScalar")] float DepthOfFieldAspectRatioScalar,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(87, "DepthOfFieldBarrelLength")] float DepthOfFieldBarrelLength,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(88, "DepthOfFieldBarrelRadius")] float DepthOfFieldBarrelRadius,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(89, "DepthOfFieldBladeCount")] int DepthOfFieldBladeCount,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(90, "DepthOfFieldDepthBlurAmount")] float DepthOfFieldDepthBlurAmount,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(91, "DepthOfFieldDepthBlurRadius")] float DepthOfFieldDepthBlurRadius,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(92, "DepthOfFieldEnabled")] bool DepthOfFieldEnabled,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(93, "DepthOfFieldFarBlurSize")] float DepthOfFieldFarBlurSize,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(94, "DepthOfFieldFarTransitionRegion")] float DepthOfFieldFarTransitionRegion,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(95, "DepthOfFieldFocalDistance")] float DepthOfFieldFocalDistance,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(96, "DepthOfFieldFocalRegion")] float DepthOfFieldFocalRegion,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(97, "DepthOfFieldFstop")] float DepthOfFieldFstop,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(98, "DepthOfFieldMinFstop")] float DepthOfFieldMinFstop,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(99, "DepthOfFieldNearBlurSize")] float DepthOfFieldNearBlurSize,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(100, "DepthOfFieldNearTransitionRegion")] float DepthOfFieldNearTransitionRegion,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(101, "DepthOfFieldOcclusion")] float DepthOfFieldOcclusion,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(102, "DepthOfFieldPetzvalBokeh")] float DepthOfFieldPetzvalBokeh,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(103, "DepthOfFieldPetzvalBokehFalloff")] float DepthOfFieldPetzvalBokehFalloff,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(104, "DepthOfFieldPetzvalExclusionBoxExtents")] Vector2f DepthOfFieldPetzvalExclusionBoxExtents,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(105, "DepthOfFieldPetzvalExclusionBoxRadius")] float DepthOfFieldPetzvalExclusionBoxRadius,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(106, "DepthOfFieldScale")] float DepthOfFieldScale,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(107, "DepthOfFieldSensorWidth")] float DepthOfFieldSensorWidth,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(108, "DepthOfFieldSkyFocusDistance")] float DepthOfFieldSkyFocusDistance,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(109, "DepthOfFieldSqueezeFactor")] float DepthOfFieldSqueezeFactor,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(110, "DepthOfFieldUseHairDepth")] bool DepthOfFieldUseHairDepth,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(111, "DepthOfFieldVignetteSize")] float DepthOfFieldVignetteSize,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(112, "DynamicGlobalIlluminationMethod")] EDynamicGlobalIlluminationMethod DynamicGlobalIlluminationMethod,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(113, "ExpandGamut")] float ExpandGamut,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(114, "FilmBlackClip")] float FilmBlackClip,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(115, "FilmGrainHighlightsMax")] float FilmGrainHighlightsMax,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(116, "FilmGrainHighlightsMin")] float FilmGrainHighlightsMin,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(117, "FilmGrainIntensity")] float FilmGrainIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(118, "FilmGrainIntensityHighlights")] float FilmGrainIntensityHighlights,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(119, "FilmGrainIntensityMidtones")] float FilmGrainIntensityMidtones,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(120, "FilmGrainIntensityShadows")] float FilmGrainIntensityShadows,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(121, "FilmGrainScale")] Vector2f FilmGrainScale,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(122, "FilmGrainShadowsMax")] float FilmGrainShadowsMax,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(123, "FilmGrainTexture")] global::Finare.Unreal.UnrealObjectHandle FilmGrainTexture,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(124, "FilmShoulder")] float FilmShoulder,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(125, "FilmSlope")] float FilmSlope,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(126, "FilmToe")] float FilmToe,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(127, "FilmWhiteClip")] float FilmWhiteClip,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(128, "HistogramLogMax")] float HistogramLogMax,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(129, "HistogramLogMin")] float HistogramLogMin,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(130, "IndirectLightingColor")] LinearColor IndirectLightingColor,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(131, "IndirectLightingIntensity")] float IndirectLightingIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(132, "LensFlareBokehShape")] global::Finare.Unreal.UnrealObjectHandle LensFlareBokehShape,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(133, "LensFlareBokehSize")] float LensFlareBokehSize,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(134, "LensFlareIntensity")] float LensFlareIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(135, "LensFlareThreshold")] float LensFlareThreshold,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(136, "LensFlareTint")] LinearColor LensFlareTint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(137, "LocalExposureBlurredLuminanceBlend")] float LocalExposureBlurredLuminanceBlend,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(138, "LocalExposureBlurredLuminanceKernelSizePercent")] float LocalExposureBlurredLuminanceKernelSizePercent,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(139, "LocalExposureDetailStrength")] float LocalExposureDetailStrength,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(140, "LocalExposureHighlightContrastCurve")] global::Finare.Unreal.UnrealObjectHandle LocalExposureHighlightContrastCurve,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(141, "LocalExposureHighlightContrastScale")] float LocalExposureHighlightContrastScale,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(142, "LocalExposureHighlightThreshold")] float LocalExposureHighlightThreshold,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(143, "LocalExposureHighlightThresholdStrength")] float LocalExposureHighlightThresholdStrength,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(144, "LocalExposureMethod")] ELocalExposureMethod LocalExposureMethod,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(145, "LocalExposureMiddleGreyBias")] float LocalExposureMiddleGreyBias,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(146, "LocalExposureShadowContrastCurve")] global::Finare.Unreal.UnrealObjectHandle LocalExposureShadowContrastCurve,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(147, "LocalExposureShadowContrastScale")] float LocalExposureShadowContrastScale,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(148, "LocalExposureShadowThreshold")] float LocalExposureShadowThreshold,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(149, "LocalExposureShadowThresholdStrength")] float LocalExposureShadowThresholdStrength,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(150, "LumenAmbientOcclusionIntensity")] float LumenAmbientOcclusionIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(151, "LumenDiffuseColorBoost")] float LumenDiffuseColorBoost,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(152, "LumenFinalGatherLightingUpdateSpeed")] float LumenFinalGatherLightingUpdateSpeed,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(153, "LumenFinalGatherQuality")] float LumenFinalGatherQuality,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(154, "LumenFinalGatherScreenTraces")] bool LumenFinalGatherScreenTraces,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(155, "LumenFrontLayerTranslucencyReflections")] bool LumenFrontLayerTranslucencyReflections,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(156, "LumenFullSkylightLeakingDistance")] float LumenFullSkylightLeakingDistance,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(157, "LumenMaxReflectionBounces")] int LumenMaxReflectionBounces,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(158, "LumenMaxRefractionBounces")] int LumenMaxRefractionBounces,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(159, "LumenMaxRoughnessToTraceReflections")] float LumenMaxRoughnessToTraceReflections,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(160, "LumenMaxTraceDistance")] float LumenMaxTraceDistance,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(161, "LumenRayLightingMode")] ELumenRayLightingModeOverride LumenRayLightingMode,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(162, "LumenReflectionQuality")] float LumenReflectionQuality,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(163, "LumenReflectionsScreenTraces")] bool LumenReflectionsScreenTraces,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(164, "LumenSceneDetail")] float LumenSceneDetail,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(165, "LumenSceneLightingQuality")] float LumenSceneLightingQuality,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(166, "LumenSceneLightingUpdateSpeed")] float LumenSceneLightingUpdateSpeed,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(167, "LumenSceneViewDistance")] float LumenSceneViewDistance,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(168, "LumenSkylightLeaking")] float LumenSkylightLeaking,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(169, "LumenSkylightLeakingTint")] LinearColor LumenSkylightLeakingTint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(170, "LumenSurfaceCacheResolution")] float LumenSurfaceCacheResolution,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(171, "MegaLightsFrontLayerTranslucency")] bool MegaLightsFrontLayerTranslucency,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(172, "MotionBlurAmount")] float MotionBlurAmount,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(173, "MotionBlurMax")] float MotionBlurMax,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(174, "MotionBlurPerObjectSize")] float MotionBlurPerObjectSize,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(175, "MotionBlurTargetFPS")] int MotionBlurTargetFPS,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(176, "PathTracingEnableDenoiser")] bool PathTracingEnableDenoiser,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(177, "PathTracingEnableEmissiveMaterials")] bool PathTracingEnableEmissiveMaterials,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(178, "PathTracingEnableReferenceAtmosphere")] bool PathTracingEnableReferenceAtmosphere,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(179, "PathTracingEnableReferenceDOF")] bool PathTracingEnableReferenceDOF,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(180, "PathTracingIncludeDiffuse")] bool PathTracingIncludeDiffuse,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(181, "PathTracingIncludeEmissive")] bool PathTracingIncludeEmissive,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(182, "PathTracingIncludeIndirectDiffuse")] bool PathTracingIncludeIndirectDiffuse,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(183, "PathTracingIncludeIndirectSpecular")] bool PathTracingIncludeIndirectSpecular,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(184, "PathTracingIncludeIndirectVolume")] bool PathTracingIncludeIndirectVolume,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(185, "PathTracingIncludeSpecular")] bool PathTracingIncludeSpecular,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(186, "PathTracingIncludeVolume")] bool PathTracingIncludeVolume,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(187, "PathTracingMaxBounces")] int PathTracingMaxBounces,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(188, "PathTracingMaxPathIntensity")] float PathTracingMaxPathIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(189, "PathTracingSamplesPerPixel")] int PathTracingSamplesPerPixel,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(190, "RayTracingAO")] bool RayTracingAO,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(191, "RayTracingAOIntensity")] float RayTracingAOIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(192, "RayTracingAORadius")] float RayTracingAORadius,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(193, "RayTracingAOSamplesPerPixel")] int RayTracingAOSamplesPerPixel,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(194, "RayTracingTranslucencyMaxPrimaryHitEvents")] int RayTracingTranslucencyMaxPrimaryHitEvents,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(195, "RayTracingTranslucencyMaxRoughness")] float RayTracingTranslucencyMaxRoughness,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(196, "RayTracingTranslucencyMaxSecondaryHitEvents")] int RayTracingTranslucencyMaxSecondaryHitEvents,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(197, "RayTracingTranslucencyRefraction")] bool RayTracingTranslucencyRefraction,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(198, "RayTracingTranslucencyRefractionRays")] int RayTracingTranslucencyRefractionRays,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(199, "RayTracingTranslucencySamplesPerPixel")] int RayTracingTranslucencySamplesPerPixel,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(200, "RayTracingTranslucencyShadows")] EReflectedAndRefractedRayTracedShadows RayTracingTranslucencyShadows,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(201, "RayTracingTranslucencyUseRayTracedRefraction")] bool RayTracingTranslucencyUseRayTracedRefraction,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(202, "ReflectionMethod")] EReflectionMethod ReflectionMethod,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(203, "SceneColorTint")] LinearColor SceneColorTint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(204, "SceneFringeIntensity")] float SceneFringeIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(205, "ScreenSpaceReflectionIntensity")] float ScreenSpaceReflectionIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(206, "ScreenSpaceReflectionMaxRoughness")] float ScreenSpaceReflectionMaxRoughness,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(207, "ScreenSpaceReflectionQuality")] float ScreenSpaceReflectionQuality,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(208, "Sharpen")] float Sharpen,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(209, "TemperatureType")] ETemperatureMethod TemperatureType,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(210, "ToneCurveAmount")] float ToneCurveAmount,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(211, "TonemappingMethod")] ETonemappingMethod TonemappingMethod,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(212, "TranslucencyType")] ETranslucencyType TranslucencyType,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(213, "UserFlags")] int UserFlags,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(214, "VignetteCenter")] Vector2f VignetteCenter,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(215, "VignetteColor")] LinearColor VignetteColor,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(216, "VignetteIntensity")] float VignetteIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(217, "VignetteSize")] Vector2f VignetteSize,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(218, "VignetteSoftness")] float VignetteSoftness,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(219, "VignetteTexture")] global::Finare.Unreal.UnrealObjectHandle VignetteTexture,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(220, "VignetteType")] EVignetteType VignetteType,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(221, "WeightedBlendables")] __FinareWire_97A9235B6061AEB29F6B0CC4E410892D5B97E4C8243172607F9B39C4529AEBEF WeightedBlendables,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(222, "WhiteTemp")] float WhiteTemp,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(223, "WhiteTint")] float WhiteTint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(224, "bMegaLights")] bool bMegaLights,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(225, "bMobileHQGaussian")] bool bMobileHQGaussian,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(226, "bOverride_AmbientCubemapIntensity")] bool bOverride_AmbientCubemapIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(227, "bOverride_AmbientCubemapTint")] bool bOverride_AmbientCubemapTint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(228, "bOverride_AmbientOcclusionBias")] bool bOverride_AmbientOcclusionBias,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(229, "bOverride_AmbientOcclusionFadeDistance")] bool bOverride_AmbientOcclusionFadeDistance,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(230, "bOverride_AmbientOcclusionFadeRadius")] bool bOverride_AmbientOcclusionFadeRadius,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(231, "bOverride_AmbientOcclusionIntensity")] bool bOverride_AmbientOcclusionIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(232, "bOverride_AmbientOcclusionMipBlend")] bool bOverride_AmbientOcclusionMipBlend,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(233, "bOverride_AmbientOcclusionMipScale")] bool bOverride_AmbientOcclusionMipScale,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(234, "bOverride_AmbientOcclusionMipThreshold")] bool bOverride_AmbientOcclusionMipThreshold,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(235, "bOverride_AmbientOcclusionPower")] bool bOverride_AmbientOcclusionPower,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(236, "bOverride_AmbientOcclusionQuality")] bool bOverride_AmbientOcclusionQuality,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(237, "bOverride_AmbientOcclusionRadius")] bool bOverride_AmbientOcclusionRadius,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(238, "bOverride_AmbientOcclusionRadiusInWS")] bool bOverride_AmbientOcclusionRadiusInWS,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(239, "bOverride_AmbientOcclusionStaticFraction")] bool bOverride_AmbientOcclusionStaticFraction,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(240, "bOverride_AmbientOcclusionTemporalBlendWeight")] bool bOverride_AmbientOcclusionTemporalBlendWeight,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(241, "bOverride_AutoExposureApplyPhysicalCameraExposure")] bool bOverride_AutoExposureApplyPhysicalCameraExposure,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(242, "bOverride_AutoExposureBias")] bool bOverride_AutoExposureBias,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(243, "bOverride_AutoExposureBiasBackup")] bool bOverride_AutoExposureBiasBackup,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(244, "bOverride_AutoExposureBiasCurve")] bool bOverride_AutoExposureBiasCurve,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(245, "bOverride_AutoExposureHighPercent")] bool bOverride_AutoExposureHighPercent,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(246, "bOverride_AutoExposureLowPercent")] bool bOverride_AutoExposureLowPercent,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(247, "bOverride_AutoExposureMaxBrightness")] bool bOverride_AutoExposureMaxBrightness,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(248, "bOverride_AutoExposureMeterMask")] bool bOverride_AutoExposureMeterMask,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(249, "bOverride_AutoExposureMethod")] bool bOverride_AutoExposureMethod,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(250, "bOverride_AutoExposureMinBrightness")] bool bOverride_AutoExposureMinBrightness,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(251, "bOverride_AutoExposureSpeedDown")] bool bOverride_AutoExposureSpeedDown,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(252, "bOverride_AutoExposureSpeedUp")] bool bOverride_AutoExposureSpeedUp,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(253, "bOverride_Bloom1Size")] bool bOverride_Bloom1Size,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(254, "bOverride_Bloom1Tint")] bool bOverride_Bloom1Tint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(255, "bOverride_Bloom2Size")] bool bOverride_Bloom2Size,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(256, "bOverride_Bloom2Tint")] bool bOverride_Bloom2Tint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(257, "bOverride_Bloom3Size")] bool bOverride_Bloom3Size,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(258, "bOverride_Bloom3Tint")] bool bOverride_Bloom3Tint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(259, "bOverride_Bloom4Size")] bool bOverride_Bloom4Size,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(260, "bOverride_Bloom4Tint")] bool bOverride_Bloom4Tint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(261, "bOverride_Bloom5Size")] bool bOverride_Bloom5Size,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(262, "bOverride_Bloom5Tint")] bool bOverride_Bloom5Tint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(263, "bOverride_Bloom6Size")] bool bOverride_Bloom6Size,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(264, "bOverride_Bloom6Tint")] bool bOverride_Bloom6Tint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(265, "bOverride_BloomConvolutionBufferScale")] bool bOverride_BloomConvolutionBufferScale,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(266, "bOverride_BloomConvolutionCenterUV")] bool bOverride_BloomConvolutionCenterUV,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(267, "bOverride_BloomConvolutionIntensity")] bool bOverride_BloomConvolutionIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(268, "bOverride_BloomConvolutionPreFilterMax")] bool bOverride_BloomConvolutionPreFilterMax,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(269, "bOverride_BloomConvolutionPreFilterMin")] bool bOverride_BloomConvolutionPreFilterMin,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(270, "bOverride_BloomConvolutionPreFilterMult")] bool bOverride_BloomConvolutionPreFilterMult,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(271, "bOverride_BloomConvolutionScatterDispersion")] bool bOverride_BloomConvolutionScatterDispersion,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(272, "bOverride_BloomConvolutionSize")] bool bOverride_BloomConvolutionSize,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(273, "bOverride_BloomConvolutionTexture")] bool bOverride_BloomConvolutionTexture,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(274, "bOverride_BloomDirtMask")] bool bOverride_BloomDirtMask,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(275, "bOverride_BloomDirtMaskIntensity")] bool bOverride_BloomDirtMaskIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(276, "bOverride_BloomDirtMaskTint")] bool bOverride_BloomDirtMaskTint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(277, "bOverride_BloomGaussianIntensity")] bool bOverride_BloomGaussianIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(278, "bOverride_BloomIntensity")] bool bOverride_BloomIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(279, "bOverride_BloomMethod")] bool bOverride_BloomMethod,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(280, "bOverride_BloomSizeScale")] bool bOverride_BloomSizeScale,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(281, "bOverride_BloomThreshold")] bool bOverride_BloomThreshold,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(282, "bOverride_BlueCorrection")] bool bOverride_BlueCorrection,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(283, "bOverride_CameraISO")] bool bOverride_CameraISO,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(284, "bOverride_CameraShutterSpeed")] bool bOverride_CameraShutterSpeed,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(285, "bOverride_ChromaticAberrationStartOffset")] bool bOverride_ChromaticAberrationStartOffset,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(286, "bOverride_ColorContrast")] bool bOverride_ColorContrast,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(287, "bOverride_ColorContrastHighlights")] bool bOverride_ColorContrastHighlights,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(288, "bOverride_ColorContrastMidtones")] bool bOverride_ColorContrastMidtones,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(289, "bOverride_ColorContrastShadows")] bool bOverride_ColorContrastShadows,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(290, "bOverride_ColorCorrectionHighlightsMax")] bool bOverride_ColorCorrectionHighlightsMax,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(291, "bOverride_ColorCorrectionHighlightsMin")] bool bOverride_ColorCorrectionHighlightsMin,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(292, "bOverride_ColorCorrectionShadowsMax")] bool bOverride_ColorCorrectionShadowsMax,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(293, "bOverride_ColorGain")] bool bOverride_ColorGain,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(294, "bOverride_ColorGainHighlights")] bool bOverride_ColorGainHighlights,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(295, "bOverride_ColorGainMidtones")] bool bOverride_ColorGainMidtones,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(296, "bOverride_ColorGainShadows")] bool bOverride_ColorGainShadows,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(297, "bOverride_ColorGamma")] bool bOverride_ColorGamma,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(298, "bOverride_ColorGammaHighlights")] bool bOverride_ColorGammaHighlights,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(299, "bOverride_ColorGammaMidtones")] bool bOverride_ColorGammaMidtones,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(300, "bOverride_ColorGammaShadows")] bool bOverride_ColorGammaShadows,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(301, "bOverride_ColorGradingIntensity")] bool bOverride_ColorGradingIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(302, "bOverride_ColorGradingLUT")] bool bOverride_ColorGradingLUT,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(303, "bOverride_ColorOffset")] bool bOverride_ColorOffset,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(304, "bOverride_ColorOffsetHighlights")] bool bOverride_ColorOffsetHighlights,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(305, "bOverride_ColorOffsetMidtones")] bool bOverride_ColorOffsetMidtones,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(306, "bOverride_ColorOffsetShadows")] bool bOverride_ColorOffsetShadows,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(307, "bOverride_ColorSaturation")] bool bOverride_ColorSaturation,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(308, "bOverride_ColorSaturationHighlights")] bool bOverride_ColorSaturationHighlights,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(309, "bOverride_ColorSaturationMidtones")] bool bOverride_ColorSaturationMidtones,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(310, "bOverride_ColorSaturationShadows")] bool bOverride_ColorSaturationShadows,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(311, "bOverride_DepthOfFieldAspectRatioScalar")] bool bOverride_DepthOfFieldAspectRatioScalar,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(312, "bOverride_DepthOfFieldBarrelLength")] bool bOverride_DepthOfFieldBarrelLength,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(313, "bOverride_DepthOfFieldBarrelRadius")] bool bOverride_DepthOfFieldBarrelRadius,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(314, "bOverride_DepthOfFieldBladeCount")] bool bOverride_DepthOfFieldBladeCount,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(315, "bOverride_DepthOfFieldDepthBlurAmount")] bool bOverride_DepthOfFieldDepthBlurAmount,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(316, "bOverride_DepthOfFieldDepthBlurRadius")] bool bOverride_DepthOfFieldDepthBlurRadius,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(317, "bOverride_DepthOfFieldEnabled")] bool bOverride_DepthOfFieldEnabled,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(318, "bOverride_DepthOfFieldFarBlurSize")] bool bOverride_DepthOfFieldFarBlurSize,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(319, "bOverride_DepthOfFieldFarTransitionRegion")] bool bOverride_DepthOfFieldFarTransitionRegion,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(320, "bOverride_DepthOfFieldFocalDistance")] bool bOverride_DepthOfFieldFocalDistance,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(321, "bOverride_DepthOfFieldFocalRegion")] bool bOverride_DepthOfFieldFocalRegion,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(322, "bOverride_DepthOfFieldFstop")] bool bOverride_DepthOfFieldFstop,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(323, "bOverride_DepthOfFieldMatteBoxFlags")] bool bOverride_DepthOfFieldMatteBoxFlags,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(324, "bOverride_DepthOfFieldMinFstop")] bool bOverride_DepthOfFieldMinFstop,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(325, "bOverride_DepthOfFieldNearBlurSize")] bool bOverride_DepthOfFieldNearBlurSize,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(326, "bOverride_DepthOfFieldNearTransitionRegion")] bool bOverride_DepthOfFieldNearTransitionRegion,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(327, "bOverride_DepthOfFieldOcclusion")] bool bOverride_DepthOfFieldOcclusion,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(328, "bOverride_DepthOfFieldPetzvalBokeh")] bool bOverride_DepthOfFieldPetzvalBokeh,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(329, "bOverride_DepthOfFieldPetzvalBokehFalloff")] bool bOverride_DepthOfFieldPetzvalBokehFalloff,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(330, "bOverride_DepthOfFieldPetzvalExclusionBoxExtents")] bool bOverride_DepthOfFieldPetzvalExclusionBoxExtents,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(331, "bOverride_DepthOfFieldPetzvalExclusionBoxRadius")] bool bOverride_DepthOfFieldPetzvalExclusionBoxRadius,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(332, "bOverride_DepthOfFieldScale")] bool bOverride_DepthOfFieldScale,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(333, "bOverride_DepthOfFieldSensorWidth")] bool bOverride_DepthOfFieldSensorWidth,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(334, "bOverride_DepthOfFieldSkyFocusDistance")] bool bOverride_DepthOfFieldSkyFocusDistance,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(335, "bOverride_DepthOfFieldSqueezeFactor")] bool bOverride_DepthOfFieldSqueezeFactor,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(336, "bOverride_DepthOfFieldUseHairDepth")] bool bOverride_DepthOfFieldUseHairDepth,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(337, "bOverride_DepthOfFieldVignetteSize")] bool bOverride_DepthOfFieldVignetteSize,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(338, "bOverride_DynamicGlobalIlluminationMethod")] bool bOverride_DynamicGlobalIlluminationMethod,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(339, "bOverride_ExpandGamut")] bool bOverride_ExpandGamut,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(340, "bOverride_FilmBlackClip")] bool bOverride_FilmBlackClip,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(341, "bOverride_FilmGrainHighlightsMax")] bool bOverride_FilmGrainHighlightsMax,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(342, "bOverride_FilmGrainHighlightsMin")] bool bOverride_FilmGrainHighlightsMin,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(343, "bOverride_FilmGrainIntensity")] bool bOverride_FilmGrainIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(344, "bOverride_FilmGrainIntensityHighlights")] bool bOverride_FilmGrainIntensityHighlights,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(345, "bOverride_FilmGrainIntensityMidtones")] bool bOverride_FilmGrainIntensityMidtones,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(346, "bOverride_FilmGrainIntensityShadows")] bool bOverride_FilmGrainIntensityShadows,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(347, "bOverride_FilmGrainScale")] bool bOverride_FilmGrainScale,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(348, "bOverride_FilmGrainShadowsMax")] bool bOverride_FilmGrainShadowsMax,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(349, "bOverride_FilmGrainTexture")] bool bOverride_FilmGrainTexture,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(350, "bOverride_FilmShoulder")] bool bOverride_FilmShoulder,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(351, "bOverride_FilmSlope")] bool bOverride_FilmSlope,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(352, "bOverride_FilmToe")] bool bOverride_FilmToe,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(353, "bOverride_FilmWhiteClip")] bool bOverride_FilmWhiteClip,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(354, "bOverride_HistogramLogMax")] bool bOverride_HistogramLogMax,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(355, "bOverride_HistogramLogMin")] bool bOverride_HistogramLogMin,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(356, "bOverride_IndirectLightingColor")] bool bOverride_IndirectLightingColor,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(357, "bOverride_IndirectLightingIntensity")] bool bOverride_IndirectLightingIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(358, "bOverride_LensFlareBokehShape")] bool bOverride_LensFlareBokehShape,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(359, "bOverride_LensFlareBokehSize")] bool bOverride_LensFlareBokehSize,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(360, "bOverride_LensFlareIntensity")] bool bOverride_LensFlareIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(361, "bOverride_LensFlareThreshold")] bool bOverride_LensFlareThreshold,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(362, "bOverride_LensFlareTint")] bool bOverride_LensFlareTint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(363, "bOverride_LensFlareTints")] bool bOverride_LensFlareTints,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(364, "bOverride_LocalExposureBlurredLuminanceBlend")] bool bOverride_LocalExposureBlurredLuminanceBlend,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(365, "bOverride_LocalExposureBlurredLuminanceKernelSizePercent")] bool bOverride_LocalExposureBlurredLuminanceKernelSizePercent,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(366, "bOverride_LocalExposureDetailStrength")] bool bOverride_LocalExposureDetailStrength,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(367, "bOverride_LocalExposureHighlightContrastCurve")] bool bOverride_LocalExposureHighlightContrastCurve,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(368, "bOverride_LocalExposureHighlightContrastScale")] bool bOverride_LocalExposureHighlightContrastScale,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(369, "bOverride_LocalExposureHighlightThreshold")] bool bOverride_LocalExposureHighlightThreshold,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(370, "bOverride_LocalExposureHighlightThresholdStrength")] bool bOverride_LocalExposureHighlightThresholdStrength,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(371, "bOverride_LocalExposureMethod")] bool bOverride_LocalExposureMethod,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(372, "bOverride_LocalExposureMiddleGreyBias")] bool bOverride_LocalExposureMiddleGreyBias,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(373, "bOverride_LocalExposureShadowContrastCurve")] bool bOverride_LocalExposureShadowContrastCurve,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(374, "bOverride_LocalExposureShadowContrastScale")] bool bOverride_LocalExposureShadowContrastScale,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(375, "bOverride_LocalExposureShadowThreshold")] bool bOverride_LocalExposureShadowThreshold,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(376, "bOverride_LocalExposureShadowThresholdStrength")] bool bOverride_LocalExposureShadowThresholdStrength,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(377, "bOverride_LumenAmbientOcclusionIntensity")] bool bOverride_LumenAmbientOcclusionIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(378, "bOverride_LumenDiffuseColorBoost")] bool bOverride_LumenDiffuseColorBoost,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(379, "bOverride_LumenFinalGatherLightingUpdateSpeed")] bool bOverride_LumenFinalGatherLightingUpdateSpeed,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(380, "bOverride_LumenFinalGatherQuality")] bool bOverride_LumenFinalGatherQuality,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(381, "bOverride_LumenFinalGatherScreenTraces")] bool bOverride_LumenFinalGatherScreenTraces,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(382, "bOverride_LumenFrontLayerTranslucencyReflections")] bool bOverride_LumenFrontLayerTranslucencyReflections,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(383, "bOverride_LumenFullSkylightLeakingDistance")] bool bOverride_LumenFullSkylightLeakingDistance,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(384, "bOverride_LumenMaxReflectionBounces")] bool bOverride_LumenMaxReflectionBounces,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(385, "bOverride_LumenMaxRefractionBounces")] bool bOverride_LumenMaxRefractionBounces,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(386, "bOverride_LumenMaxRoughnessToTraceReflections")] bool bOverride_LumenMaxRoughnessToTraceReflections,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(387, "bOverride_LumenMaxTraceDistance")] bool bOverride_LumenMaxTraceDistance,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(388, "bOverride_LumenRayLightingMode")] bool bOverride_LumenRayLightingMode,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(389, "bOverride_LumenReflectionQuality")] bool bOverride_LumenReflectionQuality,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(390, "bOverride_LumenReflectionsScreenTraces")] bool bOverride_LumenReflectionsScreenTraces,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(391, "bOverride_LumenSceneDetail")] bool bOverride_LumenSceneDetail,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(392, "bOverride_LumenSceneLightingQuality")] bool bOverride_LumenSceneLightingQuality,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(393, "bOverride_LumenSceneLightingUpdateSpeed")] bool bOverride_LumenSceneLightingUpdateSpeed,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(394, "bOverride_LumenSceneViewDistance")] bool bOverride_LumenSceneViewDistance,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(395, "bOverride_LumenSkylightLeaking")] bool bOverride_LumenSkylightLeaking,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(396, "bOverride_LumenSkylightLeakingTint")] bool bOverride_LumenSkylightLeakingTint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(397, "bOverride_LumenSurfaceCacheResolution")] bool bOverride_LumenSurfaceCacheResolution,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(398, "bOverride_MegaLightsFrontLayerTranslucency")] bool bOverride_MegaLightsFrontLayerTranslucency,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(399, "bOverride_MobileHQGaussian")] bool bOverride_MobileHQGaussian,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(400, "bOverride_MotionBlurAmount")] bool bOverride_MotionBlurAmount,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(401, "bOverride_MotionBlurMax")] bool bOverride_MotionBlurMax,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(402, "bOverride_MotionBlurPerObjectSize")] bool bOverride_MotionBlurPerObjectSize,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(403, "bOverride_MotionBlurTargetFPS")] bool bOverride_MotionBlurTargetFPS,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(404, "bOverride_PathTracingEnableDenoiser")] bool bOverride_PathTracingEnableDenoiser,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(405, "bOverride_PathTracingEnableEmissiveMaterials")] bool bOverride_PathTracingEnableEmissiveMaterials,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(406, "bOverride_PathTracingEnableReferenceAtmosphere")] bool bOverride_PathTracingEnableReferenceAtmosphere,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(407, "bOverride_PathTracingEnableReferenceDOF")] bool bOverride_PathTracingEnableReferenceDOF,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(408, "bOverride_PathTracingIncludeDiffuse")] bool bOverride_PathTracingIncludeDiffuse,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(409, "bOverride_PathTracingIncludeEmissive")] bool bOverride_PathTracingIncludeEmissive,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(410, "bOverride_PathTracingIncludeIndirectDiffuse")] bool bOverride_PathTracingIncludeIndirectDiffuse,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(411, "bOverride_PathTracingIncludeIndirectSpecular")] bool bOverride_PathTracingIncludeIndirectSpecular,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(412, "bOverride_PathTracingIncludeIndirectVolume")] bool bOverride_PathTracingIncludeIndirectVolume,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(413, "bOverride_PathTracingIncludeSpecular")] bool bOverride_PathTracingIncludeSpecular,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(414, "bOverride_PathTracingIncludeVolume")] bool bOverride_PathTracingIncludeVolume,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(415, "bOverride_PathTracingMaxBounces")] bool bOverride_PathTracingMaxBounces,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(416, "bOverride_PathTracingMaxPathIntensity")] bool bOverride_PathTracingMaxPathIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(417, "bOverride_PathTracingSamplesPerPixel")] bool bOverride_PathTracingSamplesPerPixel,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(418, "bOverride_RayTracingAO")] bool bOverride_RayTracingAO,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(419, "bOverride_RayTracingAOIntensity")] bool bOverride_RayTracingAOIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(420, "bOverride_RayTracingAORadius")] bool bOverride_RayTracingAORadius,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(421, "bOverride_RayTracingAOSamplesPerPixel")] bool bOverride_RayTracingAOSamplesPerPixel,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(422, "bOverride_RayTracingGI")] bool bOverride_RayTracingGI,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(423, "bOverride_RayTracingGIMaxBounces")] bool bOverride_RayTracingGIMaxBounces,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(424, "bOverride_RayTracingGISamplesPerPixel")] bool bOverride_RayTracingGISamplesPerPixel,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(425, "bOverride_RayTracingReflectionsMaxBounces")] bool bOverride_RayTracingReflectionsMaxBounces,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(426, "bOverride_RayTracingReflectionsMaxRoughness")] bool bOverride_RayTracingReflectionsMaxRoughness,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(427, "bOverride_RayTracingReflectionsSamplesPerPixel")] bool bOverride_RayTracingReflectionsSamplesPerPixel,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(428, "bOverride_RayTracingReflectionsShadows")] bool bOverride_RayTracingReflectionsShadows,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(429, "bOverride_RayTracingReflectionsTranslucency")] bool bOverride_RayTracingReflectionsTranslucency,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(430, "bOverride_RayTracingTranslucencyMaxPrimaryHitEvents")] bool bOverride_RayTracingTranslucencyMaxPrimaryHitEvents,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(431, "bOverride_RayTracingTranslucencyMaxRoughness")] bool bOverride_RayTracingTranslucencyMaxRoughness,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(432, "bOverride_RayTracingTranslucencyMaxSecondaryHitEvents")] bool bOverride_RayTracingTranslucencyMaxSecondaryHitEvents,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(433, "bOverride_RayTracingTranslucencyRefraction")] bool bOverride_RayTracingTranslucencyRefraction,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(434, "bOverride_RayTracingTranslucencyRefractionRays")] bool bOverride_RayTracingTranslucencyRefractionRays,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(435, "bOverride_RayTracingTranslucencySamplesPerPixel")] bool bOverride_RayTracingTranslucencySamplesPerPixel,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(436, "bOverride_RayTracingTranslucencyShadows")] bool bOverride_RayTracingTranslucencyShadows,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(437, "bOverride_RayTracingTranslucencyUseRayTracedRefraction")] bool bOverride_RayTracingTranslucencyUseRayTracedRefraction,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(438, "bOverride_ReflectionMethod")] bool bOverride_ReflectionMethod,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(439, "bOverride_SceneColorTint")] bool bOverride_SceneColorTint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(440, "bOverride_SceneFringeIntensity")] bool bOverride_SceneFringeIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(441, "bOverride_ScreenSpaceReflectionIntensity")] bool bOverride_ScreenSpaceReflectionIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(442, "bOverride_ScreenSpaceReflectionMaxRoughness")] bool bOverride_ScreenSpaceReflectionMaxRoughness,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(443, "bOverride_ScreenSpaceReflectionQuality")] bool bOverride_ScreenSpaceReflectionQuality,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(444, "bOverride_ScreenSpaceReflectionRoughnessScale")] bool bOverride_ScreenSpaceReflectionRoughnessScale,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(445, "bOverride_Sharpen")] bool bOverride_Sharpen,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(446, "bOverride_TemperatureType")] bool bOverride_TemperatureType,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(447, "bOverride_ToneCurveAmount")] bool bOverride_ToneCurveAmount,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(448, "bOverride_TonemappingMethod")] bool bOverride_TonemappingMethod,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(449, "bOverride_TranslucencyType")] bool bOverride_TranslucencyType,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(450, "bOverride_UserFlags")] bool bOverride_UserFlags,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(451, "bOverride_VignetteCenter")] bool bOverride_VignetteCenter,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(452, "bOverride_VignetteColor")] bool bOverride_VignetteColor,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(453, "bOverride_VignetteIntensity")] bool bOverride_VignetteIntensity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(454, "bOverride_VignetteSize")] bool bOverride_VignetteSize,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(455, "bOverride_VignetteSoftness")] bool bOverride_VignetteSoftness,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(456, "bOverride_VignetteTexture")] bool bOverride_VignetteTexture,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(457, "bOverride_VignetteType")] bool bOverride_VignetteType,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(458, "bOverride_WhiteTemp")] bool bOverride_WhiteTemp,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(459, "bOverride_WhiteTint")] bool bOverride_WhiteTint,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(460, "bOverride_bMegaLights")] bool bOverride_bMegaLights);
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Predict Projectile Path Params", Tooltip = "Input parameters to PredictProjectilePath functions.")]
+[global::Finare.Unreal.UnrealInheritanceAttribute(null)]
+[global::Finare.Unreal.UnrealStructAttribute("/Script/Engine.PredictProjectilePathParams", "FPredictProjectilePathParams")]
+[global::Finare.Unreal.UnrealValueAttribute]
+[global::Finare.Unreal.UnrealWireTypeAttribute(typeof(__FinareWire_818373F3C6ACC0D259855DEDDA3F3929E4883EA5313D5A734609AC8F58EFB613))]
+public readonly record struct PredictProjectilePathParams(
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(0, "ActorsToIgnore")] global::System.Collections.Generic.IReadOnlyList<Actor?> ActorsToIgnore,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(1, "DrawDebugTime")] float DrawDebugTime,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(2, "DrawDebugType")] EDrawDebugTrace DrawDebugType,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(3, "LaunchVelocity")] global::Finare.Unreal.UnrealVector LaunchVelocity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(4, "MaxSimTime")] float MaxSimTime,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(5, "ObjectTypes")] global::System.Collections.Generic.IReadOnlyList<EObjectTypeQuery> ObjectTypes,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(6, "OverrideGravityZ")] float OverrideGravityZ,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(7, "ProjectileRadius")] float ProjectileRadius,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(8, "SimFrequency")] float SimFrequency,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(9, "StartLocation")] global::Finare.Unreal.UnrealVector StartLocation,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(10, "TraceChannel")] ECollisionChannel TraceChannel,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(11, "bTraceComplex")] bool bTraceComplex,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(12, "bTraceWithChannel")] bool bTraceWithChannel,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(13, "bTraceWithCollision")] bool bTraceWithCollision);
+
+public sealed class PredictProjectilePathParamsNativeView : global::Finare.Unreal.UnrealNativeView
+{
+    public PredictProjectilePathParamsNativeView(global::Finare.Unreal.UnrealObject owner, string path) : base(owner, path) { }
+    public global::Finare.Unreal.UnrealArrayView<Actor?> ActorsToIgnore => new(OwnerForView, FieldPath("ActorsToIgnore"));
+    public float DrawDebugTime
+    {
+        get => Field<float>("DrawDebugTime").Value;
+        set => Field<float>("DrawDebugTime").Value = value;
+    }
+    public EDrawDebugTrace DrawDebugType
+    {
+        get => Field<EDrawDebugTrace>("DrawDebugType").Value;
+        set => Field<EDrawDebugTrace>("DrawDebugType").Value = value;
+    }
+    public global::Finare.Unreal.UnrealVector LaunchVelocity
+    {
+        get => Field<global::Finare.Unreal.UnrealVector>("LaunchVelocity").Value;
+        set => Field<global::Finare.Unreal.UnrealVector>("LaunchVelocity").Value = value;
+    }
+    public float MaxSimTime
+    {
+        get => Field<float>("MaxSimTime").Value;
+        set => Field<float>("MaxSimTime").Value = value;
+    }
+    public global::Finare.Unreal.UnrealArrayView<EObjectTypeQuery> ObjectTypes => new(OwnerForView, FieldPath("ObjectTypes"));
+    public float OverrideGravityZ
+    {
+        get => Field<float>("OverrideGravityZ").Value;
+        set => Field<float>("OverrideGravityZ").Value = value;
+    }
+    public float ProjectileRadius
+    {
+        get => Field<float>("ProjectileRadius").Value;
+        set => Field<float>("ProjectileRadius").Value = value;
+    }
+    public float SimFrequency
+    {
+        get => Field<float>("SimFrequency").Value;
+        set => Field<float>("SimFrequency").Value = value;
+    }
+    public global::Finare.Unreal.UnrealVector StartLocation
+    {
+        get => Field<global::Finare.Unreal.UnrealVector>("StartLocation").Value;
+        set => Field<global::Finare.Unreal.UnrealVector>("StartLocation").Value = value;
+    }
+    public ECollisionChannel TraceChannel
+    {
+        get => Field<ECollisionChannel>("TraceChannel").Value;
+        set => Field<ECollisionChannel>("TraceChannel").Value = value;
+    }
+    public bool bTraceComplex
+    {
+        get => Field<bool>("bTraceComplex").Value;
+        set => Field<bool>("bTraceComplex").Value = value;
+    }
+    public bool bTraceWithChannel
+    {
+        get => Field<bool>("bTraceWithChannel").Value;
+        set => Field<bool>("bTraceWithChannel").Value = value;
+    }
+    public bool bTraceWithCollision
+    {
+        get => Field<bool>("bTraceWithCollision").Value;
+        set => Field<bool>("bTraceWithCollision").Value = value;
+    }
+}
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Predict Projectile Path Params", Tooltip = "Input parameters to PredictProjectilePath functions.")]
+[global::Finare.Unreal.UnrealInheritanceAttribute(null)]
+[global::Finare.Unreal.UnrealStructAttribute("/Script/Engine.PredictProjectilePathParams", "FPredictProjectilePathParams")]
+[global::Finare.Unreal.UnrealValueAttribute]
+internal readonly record struct __FinareWire_818373F3C6ACC0D259855DEDDA3F3929E4883EA5313D5A734609AC8F58EFB613(
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(0, "ActorsToIgnore")] global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealObjectHandle> ActorsToIgnore,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(1, "DrawDebugTime")] float DrawDebugTime,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(2, "DrawDebugType")] EDrawDebugTrace DrawDebugType,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(3, "LaunchVelocity")] global::Finare.Unreal.UnrealVector LaunchVelocity,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(4, "MaxSimTime")] float MaxSimTime,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(5, "ObjectTypes")] global::System.Collections.Generic.IReadOnlyList<EObjectTypeQuery> ObjectTypes,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(6, "OverrideGravityZ")] float OverrideGravityZ,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(7, "ProjectileRadius")] float ProjectileRadius,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(8, "SimFrequency")] float SimFrequency,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(9, "StartLocation")] global::Finare.Unreal.UnrealVector StartLocation,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(10, "TraceChannel")] ECollisionChannel TraceChannel,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(11, "bTraceComplex")] bool bTraceComplex,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(12, "bTraceWithChannel")] bool bTraceWithChannel,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(13, "bTraceWithCollision")] bool bTraceWithCollision);
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Predict Projectile Path Point Data", Tooltip = "Data about a single point in a projectile path trace.")]
+[global::Finare.Unreal.UnrealInheritanceAttribute(null)]
+[global::Finare.Unreal.UnrealStructAttribute("/Script/Engine.PredictProjectilePathPointData", "FPredictProjectilePathPointData")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct PredictProjectilePathPointData(
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(0, "Location")] global::Finare.Unreal.UnrealVector Location,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(1, "Time")] float Time,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(2, "Velocity")] global::Finare.Unreal.UnrealVector Velocity);
+
+public sealed class PredictProjectilePathPointDataNativeView : global::Finare.Unreal.UnrealNativeView
+{
+    public PredictProjectilePathPointDataNativeView(global::Finare.Unreal.UnrealObject owner, string path) : base(owner, path) { }
+    public global::Finare.Unreal.UnrealVector Location
+    {
+        get => Field<global::Finare.Unreal.UnrealVector>("Location").Value;
+    }
+    public float Time
+    {
+        get => Field<float>("Time").Value;
+    }
+    public global::Finare.Unreal.UnrealVector Velocity
+    {
+        get => Field<global::Finare.Unreal.UnrealVector>("Velocity").Value;
+    }
+}
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Predict Projectile Path Result", Tooltip = "Container for the result of a projectile path trace (using PredictProjectilePath).")]
+[global::Finare.Unreal.UnrealInheritanceAttribute(null)]
+[global::Finare.Unreal.UnrealStructAttribute("/Script/Engine.PredictProjectilePathResult", "FPredictProjectilePathResult")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct PredictProjectilePathResult(
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(0, "HitResult")] HitResult HitResult,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(1, "LastTraceDestination")] PredictProjectilePathPointData LastTraceDestination,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(2, "PathData")] global::System.Collections.Generic.IReadOnlyList<PredictProjectilePathPointData> PathData);
+
+public sealed class PredictProjectilePathResultNativeView : global::Finare.Unreal.UnrealNativeView
+{
+    public PredictProjectilePathResultNativeView(global::Finare.Unreal.UnrealObject owner, string path) : base(owner, path) { }
+    public HitResultNativeView HitResult => new(OwnerForView, FieldPath("HitResult"));
+    public PredictProjectilePathPointDataNativeView LastTraceDestination => new(OwnerForView, FieldPath("LastTraceDestination"));
+    public global::Finare.Unreal.UnrealArrayView<PredictProjectilePathPointData> PathData => new(OwnerForView, FieldPath("PathData"));
+}
 [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Replay Subsystem", Tooltip = "Replay Subsystem")]
 [global::Finare.Unreal.UnrealInheritanceAttribute("/Script/Engine.GameInstanceSubsystem")]
 [global::Finare.Unreal.UnrealTypeAttribute("/Script/Engine.ReplaySubsystem")]
@@ -441,6 +7574,14 @@ public partial class ReplaySubsystem : global::Finare.Unreal.UnrealObject
     public string GetActiveReplayName()
         => Invoke<string>(0xC04A7D0A6F66D2B8UL, "/Script/Engine.ReplaySubsystem:GetActiveReplayName");
 
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Replay Current Time", Category = "Replay", Tooltip = "Get current recording/playing replay time\n\n@return float Current recording/playback time in seconds")]
+    public float GetReplayCurrentTime()
+        => Invoke<float>(0x36C468FF9641F283UL, "/Script/Engine.ReplaySubsystem:GetReplayCurrentTime");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Replay Total Time", Category = "Replay", Tooltip = "Get current recording/playing total replay time\n\n@return float total recording/playing time in seconds")]
+    public float GetReplayTotalTime()
+        => Invoke<float>(0x9F8F94E34DE77874UL, "/Script/Engine.ReplaySubsystem:GetReplayTotalTime");
+
     [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Is Playing", Category = "Replay", Tooltip = "Is Playing")]
     public bool IsPlaying()
         => Invoke<bool>(0x73416F1BB610AC54UL, "/Script/Engine.ReplaySubsystem:IsPlaying");
@@ -448,6 +7589,10 @@ public partial class ReplaySubsystem : global::Finare.Unreal.UnrealObject
     [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Is Recording", Category = "Replay", Tooltip = "Is Recording")]
     public bool IsRecording()
         => Invoke<bool>(0x899D1D62B656ED89UL, "/Script/Engine.ReplaySubsystem:IsRecording");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Request Checkpoint", Category = "Replay", Tooltip = "Request a checkpoint write, if currently recording.")]
+    public void RequestCheckpoint()
+        => Invoke(0xF6BAD92BC11AF219UL, "/Script/Engine.ReplaySubsystem:RequestCheckpoint");
 }
 
 [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Streaming World Subsystem Interface", Tooltip = "Streaming World Subsystem Interface")]
@@ -475,6 +7620,16 @@ public partial class SubsystemBlueprintLibrary : global::Finare.Unreal.UnrealSta
     {
     }
 
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Audio Engine Subsystem", Category = "AudioEngine Subsystems", Tooltip = "Get an AudioEngine Subsystem from the AudioDevice associated with the provided context", WorldContextParameter = "ContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public global::Finare.Unreal.UnrealObject? GetAudioEngineSubsystem(global::Finare.Unreal.UnrealObject? contextObject, global::Finare.Unreal.UnrealClassHandle @class)
+        => Invoke<global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealClassHandle>(0xE51666071396CCCAUL, "/Script/Engine.SubsystemBlueprintLibrary:GetAudioEngineSubsystem", contextObject, @class);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Engine Subsystem", Category = "Engine Subsystems", Tooltip = "Get a Game Instance Subsystem from the Game Instance associated with the provided context")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public global::Finare.Unreal.UnrealObject? GetEngineSubsystem(global::Finare.Unreal.UnrealClassHandle @class)
+        => Invoke<global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealClassHandle>(0x768FC8B4F0783A16UL, "/Script/Engine.SubsystemBlueprintLibrary:GetEngineSubsystem", @class);
+
     [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Game Instance Subsystem", Category = "GameInstance Subsystems", Tooltip = "Get a Game Instance Subsystem from the Game Instance associated with the provided context", WorldContextParameter = "ContextObject")]
     [global::Finare.Unreal.UnrealStaticFunctionAttribute]
     public global::Finare.Unreal.UnrealObject? GetGameInstanceSubsystem(global::Finare.Unreal.UnrealObject? contextObject, global::Finare.Unreal.UnrealClassHandle @class)
@@ -496,6 +7651,116 @@ public partial class SubsystemBlueprintLibrary : global::Finare.Unreal.UnrealSta
         => Invoke<global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealClassHandle>(0x2401498FBF61013EUL, "/Script/Engine.SubsystemBlueprintLibrary:GetWorldSubsystem", contextObject, @class);
 }
 
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Unique Net Id", Tooltip = "Wrapper for opaque type FUniqueNetId\n\nMakes sure that the opaque aspects of FUniqueNetId are properly handled/serialized\nover network RPC and actor replication")]
+[global::Finare.Unreal.UnrealInheritanceAttribute("/Script/CoreOnline.UniqueNetIdWrapper")]
+[global::Finare.Unreal.UnrealStructAttribute("/Script/Engine.UniqueNetIdRepl", "FUniqueNetIdRepl")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct UniqueNetIdRepl(
+);
+
+public sealed class UniqueNetIdReplNativeView : global::Finare.Unreal.UnrealNativeView
+{
+    public UniqueNetIdReplNativeView(global::Finare.Unreal.UnrealObject owner, string path) : base(owner, path) { }
+}
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Weighted Blendable", Tooltip = "Weighted Blendable")]
+[global::Finare.Unreal.UnrealInheritanceAttribute(null)]
+[global::Finare.Unreal.UnrealStructAttribute("/Script/Engine.WeightedBlendable", "FWeightedBlendable")]
+[global::Finare.Unreal.UnrealValueAttribute]
+[global::Finare.Unreal.UnrealWireTypeAttribute(typeof(__FinareWire_BBBFB1D236AC6DE0EBC6BFABB22C49A6CD99FD33C55B35A86E9710CC86775F84))]
+public readonly record struct WeightedBlendable(
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(0, "Object")] global::Finare.Unreal.UnrealObject? Object,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(1, "Weight")] float Weight);
+
+public sealed class WeightedBlendableNativeView : global::Finare.Unreal.UnrealNativeView
+{
+    public WeightedBlendableNativeView(global::Finare.Unreal.UnrealObject owner, string path) : base(owner, path) { }
+    public global::Finare.Unreal.UnrealObject? Object
+    {
+        get => Field<global::Finare.Unreal.UnrealObject?>("Object").Value;
+        set => Field<global::Finare.Unreal.UnrealObject?>("Object").Value = value;
+    }
+    public float Weight
+    {
+        get => Field<float>("Weight").Value;
+        set => Field<float>("Weight").Value = value;
+    }
+}
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Weighted Blendable", Tooltip = "Weighted Blendable")]
+[global::Finare.Unreal.UnrealInheritanceAttribute(null)]
+[global::Finare.Unreal.UnrealStructAttribute("/Script/Engine.WeightedBlendable", "FWeightedBlendable")]
+[global::Finare.Unreal.UnrealValueAttribute]
+internal readonly record struct __FinareWire_BBBFB1D236AC6DE0EBC6BFABB22C49A6CD99FD33C55B35A86E9710CC86775F84(
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(0, "Object")] global::Finare.Unreal.UnrealObjectHandle Object,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(1, "Weight")] float Weight);
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Weighted Blendables", Tooltip = "for easier detail customization, needed?")]
+[global::Finare.Unreal.UnrealInheritanceAttribute(null)]
+[global::Finare.Unreal.UnrealStructAttribute("/Script/Engine.WeightedBlendables", "FWeightedBlendables")]
+[global::Finare.Unreal.UnrealValueAttribute]
+[global::Finare.Unreal.UnrealWireTypeAttribute(typeof(__FinareWire_97A9235B6061AEB29F6B0CC4E410892D5B97E4C8243172607F9B39C4529AEBEF))]
+public readonly record struct WeightedBlendables(
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(0, "Array")] global::System.Collections.Generic.IReadOnlyList<WeightedBlendable> Array);
+
+public sealed class WeightedBlendablesNativeView : global::Finare.Unreal.UnrealNativeView
+{
+    public WeightedBlendablesNativeView(global::Finare.Unreal.UnrealObject owner, string path) : base(owner, path) { }
+    public global::Finare.Unreal.UnrealArrayView<WeightedBlendable> Array => new(OwnerForView, FieldPath("Array"));
+}
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Weighted Blendables", Tooltip = "for easier detail customization, needed?")]
+[global::Finare.Unreal.UnrealInheritanceAttribute(null)]
+[global::Finare.Unreal.UnrealStructAttribute("/Script/Engine.WeightedBlendables", "FWeightedBlendables")]
+[global::Finare.Unreal.UnrealValueAttribute]
+internal readonly record struct __FinareWire_97A9235B6061AEB29F6B0CC4E410892D5B97E4C8243172607F9B39C4529AEBEF(
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(0, "Array")] global::System.Collections.Generic.IReadOnlyList<__FinareWire_BBBFB1D236AC6DE0EBC6BFABB22C49A6CD99FD33C55B35A86E9710CC86775F84> Array);
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "World Partition Streaming Query Source", Tooltip = "Structure containing all properties required to query a streaming state")]
+[global::Finare.Unreal.UnrealInheritanceAttribute(null)]
+[global::Finare.Unreal.UnrealStructAttribute("/Script/Engine.WorldPartitionStreamingQuerySource", "FWorldPartitionStreamingQuerySource")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct WorldPartitionStreamingQuerySource(
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(0, "DataLayers")] global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealName> DataLayers,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(1, "Location")] global::Finare.Unreal.UnrealVector Location,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(2, "Radius")] float Radius,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(3, "bDataLayersOnly")] bool bDataLayersOnly,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(4, "bIncludeAnyDataLayer")] bool bIncludeAnyDataLayer,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(5, "bSpatialQuery")] bool bSpatialQuery,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(6, "bUseGridLoadingRange")] bool bUseGridLoadingRange);
+
+public sealed class WorldPartitionStreamingQuerySourceNativeView : global::Finare.Unreal.UnrealNativeView
+{
+    public WorldPartitionStreamingQuerySourceNativeView(global::Finare.Unreal.UnrealObject owner, string path) : base(owner, path) { }
+    public global::Finare.Unreal.UnrealArrayView<global::Finare.Unreal.UnrealName> DataLayers => new(OwnerForView, FieldPath("DataLayers"));
+    public global::Finare.Unreal.UnrealVector Location
+    {
+        get => Field<global::Finare.Unreal.UnrealVector>("Location").Value;
+        set => Field<global::Finare.Unreal.UnrealVector>("Location").Value = value;
+    }
+    public float Radius
+    {
+        get => Field<float>("Radius").Value;
+        set => Field<float>("Radius").Value = value;
+    }
+    public bool bDataLayersOnly
+    {
+        get => Field<bool>("bDataLayersOnly").Value;
+        set => Field<bool>("bDataLayersOnly").Value = value;
+    }
+    public bool bIncludeAnyDataLayer
+    {
+        get => Field<bool>("bIncludeAnyDataLayer").Value;
+        set => Field<bool>("bIncludeAnyDataLayer").Value = value;
+    }
+    public bool bSpatialQuery
+    {
+        get => Field<bool>("bSpatialQuery").Value;
+        set => Field<bool>("bSpatialQuery").Value = value;
+    }
+    public bool bUseGridLoadingRange
+    {
+        get => Field<bool>("bUseGridLoadingRange").Value;
+        set => Field<bool>("bUseGridLoadingRange").Value = value;
+    }
+}
 [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "World Partition Subsystem", Tooltip = "UWorldPartitionSubsystem")]
 [global::Finare.Unreal.UnrealInheritanceAttribute("/Script/Engine.TickableWorldSubsystem", "/Script/Engine.StreamingWorldSubsystemInterface")]
 [global::Finare.Unreal.UnrealTypeAttribute("/Script/Engine.WorldPartitionSubsystem")]
@@ -511,6 +7776,193 @@ public partial class WorldPartitionSubsystem : global::Finare.Unreal.UnrealObjec
     [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Is All Streaming Completed", Category = "Streaming", Tooltip = "Returns true if world partition is done streaming levels, adding them to the world or removing them from the world.")]
     public bool IsAllStreamingCompleted()
         => Invoke<bool>(0x7F31DA79156A9F6BUL, "/Script/Engine.WorldPartitionSubsystem:IsAllStreamingCompleted");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Is Streaming Completed", Category = "Streaming", Tooltip = "Is Streaming Completed")]
+    public bool IsStreamingCompleted(EWorldPartitionRuntimeCellState queryState, global::System.Collections.Generic.IReadOnlyList<WorldPartitionStreamingQuerySource> querySources, bool bExactState)
+        => Invoke<bool, EWorldPartitionRuntimeCellState, global::System.Collections.Generic.IReadOnlyList<WorldPartitionStreamingQuerySource>, bool>(0x814DFA286213FC1EUL, "/Script/Engine.WorldPartitionSubsystem:IsStreamingCompleted", queryState, querySources, bExactState);
+}
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "EInput Mapping Rebuild Type", Tooltip = "EInput Mapping Rebuild Type")]
+[global::Finare.Unreal.UnrealEnumAttribute("/Script/EnhancedInput.EInputMappingRebuildType", "EInputMappingRebuildType")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct EInputMappingRebuildType(long Value) : global::Finare.Unreal.IUnrealEnumValue
+{
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(0)]
+    public static EInputMappingRebuildType None { get; } = new(0);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(1)]
+    public static EInputMappingRebuildType Rebuild { get; } = new(1);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(2)]
+    public static EInputMappingRebuildType RebuildWithFlush { get; } = new(2);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(3)]
+    public static EInputMappingRebuildType EInputMappingRebuildType_MAX { get; } = new(3);
+
+    public global::Finare.Unreal.UnrealEnumValue ToUntyped() => new("/Script/EnhancedInput.EInputMappingRebuildType", Value);
+}
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "EMapping Query Issue", Tooltip = "Mapping issues arising from a QueryMapKeyIn... call")]
+[global::Finare.Unreal.UnrealEnumAttribute("/Script/EnhancedInput.EMappingQueryIssue", "EMappingQueryIssue")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct EMappingQueryIssue(long Value) : global::Finare.Unreal.IUnrealEnumValue
+{
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(0)]
+    public static EMappingQueryIssue NoIssue { get; } = new(0);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(1)]
+    public static EMappingQueryIssue ReservedByAction { get; } = new(1);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(2)]
+    public static EMappingQueryIssue HidesExistingMapping { get; } = new(2);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(4)]
+    public static EMappingQueryIssue HiddenByExistingMapping { get; } = new(4);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(8)]
+    public static EMappingQueryIssue CollisionWithMappingInSameContext { get; } = new(8);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(16)]
+    public static EMappingQueryIssue ForcesTypePromotion { get; } = new(16);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(32)]
+    public static EMappingQueryIssue ForcesTypeDemotion { get; } = new(32);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(33)]
+    public static EMappingQueryIssue EMappingQueryIssue_MAX { get; } = new(33);
+
+    public global::Finare.Unreal.UnrealEnumValue ToUntyped() => new("/Script/EnhancedInput.EMappingQueryIssue", Value);
+}
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "EMapping Query Result", Tooltip = "Result summary from a QueryMapKeyIn... call")]
+[global::Finare.Unreal.UnrealEnumAttribute("/Script/EnhancedInput.EMappingQueryResult", "EMappingQueryResult")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct EMappingQueryResult(long Value) : global::Finare.Unreal.IUnrealEnumValue
+{
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(0)]
+    public static EMappingQueryResult Error_EnhancedInputNotEnabled { get; } = new(0);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(1)]
+    public static EMappingQueryResult Error_InputContextNotInActiveContexts { get; } = new(1);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(2)]
+    public static EMappingQueryResult Error_InvalidAction { get; } = new(2);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(3)]
+    public static EMappingQueryResult NotMappable { get; } = new(3);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(4)]
+    public static EMappingQueryResult MappingAvailable { get; } = new(4);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(5)]
+    public static EMappingQueryResult EMappingQueryResult_MAX { get; } = new(5);
+
+    public global::Finare.Unreal.UnrealEnumValue ToUntyped() => new("/Script/EnhancedInput.EMappingQueryResult", Value);
+}
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Enhanced Action Key Mapping", Tooltip = "Defines a mapping between a key activation and the resulting enhanced action\nAn key could be a button press, joystick axis movement, etc.\nAn enhanced action could be MoveForward, Jump, Fire, etc.")]
+[global::Finare.Unreal.UnrealInheritanceAttribute(null)]
+[global::Finare.Unreal.UnrealStructAttribute("/Script/EnhancedInput.EnhancedActionKeyMapping", "FEnhancedActionKeyMapping")]
+[global::Finare.Unreal.UnrealValueAttribute]
+[global::Finare.Unreal.UnrealWireTypeAttribute(typeof(__FinareWire_BBFB20517024E0214BA08FF67CFB1AE6E6D7B120EEBE4469535EF04987344E7A))]
+public readonly record struct EnhancedActionKeyMapping(
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(0, "Action")] global::Finare.Unreal.UnrealObject? Action,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(1, "Modifiers")] global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealObject?> Modifiers,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(2, "Triggers")] global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealObject?> Triggers,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(3, "bHasAlwaysTickTrigger")] bool bHasAlwaysTickTrigger,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(4, "bShouldBeIgnored")] bool bShouldBeIgnored);
+
+public sealed class EnhancedActionKeyMappingNativeView : global::Finare.Unreal.UnrealNativeView
+{
+    public EnhancedActionKeyMappingNativeView(global::Finare.Unreal.UnrealObject owner, string path) : base(owner, path) { }
+    public global::Finare.Unreal.UnrealObject? Action
+    {
+        get => Field<global::Finare.Unreal.UnrealObject?>("Action").Value;
+        set => Field<global::Finare.Unreal.UnrealObject?>("Action").Value = value;
+    }
+    public global::Finare.Unreal.UnrealArrayView<global::Finare.Unreal.UnrealObject?> Modifiers => new(OwnerForView, FieldPath("Modifiers"));
+    public global::Finare.Unreal.UnrealArrayView<global::Finare.Unreal.UnrealObject?> Triggers => new(OwnerForView, FieldPath("Triggers"));
+    public bool bHasAlwaysTickTrigger
+    {
+        get => Field<bool>("bHasAlwaysTickTrigger").Value;
+        set => Field<bool>("bHasAlwaysTickTrigger").Value = value;
+    }
+    public bool bShouldBeIgnored
+    {
+        get => Field<bool>("bShouldBeIgnored").Value;
+        set => Field<bool>("bShouldBeIgnored").Value = value;
+    }
+}
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Enhanced Action Key Mapping", Tooltip = "Defines a mapping between a key activation and the resulting enhanced action\nAn key could be a button press, joystick axis movement, etc.\nAn enhanced action could be MoveForward, Jump, Fire, etc.")]
+[global::Finare.Unreal.UnrealInheritanceAttribute(null)]
+[global::Finare.Unreal.UnrealStructAttribute("/Script/EnhancedInput.EnhancedActionKeyMapping", "FEnhancedActionKeyMapping")]
+[global::Finare.Unreal.UnrealValueAttribute]
+internal readonly record struct __FinareWire_BBFB20517024E0214BA08FF67CFB1AE6E6D7B120EEBE4469535EF04987344E7A(
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(0, "Action")] global::Finare.Unreal.UnrealObjectHandle Action,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(1, "Modifiers")] global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealObjectHandle> Modifiers,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(2, "Triggers")] global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealObjectHandle> Triggers,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(3, "bHasAlwaysTickTrigger")] bool bHasAlwaysTickTrigger,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(4, "bShouldBeIgnored")] bool bShouldBeIgnored);
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Enhanced Input Local Player Subsystem", Tooltip = "Per local player input subsystem")]
+[global::Finare.Unreal.UnrealInheritanceAttribute("/Script/Engine.LocalPlayerSubsystem", "/Script/EnhancedInput.EnhancedInputSubsystemInterface")]
+[global::Finare.Unreal.UnrealTypeAttribute("/Script/EnhancedInput.EnhancedInputLocalPlayerSubsystem")]
+public partial class EnhancedInputLocalPlayerSubsystem : global::Finare.Unreal.UnrealObject
+{
+    public EnhancedInputLocalPlayerSubsystem(
+        global::Finare.Unreal.UnrealObjectHandle handle,
+        global::Finare.Unreal.IUnrealInvocationBridge bridge)
+        : base(handle, bridge)
+    {
+    }
+
+    public delegate void ControlMappingsRebuiltDelegateHandler();
+
+    public static global::Finare.Unreal.UnrealEventDescriptor ControlMappingsRebuiltDelegateEvent { get; } = new(
+        0x05CD53B1FF123D2BUL,
+        "/Script/EnhancedInput.EnhancedInputLocalPlayerSubsystem:ControlMappingsRebuiltDelegate",
+        "/Script/EnhancedInput.EnhancedInputLocalPlayerSubsystem:OnControlMappingsRebuilt__DelegateSignature",
+        typeof(void),
+        global::Finare.Unreal.UnrealDelegateKind.Multicast,
+        [
+        ]);
+
+    [global::Finare.Unreal.UnrealEventEndpointAttribute("/Script/EnhancedInput.EnhancedInputLocalPlayerSubsystem:ControlMappingsRebuiltDelegate")]
+    public global::Finare.Unreal.IUnrealEventSubscription SubscribeControlMappingsRebuiltDelegate(ControlMappingsRebuiltDelegateHandler handler)
+        => SubscribeEvent(ControlMappingsRebuiltDelegateEvent, handler);
+
+    public delegate void OnMappingContextAddedHandler(global::Finare.Unreal.UnrealObject? mappingContext);
+
+    public static global::Finare.Unreal.UnrealEventDescriptor OnMappingContextAddedEvent { get; } = new(
+        0x2D93C4F8034562A1UL,
+        "/Script/EnhancedInput.EnhancedInputLocalPlayerSubsystem:OnMappingContextAdded",
+        "/Script/EnhancedInput.EnhancedInputLocalPlayerSubsystem:OnMappingContextAdded__DelegateSignature",
+        typeof(void),
+        global::Finare.Unreal.UnrealDelegateKind.Multicast,
+        [
+            new("MappingContext", typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input),
+        ]);
+
+    [global::Finare.Unreal.UnrealEventEndpointAttribute("/Script/EnhancedInput.EnhancedInputLocalPlayerSubsystem:OnMappingContextAdded")]
+    public global::Finare.Unreal.IUnrealEventSubscription SubscribeOnMappingContextAdded(OnMappingContextAddedHandler handler)
+        => SubscribeEvent(OnMappingContextAddedEvent, handler);
+
+    public delegate void OnMappingContextRemovedHandler(global::Finare.Unreal.UnrealObject? mappingContext);
+
+    public static global::Finare.Unreal.UnrealEventDescriptor OnMappingContextRemovedEvent { get; } = new(
+        0x47EAC0AB0164DB97UL,
+        "/Script/EnhancedInput.EnhancedInputLocalPlayerSubsystem:OnMappingContextRemoved",
+        "/Script/EnhancedInput.EnhancedInputLocalPlayerSubsystem:OnMappingContextRemoved__DelegateSignature",
+        typeof(void),
+        global::Finare.Unreal.UnrealDelegateKind.Multicast,
+        [
+            new("MappingContext", typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input),
+        ]);
+
+    [global::Finare.Unreal.UnrealEventEndpointAttribute("/Script/EnhancedInput.EnhancedInputLocalPlayerSubsystem:OnMappingContextRemoved")]
+    public global::Finare.Unreal.IUnrealEventSubscription SubscribeOnMappingContextRemoved(OnMappingContextRemovedHandler handler)
+        => SubscribeEvent(OnMappingContextRemovedEvent, handler);
+
+    public delegate void OnPostUserSettingsInitializedHandler(global::Finare.Unreal.UnrealObject? settings);
+
+    public static global::Finare.Unreal.UnrealEventDescriptor OnPostUserSettingsInitializedEvent { get; } = new(
+        0x514B4ACF51233516UL,
+        "/Script/EnhancedInput.EnhancedInputLocalPlayerSubsystem:OnPostUserSettingsInitialized",
+        "/Script/EnhancedInput.EnhancedInputLocalPlayerSubsystem:OnUserSettingsPostInitialized__DelegateSignature",
+        typeof(void),
+        global::Finare.Unreal.UnrealDelegateKind.Multicast,
+        [
+            new("Settings", typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input),
+        ]);
+
+    [global::Finare.Unreal.UnrealEventEndpointAttribute("/Script/EnhancedInput.EnhancedInputLocalPlayerSubsystem:OnPostUserSettingsInitialized")]
+    public global::Finare.Unreal.IUnrealEventSubscription SubscribeOnPostUserSettingsInitialized(OnPostUserSettingsInitializedHandler handler)
+        => SubscribeEvent(OnPostUserSettingsInitializedEvent, handler);
 }
 
 [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Enhanced Input Subsystem Interface", Tooltip = "Enhanced Input Subsystem Interface")]
@@ -529,6 +7981,18 @@ public partial class EnhancedInputSubsystemInterface : global::Finare.Unreal.Gen
     public void AddMappingContext(global::Finare.Unreal.UnrealObject? mappingContext, int priority, ModifyContextOptions options)
         => Invoke<global::Finare.Unreal.UnrealObject?, int, ModifyContextOptions>(0xDE98945928C593E2UL, "/Script/EnhancedInput.EnhancedInputSubsystemInterface:AddMappingContext", mappingContext, priority, options);
 
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Clear All Mappings", Category = "Input", Tooltip = "Remove all applied mapping contexts.")]
+    public void ClearAllMappings()
+        => Invoke(0xFC294306FBED3BAFUL, "/Script/EnhancedInput.EnhancedInputSubsystemInterface:ClearAllMappings");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get All Player Mappable Action Key Mappings", Category = "Input|Mapping Queries", Tooltip = "Get an array of the currently applied key mappings that are marked as Player Mappable.")]
+    public global::System.Collections.Generic.IReadOnlyList<EnhancedActionKeyMapping> GetAllPlayerMappableActionKeyMappings()
+        => Invoke<global::System.Collections.Generic.IReadOnlyList<EnhancedActionKeyMapping>>(0x4093237C7E44435AUL, "/Script/EnhancedInput.EnhancedInputSubsystemInterface:GetAllPlayerMappableActionKeyMappings");
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Enhanced Input User Settings", Category = "Enhanced Input|User Settings", Tooltip = "Get Enhanced Input User Settings")]
+    public global::Finare.Unreal.UnrealObject? GetUserSettings()
+        => Invoke<global::Finare.Unreal.UnrealObject?>(0x4D90CDCF1651CE06UL, "/Script/EnhancedInput.EnhancedInputSubsystemInterface:GetUserSettings");
+
     [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Has Mapping Context", Category = "Input|Mapping Queries", Tooltip = "Check if a mapping context is applied to this subsystem\u0027s owner.\n\n@param MappingContext                The mapping context to search for on the subsystem\u0027s owner.\n@param OutFoundPriority              The priority of the mapping context if it is applied. -1 if the context is not applied\n@return      True if the mapping context is applied")]
     public bool HasMappingContext(global::Finare.Unreal.UnrealObject? mappingContext, out int outFoundPriority)
     {
@@ -544,10 +8008,76 @@ public partial class EnhancedInputSubsystemInterface : global::Finare.Unreal.Gen
         return (bool)__unifiedScriptResult.ReturnValue!;
     }
 
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Inject Input Vector for Action", Category = "Input", Tooltip = "Input simulation via injection. Runs modifiers and triggers delegates as if the input had come through the underlying input system as FKeys.\nApplies action modifiers and triggers on top.\n\n@param Action                The Input Action to set inject input for\n@param Value                 The value to set the action to (the type will be controlled by the Action)\n@param Modifiers             The modifiers to apply to the injected input.\n@param Triggers              The triggers to apply to the injected input.")]
+    public void InjectInputVectorForAction(global::Finare.Unreal.UnrealObject? action, global::Finare.Unreal.UnrealVector value, global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealObject?> modifiers, global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealObject?> triggers)
+        => Invoke<global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealVector, global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealObject?>, global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealObject?>>(0xE7DA20D24366BD65UL, "/Script/EnhancedInput.EnhancedInputSubsystemInterface:InjectInputVectorForAction", action, value, modifiers, triggers);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Inject Input Vector for Player Mapping", Category = "Input", Tooltip = "Input simulation via injection. Runs modifiers and triggers delegates as if the input had come through the underlying input system as FKeys.\nApplies action modifiers and triggers on top.\n\n@param MappingName           The name of the player mapping that can be used for look up an associated UInputAction object.\n@param Value                         The value to set the action to (the type will be controlled by the Action)\n@param Modifiers                     The modifiers to apply to the injected input.\n@param Triggers                      The triggers to apply to the injected input.")]
+    public void InjectInputVectorForPlayerMapping(global::Finare.Unreal.UnrealName mappingName, global::Finare.Unreal.UnrealVector value, global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealObject?> modifiers, global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealObject?> triggers)
+        => Invoke<global::Finare.Unreal.UnrealName, global::Finare.Unreal.UnrealVector, global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealObject?>, global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealObject?>>(0x076560925442BD70UL, "/Script/EnhancedInput.EnhancedInputSubsystemInterface:InjectInputVectorForPlayerMapping", mappingName, value, modifiers, triggers);
+
     [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Remove Mapping Context", Category = "Input", Tooltip = "Remove a specific control context.\nThis is safe to call even if the context is not applied.\n@param MappingContext         Context to remove from the player\n@param Options                        Options to consider when removing this input mapping context")]
     public void RemoveMappingContext(global::Finare.Unreal.UnrealObject? mappingContext, ModifyContextOptions options)
         => Invoke<global::Finare.Unreal.UnrealObject?, ModifyContextOptions>(0xAE4AECB5DAB4A4E5UL, "/Script/EnhancedInput.EnhancedInputSubsystemInterface:RemoveMappingContext", mappingContext, options);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Request Rebuild Control Mappings", Category = "Input", Tooltip = "Flag player for reapplication of all mapping contexts at the end of this frame.\nThis is called automatically when adding or removing mappings contexts.\n\n@param Options                Options to consider when removing this input mapping context")]
+    public void RequestRebuildControlMappings(ModifyContextOptions options, EInputMappingRebuildType rebuildType)
+        => Invoke<ModifyContextOptions, EInputMappingRebuildType>(0xF13F23F57994C7A2UL, "/Script/EnhancedInput.EnhancedInputSubsystemInterface:RequestRebuildControlMappings", options, rebuildType);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Stop Continuous Input Injection for Action", Category = "Input", Tooltip = "Stops continuous input injection for the given action.\n\n@param Action                The action to stop injecting input for")]
+    public void StopContinuousInputInjectionForAction(global::Finare.Unreal.UnrealObject? action)
+        => Invoke<global::Finare.Unreal.UnrealObject?>(0x8D543C1C71976D7BUL, "/Script/EnhancedInput.EnhancedInputSubsystemInterface:StopContinuousInputInjectionForAction", action);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Stop Continuous Input Injection for Player Mapping", Category = "Input", Tooltip = "Stops continuous input injection for the given player mapping name.\n\n@param MappingName           The name of the player mapping that can be used for look up an associated UInputAction object.")]
+    public void StopContinuousInputInjectionForPlayerMapping(global::Finare.Unreal.UnrealName mappingName)
+        => Invoke<global::Finare.Unreal.UnrealName>(0xEC753C0DDE986942UL, "/Script/EnhancedInput.EnhancedInputSubsystemInterface:StopContinuousInputInjectionForPlayerMapping", mappingName);
 }
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Input Action Value", Tooltip = "Input Action Value")]
+[global::Finare.Unreal.UnrealInheritanceAttribute(null)]
+[global::Finare.Unreal.UnrealStructAttribute("/Script/EnhancedInput.InputActionValue", "FInputActionValue")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct InputActionValue(
+);
+
+public sealed class InputActionValueNativeView : global::Finare.Unreal.UnrealNativeView
+{
+    public InputActionValueNativeView(global::Finare.Unreal.UnrealObject owner, string path) : base(owner, path) { }
+}
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Mapping Query Issue", Tooltip = "Potential issue raised with a mapping request")]
+[global::Finare.Unreal.UnrealInheritanceAttribute(null)]
+[global::Finare.Unreal.UnrealStructAttribute("/Script/EnhancedInput.MappingQueryIssue", "FMappingQueryIssue")]
+[global::Finare.Unreal.UnrealValueAttribute]
+[global::Finare.Unreal.UnrealWireTypeAttribute(typeof(__FinareWire_C8F80888DE78FA83760E8C51DF2CD5342C5B0AAD518789709425523C50A36D39))]
+public readonly record struct MappingQueryIssue(
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(0, "BlockingAction")] global::Finare.Unreal.UnrealObject? BlockingAction,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(1, "BlockingContext")] global::Finare.Unreal.UnrealObject? BlockingContext,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(2, "Issue")] EMappingQueryIssue Issue);
+
+public sealed class MappingQueryIssueNativeView : global::Finare.Unreal.UnrealNativeView
+{
+    public MappingQueryIssueNativeView(global::Finare.Unreal.UnrealObject owner, string path) : base(owner, path) { }
+    public global::Finare.Unreal.UnrealObject? BlockingAction
+    {
+        get => Field<global::Finare.Unreal.UnrealObject?>("BlockingAction").Value;
+    }
+    public global::Finare.Unreal.UnrealObject? BlockingContext
+    {
+        get => Field<global::Finare.Unreal.UnrealObject?>("BlockingContext").Value;
+    }
+    public EMappingQueryIssue Issue
+    {
+        get => Field<EMappingQueryIssue>("Issue").Value;
+    }
+}
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Mapping Query Issue", Tooltip = "Potential issue raised with a mapping request")]
+[global::Finare.Unreal.UnrealInheritanceAttribute(null)]
+[global::Finare.Unreal.UnrealStructAttribute("/Script/EnhancedInput.MappingQueryIssue", "FMappingQueryIssue")]
+[global::Finare.Unreal.UnrealValueAttribute]
+internal readonly record struct __FinareWire_C8F80888DE78FA83760E8C51DF2CD5342C5B0AAD518789709425523C50A36D39(
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(0, "BlockingAction")] global::Finare.Unreal.UnrealObjectHandle BlockingAction,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(1, "BlockingContext")] global::Finare.Unreal.UnrealObjectHandle BlockingContext,
+    [property: global::Finare.Unreal.UnrealStructFieldAttribute(2, "Issue")] EMappingQueryIssue Issue);
 
 [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Modify Context Options", Tooltip = "Passed in as params for Adding/Remove input contexts")]
 [global::Finare.Unreal.UnrealInheritanceAttribute(null)]
@@ -577,21 +8107,19 @@ public sealed class ModifyContextOptionsNativeView : global::Finare.Unreal.Unrea
         set => Field<bool>("bNotifyUserSettings").Value = value;
     }
 }
-[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "EFinare Interop Mode", Tooltip = "EFinare Interop Mode")]
-[global::Finare.Unreal.UnrealEnumAttribute("/Script/FinareRuntime.EFinareInteropMode", "EFinareInteropMode")]
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "EFinare Runtime Owner", Tooltip = "Runtime lane that owns one gameplay lifecycle route in a World.")]
+[global::Finare.Unreal.UnrealEnumAttribute("/Script/FinareRuntime.EFinareRuntimeOwner", "EFinareRuntimeOwner")]
 [global::Finare.Unreal.UnrealValueAttribute]
-public readonly record struct EFinareInteropMode(long Value) : global::Finare.Unreal.IUnrealEnumValue
+public readonly record struct EFinareRuntimeOwner(long Value) : global::Finare.Unreal.IUnrealEnumValue
 {
     [global::Finare.Unreal.UnrealEnumConstantAttribute(0)]
-    public static EFinareInteropMode Idle { get; } = new(0);
+    public static EFinareRuntimeOwner Puerts { get; } = new(0);
     [global::Finare.Unreal.UnrealEnumConstantAttribute(1)]
-    public static EFinareInteropMode Active { get; } = new(1);
+    public static EFinareRuntimeOwner Finare { get; } = new(1);
     [global::Finare.Unreal.UnrealEnumConstantAttribute(2)]
-    public static EFinareInteropMode Suspended { get; } = new(2);
-    [global::Finare.Unreal.UnrealEnumConstantAttribute(3)]
-    public static EFinareInteropMode EFinareInteropMode_MAX { get; } = new(3);
+    public static EFinareRuntimeOwner EFinareRuntimeOwner_MAX { get; } = new(2);
 
-    public global::Finare.Unreal.UnrealEnumValue ToUntyped() => new("/Script/FinareRuntime.EFinareInteropMode", Value);
+    public global::Finare.Unreal.UnrealEnumValue ToUntyped() => new("/Script/FinareRuntime.EFinareRuntimeOwner", Value);
 }
 
 [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Finare Actor", Tooltip = "Placeable Actor whose gameplay behavior is supplied by a managed\nUnrealActorScript. The native class remains the stable Blueprint/UObject\nidentity while managed generations can be reloaded independently.")]
@@ -648,6 +8176,58 @@ public partial class FinareActor : global::Finare.Unreal.Generated.Actor
     [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Stop Managed Behavior", Category = "Finare", Tooltip = "Stop Managed Behavior")]
     public void StopManagedBehavior()
         => Invoke(0x45AD12A08A833760UL, "/Script/FinareRuntime.FinareActor:StopManagedBehavior");
+}
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Finare Asset", Tooltip = "Project asset describing one managed Finare entry point.\n\nThe asset owns program identity only. Start/tick policy remains on each host\ncomponent so multiple instances can run the same script differently.")]
+[global::Finare.Unreal.UnrealInheritanceAttribute("/Script/Engine.DataAsset")]
+[global::Finare.Unreal.UnrealTypeAttribute("/Script/FinareRuntime.FinareAsset")]
+public partial class FinareAsset : global::Finare.Unreal.UnrealObject
+{
+    public FinareAsset(
+        global::Finare.Unreal.UnrealObjectHandle handle,
+        global::Finare.Unreal.IUnrealInvocationBridge bridge)
+        : base(handle, bridge)
+    {
+    }
+}
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Finare Blueprint", Tooltip = "Product-owned Blueprint proxy for one complete Finare Class.\n\nThe distinct asset class lets Content Browser route rename and duplicate\nthrough the complete source/sidecar/deployment transaction instead of the\ngeneric Blueprint-only operations.")]
+[global::Finare.Unreal.UnrealInheritanceAttribute("/Script/Engine.Blueprint")]
+[global::Finare.Unreal.UnrealTypeAttribute("/Script/FinareRuntime.FinareBlueprint")]
+public partial class FinareBlueprint : global::Finare.Unreal.UnrealObject
+{
+    public FinareBlueprint(
+        global::Finare.Unreal.UnrealObjectHandle handle,
+        global::Finare.Unreal.IUnrealInvocationBridge bridge)
+        : base(handle, bridge)
+    {
+    }
+}
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Finare Blueprint Function Library", Tooltip = "Stable native parent for generated managed Blueprint Function Libraries.")]
+[global::Finare.Unreal.UnrealInheritanceAttribute("/Script/Engine.BlueprintFunctionLibrary")]
+[global::Finare.Unreal.UnrealTypeAttribute("/Script/FinareRuntime.FinareBlueprintFunctionLibrary")]
+public partial class FinareBlueprintFunctionLibrary : global::Finare.Unreal.UnrealObject
+{
+    public FinareBlueprintFunctionLibrary(
+        global::Finare.Unreal.UnrealObjectHandle handle,
+        global::Finare.Unreal.IUnrealInvocationBridge bridge)
+        : base(handle, bridge)
+    {
+    }
+}
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Finare Blueprint Generated Class", Tooltip = "Generated-class carrier for persistent managed function bindings.\n\nBlueprint graphs own the durable typed signature and call-node identity;\nthis class rebinds their implementation to one generic native dispatcher\nafter load, so cooked assets do not require one handwritten thunk per method.")]
+[global::Finare.Unreal.UnrealInheritanceAttribute("/Script/Engine.BlueprintGeneratedClass")]
+[global::Finare.Unreal.UnrealTypeAttribute("/Script/FinareRuntime.FinareBlueprintGeneratedClass")]
+public partial class FinareBlueprintGeneratedClass : global::Finare.Unreal.UnrealObject
+{
+    public FinareBlueprintGeneratedClass(
+        global::Finare.Unreal.UnrealObjectHandle handle,
+        global::Finare.Unreal.IUnrealInvocationBridge bridge)
+        : base(handle, bridge)
+    {
+    }
 }
 
 [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Finare Callback Service", Tooltip = "Public sample of a reflected API that invokes and retains a typed callback.")]
@@ -760,10 +8340,28 @@ public partial class FinareComponent : global::Finare.Unreal.UnrealObject
         get => ReadProperty<string>(0xA5A54A856F7C2877UL, "/Script/FinareRuntime.FinareComponent:ActiveGeneration");
     }
 
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Active Lifecycle Ownership Key", Category = "Finare|Coexistence")]
+    public global::Finare.Unreal.UnrealName ActiveLifecycleOwnershipKey
+    {
+        get => ReadProperty<global::Finare.Unreal.UnrealName>(0xA2AE6AD3E0ED415FUL, "/Script/FinareRuntime.FinareComponent:ActiveLifecycleOwnershipKey");
+    }
+
     [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Active Script Asset Path", Category = "Finare")]
     public string ActiveScriptAssetPath
     {
         get => ReadProperty<string>(0x836A29BEE2BE6A35UL, "/Script/FinareRuntime.FinareComponent:ActiveScriptAssetPath");
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Last Gameplay Profile Trace", Category = "Finare|Profiler", Tooltip = "Last captured portable unifiedscript.gameplay-profile/v0.3 trace.")]
+    public string LastGameplayProfileTrace
+    {
+        get => ReadProperty<string>(0xD66FBABC82E9CE09UL, "/Script/FinareRuntime.FinareComponent:LastGameplayProfileTrace");
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Last Reload Transaction", Category = "Finare|Reload", Tooltip = "Last compile-to-World reload transaction, including rollback and resource evidence.")]
+    public string LastReloadTransaction
+    {
+        get => ReadProperty<string>(0xB29F103EF1C4AF1EUL, "/Script/FinareRuntime.FinareComponent:LastReloadTransaction");
     }
 
     [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Last Script Error", Category = "Finare")]
@@ -772,10 +8370,23 @@ public partial class FinareComponent : global::Finare.Unreal.UnrealObject
         get => ReadProperty<string>(0xCC005CD92533591AUL, "/Script/FinareRuntime.FinareComponent:LastScriptError");
     }
 
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Last Start Milliseconds", Category = "Finare|Profiler", Tooltip = "End-to-end configuration, verification, state materialization, and managed start latency.")]
+    public double LastStartMilliseconds
+    {
+        get => ReadProperty<double>(0xB0D5286447388EB7UL, "/Script/FinareRuntime.FinareComponent:LastStartMilliseconds");
+    }
+
     [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Last State Migration", Category = "Finare|State", Tooltip = "Summary of the last declaration/default/override reconciliation.")]
     public string LastStateMigration
     {
         get => ReadProperty<string>(0x601E3F31FF0A66A0UL, "/Script/FinareRuntime.FinareComponent:LastStateMigration");
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Lifecycle Ownership Key", Category = "Finare|Coexistence", Tooltip = "Canonical coexistence-manifest key claimed before managed activation.\nEmpty derives a stable key from the resolved managed type name.")]
+    public global::Finare.Unreal.UnrealName LifecycleOwnershipKey
+    {
+        get => ReadProperty<global::Finare.Unreal.UnrealName>(0x26919EDEF8163EFDUL, "/Script/FinareRuntime.FinareComponent:LifecycleOwnershipKey");
+        set => WriteProperty(0x26919EDEF8163EFDUL, "/Script/FinareRuntime.FinareComponent:LifecycleOwnershipKey", value);
     }
 
     [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Managed State", Category = "Finare|Runtime", Tooltip = "Script-controlled diagnostic state used by the first hosted demo.")]
@@ -816,6 +8427,12 @@ public partial class FinareComponent : global::Finare.Unreal.UnrealObject
     {
         get => ReadProperty<string>(0xCE49B8813DB864CFUL, "/Script/FinareRuntime.FinareComponent:ScriptTypeName");
         set => WriteProperty(0xCE49B8813DB864CFUL, "/Script/FinareRuntime.FinareComponent:ScriptTypeName", value);
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Gameplay Profiler Enabled", Category = "Finare|Profiler", Tooltip = "Opt-in bounded gameplay/bridge profiler state. Disabled by default.")]
+    public bool bGameplayProfilerEnabled
+    {
+        get => ReadProperty<bool>(0x18E600FA36468B13UL, "/Script/FinareRuntime.FinareComponent:bGameplayProfilerEnabled");
     }
 
     [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Script Running", Category = "Finare")]
@@ -951,528 +8568,16 @@ public partial class FinareComponent : global::Finare.Unreal.UnrealObject
         => Invoke(0x1924628D08B9D084UL, "/Script/FinareRuntime.FinareComponent:StopScript");
 }
 
-[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Finare Interop Contract", Tooltip = "Finare Interop Contract")]
-[global::Finare.Unreal.UnrealInheritanceAttribute("/Script/CoreUObject.Interface")]
-[global::Finare.Unreal.UnrealTypeAttribute("/Script/FinareRuntime.FinareInteropContract", IsInterface = true)]
-public partial class FinareInteropContract : global::Finare.Unreal.Generated.Interface
-{
-    public FinareInteropContract(
-        global::Finare.Unreal.UnrealObjectHandle handle,
-        global::Finare.Unreal.IUnrealInvocationBridge bridge)
-        : base(handle, bridge)
-    {
-    }
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Transform Managed Value", Category = "Finare|Interop", Tooltip = "Reviewed native interface route used by generated managed Script Classes.")]
-    public int TransformManagedValue(int value)
-        => Invoke<int, int>(0xF65E74314F627653UL, "/Script/FinareRuntime.FinareInteropContract:TransformManagedValue", value);
-}
-
-[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Finare Interop Fixture", Tooltip = "Public interop fixture used to keep generated common-type bindings executable.")]
-[global::Finare.Unreal.UnrealInheritanceAttribute("/Script/CoreUObject.Object", "/Script/FinareRuntime.FinareInteropContract")]
-[global::Finare.Unreal.UnrealTypeAttribute("/Script/FinareRuntime.FinareInteropFixture")]
-public partial class FinareInteropFixture : global::Finare.Unreal.UnrealObject
-{
-    public FinareInteropFixture(
-        global::Finare.Unreal.UnrealObjectHandle handle,
-        global::Finare.Unreal.IUnrealInvocationBridge bridge)
-        : base(handle, bridge)
-    {
-    }
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Actor Array Value", Category = "Finare|Interop|References")]
-    public global::System.Collections.Generic.IReadOnlyList<Actor?> ActorArrayValue
-    {
-        get => ReadProperty<global::System.Collections.Generic.IReadOnlyList<Actor?>>(0x8EB9C3D0EFD576E7UL, "/Script/FinareRuntime.FinareInteropFixture:ActorArrayValue");
-        set => WriteProperty(0x8EB9C3D0EFD576E7UL, "/Script/FinareRuntime.FinareInteropFixture:ActorArrayValue", value);
-    }
-    public global::Finare.Unreal.UnrealArrayView<Actor?> ActorArrayValueNative => new(this, "/Script/FinareRuntime.FinareInteropFixture:ActorArrayValue");
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Actor Class Set Value", Category = "Finare|Interop|References")]
-    public global::System.Collections.Generic.IReadOnlySet<global::Finare.Unreal.UnrealClassHandle> ActorClassSetValue
-    {
-        get => ReadProperty<global::System.Collections.Generic.IReadOnlySet<global::Finare.Unreal.UnrealClassHandle>>(0x812C00672722606AUL, "/Script/FinareRuntime.FinareInteropFixture:ActorClassSetValue");
-        set => WriteProperty(0x812C00672722606AUL, "/Script/FinareRuntime.FinareInteropFixture:ActorClassSetValue", value);
-    }
-    public global::Finare.Unreal.UnrealSetView<global::Finare.Unreal.UnrealClassHandle> ActorClassSetValueNative => new(this, "/Script/FinareRuntime.FinareInteropFixture:ActorClassSetValue");
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Byte Value", Category = "Finare|Interop")]
-    public byte ByteValue
-    {
-        get => ReadProperty<byte>(0x8B3CDA7E906CF287UL, "/Script/FinareRuntime.FinareInteropFixture:ByteValue");
-        set => WriteProperty(0x8B3CDA7E906CF287UL, "/Script/FinareRuntime.FinareInteropFixture:ByteValue", value);
-    }
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Class Value", Category = "Finare|Interop")]
-    public global::Finare.Unreal.UnrealClassHandle ClassValue
-    {
-        get => ReadProperty<global::Finare.Unreal.UnrealClassHandle>(0xC6F9A8BB60659A2DUL, "/Script/FinareRuntime.FinareInteropFixture:ClassValue");
-        set => WriteProperty(0xC6F9A8BB60659A2DUL, "/Script/FinareRuntime.FinareInteropFixture:ClassValue", value);
-    }
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Double Value", Category = "Finare|Interop")]
-    public double DoubleValue
-    {
-        get => ReadProperty<double>(0x20CEDD45AE4F98AEUL, "/Script/FinareRuntime.FinareInteropFixture:DoubleValue");
-        set => WriteProperty(0x20CEDD45AE4F98AEUL, "/Script/FinareRuntime.FinareInteropFixture:DoubleValue", value);
-    }
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Float Value", Category = "Finare|Interop")]
-    public float FloatValue
-    {
-        get => ReadProperty<float>(0x272D4AB49D89600FUL, "/Script/FinareRuntime.FinareInteropFixture:FloatValue");
-        set => WriteProperty(0x272D4AB49D89600FUL, "/Script/FinareRuntime.FinareInteropFixture:FloatValue", value);
-    }
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Int 32Value", Category = "Finare|Interop")]
-    public int Int32Value
-    {
-        get => ReadProperty<int>(0x768564E7B97B8E51UL, "/Script/FinareRuntime.FinareInteropFixture:Int32Value");
-        set => WriteProperty(0x768564E7B97B8E51UL, "/Script/FinareRuntime.FinareInteropFixture:Int32Value", value);
-    }
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Int 64Value", Category = "Finare|Interop")]
-    public long Int64Value
-    {
-        get => ReadProperty<long>(0x26D536284D2E000CUL, "/Script/FinareRuntime.FinareInteropFixture:Int64Value");
-        set => WriteProperty(0x26D536284D2E000CUL, "/Script/FinareRuntime.FinareInteropFixture:Int64Value", value);
-    }
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Int Array Value", Category = "Finare|Interop")]
-    public global::System.Collections.Generic.IReadOnlyList<int> IntArrayValue
-    {
-        get => ReadProperty<global::System.Collections.Generic.IReadOnlyList<int>>(0x92B105034DF23B57UL, "/Script/FinareRuntime.FinareInteropFixture:IntArrayValue");
-        set => WriteProperty(0x92B105034DF23B57UL, "/Script/FinareRuntime.FinareInteropFixture:IntArrayValue", value);
-    }
-    public global::Finare.Unreal.UnrealArrayView<int> IntArrayValueNative => new(this, "/Script/FinareRuntime.FinareInteropFixture:IntArrayValue");
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Int Map Value", Category = "Finare|Interop")]
-    public global::System.Collections.Generic.IReadOnlyDictionary<int, int> IntMapValue
-    {
-        get => ReadProperty<global::System.Collections.Generic.IReadOnlyDictionary<int, int>>(0xEDA3F3B54EF6264EUL, "/Script/FinareRuntime.FinareInteropFixture:IntMapValue");
-        set => WriteProperty(0xEDA3F3B54EF6264EUL, "/Script/FinareRuntime.FinareInteropFixture:IntMapValue", value);
-    }
-    public global::Finare.Unreal.UnrealMapView<int, int> IntMapValueNative => new(this, "/Script/FinareRuntime.FinareInteropFixture:IntMapValue");
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Int Set Value", Category = "Finare|Interop")]
-    public global::System.Collections.Generic.IReadOnlySet<int> IntSetValue
-    {
-        get => ReadProperty<global::System.Collections.Generic.IReadOnlySet<int>>(0x2326F2B3333EDC30UL, "/Script/FinareRuntime.FinareInteropFixture:IntSetValue");
-        set => WriteProperty(0x2326F2B3333EDC30UL, "/Script/FinareRuntime.FinareInteropFixture:IntSetValue", value);
-    }
-    public global::Finare.Unreal.UnrealSetView<int> IntSetValueNative => new(this, "/Script/FinareRuntime.FinareInteropFixture:IntSetValue");
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Interface Value", Category = "Finare|Interop")]
-    public FinareInteropContract? InterfaceValue
-    {
-        get => ReadProperty<FinareInteropContract?>(0x78CAAC4A5E960044UL, "/Script/FinareRuntime.FinareInteropFixture:InterfaceValue");
-        set => WriteProperty(0x78CAAC4A5E960044UL, "/Script/FinareRuntime.FinareInteropFixture:InterfaceValue", value);
-    }
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Mode", Category = "Finare|Interop")]
-    public EFinareInteropMode Mode
-    {
-        get => ReadProperty<EFinareInteropMode>(0x276F136D3CF1CDAFUL, "/Script/FinareRuntime.FinareInteropFixture:Mode");
-        set => WriteProperty(0x276F136D3CF1CDAFUL, "/Script/FinareRuntime.FinareInteropFixture:Mode", value);
-    }
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Name Value", Category = "Finare|Interop")]
-    public global::Finare.Unreal.UnrealName NameValue
-    {
-        get => ReadProperty<global::Finare.Unreal.UnrealName>(0xC2FCA3E04C37693CUL, "/Script/FinareRuntime.FinareInteropFixture:NameValue");
-        set => WriteProperty(0xC2FCA3E04C37693CUL, "/Script/FinareRuntime.FinareInteropFixture:NameValue", value);
-    }
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Object Value", Category = "Finare|Interop")]
-    public global::Finare.Unreal.UnrealObject? ObjectValue
-    {
-        get => ReadProperty<global::Finare.Unreal.UnrealObject?>(0x1B93343B6F737BB8UL, "/Script/FinareRuntime.FinareInteropFixture:ObjectValue");
-        set => WriteProperty(0x1B93343B6F737BB8UL, "/Script/FinareRuntime.FinareInteropFixture:ObjectValue", value);
-    }
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Rotator Value", Category = "Finare|Interop")]
-    public global::Finare.Unreal.UnrealRotator RotatorValue
-    {
-        get => ReadProperty<global::Finare.Unreal.UnrealRotator>(0x0B05F7642FB25A4EUL, "/Script/FinareRuntime.FinareInteropFixture:RotatorValue");
-        set => WriteProperty(0x0B05F7642FB25A4EUL, "/Script/FinareRuntime.FinareInteropFixture:RotatorValue", value);
-    }
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Soft Class Array Value", Category = "Finare|Interop|References")]
-    public global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealSoftClassHandle> SoftClassArrayValue
-    {
-        get => ReadProperty<global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealSoftClassHandle>>(0xF6F519AEFA145F46UL, "/Script/FinareRuntime.FinareInteropFixture:SoftClassArrayValue");
-        set => WriteProperty(0xF6F519AEFA145F46UL, "/Script/FinareRuntime.FinareInteropFixture:SoftClassArrayValue", value);
-    }
-    public global::Finare.Unreal.UnrealArrayView<global::Finare.Unreal.UnrealSoftClassHandle> SoftClassArrayValueNative => new(this, "/Script/FinareRuntime.FinareInteropFixture:SoftClassArrayValue");
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Soft Class Value", Category = "Finare|Interop")]
-    public global::Finare.Unreal.UnrealSoftClassHandle SoftClassValue
-    {
-        get => ReadProperty<global::Finare.Unreal.UnrealSoftClassHandle>(0x4701BC40C6A98BBDUL, "/Script/FinareRuntime.FinareInteropFixture:SoftClassValue");
-        set => WriteProperty(0x4701BC40C6A98BBDUL, "/Script/FinareRuntime.FinareInteropFixture:SoftClassValue", value);
-    }
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Soft Object Map Value", Category = "Finare|Interop|References")]
-    public global::System.Collections.Generic.IReadOnlyDictionary<global::Finare.Unreal.UnrealName, global::Finare.Unreal.UnrealSoftObjectHandle> SoftObjectMapValue
-    {
-        get => ReadProperty<global::System.Collections.Generic.IReadOnlyDictionary<global::Finare.Unreal.UnrealName, global::Finare.Unreal.UnrealSoftObjectHandle>>(0xDD5174429DEC6CB8UL, "/Script/FinareRuntime.FinareInteropFixture:SoftObjectMapValue");
-        set => WriteProperty(0xDD5174429DEC6CB8UL, "/Script/FinareRuntime.FinareInteropFixture:SoftObjectMapValue", value);
-    }
-    public global::Finare.Unreal.UnrealMapView<global::Finare.Unreal.UnrealName, global::Finare.Unreal.UnrealSoftObjectHandle> SoftObjectMapValueNative => new(this, "/Script/FinareRuntime.FinareInteropFixture:SoftObjectMapValue");
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Soft Object Value", Category = "Finare|Interop")]
-    public global::Finare.Unreal.UnrealSoftObjectHandle SoftObjectValue
-    {
-        get => ReadProperty<global::Finare.Unreal.UnrealSoftObjectHandle>(0x50BC36F588412B48UL, "/Script/FinareRuntime.FinareInteropFixture:SoftObjectValue");
-        set => WriteProperty(0x50BC36F588412B48UL, "/Script/FinareRuntime.FinareInteropFixture:SoftObjectValue", value);
-    }
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "String Value", Category = "Finare|Interop")]
-    public string StringValue
-    {
-        get => ReadProperty<string>(0xF83FB04FDD9E93D2UL, "/Script/FinareRuntime.FinareInteropFixture:StringValue");
-        set => WriteProperty(0xF83FB04FDD9E93D2UL, "/Script/FinareRuntime.FinareInteropFixture:StringValue", value);
-    }
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Text Value", Category = "Finare|Interop")]
-    public global::Finare.Unreal.UnrealText TextValue
-    {
-        get => ReadProperty<global::Finare.Unreal.UnrealText>(0x21DAFBB7E3CBD288UL, "/Script/FinareRuntime.FinareInteropFixture:TextValue");
-        set => WriteProperty(0x21DAFBB7E3CBD288UL, "/Script/FinareRuntime.FinareInteropFixture:TextValue", value);
-    }
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Transform Value", Category = "Finare|Interop")]
-    public global::Finare.Unreal.UnrealTransform TransformValue
-    {
-        get => ReadProperty<global::Finare.Unreal.UnrealTransform>(0x22D8F9E04B1B1249UL, "/Script/FinareRuntime.FinareInteropFixture:TransformValue");
-        set => WriteProperty(0x22D8F9E04B1B1249UL, "/Script/FinareRuntime.FinareInteropFixture:TransformValue", value);
-    }
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Vector Value", Category = "Finare|Interop")]
-    public global::Finare.Unreal.UnrealVector VectorValue
-    {
-        get => ReadProperty<global::Finare.Unreal.UnrealVector>(0x9292A61993ED7DD8UL, "/Script/FinareRuntime.FinareInteropFixture:VectorValue");
-        set => WriteProperty(0x9292A61993ED7DD8UL, "/Script/FinareRuntime.FinareInteropFixture:VectorValue", value);
-    }
-
-    public delegate void OnInteropChangedHandler(int newValue, global::Finare.Unreal.UnrealObject? context);
-
-    public static global::Finare.Unreal.UnrealEventDescriptor OnInteropChangedEvent { get; } = new(
-        0x699E36924EB07412UL,
-        "/Script/FinareRuntime.FinareInteropFixture:OnInteropChanged",
-        "/Script/FinareRuntime.FinareInteropChanged__DelegateSignature",
-        typeof(void),
-        global::Finare.Unreal.UnrealDelegateKind.Multicast,
-        [
-            new("NewValue", typeof(int), global::Finare.Unreal.UnrealParameterDirection.Input),
-            new("Context", typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input),
-        ]);
-
-    [global::Finare.Unreal.UnrealEventEndpointAttribute("/Script/FinareRuntime.FinareInteropFixture:OnInteropChanged")]
-    public global::Finare.Unreal.IUnrealEventSubscription SubscribeOnInteropChanged(OnInteropChangedHandler handler)
-        => SubscribeEvent(OnInteropChangedEvent, handler);
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Add Int 64", Category = "Finare|Interop", Tooltip = "Add Int 64")]
-    public long AddInt64(long left, long right)
-        => Invoke<long, long, long>(0xE8C2AE2D3FEAC45AUL, "/Script/FinareRuntime.FinareInteropFixture:AddInt64", left, right);
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Add Vector", Category = "Finare|Interop", Tooltip = "Add Vector")]
-    public global::Finare.Unreal.UnrealVector AddVector(global::Finare.Unreal.UnrealVector left, global::Finare.Unreal.UnrealVector right)
-        => Invoke<global::Finare.Unreal.UnrealVector, global::Finare.Unreal.UnrealVector, global::Finare.Unreal.UnrealVector>(0x04B1AFA52D2EFAC4UL, "/Script/FinareRuntime.FinareInteropFixture:AddVector", left, right);
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Add With Default", Category = "Finare|Interop", Tooltip = "Add With Default")]
-    public int AddWithDefault(int value, int amount)
-        => Invoke<int, int, int>(0x128F0E6317C8FE68UL, "/Script/FinareRuntime.FinareInteropFixture:AddWithDefault", value, amount);
-
-    public int AddWithDefault(int value)
-        => AddWithDefault(value, 1);
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Broadcast Interop Changed", Category = "Finare|Interop", Tooltip = "Broadcast Interop Changed")]
-    public void BroadcastInteropChanged(int newValue, global::Finare.Unreal.UnrealObject? context)
-        => Invoke<int, global::Finare.Unreal.UnrealObject?>(0x5F6D3A74F48CB194UL, "/Script/FinareRuntime.FinareInteropFixture:BroadcastInteropChanged", newValue, context);
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Count Set", Category = "Finare|Interop", Tooltip = "Count Set")]
-    public int CountSet(global::System.Collections.Generic.IReadOnlySet<int> values)
-        => Invoke<int, global::System.Collections.Generic.IReadOnlySet<int>>(0xCBEA356CD87913B1UL, "/Script/FinareRuntime.FinareInteropFixture:CountSet", values);
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Echo Actor Array", Category = "Finare|Interop|References", Tooltip = "Echo Actor Array")]
-    public global::System.Collections.Generic.IReadOnlyList<Actor?> EchoActorArray(global::System.Collections.Generic.IReadOnlyList<Actor?> values)
-        => Invoke<global::System.Collections.Generic.IReadOnlyList<Actor?>, global::System.Collections.Generic.IReadOnlyList<Actor?>>(0xEFFDEC13B1E43A23UL, "/Script/FinareRuntime.FinareInteropFixture:EchoActorArray", values);
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Echo Actor Class Set", Category = "Finare|Interop|References", Tooltip = "Echo Actor Class Set")]
-    public global::System.Collections.Generic.IReadOnlySet<global::Finare.Unreal.UnrealClassHandle> EchoActorClassSet(global::System.Collections.Generic.IReadOnlySet<global::Finare.Unreal.UnrealClassHandle> values)
-        => Invoke<global::System.Collections.Generic.IReadOnlySet<global::Finare.Unreal.UnrealClassHandle>, global::System.Collections.Generic.IReadOnlySet<global::Finare.Unreal.UnrealClassHandle>>(0x244F6772F89F5742UL, "/Script/FinareRuntime.FinareInteropFixture:EchoActorClassSet", values);
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Echo Array", Category = "Finare|Interop", Tooltip = "Echo Array")]
-    public global::System.Collections.Generic.IReadOnlyList<int> EchoArray(global::System.Collections.Generic.IReadOnlyList<int> values)
-        => Invoke<global::System.Collections.Generic.IReadOnlyList<int>, global::System.Collections.Generic.IReadOnlyList<int>>(0x4E783C975F84B1EEUL, "/Script/FinareRuntime.FinareInteropFixture:EchoArray", values);
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Echo Class", Category = "Finare|Interop", Tooltip = "Echo Class")]
-    public global::Finare.Unreal.UnrealClassHandle EchoClass(global::Finare.Unreal.UnrealClassHandle value)
-        => Invoke<global::Finare.Unreal.UnrealClassHandle, global::Finare.Unreal.UnrealClassHandle>(0xB3FA954DEBE81887UL, "/Script/FinareRuntime.FinareInteropFixture:EchoClass", value);
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Echo Interface", Category = "Finare|Interop", Tooltip = "Echo Interface")]
-    public FinareInteropContract? EchoInterface(FinareInteropContract? value)
-        => Invoke<FinareInteropContract?, FinareInteropContract?>(0xE0895FDA332BBC88UL, "/Script/FinareRuntime.FinareInteropFixture:EchoInterface", value);
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Echo Map", Category = "Finare|Interop", Tooltip = "Echo Map")]
-    public global::System.Collections.Generic.IReadOnlyDictionary<int, int> EchoMap(global::System.Collections.Generic.IReadOnlyDictionary<int, int> values)
-        => Invoke<global::System.Collections.Generic.IReadOnlyDictionary<int, int>, global::System.Collections.Generic.IReadOnlyDictionary<int, int>>(0x28ED325423F77379UL, "/Script/FinareRuntime.FinareInteropFixture:EchoMap", values);
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Echo Object", Category = "Finare|Interop", Tooltip = "Echo Object")]
-    public global::Finare.Unreal.UnrealObject? EchoObject(global::Finare.Unreal.UnrealObject? value)
-        => Invoke<global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealObject?>(0x0B46E75857712AA2UL, "/Script/FinareRuntime.FinareInteropFixture:EchoObject", value);
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Echo Set", Category = "Finare|Interop", Tooltip = "Echo Set")]
-    public global::System.Collections.Generic.IReadOnlySet<int> EchoSet(global::System.Collections.Generic.IReadOnlySet<int> values)
-        => Invoke<global::System.Collections.Generic.IReadOnlySet<int>, global::System.Collections.Generic.IReadOnlySet<int>>(0x2A4B1054B50915BBUL, "/Script/FinareRuntime.FinareInteropFixture:EchoSet", values);
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Echo Soft Class Array", Category = "Finare|Interop|References", Tooltip = "Echo Soft Class Array")]
-    public global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealSoftClassHandle> EchoSoftClassArray(global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealSoftClassHandle> values)
-        => Invoke<global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealSoftClassHandle>, global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealSoftClassHandle>>(0xDA9389F672A3C544UL, "/Script/FinareRuntime.FinareInteropFixture:EchoSoftClassArray", values);
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Echo Soft Object Map", Category = "Finare|Interop|References", Tooltip = "Echo Soft Object Map")]
-    public global::System.Collections.Generic.IReadOnlyDictionary<global::Finare.Unreal.UnrealName, global::Finare.Unreal.UnrealSoftObjectHandle> EchoSoftObjectMap(global::System.Collections.Generic.IReadOnlyDictionary<global::Finare.Unreal.UnrealName, global::Finare.Unreal.UnrealSoftObjectHandle> values)
-        => Invoke<global::System.Collections.Generic.IReadOnlyDictionary<global::Finare.Unreal.UnrealName, global::Finare.Unreal.UnrealSoftObjectHandle>, global::System.Collections.Generic.IReadOnlyDictionary<global::Finare.Unreal.UnrealName, global::Finare.Unreal.UnrealSoftObjectHandle>>(0xE6E88C1716252A8CUL, "/Script/FinareRuntime.FinareInteropFixture:EchoSoftObjectMap", values);
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Echo Transform", Category = "Finare|Interop", Tooltip = "Echo Transform")]
-    public global::Finare.Unreal.UnrealTransform EchoTransform(global::Finare.Unreal.UnrealTransform value)
-        => Invoke<global::Finare.Unreal.UnrealTransform, global::Finare.Unreal.UnrealTransform>(0x321041AF08058863UL, "/Script/FinareRuntime.FinareInteropFixture:EchoTransform", value);
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Fixed Arity 0", Category = "Finare|Interop|Fixed", Tooltip = "Fixed Arity 0")]
-    public int FixedArity0()
-        => Invoke<int>(0x407668A6209B5161UL, "/Script/FinareRuntime.FinareInteropFixture:FixedArity0");
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Fixed Arity 1", Category = "Finare|Interop|Fixed", Tooltip = "Fixed Arity 1")]
-    public float FixedArity1(float value)
-        => Invoke<float, float>(0x407667A6209B4FAEUL, "/Script/FinareRuntime.FinareInteropFixture:FixedArity1", value);
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Fixed Arity 2", Category = "Finare|Interop|Fixed", Tooltip = "Fixed Arity 2")]
-    public bool FixedArity2(bool bEnabled, int count)
-        => Invoke<bool, bool, int>(0x407666A6209B4DFBUL, "/Script/FinareRuntime.FinareInteropFixture:FixedArity2", bEnabled, count);
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Fixed Arity 3", Category = "Finare|Interop|Fixed", Tooltip = "Fixed Arity 3")]
-    public global::Finare.Unreal.UnrealObject? FixedArity3(global::Finare.Unreal.UnrealObject? context, bool bEnabled, float weight)
-        => Invoke<global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealObject?, bool, float>(0x407665A6209B4C48UL, "/Script/FinareRuntime.FinareInteropFixture:FixedArity3", context, bEnabled, weight);
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Fixed Arity 4", Category = "Finare|Interop|Fixed", Tooltip = "Fixed Arity 4")]
-    public global::Finare.Unreal.UnrealVector FixedArity4(global::Finare.Unreal.UnrealVector location, int count, float scale, bool bEnabled)
-        => Invoke<global::Finare.Unreal.UnrealVector, global::Finare.Unreal.UnrealVector, int, float, bool>(0x40766CA6209B582DUL, "/Script/FinareRuntime.FinareInteropFixture:FixedArity4", location, count, scale, bEnabled);
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Make Array", Category = "Finare|Interop", Tooltip = "Make Array")]
-    public global::System.Collections.Generic.IReadOnlyList<int> MakeArray(int count)
-        => Invoke<global::System.Collections.Generic.IReadOnlyList<int>, int>(0xFD9B7F73A2EC296FUL, "/Script/FinareRuntime.FinareInteropFixture:MakeArray", count);
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Mutate Actor Array", Category = "Finare|Interop|References", Tooltip = "Mutate Actor Array")]
-    public bool MutateActorArray(global::System.Collections.Generic.IReadOnlyList<Actor?> input, out global::System.Collections.Generic.IReadOnlyList<Actor?> outActors, ref global::System.Collections.Generic.IReadOnlyList<Actor?> accumulator)
-    {
-        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
-            0x1E6CAAC44595A68CUL,
-            "/Script/FinareRuntime.FinareInteropFixture:MutateActorArray",
-            typeof(bool),
-            [
-                new(typeof(global::System.Collections.Generic.IReadOnlyList<Actor>), global::Finare.Unreal.UnrealParameterDirection.Input, input),
-                new(typeof(global::System.Collections.Generic.IReadOnlyList<Actor>), global::Finare.Unreal.UnrealParameterDirection.Output, null),
-                new(typeof(global::System.Collections.Generic.IReadOnlyList<Actor>), global::Finare.Unreal.UnrealParameterDirection.InputOutput, accumulator),
-            ]);
-        outActors = (global::System.Collections.Generic.IReadOnlyList<Actor?>)__unifiedScriptResult.Outputs[0]!;
-        accumulator = (global::System.Collections.Generic.IReadOnlyList<Actor?>)__unifiedScriptResult.Outputs[1]!;
-        return (bool)__unifiedScriptResult.ReturnValue!;
-    }
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Mutate Actor Classes", Category = "Finare|Interop|References", Tooltip = "Mutate Actor Classes")]
-    public bool MutateActorClasses(global::System.Collections.Generic.IReadOnlySet<global::Finare.Unreal.UnrealClassHandle> input, out global::System.Collections.Generic.IReadOnlySet<global::Finare.Unreal.UnrealClassHandle> outClasses, ref global::System.Collections.Generic.IReadOnlySet<global::Finare.Unreal.UnrealClassHandle> accumulator)
-    {
-        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
-            0xBFC4538F386B503DUL,
-            "/Script/FinareRuntime.FinareInteropFixture:MutateActorClasses",
-            typeof(bool),
-            [
-                new(typeof(global::System.Collections.Generic.IReadOnlySet<global::Finare.Unreal.UnrealClassHandle>), global::Finare.Unreal.UnrealParameterDirection.Input, input),
-                new(typeof(global::System.Collections.Generic.IReadOnlySet<global::Finare.Unreal.UnrealClassHandle>), global::Finare.Unreal.UnrealParameterDirection.Output, null),
-                new(typeof(global::System.Collections.Generic.IReadOnlySet<global::Finare.Unreal.UnrealClassHandle>), global::Finare.Unreal.UnrealParameterDirection.InputOutput, accumulator),
-            ]);
-        outClasses = (global::System.Collections.Generic.IReadOnlySet<global::Finare.Unreal.UnrealClassHandle>)__unifiedScriptResult.Outputs[0]!;
-        accumulator = (global::System.Collections.Generic.IReadOnlySet<global::Finare.Unreal.UnrealClassHandle>)__unifiedScriptResult.Outputs[1]!;
-        return (bool)__unifiedScriptResult.ReturnValue!;
-    }
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Mutate Interfaces", Category = "Finare|Interop", Tooltip = "Mutate Interfaces")]
-    public bool MutateInterfaces(FinareInteropContract? input, out FinareInteropContract? outInterface, ref FinareInteropContract? accumulator)
-    {
-        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
-            0xD52CCBD163904F3AUL,
-            "/Script/FinareRuntime.FinareInteropFixture:MutateInterfaces",
-            typeof(bool),
-            [
-                new(typeof(FinareInteropContract), global::Finare.Unreal.UnrealParameterDirection.Input, input),
-                new(typeof(FinareInteropContract), global::Finare.Unreal.UnrealParameterDirection.Output, null),
-                new(typeof(FinareInteropContract), global::Finare.Unreal.UnrealParameterDirection.InputOutput, accumulator),
-            ]);
-        outInterface = (FinareInteropContract?)__unifiedScriptResult.Outputs[0]!;
-        accumulator = (FinareInteropContract?)__unifiedScriptResult.Outputs[1]!;
-        return (bool)__unifiedScriptResult.ReturnValue!;
-    }
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Mutate Soft Class Array", Category = "Finare|Interop|References", Tooltip = "Mutate Soft Class Array")]
-    public bool MutateSoftClassArray(global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealSoftClassHandle> input, out global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealSoftClassHandle> outPaths, ref global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealSoftClassHandle> accumulator)
-    {
-        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
-            0x804F29C9B1860F03UL,
-            "/Script/FinareRuntime.FinareInteropFixture:MutateSoftClassArray",
-            typeof(bool),
-            [
-                new(typeof(global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealSoftClassHandle>), global::Finare.Unreal.UnrealParameterDirection.Input, input),
-                new(typeof(global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealSoftClassHandle>), global::Finare.Unreal.UnrealParameterDirection.Output, null),
-                new(typeof(global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealSoftClassHandle>), global::Finare.Unreal.UnrealParameterDirection.InputOutput, accumulator),
-            ]);
-        outPaths = (global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealSoftClassHandle>)__unifiedScriptResult.Outputs[0]!;
-        accumulator = (global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealSoftClassHandle>)__unifiedScriptResult.Outputs[1]!;
-        return (bool)__unifiedScriptResult.ReturnValue!;
-    }
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Mutate Soft Object Map", Category = "Finare|Interop|References", Tooltip = "Mutate Soft Object Map")]
-    public bool MutateSoftObjectMap(global::System.Collections.Generic.IReadOnlyDictionary<global::Finare.Unreal.UnrealName, global::Finare.Unreal.UnrealSoftObjectHandle> input, out global::System.Collections.Generic.IReadOnlyDictionary<global::Finare.Unreal.UnrealName, global::Finare.Unreal.UnrealSoftObjectHandle> outPaths, ref global::System.Collections.Generic.IReadOnlyDictionary<global::Finare.Unreal.UnrealName, global::Finare.Unreal.UnrealSoftObjectHandle> accumulator)
-    {
-        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
-            0xA5FE8DF47B1D2265UL,
-            "/Script/FinareRuntime.FinareInteropFixture:MutateSoftObjectMap",
-            typeof(bool),
-            [
-                new(typeof(global::System.Collections.Generic.IReadOnlyDictionary<global::Finare.Unreal.UnrealName, global::Finare.Unreal.UnrealSoftObjectHandle>), global::Finare.Unreal.UnrealParameterDirection.Input, input),
-                new(typeof(global::System.Collections.Generic.IReadOnlyDictionary<global::Finare.Unreal.UnrealName, global::Finare.Unreal.UnrealSoftObjectHandle>), global::Finare.Unreal.UnrealParameterDirection.Output, null),
-                new(typeof(global::System.Collections.Generic.IReadOnlyDictionary<global::Finare.Unreal.UnrealName, global::Finare.Unreal.UnrealSoftObjectHandle>), global::Finare.Unreal.UnrealParameterDirection.InputOutput, accumulator),
-            ]);
-        outPaths = (global::System.Collections.Generic.IReadOnlyDictionary<global::Finare.Unreal.UnrealName, global::Finare.Unreal.UnrealSoftObjectHandle>)__unifiedScriptResult.Outputs[0]!;
-        accumulator = (global::System.Collections.Generic.IReadOnlyDictionary<global::Finare.Unreal.UnrealName, global::Finare.Unreal.UnrealSoftObjectHandle>)__unifiedScriptResult.Outputs[1]!;
-        return (bool)__unifiedScriptResult.ReturnValue!;
-    }
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Mutate Values", Category = "Finare|Interop", Tooltip = "Mutate Values")]
-    public bool MutateValues(int input, out int outDoubled, ref int accumulator)
-    {
-        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
-            0x77C22688E11E9ABCUL,
-            "/Script/FinareRuntime.FinareInteropFixture:MutateValues",
-            typeof(bool),
-            [
-                new(typeof(int), global::Finare.Unreal.UnrealParameterDirection.Input, input),
-                new(typeof(int), global::Finare.Unreal.UnrealParameterDirection.Output, null),
-                new(typeof(int), global::Finare.Unreal.UnrealParameterDirection.InputOutput, accumulator),
-            ]);
-        outDoubled = (int)__unifiedScriptResult.Outputs[0]!;
-        accumulator = (int)__unifiedScriptResult.Outputs[1]!;
-        return (bool)__unifiedScriptResult.ReturnValue!;
-    }
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "String Length", Category = "Finare|Interop", Tooltip = "String Length")]
-    public int StringLength(string value)
-        => Invoke<int, string>(0xB189384A4CB2382DUL, "/Script/FinareRuntime.FinareInteropFixture:StringLength", value);
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Sum Array", Category = "Finare|Interop", Tooltip = "Sum Array")]
-    public int SumArray(global::System.Collections.Generic.IReadOnlyList<int> values)
-        => Invoke<int, global::System.Collections.Generic.IReadOnlyList<int>>(0x9A0F94CF1ECE85BCUL, "/Script/FinareRuntime.FinareInteropFixture:SumArray", values);
-
-    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Sum Map", Category = "Finare|Interop", Tooltip = "Sum Map")]
-    public int SumMap(global::System.Collections.Generic.IReadOnlyDictionary<int, int> values)
-        => Invoke<int, global::System.Collections.Generic.IReadOnlyDictionary<int, int>>(0xC48389972363CA9FUL, "/Script/FinareRuntime.FinareInteropFixture:SumMap", values);
-}
-
-[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Finare Native Extension Fixture", Tooltip = "Deliberately lacks UPROPERTY/UFUNCTION metadata on every bound member.")]
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Finare Object", Tooltip = "Stable native UObject parent for generated managed UObject classes.")]
 [global::Finare.Unreal.UnrealInheritanceAttribute("/Script/CoreUObject.Object")]
-[global::Finare.Unreal.UnrealTypeAttribute("/Script/FinareRuntime.FinareNativeExtensionFixture")]
-public partial class FinareNativeExtensionFixture : global::Finare.Unreal.UnrealObject
+[global::Finare.Unreal.UnrealTypeAttribute("/Script/FinareRuntime.FinareObject")]
+public partial class FinareObject : global::Finare.Unreal.UnrealObject
 {
-    public FinareNativeExtensionFixture(
+    public FinareObject(
         global::Finare.Unreal.UnrealObjectHandle handle,
         global::Finare.Unreal.IUnrealInvocationBridge bridge)
         : base(handle, bridge)
     {
-        RequireNativeBindings("/Script/FinareRuntime.FinareNativeExtensionFixture:Accumulate(TArray\u003Cint32\u003Econst\u0026,int32\u0026,FString\u0026)", "/Script/FinareRuntime.FinareNativeExtensionFixture:BinaryCalls", "/Script/FinareRuntime.FinareNativeExtensionFixture:Counter", "/Script/FinareRuntime.FinareNativeExtensionFixture:Multiply(int32,int32)", "/Script/FinareRuntime.FinareNativeExtensionFixture:Payload", "/Script/FinareRuntime.FinareNativeExtensionFixture:ReadBytes()", "/Script/FinareRuntime.FinareNativeExtensionFixture:Reset()", "/Script/FinareRuntime.FinareNativeExtensionFixture:Scale(double)", "/Script/FinareRuntime.FinareNativeExtensionFixture:Scale(int32)", "/Script/FinareRuntime.FinareNativeExtensionFixture:StoreBytes(FFinareByteBufferconst\u0026)", "/Script/FinareRuntime.FinareNativeExtensionFixture:TransformBytes(FFinareByteBufferconst\u0026,FFinareByteBuffer\u0026,int32\u0026)");
-    }
-
-    public int BinaryCalls
-    {
-        get => ReadProperty<int>(0x9AF99794CC7D3961UL, "/Script/FinareRuntime.FinareNativeExtensionFixture:BinaryCalls");
-    }
-
-    public int Counter
-    {
-        get => ReadProperty<int>(0x65D5E04FCFCFAA87UL, "/Script/FinareRuntime.FinareNativeExtensionFixture:Counter");
-        set => WriteProperty(0x65D5E04FCFCFAA87UL, "/Script/FinareRuntime.FinareNativeExtensionFixture:Counter", value);
-    }
-
-    public global::Finare.Unreal.UnrealByteBuffer Payload
-    {
-        get => ReadProperty<global::Finare.Unreal.UnrealByteBuffer>(0x3D8549CA9CD14D99UL, "/Script/FinareRuntime.FinareNativeExtensionFixture:Payload");
-        set => WriteProperty(0x3D8549CA9CD14D99UL, "/Script/FinareRuntime.FinareNativeExtensionFixture:Payload", value);
-    }
-
-    public bool Accumulate(global::System.Collections.Generic.IReadOnlyList<int> values, ref int total, out string label)
-    {
-        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
-            0x08922EE70E0CD00BUL,
-            "/Script/FinareRuntime.FinareNativeExtensionFixture:Accumulate(TArray\u003Cint32\u003Econst\u0026,int32\u0026,FString\u0026)",
-            typeof(bool),
-            [
-                new(typeof(global::System.Collections.Generic.IReadOnlyList<int>), global::Finare.Unreal.UnrealParameterDirection.Input, values),
-                new(typeof(int), global::Finare.Unreal.UnrealParameterDirection.InputOutput, total),
-                new(typeof(string), global::Finare.Unreal.UnrealParameterDirection.Output, null),
-            ]);
-        total = (int)__unifiedScriptResult.Outputs[0]!;
-        label = (string)__unifiedScriptResult.Outputs[1]!;
-        return (bool)__unifiedScriptResult.ReturnValue!;
-    }
-
-    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
-    public int Multiply(int left, int right)
-        => Invoke<int, int, int>(0x8BCD8C399FA6ABA4UL, "/Script/FinareRuntime.FinareNativeExtensionFixture:Multiply(int32,int32)", left, right);
-
-    public global::Finare.Unreal.UnrealByteBuffer ReadBytes()
-    {
-        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
-            0x21EEE3C4572E2103UL,
-            "/Script/FinareRuntime.FinareNativeExtensionFixture:ReadBytes()",
-            typeof(global::Finare.Unreal.UnrealByteBuffer),
-            [
-            ]);
-        return (global::Finare.Unreal.UnrealByteBuffer)__unifiedScriptResult.ReturnValue!;
-    }
-
-    public void Reset()
-        => Invoke(0xF35670B7EE443F97UL, "/Script/FinareRuntime.FinareNativeExtensionFixture:Reset()");
-
-    public double Scale(double value)
-        => Invoke<double, double>(0xB0B833E0382A0331UL, "/Script/FinareRuntime.FinareNativeExtensionFixture:Scale(double)", value);
-
-    public int Scale(int value)
-        => Invoke<int, int>(0x1A0D39C06857A2B8UL, "/Script/FinareRuntime.FinareNativeExtensionFixture:Scale(int32)", value);
-
-    public void StoreBytes(global::Finare.Unreal.UnrealByteBuffer value)
-    {
-        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
-            0xB4044DE91C7F692CUL,
-            "/Script/FinareRuntime.FinareNativeExtensionFixture:StoreBytes(FFinareByteBufferconst\u0026)",
-            typeof(void),
-            [
-                new(typeof(global::Finare.Unreal.UnrealByteBuffer), global::Finare.Unreal.UnrealParameterDirection.Input, value),
-            ]);
-    }
-
-    public global::Finare.Unreal.UnrealByteBuffer TransformBytes(global::Finare.Unreal.UnrealByteBuffer input, ref global::Finare.Unreal.UnrealByteBuffer inOut, out int calls)
-    {
-        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
-            0xD38D1FD95170DFECUL,
-            "/Script/FinareRuntime.FinareNativeExtensionFixture:TransformBytes(FFinareByteBufferconst\u0026,FFinareByteBuffer\u0026,int32\u0026)",
-            typeof(global::Finare.Unreal.UnrealByteBuffer),
-            [
-                new(typeof(global::Finare.Unreal.UnrealByteBuffer), global::Finare.Unreal.UnrealParameterDirection.Input, input),
-                new(typeof(global::Finare.Unreal.UnrealByteBuffer), global::Finare.Unreal.UnrealParameterDirection.InputOutput, inOut),
-                new(typeof(int), global::Finare.Unreal.UnrealParameterDirection.Output, null),
-            ]);
-        inOut = (global::Finare.Unreal.UnrealByteBuffer)__unifiedScriptResult.Outputs[0]!;
-        calls = (int)__unifiedScriptResult.Outputs[1]!;
-        return (global::Finare.Unreal.UnrealByteBuffer)__unifiedScriptResult.ReturnValue!;
     }
 }
 
@@ -1486,6 +8591,26 @@ public partial class FinareWorldLibrary : global::Finare.Unreal.UnrealStaticServ
         global::Finare.Unreal.IUnrealInvocationBridge bridge)
         : base(handle, bridge)
     {
+    }
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Claim Gameplay Lifecycle", Category = "Finare|Coexistence", Tooltip = "Shared Puerts/Finare arbitration point for one host lifecycle route.", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public bool ClaimGameplayLifecycle(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? claimant, global::Finare.Unreal.UnrealObject? hostObject, global::Finare.Unreal.UnrealName lifecycleKey, EFinareRuntimeOwner runtimeOwner, out string outError)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0xC3A3D4B8B95B8B77UL,
+            "/Script/FinareRuntime.FinareWorldLibrary:ClaimGameplayLifecycle",
+            typeof(bool),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, worldContextObject),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, claimant),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, hostObject),
+                new(typeof(global::Finare.Unreal.UnrealName), global::Finare.Unreal.UnrealParameterDirection.Input, lifecycleKey),
+                new(typeof(EFinareRuntimeOwner), global::Finare.Unreal.UnrealParameterDirection.Input, runtimeOwner),
+                new(typeof(string), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+            ]);
+        outError = (string)__unifiedScriptResult.Outputs[0]!;
+        return (bool)__unifiedScriptResult.ReturnValue!;
     }
 
     [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Create Object", Category = "Finare|Objects", Tooltip = "Creates an ordinary native UObject, or creates and immediately activates a Finare UObject Script Class.", WorldContextParameter = "WorldContextObject")]
@@ -1503,6 +8628,16 @@ public partial class FinareWorldLibrary : global::Finare.Unreal.UnrealStaticServ
     public global::Finare.Unreal.UnrealObject? FindComponentByClass(global::Finare.Unreal.UnrealObject? worldContextObject, Actor? actor, global::Finare.Unreal.UnrealClassHandle componentClass)
         => Invoke<global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealObject?, Actor?, global::Finare.Unreal.UnrealClassHandle>(0x340F5DC15344225AUL, "/Script/FinareRuntime.FinareWorldLibrary:FindComponentByClass", worldContextObject, actor, componentClass);
 
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Gameplay Lifecycle Ownership Report", Category = "Finare|Coexistence", Tooltip = "Get Gameplay Lifecycle Ownership Report", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public string GetGameplayLifecycleOwnershipReport(global::Finare.Unreal.UnrealObject? worldContextObject)
+        => Invoke<string, global::Finare.Unreal.UnrealObject?>(0x21D3FE0919D41C72UL, "/Script/FinareRuntime.FinareWorldLibrary:GetGameplayLifecycleOwnershipReport", worldContextObject);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get Object Type Paths", Category = "Finare|Reflection", Tooltip = "Returns the loaded native class path followed by its loaded superclasses.")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public global::System.Collections.Generic.IReadOnlyList<string> GetObjectTypePaths(global::Finare.Unreal.UnrealObject? @object)
+        => Invoke<global::System.Collections.Generic.IReadOnlyList<string>, global::Finare.Unreal.UnrealObject?>(0x75045FB5C582D4E6UL, "/Script/FinareRuntime.FinareWorldLibrary:GetObjectTypePaths", @object);
+
     [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Get World Time Seconds", Category = "Finare|World", Tooltip = "Get World Time Seconds", WorldContextParameter = "WorldContextObject")]
     [global::Finare.Unreal.UnrealStaticFunctionAttribute]
     public float GetWorldTimeSeconds(global::Finare.Unreal.UnrealObject? worldContextObject)
@@ -1512,6 +8647,11 @@ public partial class FinareWorldLibrary : global::Finare.Unreal.UnrealStaticServ
     [global::Finare.Unreal.UnrealStaticFunctionAttribute]
     public bool IsInputKeyDown(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? playerController, global::Finare.Unreal.UnrealName keyName)
         => Invoke<bool, global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealName>(0x17967F4385437948UL, "/Script/FinareRuntime.FinareWorldLibrary:IsInputKeyDown", worldContextObject, playerController, keyName);
+
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Is Object Of Class", Category = "Finare|Reflection", Tooltip = "Checks a loaded native class or interface without loading it.")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public bool IsObjectOfClass(global::Finare.Unreal.UnrealObject? @object, string classPath)
+        => Invoke<bool, global::Finare.Unreal.UnrealObject?, string>(0xA83B54A71C4D68DFUL, "/Script/FinareRuntime.FinareWorldLibrary:IsObjectOfClass", @object, classPath);
 
     [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Line Trace Single", Category = "Finare|World", Tooltip = "Line Trace Single", WorldContextParameter = "WorldContextObject")]
     [global::Finare.Unreal.UnrealStaticFunctionAttribute]
@@ -1544,8 +8684,116 @@ public partial class FinareWorldLibrary : global::Finare.Unreal.UnrealStaticServ
     public global::Finare.Unreal.UnrealObject? LoadObjectByPath(global::Finare.Unreal.UnrealObject? worldContextObject, string objectPath)
         => Invoke<global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealObject?, string>(0xDB5E9135D7E70E46UL, "/Script/FinareRuntime.FinareWorldLibrary:LoadObjectByPath", worldContextObject, objectPath);
 
+    [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Release Gameplay Lifecycle", Category = "Finare|Coexistence", Tooltip = "Release Gameplay Lifecycle", WorldContextParameter = "WorldContextObject")]
+    [global::Finare.Unreal.UnrealStaticFunctionAttribute]
+    public bool ReleaseGameplayLifecycle(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealObject? claimant, global::Finare.Unreal.UnrealObject? hostObject, global::Finare.Unreal.UnrealName lifecycleKey, EFinareRuntimeOwner runtimeOwner, out string outError)
+    {
+        global::Finare.Unreal.UnrealOutputInvocationResult __unifiedScriptResult = InvokeWithOutputs(
+            0xE79B3DBAE52AF488UL,
+            "/Script/FinareRuntime.FinareWorldLibrary:ReleaseGameplayLifecycle",
+            typeof(bool),
+            [
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, worldContextObject),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, claimant),
+                new(typeof(global::Finare.Unreal.UnrealObject), global::Finare.Unreal.UnrealParameterDirection.Input, hostObject),
+                new(typeof(global::Finare.Unreal.UnrealName), global::Finare.Unreal.UnrealParameterDirection.Input, lifecycleKey),
+                new(typeof(EFinareRuntimeOwner), global::Finare.Unreal.UnrealParameterDirection.Input, runtimeOwner),
+                new(typeof(string), global::Finare.Unreal.UnrealParameterDirection.Output, null),
+            ]);
+        outError = (string)__unifiedScriptResult.Outputs[0]!;
+        return (bool)__unifiedScriptResult.ReturnValue!;
+    }
+
     [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Spawn Actor", Category = "Finare|World", Tooltip = "Spawn Actor", WorldContextParameter = "WorldContextObject")]
     [global::Finare.Unreal.UnrealStaticFunctionAttribute]
     public Actor? SpawnActor(global::Finare.Unreal.UnrealObject? worldContextObject, global::Finare.Unreal.UnrealClassHandle actorClass, global::Finare.Unreal.UnrealTransform transform)
         => Invoke<Actor?, global::Finare.Unreal.UnrealObject?, global::Finare.Unreal.UnrealClassHandle, global::Finare.Unreal.UnrealTransform>(0x42B0F45EE55D44CFUL, "/Script/FinareRuntime.FinareWorldLibrary:SpawnActor", worldContextObject, actorClass, transform);
+}
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Finare World Subsystem", Tooltip = "One native Finare runtime boundary per supported UWorld.\n\nThe subsystem exclusively owns the weak-object registry and invocation\nbridge. Managed transports retain the opaque context, while Deinitialize\ndetaches it before invalidating handles and destroying native state.")]
+[global::Finare.Unreal.UnrealInheritanceAttribute("/Script/Engine.WorldSubsystem")]
+[global::Finare.Unreal.UnrealTypeAttribute("/Script/FinareRuntime.FinareWorldSubsystem")]
+public partial class FinareWorldSubsystem : global::Finare.Unreal.UnrealObject
+{
+    public FinareWorldSubsystem(
+        global::Finare.Unreal.UnrealObjectHandle handle,
+        global::Finare.Unreal.IUnrealInvocationBridge bridge)
+        : base(handle, bridge)
+    {
+    }
+}
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Gameplay Tag", Tooltip = "A single gameplay tag, which represents a hierarchical name of the form x.y that is registered in the GameplayTagsManager\nYou can filter the gameplay tags displayed in the editor using, meta = (Categories = \u0022Tag1.Tag2.Tag3\u0022))")]
+[global::Finare.Unreal.UnrealInheritanceAttribute(null)]
+[global::Finare.Unreal.UnrealStructAttribute("/Script/GameplayTags.GameplayTag", "FGameplayTag")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct GameplayTag(
+);
+
+public sealed class GameplayTagNativeView : global::Finare.Unreal.UnrealNativeView
+{
+    public GameplayTagNativeView(global::Finare.Unreal.UnrealObject owner, string path) : base(owner, path) { }
+}
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Gameplay Tag Container", Tooltip = "A Tag Container holds a collection of FGameplayTags, tags are included explicitly by adding them, and implicitly from adding child tags")]
+[global::Finare.Unreal.UnrealInheritanceAttribute(null)]
+[global::Finare.Unreal.UnrealStructAttribute("/Script/GameplayTags.GameplayTagContainer", "FGameplayTagContainer")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct GameplayTagContainer(
+);
+
+public sealed class GameplayTagContainerNativeView : global::Finare.Unreal.UnrealNativeView
+{
+    public GameplayTagContainerNativeView(global::Finare.Unreal.UnrealObject owner, string path) : base(owner, path) { }
+}
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "ETouch Index", Tooltip = "The number of entries in ETouchIndex must match the number of touch keys defined in EKeys and NUM_TOUCH_KEYS above")]
+[global::Finare.Unreal.UnrealEnumAttribute("/Script/InputCore.ETouchIndex", "ETouchIndex")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct ETouchIndex(long Value) : global::Finare.Unreal.IUnrealEnumValue
+{
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(0)]
+    public static ETouchIndex Touch1 { get; } = new(0);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(1)]
+    public static ETouchIndex Touch2 { get; } = new(1);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(2)]
+    public static ETouchIndex Touch3 { get; } = new(2);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(3)]
+    public static ETouchIndex Touch4 { get; } = new(3);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(4)]
+    public static ETouchIndex Touch5 { get; } = new(4);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(5)]
+    public static ETouchIndex Touch6 { get; } = new(5);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(6)]
+    public static ETouchIndex Touch7 { get; } = new(6);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(7)]
+    public static ETouchIndex Touch8 { get; } = new(7);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(8)]
+    public static ETouchIndex Touch9 { get; } = new(8);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(9)]
+    public static ETouchIndex Touch10 { get; } = new(9);
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(12)]
+    public static ETouchIndex ETouchIndex_MAX { get; } = new(12);
+
+    public global::Finare.Unreal.UnrealEnumValue ToUntyped() => new("/Script/InputCore.ETouchIndex", Value);
+}
+
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Key", Tooltip = "Key")]
+[global::Finare.Unreal.UnrealInheritanceAttribute(null)]
+[global::Finare.Unreal.UnrealStructAttribute("/Script/InputCore.Key", "FKey")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct Key(
+);
+
+public sealed class KeyNativeView : global::Finare.Unreal.UnrealNativeView
+{
+    public KeyNativeView(global::Finare.Unreal.UnrealObject owner, string path) : base(owner, path) { }
+}
+[global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "EPhysical Surface", Tooltip = "Types of surfaces in the game, used by Physical Materials")]
+[global::Finare.Unreal.UnrealEnumAttribute("/Script/PhysicsCore.EPhysicalSurface", "EPhysicalSurface")]
+[global::Finare.Unreal.UnrealValueAttribute]
+public readonly record struct EPhysicalSurface(long Value) : global::Finare.Unreal.IUnrealEnumValue
+{
+    [global::Finare.Unreal.UnrealEnumConstantAttribute(0)]
+    public static EPhysicalSurface SurfaceType_Default { get; } = new(0);
+
+    public global::Finare.Unreal.UnrealEnumValue ToUntyped() => new("/Script/PhysicsCore.EPhysicalSurface", Value);
 }

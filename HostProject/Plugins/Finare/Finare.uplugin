@@ -32,6 +32,16 @@
       "Name": "FinareEditor",
       "Type": "Editor",
       "LoadingPhase": "Default"
+    },
+    {
+      "Name": "FinareVisualEditor",
+      "Type": "Editor",
+      "LoadingPhase": "Default"
+    },
+    {
+      "Name": "FinareTests",
+      "Type": "Editor",
+      "LoadingPhase": "Default"
     }
   ]
 }

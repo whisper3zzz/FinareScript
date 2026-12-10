@@ -33,8 +33,8 @@ World-context policy, thread policy, deprecation, and native/fallback coverage.
 ## Actor behavior
 
 For runtime component creation, see the complete
-[C# example](../tests/Finare.Tests/Fixtures/NativeComponentCreation/ComponentScripts.cs)
-and [reproduction guide](../tests/Finare.Tests/Fixtures/NativeComponentCreation/README.md).
+C# example (`tests/Finare.Tests/Fixtures/NativeComponentCreation/ComponentScripts.cs`, removed in Phase 2B)
+and reproduction guide (`tests/Finare.Tests/Fixtures/NativeComponentCreation/README.md`, removed in Phase 2B).
 It uses the generated Actor's `AddComponentByClass`, sets properties before
 `FinishAddComponent` when deferred, and calls generated attachment/destruction
 methods. Release components owned by the behavior when it ends so a reload
@@ -128,7 +128,7 @@ Use ordinary fields for private managed values that should not become UE state.
 
 Generated Unreal enum wrappers, `UnrealRotator` and `UnrealTransform` also have
 typed state/default contracts. For example, the
-[CommonStateGameplayDemoScript](../samples/Unreal/Finare.Unreal.Demo/CommonStateGameplayDemoScript.cs)
+CommonStateGameplayDemoScript (`samples/Unreal/Finare.Unreal.Demo/CommonStateGameplayDemoScript.cs`, removed in Phase 2B)
 exposes configuration used by ordinary generated Actor calls:
 
 ```csharp
@@ -188,7 +188,7 @@ handle for generated native calls; it is not a replacement for the persistent
 soft-reference field. Keep cancellation, failed-load recovery and spawned Actor
 cleanup in the same lifecycle scope as other asynchronous gameplay work.
 
-[SoftReferenceGameplayDemoScript](../samples/Unreal/Finare.Unreal.Demo/SoftReferenceGameplayDemoScript.cs)
+SoftReferenceGameplayDemoScript (`samples/Unreal/Finare.Unreal.Demo/SoftReferenceGameplayDemoScript.cs`, removed in Phase 2B)
 uses editable mesh and Actor-class references to load assets and create a
 preview Actor through generated native APIs.
 
@@ -227,7 +227,7 @@ gameplay explicitly requests them. Check that the selected name is enabled,
 resolve its index through `ChoiceIndices`, and check the index against
 `Meshes.Count` before loading that path. Snapshot the selected path before
 awaiting the same async loader used by the scalar soft-reference example.
-The [collection-state example](../samples/Unreal/Finare.Unreal.Demo/CollectionStateGameplayDemoScript.cs)
+The collection-state example (`samples/Unreal/Finare.Unreal.Demo/CollectionStateGameplayDemoScript.cs`, removed in Phase 2B)
 combines that selection with generated Actor APIs. `SelectSpherePreview`
 publishes a new array, set and map configuration before loading its selected
 mesh. The prior preview remains alive until the replacement is ready, and the
@@ -304,7 +304,7 @@ pin is followed by the `ref`/`out` result pins in source order, while stable
 parameter names keep that contract intact even if Unreal internally reorders
 output properties. The same directions support reviewed `IReadOnlyList<T>`,
 `IReadOnlySet<T>`, `IReadOnlyDictionary<TKey, TValue>`, `UnrealSoftObjectHandle`
-and `UnrealSoftClassHandle` values. The [Demo library](../samples/Unreal/Finare.Unreal.Demo/DemoScript.cs)
+and `UnrealSoftClassHandle` values. The Demo library (`samples/Unreal/Finare.Unreal.Demo/DemoScript.cs`, removed in Phase 2B)
 contains exchange functions for all five families; connect their outputs to
 ordinary downstream Blueprint nodes.
 
@@ -670,7 +670,7 @@ that may need the World invocation queue.
 
 Supported worker-originated generated calls are a specific transport route: the
 World host executes them on the game thread. The
-[callback worker example](../samples/Unreal/Finare.Unreal.Demo/CallbackGameplayDemoScript.cs)
+callback worker example (`samples/Unreal/Finare.Unreal.Demo/CallbackGameplayDemoScript.cs`, removed in Phase 2B)
 starts two workers, performs generated UE calls with nested callbacks, and only
 reads their completion from Tick after `IsCompleted` is true. This is not a
 general UObject thread-safety or synchronization-context guarantee. Register and
@@ -735,7 +735,7 @@ and delivered once after automatic activation. Pre-start changes coalesce while
 retaining the first old value; stop/failed activation discards the queue. This is
 not a promise that managed RepNotify precedes managed BeginPlay.
 
-The [checked-in example](../samples/Unreal/Finare.Unreal.Demo/NetworkingDemoScript.cs)
+The checked-in example (`samples/Unreal/Finare.Unreal.Demo/NetworkingDemoScript.cs`, removed in Phase 2B)
 combines replicated/owner-only state, RepNotify, Server/Client/Multicast RPCs and
 reload. After running `tools/emit-unreal-demo-chunk.ps1 -Configuration Release`,
 `Finare.Unreal.Networking.ConnectedScriptClass` consumes the emitted
@@ -743,7 +743,7 @@ declarations, materializes the class, reloads its saved package and uses a serve
 plus two connected clients under CMD/NullRHI. Ownership rejection and repeated replication are checked; role
 flags or manual state copies are not the network evidence.
 
-The [component example](../samples/Unreal/Finare.Unreal.Demo/NetworkingComponentDemoScript.cs)
+The component example (`samples/Unreal/Finare.Unreal.Demo/NetworkingComponentDemoScript.cs`, removed in Phase 2B)
 uses a dynamically created, registered component on an ordinary replicated Actor.
 `Finare.Unreal.Networking.ConnectedComponent` runs it through the same
 saved-class/server/two-client workflow. `HostHandle` identifies the component;

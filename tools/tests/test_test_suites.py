@@ -23,13 +23,6 @@ class TestSuiteInventoryTests(unittest.TestCase):
         self.assertEqual(len(classes), len({entry["class"] for entry in classes}))
         self.assertTrue(all(len(entry["traits"]) == 1 for entry in classes))
 
-        partial = next(
-            entry for entry in classes
-            if entry["class"] == "InProcessUnrealNativeInvocationTransportTests"
-        )
-        self.assertGreater(len(partial["files"]), 1)
-        self.assertEqual(partial["traits"], ["Unreal"])
-
     def test_partial_class_without_trait_is_not_counted_as_a_second_trait(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

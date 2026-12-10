@@ -1,4 +1,5 @@
 #include "FinareBlueprint.h"
+#include "FinareBlueprintPrivate.h"
 
 #include "Engine/Engine.h"
 #include "GameFramework/Actor.h"
@@ -991,7 +992,7 @@ namespace UE::Finare::Blueprint::Private
 		TConstArrayView<FName> StructPrefix,
 		FFinareNativeValueV3& OutValue,
 		FString& OutError,
-		bool bDirectValue = false)
+		bool bDirectValue)
 	{
 		const void* Value = bDirectValue ? Container : Property.ContainerPtrToValuePtr<void>(Container);
 		if (StructPrefix.Num() > 16)

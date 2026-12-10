@@ -13,7 +13,6 @@
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "SourceCodeNavigation.h"
-#include "FinareAuthoringWorkbench.h"
 #include "FinareEditorModule.h"
 #include "FinareRuntimeDiagnostic.h"
 
@@ -523,75 +522,22 @@ void FFinareEditorDiagnostics::Unregister()
 	}
 }
 
-TArray<FFinareEditorDiagnostic> FFinareEditorDiagnostics::FromAuthoringFailure(
-	const FFinareAuthoringErrorResult& Failure)
+FString FFinareEditorDiagnostics::NormalizeSeverity(const FString& Severity)
 {
-	TArray<FFinareEditorDiagnostic> Result;
-	for (const FFinareAuthoringDiagnostic& Source : Failure.Diagnostics)
-	{
-		FFinareEditorDiagnostic Diagnostic;
-		Diagnostic.Stage = Source.Code.StartsWith(TEXT("CS"))
-			                   ? TEXT("compile")
-			                   : TEXT("graph-analysis");
-		Diagnostic.Code = Source.Code;
-		Diagnostic.Severity = UE::Finare::EditorDiagnostics::Private::NormalizeSeverity(
-			Source.Severity);
-		Diagnostic.Summary = Source.Message;
-		Diagnostic.SourcePath = Source.Span.FilePath == TEXT("<unknown>")
-			                        ? FString()
-			                        : Source.Span.FilePath;
-		Diagnostic.Line = Source.Span.StartLine;
-		Diagnostic.Column = Source.Span.StartColumn;
-		Diagnostic.Member = Source.SemanticId;
-		Diagnostic.GraphNode = Source.GraphNodeId;
-		Diagnostic.Domain = UE::Finare::EditorDiagnostics::Private::Classify(
-			Source.Code, TEXT("authoring"), Source.Message);
-		Diagnostic.RecoveryAction = UE::Finare::EditorDiagnostics::Private::RecoveryForDomain(
-			Diagnostic.Domain);
-		Result.Add(MoveTemp(Diagnostic));
-	}
-	if (Result.IsEmpty())
-	{
-		FFinareEditorDiagnostic Diagnostic;
-		Diagnostic.Stage = TEXT("authoring");
-		Diagnostic.Domain = UE::Finare::EditorDiagnostics::Private::Classify(
-			Failure.Code, TEXT("authoring"), Failure.Message);
-		Diagnostic.Code = Failure.Code.IsEmpty() ? TEXT("USAUTHORING") : Failure.Code;
-		Diagnostic.Severity = TEXT("error");
-		Diagnostic.Summary = Failure.Message;
-		Diagnostic.RecoveryAction = UE::Finare::EditorDiagnostics::Private::RecoveryForDomain(
-			Diagnostic.Domain);
-		Result.Add(MoveTemp(Diagnostic));
-	}
-	if (Failure.ReloadTransaction.IsValid())
-	{
-		Result.Add(FromReloadTransaction(Failure.ReloadTransaction, FString()));
-	}
-	return Result;
+	return UE::Finare::EditorDiagnostics::Private::NormalizeSeverity(Severity);
 }
 
-FFinareEditorDiagnostic FFinareEditorDiagnostics::FromReloadTransaction(
-	const FFinareReloadTransactionResult& Transaction,
-	const FString& SourcePath)
+FString FFinareEditorDiagnostics::ClassifyDomain(
+	const FString& Code,
+	const FString& Schema,
+	const FString& Message)
 {
-	FFinareEditorDiagnostic Diagnostic;
-	Diagnostic.Domain = TEXT("reload");
-	Diagnostic.Stage = TEXT("hot-reload");
-	Diagnostic.Code = Transaction.State == TEXT("restartRequired")
-		                  ? TEXT("USRELOAD_RESTART_REQUIRED")
-		                  : TEXT("USRELOAD_FAILED");
-	Diagnostic.Severity = TEXT("error");
-	Diagnostic.Summary = !Transaction.Failure.IsEmpty()
-		                     ? Transaction.Failure
-		                     : Transaction.ToDisplayString();
-	Diagnostic.Detail = Transaction.ToDisplayString();
-	Diagnostic.SourcePath = SourcePath;
-	Diagnostic.Line = SourcePath.IsEmpty() ? 0 : 1;
-	Diagnostic.RecoveryAction = Transaction.RequiredAction == TEXT("restartEditor") ||
-	                            Transaction.State == TEXT("restartRequired")
-		                            ? TEXT("restartEditor")
-		                            : TEXT("retry");
-	return Diagnostic;
+	return UE::Finare::EditorDiagnostics::Private::Classify(Code, Schema, Message);
+}
+
+FString FFinareEditorDiagnostics::RecoveryActionForDomain(const FString& Domain)
+{
+	return UE::Finare::EditorDiagnostics::Private::RecoveryForDomain(Domain);
 }
 
 FFinareEditorDiagnostic FFinareEditorDiagnostics::FromRuntime(

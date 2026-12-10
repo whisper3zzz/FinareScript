@@ -23,7 +23,7 @@
 #include "Serialization/JsonWriter.h"
 #include "FinareActor.h"
 #include "FinareAsset.h"
-#include "FinareAuthoringSurface.h"
+#include "FinareEditorPaths.h"
 #include "FinareBlueprint.h"
 #include "FinareComponent.h"
 #include "FinareProjectSetup.h"
@@ -1030,7 +1030,7 @@ namespace UE::Finare::ClassAssetOperations::Private
 		Context.FirstPlayRequestPath =
 			FFinareProjectSetup::GetFirstPlayRequestPath(Context.ProjectRoot);
 		Context.SourcePath =
-			FFinareAuthoringSurfaceReader::ResolveConfiguredPath(ScriptAsset->SourcePath);
+			FFinareEditorPaths::ResolveConfiguredPath(ScriptAsset->SourcePath);
 		Context.ConfiguredSourcePath = ScriptAsset->SourcePath;
 		Context.BlueprintPackagePath = Blueprint->GetOutermost()->GetName();
 		Context.ScriptAssetPackagePath = ScriptAsset->GetOutermost()->GetName();

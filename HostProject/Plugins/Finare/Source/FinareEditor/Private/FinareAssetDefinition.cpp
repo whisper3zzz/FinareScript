@@ -15,7 +15,7 @@
 #include "ToolMenus.h"
 #include "FinareEditorModule.h"
 #include "FinareAsset.h"
-#include "FinareAuthoringSurface.h"
+#include "FinareEditorPaths.h"
 #include "FinareBlueprint.h"
 #include "FinareClassAssetOperations.h"
 
@@ -130,7 +130,7 @@ namespace UE::Finare::Editor::Private
 		for (const UFinareAsset* Asset : LoadSelectedScriptAssets(Context))
 		{
 			const FString SourcePath =
-				FFinareAuthoringSurfaceReader::ResolveConfiguredPath(Asset->SourcePath);
+				FFinareEditorPaths::ResolveConfiguredPath(Asset->SourcePath);
 			if (IFileManager::Get().FileExists(*SourcePath))
 			{
 				FSourceCodeNavigation::OpenSourceFile(SourcePath);
@@ -385,7 +385,7 @@ EAssetCommandResult UAssetDefinition_FinareAsset::GetSourceFiles(
 		}
 
 		const FString AbsolutePath =
-			FFinareAuthoringSurfaceReader::ResolveConfiguredPath(ConfiguredPath);
+			FFinareEditorPaths::ResolveConfiguredPath(ConfiguredPath);
 		FAssetSourceFilesResult Result;
 		Result.FilePath = InArgs.FilePathFormat == EPathUse::AbsolutePath
 			                  ? AbsolutePath

@@ -139,7 +139,7 @@ and ordinary C++ objects, including original-buffer mutation, struct/interface
 collections, pointer adjustment, retained callbacks and generation cleanup.
 `Finare.Unreal.InteropParity.MemoryIdentity` checks that the borrowed address
 equals `TArray::GetData()`. Both are included in the API-library CI lane; see the
-[runnable example](../tests/Finare.Tests/Fixtures/InteropParity/README.md).
+runnable example (`tests/Finare.Tests/Fixtures/InteropParity/README.md`, removed in Phase 2B).
 Current acceptance is UE 5.8.2 Win64 Editor/CMD; these additions do not renew
 cooked, other-platform or full Puerts-parity acceptance.
 
@@ -164,4 +164,4 @@ containing a constructor requires stopping and rebuilding the Script Class CDO;
 active publication is rejected before mutation. Native constructor calls must
 obey normal UE constructor restrictions. Async loading, live constructor
 replacement and cooked delivery remain outside this tranche's acceptance.
-See the [construction example](../tests/Finare.Tests/Fixtures/NativeConstruction/README.md).
+See the construction example (`tests/Finare.Tests/Fixtures/NativeConstruction/README.md`, removed in Phase 2B).

@@ -64,7 +64,7 @@ $defaultManagedOutput = if ($isSourceLayout) {
     'Generated\BlockBreakerDataPlaneExtension.g.cs'
 }
 $defaultNativeOutput = if ($isSourceLayout) {
-    'HostProject\Plugins\Finare\Source\FinareRuntime\Private\Tests\Generated\FinareBlockBreakerDataPlaneExtension.gen.h'
+    'HostProject\Plugins\Finare\Source\FinareTests\Private\Runtime\Generated\FinareBlockBreakerDataPlaneExtension.gen.h'
 } else {
     'Generated\FinareBlockBreakerDataPlaneExtension.gen.h'
 }

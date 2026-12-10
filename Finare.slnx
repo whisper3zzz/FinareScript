@@ -13,9 +13,6 @@
   <Folder Name="/tests/">
     <Project Path="tests/Finare.Tests/Finare.Tests.csproj" />
   </Folder>
-  <Folder Name="/samples/Unreal/">
-    <Project Path="samples/Unreal/Finare.Unreal.Demo/Finare.Unreal.Demo.csproj" />
-  </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/ProjectLoading/ProjectLoadingDemo.csproj" />
   </Folder>

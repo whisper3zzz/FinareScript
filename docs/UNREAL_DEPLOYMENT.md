@@ -23,7 +23,7 @@ invalid package names, unloaded target classes, and non-Finare assets at
 the destination are rejected during preflight.
 
 The checked-in example is
-[`samples/Unreal/Finare.Unreal.Demo.deployment.json`](../samples/Unreal/Finare.Unreal.Demo.deployment.json).
+`samples/Unreal/Finare.Unreal.Demo.deployment.json`.
 
 ## Synchronization
 

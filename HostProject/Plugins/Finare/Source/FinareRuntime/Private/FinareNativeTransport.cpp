@@ -1,4 +1,5 @@
 #include "FinareNativeTransport.h"
+#include "FinareNativeValueCodec.h"
 #include "FinareCppCallback.h"
 
 #include "Containers/StringConv.h"
@@ -1754,7 +1755,7 @@ namespace UE::Finare::NativeTransport::Private
 		const FFinareNativeCallFrameV3& Frame,
 		uint32 EntryByteCount,
 		FFinareValue& OutValue,
-		uint32 Depth = 0)
+		uint32 Depth)
 	{
 		constexpr uint32 MaxContainerDepth = 16;
 		if (Native.Reserved16 != 0 || Native.Auxiliary != 0 || Depth > MaxContainerDepth)
@@ -1993,7 +1994,7 @@ namespace UE::Finare::NativeTransport::Private
 		FFinareNativeCallFrameV3& Frame,
 		FFinareNativeValueV3& Native,
 		uint32& ByteCursor,
-		uint32 Depth = 0)
+		uint32 Depth)
 	{
 		if (Depth > V3MaxContainerDepth)
 		{

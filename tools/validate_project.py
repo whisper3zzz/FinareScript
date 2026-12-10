@@ -26,7 +26,6 @@ PROJECTS = [
     ROOT / "src" / "Finare.Unreal.Codegen" / "Finare.Unreal.Codegen.csproj",
     ROOT / "src" / "Finare.Unreal.Generators" / "Finare.Unreal.Generators.csproj",
     ROOT / "src" / "Finare.Cli" / "Finare.Cli.csproj",
-    ROOT / "samples" / "Unreal" / "Finare.Unreal.Demo" / "Finare.Unreal.Demo.csproj",
     ROOT / "samples" / "ProjectLoading" / "ProjectLoadingDemo.csproj",
     ROOT / "tests" / "Finare.Tests" / "Finare.Tests.csproj",
 ]
@@ -178,6 +177,58 @@ def main() -> int:
         + ", ".join(str(p.relative_to(ROOT)) for p in puerts_cs),
     )
     checks.append("v2.0 cleanliness invariants hold (no prototype/ or UnrealPuerts* files)")
+
+    # 10. UE 4-module boundary invariants (Phase 2A)
+    plugin_root = ROOT / "HostProject" / "Plugins" / "Finare"
+    uplugin = json.loads((plugin_root / "Finare.uplugin").read_text(encoding="utf-8-sig"))
+    declared_modules = {m["Name"]: m["Type"] for m in uplugin.get("Modules", [])}
+    expected_modules = {
+        "FinareRuntime": "Runtime",
+        "FinareEditor": "Editor",
+        "FinareVisualEditor": "Editor",
+        "FinareTests": "Editor",
+    }
+    require(
+        declared_modules == expected_modules,
+        f"Finare.uplugin Modules must match {expected_modules}, found {declared_modules}",
+    )
+    require(
+        not (plugin_root / "Source" / "FinareRuntime" / "Private" / "Tests").exists()
+        and not (plugin_root / "Source" / "FinareEditor" / "Private" / "Tests").exists(),
+        "Automation tests must live in FinareTests, not FinareRuntime or FinareEditor",
+    )
+    editor_build_cs = (plugin_root / "Source" / "FinareEditor" / "FinareEditor.Build.cs").read_text(
+        encoding="utf-8"
+    )
+    require(
+        '"FinareVisualEditor"' not in editor_build_cs
+        and '"GraphEditor"' not in editor_build_cs,
+        "FinareEditor.Build.cs must not depend on FinareVisualEditor or GraphEditor",
+    )
+    checks.append("UE plugin enforces 4-module isolation (FinareRuntime/FinareEditor/FinareVisualEditor/FinareTests)")
+
+    # 11. Phase 2B fixture isolation invariants
+    runtime_root = plugin_root / "Source" / "FinareRuntime"
+    runtime_fixture_files = [
+        p
+        for p in runtime_root.rglob("*")
+        if p.is_file()
+        and any(
+            token in p.name
+            for token in ("Fixture", "Counter", "ApiDiscovery", "InteropParity")
+        )
+    ]
+    require(
+        not runtime_fixture_files,
+        "FinareRuntime must contain zero test fixture files: "
+        + ", ".join(str(p.relative_to(ROOT)) for p in runtime_fixture_files),
+    )
+    require(
+        not (ROOT / "tests" / "Finare.Tests" / "Fixtures").exists()
+        and not (ROOT / "samples" / "Unreal" / "Finare.Unreal.Demo").exists(),
+        "Legacy test fixtures and Finare.Unreal.Demo must not exist",
+    )
+    checks.append("FinareRuntime and repository are free of legacy test fixtures (Phase 2B)")
 
     for check in checks:
         print(f"[ok] {check}")

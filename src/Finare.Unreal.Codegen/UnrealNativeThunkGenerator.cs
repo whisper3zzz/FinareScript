@@ -356,13 +356,13 @@ public sealed class UnrealNativeThunkGenerator
         source.AppendLine("template <typename TObjectType>");
         source.AppendLine("UObject* GetObjectPointer(TObjectType* Object)");
         source.AppendLine("{");
-        source.AppendLine("    return reinterpret_cast<UObject*>(Object);");
+        source.AppendLine("    return reinterpret_cast<UObject*>(const_cast<std::remove_const_t<TObjectType>*>(Object));");
         source.AppendLine("}");
         source.AppendLine();
         source.AppendLine("template <typename TObjectType>");
         source.AppendLine("UObject* GetObjectPointer(const TObjectPtr<TObjectType>& Object)");
         source.AppendLine("{");
-        source.AppendLine("    return reinterpret_cast<UObject*>(Object.Get());");
+        source.AppendLine("    return GetObjectPointer(Object.Get());");
         source.AppendLine("}");
         source.AppendLine();
         source.AppendLine("template <typename TObjectType>");

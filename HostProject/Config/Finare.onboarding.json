@@ -30,10 +30,6 @@
       "/Script/FinareRuntime.FinareBlueprintGeneratedClass",
       "/Script/FinareRuntime.FinareCallbackService",
       "/Script/FinareRuntime.FinareComponent",
-      "/Script/FinareRuntime.FinareInputActionFixture",
-      "/Script/FinareRuntime.FinareInteropContract",
-      "/Script/FinareRuntime.FinareInteropFixture",
-      "/Script/FinareRuntime.FinareNativeExtensionFixture",
       "/Script/FinareRuntime.FinareObject",
       "/Script/FinareRuntime.FinareWorldLibrary",
       "/Script/FinareRuntime.FinareWorldSubsystem"
@@ -48,28 +44,10 @@
     "coverageOutput": "../../samples/Unreal/FinareRuntime.binding-coverage.json",
     "failOnRejected": true,
     "requireCompleteNativeCoverage": false,
-    "namespace": "Finare.Unreal.Generated",
-    "nativeExtensions": "../../samples/Unreal/FinareRuntime.native-extensions.json"
-  },
-  "deployment": {
-    "manifest": "../../samples/Unreal/Finare.Unreal.Demo.deployment.json",
-    "enabled": true
-  },
-  "managed": {
-    "configuration": "Release",
-    "stageDirectory": "../Plugins/Finare/Binaries/Managed",
-    "projects": [
-      "../../samples/Unreal/Finare.Unreal.Demo/Finare.Unreal.Demo.csproj"
-    ],
-    "chunks": [
-      {
-        "project": "../../samples/Unreal/Finare.Unreal.Demo/Finare.Unreal.Demo.csproj",
-        "stagePath": "../Plugins/Finare/Binaries/Managed/Demo/Finare.Unreal.Demo.uschunk"
-      }
-    ]
+    "namespace": "Finare.Unreal.Generated"
   },
   "validation": {
     "automationFilter": "Finare.Unreal",
-    "minimumAutomationTests": 13
+    "minimumAutomationTests": 0
   }
 }

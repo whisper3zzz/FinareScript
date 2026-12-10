@@ -80,7 +80,7 @@ The first composition backend fixture executes C# gameplay with explicit ordinar
 `AActor`, two Finare component classes, authored defaults/overrides, a same-Actor
 component reference, save/reopen, and source-save compilation/reload with all
 three prior generations retained when one candidate fails. The
-[reproduction guide](../tests/Finare.Tests/Fixtures/ClassComposition/README.md)
+reproduction guide (`tests/Finare.Tests/Fixtures/ClassComposition/README.md`, removed in Phase 2B)
 defines the Editor fixture and its isolated build-command substitution.
 
 The runtime entry uses UE's component operations through the available
@@ -89,14 +89,14 @@ component member list or per-native-family execution adapter. Native test code
 must observe the components created by C#, rather than assemble them for it.
 
 The runtime entry is now demonstrated by the
-[C# component creation example](../tests/Finare.Tests/Fixtures/NativeComponentCreation/README.md):
+C# component creation example (`tests/Finare.Tests/Fixtures/NativeComponentCreation/README.md`, removed in Phase 2B):
 an ordinary Actor creates a mesh and two ordinary SceneComponent script receivers
 through the generated module API library. Deferred inputs, attachment, Tick,
 destruction, stale-handle rejection and reload cleanup passed CMD Automation.
 
 Runtime `AddComponentByClass` / `FinishAddComponent` and native constructor
 `CreateDefaultSubobject` are distinct entry points. The
-[native C# Character example](../tests/Finare.Tests/Fixtures/NativeConstruction/README.md)
+native C# Character example (`tests/Finare.Tests/Fixtures/NativeConstruction/README.md`, removed in Phase 2B)
 now uses `OnConstruct` during the actual UE constructor to create a camera and
 mesh, retain a reflected component reference, and preserve edited camera defaults
 through save/reopen and independent spawned instances. It uses a temporary
@@ -180,7 +180,7 @@ interface/collection-bearing USTRUCTs, live native views, one declared ordinary
 C++ base chain, retained fixed-signature std::function inputs and synchronous
 zero-copy numeric spans over UE/C++ storage. See the
 [implementation scope and evidence](plans/2026-09-15-interop-parity.md) and
-[example](../tests/Finare.Tests/Fixtures/InteropParity/README.md). This closes
+example (`tests/Finare.Tests/Fixtures/InteropParity/README.md`, removed in Phase 2B). This closes
 those bounded gaps; it does not establish unrestricted Puerts parity or renew
 Cook/platform acceptance.
 

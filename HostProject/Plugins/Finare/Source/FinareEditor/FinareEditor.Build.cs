@@ -20,8 +20,6 @@ public class FinareEditor : ModuleRules
             "Engine",
             "EngineAssetDefinitions",
             "EnhancedInput",
-            "GraphEditor",
-            "HTTP",
             "Json",
             "KismetCompiler",
             "MessageLog",

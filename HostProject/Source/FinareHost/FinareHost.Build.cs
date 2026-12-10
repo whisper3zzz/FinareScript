@@ -10,10 +10,7 @@ public class FinareHost : ModuleRules
             "Core",
             "CoreUObject",
             "Engine",
-            "EnhancedInput",
-            "UMG",
             "FinareRuntime"
         });
-        PrivateDependencyModuleNames.Add("Json");
     }
 }
