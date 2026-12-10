@@ -13,7 +13,7 @@ public sealed class UnrealApiContractProposalTests
     {
         UnrealReflectionManifest reflection = LoadReflection();
         UnrealApiContract contract = CreateContract();
-        UnrealPuertsContractRequestSet requests = CreateRequests(
+        UnrealApiContractRequestSet requests = CreateRequests(
             Request("REQ-0008", "FixtureMode", null, "Active", "contract-member", "contract"),
             Request("REQ-0007", "FixtureDerived", null, "EchoOuter", "contract-member", "contract"),
             Request("REQ-0006", "OuterData", null, null, "type-construction", "contract"),
@@ -77,7 +77,7 @@ public sealed class UnrealApiContractProposalTests
     [Fact]
     public void ProposalRejectsRequestsAssessedAgainstAnotherContract()
     {
-        UnrealPuertsContractRequestSet requests = CreateRequests(
+        UnrealApiContractRequestSet requests = CreateRequests(
             Request("REQ-0001", "FixtureDerived", null, "Spawn", "contract-member", "contract")) with
         {
             ContractFingerprint = new string('0', 64),
@@ -91,7 +91,7 @@ public sealed class UnrealApiContractProposalTests
 
         Assert.Contains("different API Contract", exception.Message, StringComparison.Ordinal);
 
-        UnrealPuertsContractRequestSet malformed = CreateRequests(
+        UnrealApiContractRequestSet malformed = CreateRequests(
             Request("REQ-0001", "FixtureDerived", null, "Spawn", "contract-member", "contract") with
             {
                 SourceApis = [null!],
@@ -132,16 +132,16 @@ public sealed class UnrealApiContractProposalTests
         "UE::Finare::Generated::Proposal",
         [new("/Script/BindingMatrix.FixtureDerived", ["EchoOuter"])]);
 
-    private static UnrealPuertsContractRequestSet CreateRequests(
-        params UnrealPuertsContractRequest[] requests) =>
+    private static UnrealApiContractRequestSet CreateRequests(
+        params UnrealApiContractRequest[] requests) =>
         new(
-            "unifiedscript.puerts-contract-requests/v0.1",
+            UnrealApiContractRequestSet.CurrentSchemaVersion,
             "BindingMatrixPilot",
             Hash("binding-matrix-pilot"),
             null,
             requests);
 
-    private static UnrealPuertsContractRequest Request(
+    private static UnrealApiContractRequest Request(
         string id,
         string typeName,
         string? suggestedTypePath,
@@ -156,7 +156,7 @@ public sealed class UnrealApiContractProposalTests
             requestKind,
             suggestedRoute,
             [$"UE.{typeName}{(memberName is null ? string.Empty : "." + memberName)}"],
-            [new UnrealPuertsMigrationLocation("TypeScript/Pilot.ts", 1)]);
+            [new UnrealApiContractRequestLocation("Scripts/Pilot.cs", 1)]);
 
     private static string Hash(string value) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value))).ToLowerInvariant();

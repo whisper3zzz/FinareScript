@@ -25,8 +25,8 @@ public sealed record UnrealApiDependencyRequest(
 
 /// <summary>
 /// Source-owned requests for reflected APIs that are not yet present in the reviewed base
-/// Contract. Unlike the Puerts migration request format, this is a normal development artifact
-/// and retains exact C# spans and the generated managed namespace.
+/// Contract. This is a normal development artifact and retains exact C# spans and the
+/// generated managed namespace.
 /// </summary>
 public sealed record UnrealApiDependencyRequestSet(
     string SchemaVersion,
@@ -334,12 +334,12 @@ public sealed class UnrealApiDevelopmentSurfacePlanner
                 "The source dependency requests were produced for a different API Contract.");
         }
 
-        var migrationRequests = new UnrealPuertsContractRequestSet(
-            "unifiedscript.puerts-contract-requests/v0.1",
+        var contractRequests = new UnrealApiContractRequestSet(
+            UnrealApiContractRequestSet.CurrentSchemaVersion,
             normalizedRequests.ProjectName,
             normalizedRequests.SourceFingerprint,
             baseFingerprint,
-            normalizedRequests.Requests.Select(request => new UnrealPuertsContractRequest(
+            normalizedRequests.Requests.Select(request => new UnrealApiContractRequest(
                 request.Id,
                 request.TypeName,
                 request.SuggestedTypePath,
@@ -348,12 +348,12 @@ public sealed class UnrealApiDevelopmentSurfacePlanner
                 "contract",
                 [request.SourceExpression],
                 request.Locations.Select(static location =>
-                    new UnrealPuertsMigrationLocation(
+                    new UnrealApiContractRequestLocation(
                         location.SourcePath,
                         location.StartLine)).ToArray())).ToArray());
         UnrealApiContractProposal proposal = new UnrealApiContractProposalGenerator().Generate(
             reflection,
-            migrationRequests,
+            contractRequests,
             normalizedContract);
         IReadOnlyDictionary<string, UnrealApiDependencyRequest> requestsById =
             normalizedRequests.Requests.ToDictionary(static request => request.Id, StringComparer.Ordinal);

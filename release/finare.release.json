@@ -193,12 +193,6 @@
       "path": "docs/VERSIONING_AND_UPGRADES.md"
     },
     {
-      "id": "migration",
-      "category": "migration",
-      "title": "Puerts migration",
-      "path": "docs/PUERTS_MIGRATION.md"
-    },
-    {
       "id": "diagnostics-bundles",
       "category": "support",
       "title": "Privacy-safe diagnostics bundles",

@@ -44,12 +44,45 @@ class ArchitectureTests(unittest.TestCase):
             project("Finare.CSharp", packages=["Microsoft.CodeAnalysis.CSharp"])
             project("Finare.Runtime", ["Finare.CSharp"])
             issues = validate_architecture(root)
-            self.assertTrue(any("Finare.Unreal: compiler" in issue for issue in issues))
+            self.assertTrue(any("Finare.Unreal: visual/compiler/tooling leaked" in issue for issue in issues))
             self.assertTrue(any("Finare.Unreal: transitive Roslyn" in issue for issue in issues))
             project("Finare.CSharp", ["Finare.Runtime", "Missing"])
             issues = validate_architecture(root)
             self.assertTrue(any("dependency cycle" in issue for issue in issues))
             self.assertTrue(any("unresolved project" in issue for issue in issues))
+
+    def test_runtime_cannot_depend_on_unreal_codegen(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name, refs in (
+                ("Finare.Core", ()),
+                ("Finare.Runtime", ("Finare.Core",)),
+                ("Finare.Unreal.Codegen", ("Finare.Core", "Finare.Runtime")),
+                ("Finare.Unreal", ("Finare.Runtime", "Finare.Unreal.Codegen")),
+            ):
+                path = root / "src" / name / f"{name}.csproj"
+                path.parent.mkdir(parents=True, exist_ok=True)
+                entries = "".join(f'<ProjectReference Include="../{ref}/{ref}.csproj" />' for ref in refs)
+                path.write_text(f"<Project><ItemGroup>{entries}</ItemGroup></Project>", encoding="utf-8")
+            issues = validate_architecture(root)
+            self.assertTrue(any("Finare.Unreal: visual/compiler/tooling leaked" in issue for issue in issues))
+
+    def test_runtime_cannot_depend_on_visual_core(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name, refs in (
+                ("Finare.Core", ()),
+                ("Finare.Visual.Core", ("Finare.Core",)),
+                ("Finare.Runtime", ("Finare.Core", "Finare.Visual.Core")),
+                ("Finare.Unreal", ("Finare.Runtime",)),
+            ):
+                path = root / "src" / name / f"{name}.csproj"
+                path.parent.mkdir(parents=True, exist_ok=True)
+                entries = "".join(f'<ProjectReference Include="../{ref}/{ref}.csproj" />' for ref in refs)
+                path.write_text(f"<Project><ItemGroup>{entries}</ItemGroup></Project>", encoding="utf-8")
+            issues = validate_architecture(root)
+            self.assertTrue(any("Finare.Runtime: visual/compiler/tooling leaked" in issue for issue in issues))
+            self.assertTrue(any("Finare.Unreal: visual/compiler/tooling leaked" in issue for issue in issues))
 
 
 if __name__ == "__main__":

@@ -22,7 +22,7 @@ internal sealed class CoreClrDebugHttpServer : IDisposable
     private const string PreviewTokenHeader = "X-Finare-Preview-Token";
     private static readonly JsonSerializerOptions JsonOptions = UnifiedJson.CreateOptions();
     private readonly HttpListener listener = new();
-    private readonly string contentRoot;
+    private readonly string? contentRoot;
     private readonly AuthoringSession session;
     private readonly UnrealApiBrowserDocument? apiBrowser;
     private bool disposed;
@@ -31,7 +31,7 @@ internal sealed class CoreClrDebugHttpServer : IDisposable
         CSharpCompilationRequest request,
         string sourcePath,
         string? identityPath,
-        string contentRoot,
+        string? contentRoot,
         int port,
         AuthoringArtifactOutputs? artifactOutputs = null,
         IReadOnlyDictionary<string, string>? sourceFiles = null,
@@ -42,17 +42,19 @@ internal sealed class CoreClrDebugHttpServer : IDisposable
         IReadOnlyDictionary<string, string>? identityFiles = null)
     {
         ArgumentNullException.ThrowIfNull(request);
-        ArgumentException.ThrowIfNullOrWhiteSpace(contentRoot);
         if (port is < 1024 or > 65535)
         {
             throw new ArgumentOutOfRangeException(nameof(port), "The debug server port must be 1024-65535.");
         }
 
-        this.contentRoot = Path.GetFullPath(contentRoot);
-        if (!Directory.Exists(this.contentRoot))
+        if (!string.IsNullOrWhiteSpace(contentRoot))
         {
-            throw new DirectoryNotFoundException(
-                $"The visual workbench root does not exist: {this.contentRoot}");
+            this.contentRoot = Path.GetFullPath(contentRoot);
+            if (!Directory.Exists(this.contentRoot))
+            {
+                throw new DirectoryNotFoundException(
+                    $"The visual workbench root does not exist: {this.contentRoot}");
+            }
         }
 
         session = new AuthoringSession(
@@ -583,6 +585,12 @@ internal sealed class CoreClrDebugHttpServer : IDisposable
         {
             context.Response.StatusCode = (int)HttpStatusCode.MethodNotAllowed;
             context.Response.Headers[HttpResponseHeader.Allow] = "GET, HEAD";
+            return;
+        }
+
+        if (contentRoot is null)
+        {
+            context.Response.StatusCode = (int)HttpStatusCode.NotFound;
             return;
         }
 

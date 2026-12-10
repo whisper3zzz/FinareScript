@@ -7951,6 +7951,7 @@ bool UE::Finare::Generated::InvokeFixed(
     }
 }
 #include "FinareNativeObjectValues.h"
+#include "FinareCppCallback.h"
 #include "Engine/EngineBaseTypes.h"
 #include "Engine/EngineTypes.h"
 #include "Engine/HitResult.h"

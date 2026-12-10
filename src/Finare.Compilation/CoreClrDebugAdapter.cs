@@ -86,7 +86,11 @@ public sealed class CoreClrDebugAdapter : IDisposable
                 request.RuntimeReferencePaths);
             try
             {
-                ProgramImageKey imageKey = ProgramImageKey.FromImage(image);
+                ProgramImageKey imageKey = ProgramImageKey.FromArtifacts(
+                    image.AssemblyName,
+                    image.PortableExecutable,
+                    image.PortablePdb,
+                    image.SourceMap);
                 long nextNumber = checked(generationNumber + 1);
                 var nextGeneration = new CoreClrProgramGeneration(
                     DomainId,
@@ -146,7 +150,11 @@ public sealed class CoreClrDebugAdapter : IDisposable
                 request.RuntimeReferencePaths);
             try
             {
-                ProgramImageKey imageKey = ProgramImageKey.FromImage(image);
+                ProgramImageKey imageKey = ProgramImageKey.FromArtifacts(
+                    image.AssemblyName,
+                    image.PortableExecutable,
+                    image.PortablePdb,
+                    image.SourceMap);
                 long nextNumber = checked(generationNumber + 1);
                 var nextGeneration = new CoreClrProgramGeneration(
                     DomainId,
@@ -615,3 +623,8 @@ public sealed class CoreClrDebugLoopbackTransport : ICoreClrDebugTransport
 
     public void Dispose() => adapter.Dispose();
 }
+
+public sealed record CoreClrDebugReloadResult(
+    CoreClrProgramGeneration Generation,
+    BreakpointBindingSnapshot Breakpoints,
+    IReadOnlyList<IdentitySidecarDocument> IdentitySidecars);

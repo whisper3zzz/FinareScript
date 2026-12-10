@@ -176,7 +176,7 @@ After both runtimes have filled their evidence files, compare exact observable
 values with `ue-puerts-verify ... --fail-on-mismatch`. Generated templates are
 intentionally `pending`; they cannot be presented as runtime proof.
 
-See [Puerts project migration](../../docs/PUERTS_MIGRATION.md).
+See the historical `PUERTS_MIGRATION.md` (removed in Finare v2.0).
 
 Run the M8.4 full Visual/C# round-trip proof with:
 

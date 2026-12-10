@@ -70,24 +70,11 @@ public sealed record UnrealEnumValueDefinition(
     long Value,
     string? DisplayName = null);
 
-public enum UnrealParameterDirection
-{
-    Input,
-    Output,
-    InputOutput,
-}
-
 public enum UnrealNativeAccess
 {
     Public,
     Protected,
     Private,
-}
-
-public enum UnrealDelegateKind
-{
-    SingleCast,
-    Multicast,
 }
 
 public sealed record UnrealEngineIdentity(

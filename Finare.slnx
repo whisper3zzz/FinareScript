@@ -1,14 +1,12 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Finare.Core/Finare.Core.csproj" />
-    <Project Path="src/Finare.Semantics/Finare.Semantics.csproj" />
+    <Project Path="src/Finare.Visual.Core/Finare.Visual.Core.csproj" />
     <Project Path="src/Finare.CSharp/Finare.CSharp.csproj" />
-    <Project Path="src/Finare.Graph/Finare.Graph.csproj" />
-    <Project Path="src/Finare.Authoring/Finare.Authoring.csproj" />
-    <Project Path="src/Finare.ProgramModel/Finare.ProgramModel.csproj" />
     <Project Path="src/Finare.Runtime/Finare.Runtime.csproj" />
     <Project Path="src/Finare.Compilation/Finare.Compilation.csproj" />
     <Project Path="src/Finare.Unreal/Finare.Unreal.csproj" />
+    <Project Path="src/Finare.Unreal.Codegen/Finare.Unreal.Codegen.csproj" />
     <Project Path="src/Finare.Unreal.Generators/Finare.Unreal.Generators.csproj" />
     <Project Path="src/Finare.Cli/Finare.Cli.csproj" />
   </Folder>

@@ -216,3 +216,16 @@ public readonly record struct UnrealTransform(
     public static UnrealTransform Identity =>
         new(UnrealQuaternion.Identity, UnrealVector.Zero, UnrealVector.One);
 }
+
+public enum UnrealParameterDirection
+{
+    Input,
+    Output,
+    InputOutput,
+}
+
+public enum UnrealDelegateKind
+{
+    SingleCast,
+    Multicast,
+}

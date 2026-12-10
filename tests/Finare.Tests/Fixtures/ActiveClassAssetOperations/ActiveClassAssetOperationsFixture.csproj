@@ -12,10 +12,9 @@
     <Compile Include="Classes\**\*.cs" />
     <Reference Include="Finare.Core"><HintPath>$(ActiveClassAssetOperationsHostDirectory)\Finare.Core.dll</HintPath><Private>true</Private></Reference>
     <Reference Include="Finare.CSharp"><HintPath>$(ActiveClassAssetOperationsHostDirectory)\Finare.CSharp.dll</HintPath><Private>true</Private></Reference>
-    <Reference Include="Finare.Graph"><HintPath>$(ActiveClassAssetOperationsHostDirectory)\Finare.Graph.dll</HintPath><Private>true</Private></Reference>
     <Reference Include="Finare.Runtime"><HintPath>$(ActiveClassAssetOperationsHostDirectory)\Finare.Runtime.dll</HintPath><Private>true</Private></Reference>
-    <Reference Include="Finare.Semantics"><HintPath>$(ActiveClassAssetOperationsHostDirectory)\Finare.Semantics.dll</HintPath><Private>true</Private></Reference>
     <Reference Include="Finare.Unreal"><HintPath>$(ActiveClassAssetOperationsHostDirectory)\Finare.Unreal.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="Finare.Visual.Core"><HintPath>$(ActiveClassAssetOperationsHostDirectory)\Finare.Visual.Core.dll</HintPath><Private>true</Private></Reference>
     <Compile Include="Generated\FinareRuntime.bindings.cs" Link="Generated/FinareRuntime.bindings.cs" />
   </ItemGroup>
 </Project>

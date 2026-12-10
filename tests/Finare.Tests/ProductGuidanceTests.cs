@@ -121,7 +121,7 @@ public sealed partial class ProductGuidanceTests
                      "adopt $project --sdk-root $sdk --preview",
                      "doctor $project --engine-root $engine",
                      "setup-unreal-project.ps1",
-                     "start-finare-authoring.ps1",
+                     "UNREAL_FIRST_SCRIPT.md",
                      "Build & Reload",
                  })
         {

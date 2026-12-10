@@ -3,7 +3,10 @@
     <Description>Roslyn compilation orchestration and CoreCLR debug loading.</Description>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="../Finare.Core/Finare.Core.csproj" />
+    <ProjectReference Include="../Finare.Visual.Core/Finare.Visual.Core.csproj" />
     <ProjectReference Include="../Finare.CSharp/Finare.CSharp.csproj" />
     <ProjectReference Include="../Finare.Runtime/Finare.Runtime.csproj" />
+    <InternalsVisibleTo Include="Finare.Tests" />
   </ItemGroup>
 </Project>

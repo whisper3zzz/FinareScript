@@ -31,10 +31,9 @@ foreach ($required in @($project, $source, $cliAssembly)) {
 foreach ($hostName in @(
         'Finare.Core.dll',
         'Finare.CSharp.dll',
-        'Finare.Graph.dll',
         'Finare.Runtime.dll',
-        'Finare.Semantics.dll',
-        'Finare.Unreal.dll')) {
+        'Finare.Unreal.dll',
+        'Finare.Visual.Core.dll')) {
     $hostPath = Join-Path $hostDirectory $hostName
     if (!(Test-Path -LiteralPath $hostPath -PathType Leaf)) {
         throw "Deployed managed host dependency is missing: $hostPath"

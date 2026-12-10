@@ -411,23 +411,6 @@ internal static partial class UnrealProjectAdoptionService
                 "start-finare-authoring.ps1"),
             "tool",
             File.ReadAllBytes(layout.AuthoringScriptPath));
-        foreach (string sourcePath in Directory.EnumerateFiles(
-                     layout.AuthoringWorkbenchRoot,
-                     "*",
-                     SearchOption.AllDirectories).OrderBy(static path => path, PathComparer))
-        {
-            AddDesired(
-                desired,
-                projectRoot,
-                Path.Combine(
-                    "Plugins",
-                    "Finare",
-                    "Authoring",
-                    "Workbench",
-                    GetRelativePath(layout.AuthoringWorkbenchRoot, sourcePath)),
-                "authoring",
-                File.ReadAllBytes(sourcePath));
-        }
 
         foreach (string required in RequiredRuntimeFiles)
         {
@@ -850,18 +833,12 @@ internal static partial class UnrealProjectAdoptionService
             pluginRoot,
             "Tools",
             "start-finare-authoring.ps1");
-        string projectAuthoringWorkbench = Path.Combine(
-            pluginRoot,
-            "Authoring",
-            "Workbench",
-            "index.html");
         checks.Add(File.Exists(projectCli) &&
                    File.Exists(projectCliWrapper) &&
                    File.Exists(projectOnboarding) &&
                    File.Exists(projectBuildGraph) &&
                    File.Exists(projectDeferredOnboarding) &&
-                   File.Exists(projectAuthoring) &&
-                   File.Exists(projectAuthoringWorkbench)
+                   File.Exists(projectAuthoring)
             ? new UnrealProjectDoctorCheck(
                 "project-tools",
                 "passed",
@@ -869,7 +846,7 @@ internal static partial class UnrealProjectAdoptionService
             : new UnrealProjectDoctorCheck(
                 "project-tools",
                 "failed",
-                "The project-local Finare CLI, dependency-aware build graph, onboarding tool, authoring launcher, or Workbench is missing.",
+                "The project-local Finare CLI, dependency-aware build graph, onboarding tool, or authoring launcher is missing.",
                 "Re-run finare adopt from the intended SDK."));
 
         string configPath = Path.Combine(projectRoot, "Config", "Finare.onboarding.json");
@@ -1893,15 +1870,6 @@ internal static partial class UnrealProjectAdoptionService
             string? authoring = File.Exists(packagedAuthoring)
                 ? packagedAuthoring
                 : File.Exists(repositoryAuthoring) ? repositoryAuthoring : null;
-            string packagedAuthoringWorkbench = Path.Combine(root, "Authoring", "Workbench");
-            string repositoryAuthoringWorkbench = Path.Combine(root, "prototype", "visual-editor");
-            string? authoringWorkbench = File.Exists(Path.Combine(
-                    packagedAuthoringWorkbench,
-                    "index.html"))
-                ? packagedAuthoringWorkbench
-                : File.Exists(Path.Combine(repositoryAuthoringWorkbench, "index.html"))
-                    ? repositoryAuthoringWorkbench
-                    : null;
             string packagedDocumentation = Path.Combine(root, "Documentation");
             string repositoryDocumentation = Path.Combine(root, "docs");
             string embeddedDocumentation = Path.Combine(root, "Tools", "Documentation");
@@ -1914,7 +1882,7 @@ internal static partial class UnrealProjectAdoptionService
                 cliRoot is not null && wrapper is not null && onboarding is not null &&
                 buildGraph is not null &&
                 deferredOnboarding is not null && authoring is not null &&
-                authoringWorkbench is not null && documentationRoot is not null)
+                documentationRoot is not null)
             {
                 string catalog = Path.Combine(templateRoot, "finare.project-templates.json");
                 if (File.Exists(catalog) && RequiredRuntimeFiles.All(file =>
@@ -1931,7 +1899,6 @@ internal static partial class UnrealProjectAdoptionService
                         Path.GetFullPath(buildGraph),
                         Path.GetFullPath(deferredOnboarding),
                         Path.GetFullPath(authoring),
-                        Path.GetFullPath(authoringWorkbench),
                         Path.GetFullPath(documentationRoot));
                 }
             }
@@ -2126,7 +2093,6 @@ internal static partial class UnrealProjectAdoptionService
         string BuildGraphModulePath,
         string DeferredOnboardingScriptPath,
         string AuthoringScriptPath,
-        string AuthoringWorkbenchRoot,
         string DocumentationRoot);
 
     private sealed record AdoptionTemplate(string Id, string ScriptTemplate);

@@ -16,7 +16,6 @@ $demoProject = Join-Path $demoDirectory "Finare.Unreal.Demo.csproj"
 $demoSource = Join-Path $demoDirectory "DemoScript.cs"
 $alternateSource = Join-Path $demoDirectory "AlternateDemoScript.cs"
 $bindingsSource = Join-Path $repositoryRoot "samples\Unreal\FinareRuntime.bindings.cs"
-$workbenchRoot = Join-Path $repositoryRoot "prototype\visual-editor"
 $cliProject = Join-Path $repositoryRoot "src\Finare.Cli\Finare.Cli.csproj"
 $coreAssembly = Join-Path $repositoryRoot "src\Finare.Core\bin\Debug\net10.0\Finare.Core.dll"
 $unrealAssembly = Join-Path $repositoryRoot "src\Finare.Unreal\bin\Debug\net10.0\Finare.Unreal.dll"
@@ -38,7 +37,6 @@ Write-Host "Keep this window open, then use Apply & Reload in the Finare Authori
     debug-serve $demoSource `
     --source $alternateSource `
     --source $bindingsSource `
-    --root $workbenchRoot `
     --port $Port `
     --assembly "Finare.Unreal.Demo" `
     --reference $coreAssembly `

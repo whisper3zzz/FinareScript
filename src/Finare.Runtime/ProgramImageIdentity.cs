@@ -31,15 +31,22 @@ public readonly partial record struct ProgramImageKey
 
     public bool IsEmpty => string.IsNullOrEmpty(Value);
 
-    public static ProgramImageKey FromImage(CSharpProgramImage image)
+    public static ProgramImageKey FromArtifacts(
+        string assemblyName,
+        byte[] portableExecutable,
+        byte[] portablePdb,
+        CSharpProgramSourceMap sourceMap)
     {
-        ArgumentNullException.ThrowIfNull(image);
+        ArgumentException.ThrowIfNullOrWhiteSpace(assemblyName);
+        ArgumentNullException.ThrowIfNull(portableExecutable);
+        ArgumentNullException.ThrowIfNull(portablePdb);
+        ArgumentNullException.ThrowIfNull(sourceMap);
         using IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         Append(hash, "unifiedscript.program-image/v0.1");
-        Append(hash, image.AssemblyName);
-        Append(hash, image.PortableExecutable);
-        Append(hash, image.PortablePdb);
-        Append(hash, CSharpProgramSourceMapJson.Serialize(image.SourceMap, writeIndented: false));
+        Append(hash, assemblyName);
+        Append(hash, portableExecutable);
+        Append(hash, portablePdb);
+        Append(hash, CSharpProgramSourceMapJson.Serialize(sourceMap, writeIndented: false));
         return FromHash(hash.GetHashAndReset());
     }
 

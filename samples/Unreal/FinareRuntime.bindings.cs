@@ -7,9 +7,9 @@ namespace Finare.Unreal.Generated;
 public delegate bool FinareQueryCallbackHandler(int value, ref string text, out global::Finare.Unreal.UnrealVector position);
 
 [global::Finare.Unreal.UnrealNativeObjectTypeAttribute("/Native/FinareRuntime.NativeCounter")]
-public sealed partial class NativeCounter : global::Finare.Unreal.UnrealNativeObject
+public partial class NativeCounter : global::Finare.Unreal.UnrealNativeObject
 {
-    internal NativeCounter(global::Finare.Unreal.UnrealNativeObjectLease lease) : base(lease) { }
+    protected internal NativeCounter(global::Finare.Unreal.UnrealNativeObjectLease lease) : base(lease) { }
     public int @Bias
     {
         get => global::Finare.Unreal.UnrealNativeObjectValues.Decode<int>(Lease.Invoke(0x3DFBD195BD7307C2UL, []).Value);
@@ -179,9 +179,9 @@ public sealed partial class NativeCounter : global::Finare.Unreal.UnrealNativeOb
 }
 
 [global::Finare.Unreal.UnrealNativeObjectTypeAttribute("/Native/FinareRuntime.NativeCounterChild")]
-public sealed partial class NativeCounterChild : global::Finare.Unreal.UnrealNativeObject
+public partial class NativeCounterChild : global::Finare.Unreal.UnrealNativeObject
 {
-    internal NativeCounterChild(global::Finare.Unreal.UnrealNativeObjectLease lease) : base(lease) { }
+    protected internal NativeCounterChild(global::Finare.Unreal.UnrealNativeObjectLease lease) : base(lease) { }
     public int @Value
     {
         get => global::Finare.Unreal.UnrealNativeObjectValues.Decode<int>(Lease.Invoke(0xBFD29ED0D3C3C134UL, []).Value);
@@ -336,6 +336,95 @@ public readonly record struct HitResult(
     [property: global::Finare.Unreal.UnrealStructFieldAttribute(15, "bBlockingHit")] bool bBlockingHit,
     [property: global::Finare.Unreal.UnrealStructFieldAttribute(16, "bStartPenetrating")] bool bStartPenetrating);
 
+public sealed class HitResultNativeView : global::Finare.Unreal.UnrealNativeView
+{
+    public HitResultNativeView(global::Finare.Unreal.UnrealObject owner, string path) : base(owner, path) { }
+    public global::Finare.Unreal.UnrealName BoneName
+    {
+        get => Field<global::Finare.Unreal.UnrealName>("BoneName").Value;
+        set => Field<global::Finare.Unreal.UnrealName>("BoneName").Value = value;
+    }
+    public float Distance
+    {
+        get => Field<float>("Distance").Value;
+        set => Field<float>("Distance").Value = value;
+    }
+    public byte ElementIndex
+    {
+        get => Field<byte>("ElementIndex").Value;
+        set => Field<byte>("ElementIndex").Value = value;
+    }
+    public int FaceIndex
+    {
+        get => Field<int>("FaceIndex").Value;
+        set => Field<int>("FaceIndex").Value = value;
+    }
+    public global::Finare.Unreal.UnrealVector ImpactNormal
+    {
+        get => Field<global::Finare.Unreal.UnrealVector>("ImpactNormal").Value;
+        set => Field<global::Finare.Unreal.UnrealVector>("ImpactNormal").Value = value;
+    }
+    public global::Finare.Unreal.UnrealVector ImpactPoint
+    {
+        get => Field<global::Finare.Unreal.UnrealVector>("ImpactPoint").Value;
+        set => Field<global::Finare.Unreal.UnrealVector>("ImpactPoint").Value = value;
+    }
+    public int Item
+    {
+        get => Field<int>("Item").Value;
+        set => Field<int>("Item").Value = value;
+    }
+    public global::Finare.Unreal.UnrealVector Location
+    {
+        get => Field<global::Finare.Unreal.UnrealVector>("Location").Value;
+        set => Field<global::Finare.Unreal.UnrealVector>("Location").Value = value;
+    }
+    public global::Finare.Unreal.UnrealName MyBoneName
+    {
+        get => Field<global::Finare.Unreal.UnrealName>("MyBoneName").Value;
+        set => Field<global::Finare.Unreal.UnrealName>("MyBoneName").Value = value;
+    }
+    public int MyItem
+    {
+        get => Field<int>("MyItem").Value;
+        set => Field<int>("MyItem").Value = value;
+    }
+    public global::Finare.Unreal.UnrealVector Normal
+    {
+        get => Field<global::Finare.Unreal.UnrealVector>("Normal").Value;
+        set => Field<global::Finare.Unreal.UnrealVector>("Normal").Value = value;
+    }
+    public float PenetrationDepth
+    {
+        get => Field<float>("PenetrationDepth").Value;
+        set => Field<float>("PenetrationDepth").Value = value;
+    }
+    public float Time
+    {
+        get => Field<float>("Time").Value;
+        set => Field<float>("Time").Value = value;
+    }
+    public global::Finare.Unreal.UnrealVector TraceEnd
+    {
+        get => Field<global::Finare.Unreal.UnrealVector>("TraceEnd").Value;
+        set => Field<global::Finare.Unreal.UnrealVector>("TraceEnd").Value = value;
+    }
+    public global::Finare.Unreal.UnrealVector TraceStart
+    {
+        get => Field<global::Finare.Unreal.UnrealVector>("TraceStart").Value;
+        set => Field<global::Finare.Unreal.UnrealVector>("TraceStart").Value = value;
+    }
+    public bool bBlockingHit
+    {
+        get => Field<bool>("bBlockingHit").Value;
+        set => Field<bool>("bBlockingHit").Value = value;
+    }
+    public bool bStartPenetrating
+    {
+        get => Field<bool>("bStartPenetrating").Value;
+        set => Field<bool>("bStartPenetrating").Value = value;
+    }
+}
 [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Replay Subsystem", Tooltip = "Replay Subsystem")]
 [global::Finare.Unreal.UnrealInheritanceAttribute("/Script/Engine.GameInstanceSubsystem")]
 [global::Finare.Unreal.UnrealTypeAttribute("/Script/Engine.ReplaySubsystem")]
@@ -469,6 +558,25 @@ public readonly record struct ModifyContextOptions(
     [property: global::Finare.Unreal.UnrealStructFieldAttribute(1, "bIgnoreAllPressedKeysUntilRelease")] bool bIgnoreAllPressedKeysUntilRelease,
     [property: global::Finare.Unreal.UnrealStructFieldAttribute(2, "bNotifyUserSettings")] bool bNotifyUserSettings);
 
+public sealed class ModifyContextOptionsNativeView : global::Finare.Unreal.UnrealNativeView
+{
+    public ModifyContextOptionsNativeView(global::Finare.Unreal.UnrealObject owner, string path) : base(owner, path) { }
+    public bool bForceImmediately
+    {
+        get => Field<bool>("bForceImmediately").Value;
+        set => Field<bool>("bForceImmediately").Value = value;
+    }
+    public bool bIgnoreAllPressedKeysUntilRelease
+    {
+        get => Field<bool>("bIgnoreAllPressedKeysUntilRelease").Value;
+        set => Field<bool>("bIgnoreAllPressedKeysUntilRelease").Value = value;
+    }
+    public bool bNotifyUserSettings
+    {
+        get => Field<bool>("bNotifyUserSettings").Value;
+        set => Field<bool>("bNotifyUserSettings").Value = value;
+    }
+}
 [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "EFinare Interop Mode", Tooltip = "EFinare Interop Mode")]
 [global::Finare.Unreal.UnrealEnumAttribute("/Script/FinareRuntime.EFinareInteropMode", "EFinareInteropMode")]
 [global::Finare.Unreal.UnrealValueAttribute]
@@ -878,6 +986,7 @@ public partial class FinareInteropFixture : global::Finare.Unreal.UnrealObject
         get => ReadProperty<global::System.Collections.Generic.IReadOnlyList<Actor?>>(0x8EB9C3D0EFD576E7UL, "/Script/FinareRuntime.FinareInteropFixture:ActorArrayValue");
         set => WriteProperty(0x8EB9C3D0EFD576E7UL, "/Script/FinareRuntime.FinareInteropFixture:ActorArrayValue", value);
     }
+    public global::Finare.Unreal.UnrealArrayView<Actor?> ActorArrayValueNative => new(this, "/Script/FinareRuntime.FinareInteropFixture:ActorArrayValue");
 
     [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Actor Class Set Value", Category = "Finare|Interop|References")]
     public global::System.Collections.Generic.IReadOnlySet<global::Finare.Unreal.UnrealClassHandle> ActorClassSetValue
@@ -885,6 +994,7 @@ public partial class FinareInteropFixture : global::Finare.Unreal.UnrealObject
         get => ReadProperty<global::System.Collections.Generic.IReadOnlySet<global::Finare.Unreal.UnrealClassHandle>>(0x812C00672722606AUL, "/Script/FinareRuntime.FinareInteropFixture:ActorClassSetValue");
         set => WriteProperty(0x812C00672722606AUL, "/Script/FinareRuntime.FinareInteropFixture:ActorClassSetValue", value);
     }
+    public global::Finare.Unreal.UnrealSetView<global::Finare.Unreal.UnrealClassHandle> ActorClassSetValueNative => new(this, "/Script/FinareRuntime.FinareInteropFixture:ActorClassSetValue");
 
     [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Byte Value", Category = "Finare|Interop")]
     public byte ByteValue
@@ -934,6 +1044,7 @@ public partial class FinareInteropFixture : global::Finare.Unreal.UnrealObject
         get => ReadProperty<global::System.Collections.Generic.IReadOnlyList<int>>(0x92B105034DF23B57UL, "/Script/FinareRuntime.FinareInteropFixture:IntArrayValue");
         set => WriteProperty(0x92B105034DF23B57UL, "/Script/FinareRuntime.FinareInteropFixture:IntArrayValue", value);
     }
+    public global::Finare.Unreal.UnrealArrayView<int> IntArrayValueNative => new(this, "/Script/FinareRuntime.FinareInteropFixture:IntArrayValue");
 
     [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Int Map Value", Category = "Finare|Interop")]
     public global::System.Collections.Generic.IReadOnlyDictionary<int, int> IntMapValue
@@ -941,6 +1052,7 @@ public partial class FinareInteropFixture : global::Finare.Unreal.UnrealObject
         get => ReadProperty<global::System.Collections.Generic.IReadOnlyDictionary<int, int>>(0xEDA3F3B54EF6264EUL, "/Script/FinareRuntime.FinareInteropFixture:IntMapValue");
         set => WriteProperty(0xEDA3F3B54EF6264EUL, "/Script/FinareRuntime.FinareInteropFixture:IntMapValue", value);
     }
+    public global::Finare.Unreal.UnrealMapView<int, int> IntMapValueNative => new(this, "/Script/FinareRuntime.FinareInteropFixture:IntMapValue");
 
     [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Int Set Value", Category = "Finare|Interop")]
     public global::System.Collections.Generic.IReadOnlySet<int> IntSetValue
@@ -948,6 +1060,7 @@ public partial class FinareInteropFixture : global::Finare.Unreal.UnrealObject
         get => ReadProperty<global::System.Collections.Generic.IReadOnlySet<int>>(0x2326F2B3333EDC30UL, "/Script/FinareRuntime.FinareInteropFixture:IntSetValue");
         set => WriteProperty(0x2326F2B3333EDC30UL, "/Script/FinareRuntime.FinareInteropFixture:IntSetValue", value);
     }
+    public global::Finare.Unreal.UnrealSetView<int> IntSetValueNative => new(this, "/Script/FinareRuntime.FinareInteropFixture:IntSetValue");
 
     [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Interface Value", Category = "Finare|Interop")]
     public FinareInteropContract? InterfaceValue
@@ -990,6 +1103,7 @@ public partial class FinareInteropFixture : global::Finare.Unreal.UnrealObject
         get => ReadProperty<global::System.Collections.Generic.IReadOnlyList<global::Finare.Unreal.UnrealSoftClassHandle>>(0xF6F519AEFA145F46UL, "/Script/FinareRuntime.FinareInteropFixture:SoftClassArrayValue");
         set => WriteProperty(0xF6F519AEFA145F46UL, "/Script/FinareRuntime.FinareInteropFixture:SoftClassArrayValue", value);
     }
+    public global::Finare.Unreal.UnrealArrayView<global::Finare.Unreal.UnrealSoftClassHandle> SoftClassArrayValueNative => new(this, "/Script/FinareRuntime.FinareInteropFixture:SoftClassArrayValue");
 
     [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Soft Class Value", Category = "Finare|Interop")]
     public global::Finare.Unreal.UnrealSoftClassHandle SoftClassValue
@@ -1004,6 +1118,7 @@ public partial class FinareInteropFixture : global::Finare.Unreal.UnrealObject
         get => ReadProperty<global::System.Collections.Generic.IReadOnlyDictionary<global::Finare.Unreal.UnrealName, global::Finare.Unreal.UnrealSoftObjectHandle>>(0xDD5174429DEC6CB8UL, "/Script/FinareRuntime.FinareInteropFixture:SoftObjectMapValue");
         set => WriteProperty(0xDD5174429DEC6CB8UL, "/Script/FinareRuntime.FinareInteropFixture:SoftObjectMapValue", value);
     }
+    public global::Finare.Unreal.UnrealMapView<global::Finare.Unreal.UnrealName, global::Finare.Unreal.UnrealSoftObjectHandle> SoftObjectMapValueNative => new(this, "/Script/FinareRuntime.FinareInteropFixture:SoftObjectMapValue");
 
     [global::Finare.Unreal.UnrealBlueprintMetadataAttribute(DisplayName = "Soft Object Value", Category = "Finare|Interop")]
     public global::Finare.Unreal.UnrealSoftObjectHandle SoftObjectValue

@@ -22,11 +22,6 @@ $projectPath = [IO.Path]::GetFullPath($Project)
 $projectRoot = Split-Path -Parent $projectPath
 $sdkRoot = Split-Path -Parent $PSScriptRoot
 $configPath = Join-Path $projectRoot 'Config\Finare.onboarding.json'
-$workbenchRoot = if (Test-Path -LiteralPath (Join-Path $sdkRoot 'prototype\visual-editor')) {
-    Join-Path $sdkRoot 'prototype\visual-editor'
-} else {
-    Join-Path $sdkRoot 'Authoring\Workbench'
-}
 
 function Resolve-EngineAssociation {
     param([string]$Association)
@@ -57,7 +52,7 @@ function Resolve-ConfigPath {
     return [IO.Path]::GetFullPath((Join-Path $BaseDirectory $Path))
 }
 
-foreach ($required in @($projectPath, $configPath, $workbenchRoot)) {
+foreach ($required in @($projectPath, $configPath)) {
     if (-not (Test-Path -LiteralPath $required)) {
         throw "Required authoring input is missing: $required"
     }
@@ -183,7 +178,6 @@ foreach ($argument in @(
     '--no-build',
     '--publish-initial',
     '--api-browser', $apiBrowser,
-    '--root', $workbenchRoot,
     '--port', [string]$Port,
     '--identity', $identityPath,
     '--asset-out', $assetPath,

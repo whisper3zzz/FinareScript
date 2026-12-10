@@ -77,13 +77,6 @@ public sealed class UnrealProjectAdoptionTests
             "Finare",
             "Tools",
             "start-finare-authoring.ps1")));
-        Assert.True(File.Exists(Path.Combine(
-            fixture.ProjectRoot,
-            "Plugins",
-            "Finare",
-            "Authoring",
-            "Workbench",
-            "index.html")));
         string solutionPath = Path.Combine(
             fixture.ProjectRoot,
             "Managed",
@@ -1074,9 +1067,6 @@ public sealed class UnrealProjectAdoptionTests
             Write(
                 Path.Combine(SdkRoot, "Tools", "start-finare-authoring.ps1"),
                 "# fixture authoring launcher\n");
-            Write(
-                Path.Combine(SdkRoot, "Authoring", "Workbench", "index.html"),
-                "<!doctype html><title>Fixture Workbench</title>\n");
             Write(
                 Path.Combine(SdkRoot, "Documentation", "GETTING_STARTED.md"),
                 "# Finare fixture documentation\n");

@@ -87,7 +87,11 @@ public sealed class CoreClrProgramImageCache
                 throw new ExecutionCompilationException(emitted.Diagnostics);
             }
 
-            ProgramImageKey imageKey = ProgramImageKey.FromImage(emitted.Image);
+            ProgramImageKey imageKey = ProgramImageKey.FromArtifacts(
+                emitted.Image.AssemblyName,
+                emitted.Image.PortableExecutable,
+                emitted.Image.PortablePdb,
+                emitted.Image.SourceMap);
             LinkedListNode<string> node = recency.AddLast(requestKey);
             entries.Add(requestKey, new CacheEntry(imageKey, emitted.Image, node));
             if (entries.Count > capacity)

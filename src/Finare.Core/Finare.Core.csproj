@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Shared diagnostics, identities, and HIR for Finare.</Description>
+    <Description>Lean runtime kernel: attributes, stable semantic identities, diagnostics, script asset manifests, compiled chunks, and source maps.</Description>
   </PropertyGroup>
 </Project>

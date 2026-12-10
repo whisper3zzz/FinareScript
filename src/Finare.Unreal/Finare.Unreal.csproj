@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Versioned Unreal reflection contracts and deterministic managed binding generation.</Description>
+    <Description>Pure managed Unreal Engine runtime, typed object views, native construction, and interop transport.</Description>
     <GenerateDependencyFile>true</GenerateDependencyFile>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <FinareManagedStageDir>$(MSBuildProjectDirectory)/../../HostProject/Plugins/Finare/Binaries/Managed</FinareManagedStageDir>
@@ -10,6 +10,7 @@
     <ProjectReference Include="../Finare.Runtime/Finare.Runtime.csproj" />
     <ProjectReference Include="../Finare.Unreal.Generators/Finare.Unreal.Generators.csproj"
                       ReferenceOutputAssembly="false" OutputItemType="Analyzer" />
+    <InternalsVisibleTo Include="Finare.Unreal.Codegen" />
     <InternalsVisibleTo Include="Finare.Tests" />
   </ItemGroup>
   <Target Name="StageUnrealManagedHost" AfterTargets="Build"

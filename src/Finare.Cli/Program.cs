@@ -178,31 +178,6 @@ internal static class Program
             return RunUnrealDataPlaneExtension(args);
         }
 
-        if (args.Count > 0 && args[0] == "ue-puerts-inventory")
-        {
-            return RunUnrealPuertsInventory(args);
-        }
-
-        if (args.Count > 0 && args[0] == "ue-puerts-scan")
-        {
-            return RunUnrealPuertsScan(args);
-        }
-
-        if (args.Count > 0 && args[0] == "ue-puerts-plan")
-        {
-            return RunUnrealPuertsPlan(args);
-        }
-
-        if (args.Count > 0 && args[0] == "ue-puerts-coexist")
-        {
-            return RunUnrealPuertsCoexist(args);
-        }
-
-        if (args.Count > 0 && args[0] == "ue-puerts-verify")
-        {
-            return RunUnrealPuertsVerify(args);
-        }
-
         if (args.Count > 0 && args[0] == "ue-profile-diagnose")
         {
             return RunUnrealProfileDiagnosis(args);
@@ -1430,330 +1405,6 @@ internal static class Program
         return 0;
     }
 
-    private static int RunUnrealPuertsInventory(IReadOnlyList<string> args)
-    {
-        if (!TryParseUnrealPuertsInventoryArguments(
-                args,
-                out UnrealPuertsInventoryOptions? options))
-        {
-            PrintUsage();
-            return 64;
-        }
-
-        options = options ?? throw new InvalidOperationException(
-            "Argument parsing succeeded without Puerts inventory options.");
-        if (!Directory.Exists(options.ProjectRoot))
-        {
-            Console.Error.WriteLine(
-                $"Puerts project root does not exist: {options.ProjectRoot}");
-            return 66;
-        }
-        if (!Directory.Exists(options.NativeProjectRoot))
-        {
-            Console.Error.WriteLine(
-                $"Migration target project root does not exist: {options.NativeProjectRoot}");
-            return 66;
-        }
-        if (options.CoveragePath is not null && !File.Exists(options.CoveragePath))
-        {
-            Console.Error.WriteLine(
-                $"Puerts migration coverage does not exist: {options.CoveragePath}");
-            return 66;
-        }
-
-        string fullOutputPath = Path.GetFullPath(options.OutputPath);
-        string? fullCoveragePath = options.CoveragePath is null
-            ? null
-            : Path.GetFullPath(options.CoveragePath);
-        string? fullReportPath = options.ReportPath is null
-            ? null
-            : Path.GetFullPath(options.ReportPath);
-        if (fullCoveragePath is not null)
-        {
-            EnsureDifferentPath(
-                fullCoveragePath,
-                fullOutputPath,
-                "Puerts inventory output cannot overwrite its coverage input.");
-        }
-        if (fullReportPath is not null)
-        {
-            EnsureDifferentPath(
-                fullOutputPath,
-                fullReportPath,
-                "Puerts inventory and coverage report outputs must be distinct.");
-            if (fullCoveragePath is not null)
-            {
-                EnsureDifferentPath(
-                    fullCoveragePath,
-                    fullReportPath,
-                    "Puerts coverage report cannot overwrite its coverage input.");
-            }
-        }
-
-        UnrealPuertsMigrationInventory inventory =
-            new UnrealPuertsMigrationInventoryBuilder().Build(
-                options.ProjectRoot,
-                options.NativeProjectRoot,
-                options.ProjectName);
-        var outputs = new List<OutputFile>
-        {
-            new(fullOutputPath, UnrealPuertsMigrationJson.Serialize(inventory)),
-        };
-        UnrealPuertsMigrationCoverageReport? report = null;
-        if (fullCoveragePath is not null)
-        {
-            UnrealPuertsMigrationCoverage coverage =
-                UnrealPuertsMigrationJson.DeserializeCoverage(
-                    File.ReadAllText(fullCoveragePath));
-            report = UnrealPuertsMigrationCoverageValidator.Validate(inventory, coverage);
-            foreach (string diagnostic in report.Diagnostics)
-            {
-                Console.Error.WriteLine(diagnostic);
-            }
-            if (fullReportPath is not null)
-            {
-                outputs.Add(new OutputFile(
-                    fullReportPath,
-                    UnrealPuertsMigrationJson.Serialize(report)));
-            }
-        }
-        WriteTransactionally(outputs);
-        foreach (OutputFile output in outputs)
-        {
-            Console.WriteLine(Path.GetFullPath(output.Path));
-        }
-        Console.WriteLine(
-            $"inventory-fingerprint={inventory.SourceFingerprint}; " +
-            $"items={inventory.Summary.ItemCount}");
-        if (options.FailOnUncovered && report is { Passed: false })
-        {
-            return 65;
-        }
-        return 0;
-    }
-
-    private static int RunUnrealPuertsScan(IReadOnlyList<string> args)
-    {
-        if (!TryParseUnrealPuertsScanArguments(args, out UnrealPuertsScanOptions? options))
-        {
-            PrintUsage();
-            return 64;
-        }
-
-        options = options ?? throw new InvalidOperationException(
-            "Argument parsing succeeded without Puerts scan options.");
-        if (!Directory.Exists(options.ProjectRoot))
-        {
-            Console.Error.WriteLine(
-                $"Puerts project root does not exist: {options.ProjectRoot}");
-            return 66;
-        }
-        if (!Directory.Exists(options.NativeProjectRoot))
-        {
-            Console.Error.WriteLine(
-                $"Puerts native project root does not exist: {options.NativeProjectRoot}");
-            return 66;
-        }
-
-        UnrealPuertsProjectScan scan = new UnrealPuertsProjectScanner().Scan(
-            new UnrealPuertsProjectScanOptions(
-                options.ProjectRoot,
-                options.NativeProjectRoot,
-                options.ProjectName,
-                options.ScriptRoots,
-                options.NativeRoots));
-        string fullOutputPath = Path.GetFullPath(options.OutputPath);
-        WriteTransactionally(
-        [
-            new OutputFile(fullOutputPath, UnrealPuertsProjectScanJson.Serialize(scan)),
-        ]);
-        Console.WriteLine(fullOutputPath);
-        Console.WriteLine(
-            $"scan-fingerprint={scan.SourceFingerprint}; " +
-            $"scripts={scan.Summary.ScriptFileCount}; " +
-            $"findings={scan.Summary.FindingCount}; " +
-            $"review={scan.Summary.ReviewCount}; " +
-            $"blockers={scan.Summary.BlockerCount}; " +
-            $"complete={scan.Complete.ToString().ToLowerInvariant()}");
-        foreach (string diagnostic in scan.Diagnostics)
-        {
-            Console.Error.WriteLine(diagnostic);
-        }
-        return options.FailOnBlockers && (!scan.Complete || scan.Summary.BlockerCount > 0)
-            ? 65
-            : 0;
-    }
-
-    private static int RunUnrealPuertsPlan(IReadOnlyList<string> args)
-    {
-        if (!TryParseUnrealPuertsPlanArguments(args, out UnrealPuertsPlanOptions? options))
-        {
-            PrintUsage();
-            return 64;
-        }
-
-        options = options ?? throw new InvalidOperationException(
-            "Argument parsing succeeded without Puerts migration plan options.");
-        if (!File.Exists(options.ScanPath))
-        {
-            Console.Error.WriteLine($"Puerts project scan does not exist: {options.ScanPath}");
-            return 66;
-        }
-        string fullScanPath = Path.GetFullPath(options.ScanPath);
-        UnrealPuertsProjectScan scan = UnrealPuertsProjectScanJson.Deserialize(
-            File.ReadAllText(fullScanPath));
-        UnrealPuertsMigrationPackage package = new UnrealPuertsMigrationPlanner().Generate(
-            scan,
-            managedNamespace: options.ManagedNamespace);
-        string fullOutputDirectory = Path.GetFullPath(options.OutputDirectory);
-        OutputFile[] outputs = package.Files.Select(file => new OutputFile(
-                ResolveOutputPath(fullOutputDirectory, file.RelativePath),
-                file.Content))
-            .ToArray();
-        foreach (OutputFile output in outputs)
-        {
-            EnsureDifferentPath(
-                fullScanPath,
-                output.Path,
-                "Puerts migration package cannot overwrite its scan input.");
-        }
-        WriteTransactionally(outputs);
-        foreach (OutputFile output in outputs)
-        {
-            Console.WriteLine(Path.GetFullPath(output.Path));
-        }
-        Console.WriteLine(
-            $"plan={package.Plan.PlanId}; " +
-            $"work-items={package.Plan.Summary.WorkItemCount}; " +
-            $"api-covered={package.ApiCoverage.Summary.CoveredCount + package.ApiCoverage.Summary.TypeCoveredCount}; " +
-            $"api-missing={package.ApiCoverage.Summary.MissingCount}; " +
-            $"contract-requests={package.ContractRequests.Requests.Count}; " +
-            $"verification-cases={package.VerificationHarness.Cases.Count}; " +
-            $"blocked={package.Plan.Blocked.ToString().ToLowerInvariant()}");
-        return options.FailOnBlockers && package.Plan.Blocked ? 65 : 0;
-    }
-
-    private static int RunUnrealPuertsVerify(IReadOnlyList<string> args)
-    {
-        if (!TryParseUnrealPuertsVerifyArguments(args, out UnrealPuertsVerifyOptions? options))
-        {
-            PrintUsage();
-            return 64;
-        }
-
-        options = options ?? throw new InvalidOperationException(
-            "Argument parsing succeeded without Puerts verification options.");
-        foreach ((string description, string path) in new[]
-                 {
-                     ("Puerts verification harness", options.HarnessPath),
-                     ("Puerts runtime evidence", options.PuertsEvidencePath),
-                     ("Finare runtime evidence", options.FinareEvidencePath),
-                 })
-        {
-            if (!File.Exists(path))
-            {
-                Console.Error.WriteLine($"{description} does not exist: {path}");
-                return 66;
-            }
-        }
-
-        string fullHarnessPath = Path.GetFullPath(options.HarnessPath);
-        string fullPuertsPath = Path.GetFullPath(options.PuertsEvidencePath);
-        string fullUnifiedPath = Path.GetFullPath(options.FinareEvidencePath);
-        string fullOutputPath = Path.GetFullPath(options.OutputPath);
-        foreach (string inputPath in new[] { fullHarnessPath, fullPuertsPath, fullUnifiedPath })
-        {
-            EnsureDifferentPath(
-                inputPath,
-                fullOutputPath,
-                "Puerts verification report cannot overwrite an input artifact.");
-        }
-        UnrealPuertsVerificationHarness harness =
-            UnrealPuertsMigrationPackageJson.DeserializeHarness(
-                File.ReadAllText(fullHarnessPath));
-        UnrealPuertsVerificationEvidence puerts =
-            UnrealPuertsMigrationPackageJson.DeserializeEvidence(
-                File.ReadAllText(fullPuertsPath));
-        UnrealPuertsVerificationEvidence unified =
-            UnrealPuertsMigrationPackageJson.DeserializeEvidence(
-                File.ReadAllText(fullUnifiedPath));
-        UnrealPuertsVerificationReport report = UnrealPuertsVerificationHarnessRunner.Compare(
-            harness,
-            puerts,
-            unified);
-        WriteTransactionally(
-        [
-            new OutputFile(fullOutputPath, UnrealPuertsVerificationReportJson.Serialize(report)),
-        ]);
-        Console.WriteLine(fullOutputPath);
-        foreach (string diagnostic in report.Diagnostics)
-        {
-            Console.Error.WriteLine(diagnostic);
-        }
-        foreach (UnrealPuertsVerificationIssue issue in report.Issues)
-        {
-            Console.Error.WriteLine($"{issue.CaseId} {issue.Kind}: {issue.Message}");
-        }
-        Console.WriteLine(
-            $"verification-passed={report.Passed.ToString().ToLowerInvariant()}; " +
-            $"cases={report.Summary.RequiredCaseCount}; " +
-            $"matched={report.Summary.PassedCaseCount}; " +
-            $"issues={report.Summary.IssueCount}");
-        return options.FailOnMismatch && !report.Passed ? 65 : 0;
-    }
-
-    private static int RunUnrealPuertsCoexist(IReadOnlyList<string> args)
-    {
-        if (!TryParseUnrealPuertsCoexistArguments(
-                args,
-                out UnrealPuertsCoexistOptions? options))
-        {
-            PrintUsage();
-            return 64;
-        }
-
-        options = options ?? throw new InvalidOperationException(
-            "Argument parsing succeeded without Puerts coexistence options.");
-        if (!File.Exists(options.PlanPath))
-        {
-            Console.Error.WriteLine($"Puerts migration plan does not exist: {options.PlanPath}");
-            return 66;
-        }
-        string fullPlanPath = Path.GetFullPath(options.PlanPath);
-        UnrealPuertsMigrationPlan plan = UnrealPuertsMigrationPackageJson.DeserializePlan(
-            File.ReadAllText(fullPlanPath));
-        UnrealPuertsCoexistencePackage package =
-            new UnrealPuertsCoexistencePlanner().Generate(
-                plan,
-                options.UnifiedManagedTypes);
-        string fullOutputDirectory = Path.GetFullPath(options.OutputDirectory);
-        OutputFile[] outputs = package.Files.Select(file => new OutputFile(
-                ResolveOutputPath(fullOutputDirectory, file.RelativePath),
-                file.Content))
-            .ToArray();
-        foreach (OutputFile output in outputs)
-        {
-            EnsureDifferentPath(
-                fullPlanPath,
-                output.Path,
-                "Puerts coexistence output cannot overwrite its migration plan input.");
-        }
-        WriteTransactionally(outputs);
-        foreach (OutputFile output in outputs)
-        {
-            Console.WriteLine(Path.GetFullPath(output.Path));
-        }
-        int unifiedCount = package.Manifest.Routes.Count(
-            static route => route.Owner == UnrealPuertsRuntimeOwner.Finare);
-        Console.WriteLine(
-            $"manifest={package.Manifest.ManifestId}; " +
-            $"routes={package.Manifest.Routes.Count}; " +
-            $"puerts={package.Manifest.Routes.Count - unifiedCount}; " +
-            $"unifiedScript={unifiedCount}; " +
-            $"blocked={plan.Blocked.ToString().ToLowerInvariant()}");
-        return options.FailOnBlockers && plan.Blocked ? 65 : 0;
-    }
-
     private static int RunEmit(IReadOnlyList<string> args)
     {
         if (!TryParseCompilationArguments(args, out AnalyzeOptions? options) ||
@@ -2228,7 +1879,7 @@ internal static class Program
             return 66;
         }
 
-        if (!Directory.Exists(options.ContentRoot))
+        if (options.ContentRoot is not null && !Directory.Exists(options.ContentRoot))
         {
             Console.Error.WriteLine($"Visual workbench root does not exist: {options.ContentRoot}");
             return 66;
@@ -4492,314 +4143,6 @@ internal static class Program
         return true;
     }
 
-    private static bool TryParseUnrealPuertsInventoryArguments(
-        IReadOnlyList<string> args,
-        out UnrealPuertsInventoryOptions? options)
-    {
-        options = null;
-        if (args.Count < 4 || args[0] != "ue-puerts-inventory" ||
-            args[1].StartsWith("--", StringComparison.Ordinal))
-        {
-            return false;
-        }
-
-        string projectRoot = args[1];
-        string? outputPath = null;
-        string? coveragePath = null;
-        string? reportPath = null;
-        string? nativeProjectRoot = null;
-        string? projectName = null;
-        bool failOnUncovered = false;
-        int index = 2;
-        while (index < args.Count)
-        {
-            string option = args[index++];
-            if (option == "--fail-on-uncovered" && !failOnUncovered)
-            {
-                failOnUncovered = true;
-                continue;
-            }
-            if (index >= args.Count)
-            {
-                return false;
-            }
-            string value = args[index++];
-            switch (option)
-            {
-                case "--out" when outputPath is null:
-                    outputPath = value;
-                    break;
-                case "--coverage" when coveragePath is null:
-                    coveragePath = value;
-                    break;
-                case "--report" when reportPath is null:
-                    reportPath = value;
-                    break;
-                case "--native-project" when nativeProjectRoot is null:
-                    nativeProjectRoot = value;
-                    break;
-                case "--project-name" when projectName is null:
-                    projectName = value;
-                    break;
-                default:
-                    return false;
-            }
-        }
-
-        if (outputPath is null ||
-            failOnUncovered && coveragePath is null ||
-            reportPath is not null && coveragePath is null)
-        {
-            return false;
-        }
-        options = new UnrealPuertsInventoryOptions(
-            projectRoot,
-            nativeProjectRoot ?? projectRoot,
-            projectName,
-            outputPath,
-            coveragePath,
-            reportPath,
-            failOnUncovered);
-        return true;
-    }
-
-    private static bool TryParseUnrealPuertsScanArguments(
-        IReadOnlyList<string> args,
-        out UnrealPuertsScanOptions? options)
-    {
-        options = null;
-        if (args.Count < 4 || args[0] != "ue-puerts-scan" ||
-            args[1].StartsWith("--", StringComparison.Ordinal))
-        {
-            return false;
-        }
-
-        string projectRoot = args[1];
-        string? outputPath = null;
-        string? nativeProjectRoot = null;
-        string? projectName = null;
-        var scriptRoots = new List<string>();
-        var nativeRoots = new List<string>();
-        bool failOnBlockers = false;
-        int index = 2;
-        while (index < args.Count)
-        {
-            string option = args[index++];
-            if (option == "--fail-on-blockers" && !failOnBlockers)
-            {
-                failOnBlockers = true;
-                continue;
-            }
-            if (index >= args.Count)
-            {
-                return false;
-            }
-            string value = args[index++];
-            switch (option)
-            {
-                case "--out" when outputPath is null:
-                    outputPath = value;
-                    break;
-                case "--native-project" when nativeProjectRoot is null:
-                    nativeProjectRoot = value;
-                    break;
-                case "--project-name" when projectName is null:
-                    projectName = value;
-                    break;
-                case "--script-root":
-                    scriptRoots.Add(value);
-                    break;
-                case "--native-root":
-                    nativeRoots.Add(value);
-                    break;
-                default:
-                    return false;
-            }
-        }
-        if (outputPath is null)
-        {
-            return false;
-        }
-        options = new UnrealPuertsScanOptions(
-            projectRoot,
-            nativeProjectRoot ?? projectRoot,
-            projectName,
-            outputPath,
-            scriptRoots,
-            nativeRoots,
-            failOnBlockers);
-        return true;
-    }
-
-    private static bool TryParseUnrealPuertsPlanArguments(
-        IReadOnlyList<string> args,
-        out UnrealPuertsPlanOptions? options)
-    {
-        options = null;
-        if (args.Count < 4 || args[0] != "ue-puerts-plan" ||
-            args[1].StartsWith("--", StringComparison.Ordinal))
-        {
-            return false;
-        }
-
-        string scanPath = args[1];
-        string? outputDirectory = null;
-        string? managedNamespace = null;
-        bool failOnBlockers = false;
-        int index = 2;
-        while (index < args.Count)
-        {
-            string option = args[index++];
-            if (option == "--fail-on-blockers" && !failOnBlockers)
-            {
-                failOnBlockers = true;
-                continue;
-            }
-            if (index >= args.Count)
-            {
-                return false;
-            }
-            string value = args[index++];
-            switch (option)
-            {
-                case "--out" when outputDirectory is null:
-                    outputDirectory = value;
-                    break;
-                case "--namespace" when managedNamespace is null:
-                    managedNamespace = value;
-                    break;
-                default:
-                    return false;
-            }
-        }
-        if (outputDirectory is null)
-        {
-            return false;
-        }
-        options = new UnrealPuertsPlanOptions(
-            scanPath,
-            outputDirectory,
-            managedNamespace,
-            failOnBlockers);
-        return true;
-    }
-
-    private static bool TryParseUnrealPuertsVerifyArguments(
-        IReadOnlyList<string> args,
-        out UnrealPuertsVerifyOptions? options)
-    {
-        options = null;
-        if (args.Count < 8 || args[0] != "ue-puerts-verify" ||
-            args[1].StartsWith("--", StringComparison.Ordinal))
-        {
-            return false;
-        }
-
-        string harnessPath = args[1];
-        string? puertsEvidencePath = null;
-        string? unifiedScriptEvidencePath = null;
-        string? outputPath = null;
-        bool failOnMismatch = false;
-        int index = 2;
-        while (index < args.Count)
-        {
-            string option = args[index++];
-            if (option == "--fail-on-mismatch" && !failOnMismatch)
-            {
-                failOnMismatch = true;
-                continue;
-            }
-            if (index >= args.Count)
-            {
-                return false;
-            }
-            string value = args[index++];
-            switch (option)
-            {
-                case "--puerts" when puertsEvidencePath is null:
-                    puertsEvidencePath = value;
-                    break;
-                case "--unified" when unifiedScriptEvidencePath is null:
-                    unifiedScriptEvidencePath = value;
-                    break;
-                case "--out" when outputPath is null:
-                    outputPath = value;
-                    break;
-                default:
-                    return false;
-            }
-        }
-        if (puertsEvidencePath is null || unifiedScriptEvidencePath is null ||
-            outputPath is null)
-        {
-            return false;
-        }
-        options = new UnrealPuertsVerifyOptions(
-            harnessPath,
-            puertsEvidencePath,
-            unifiedScriptEvidencePath,
-            outputPath,
-            failOnMismatch);
-        return true;
-    }
-
-    private static bool TryParseUnrealPuertsCoexistArguments(
-        IReadOnlyList<string> args,
-        out UnrealPuertsCoexistOptions? options)
-    {
-        options = null;
-        if (args.Count < 4 || args[0] != "ue-puerts-coexist" ||
-            args[1].StartsWith("--", StringComparison.Ordinal))
-        {
-            return false;
-        }
-
-        string planPath = args[1];
-        string? outputDirectory = null;
-        var unifiedManagedTypes = new Dictionary<string, string>(StringComparer.Ordinal);
-        bool failOnBlockers = false;
-        int index = 2;
-        while (index < args.Count)
-        {
-            string option = args[index++];
-            if (option == "--fail-on-blockers" && !failOnBlockers)
-            {
-                failOnBlockers = true;
-                continue;
-            }
-            if (index >= args.Count)
-            {
-                return false;
-            }
-            string value = args[index++];
-            if (option == "--out" && outputDirectory is null)
-            {
-                outputDirectory = value;
-                continue;
-            }
-            if (option != "--unified")
-            {
-                return false;
-            }
-            int separator = value.IndexOf('=');
-            if (separator <= 0 || separator == value.Length - 1 ||
-                !unifiedManagedTypes.TryAdd(value[..separator], value[(separator + 1)..]))
-            {
-                return false;
-            }
-        }
-        if (outputDirectory is null)
-        {
-            return false;
-        }
-        options = new UnrealPuertsCoexistOptions(
-            planPath,
-            outputDirectory,
-            unifiedManagedTypes,
-            failOnBlockers);
-        return true;
-    }
-
     private static bool TryParseExecuteArguments(
         IReadOnlyList<string> args,
         out ExecuteOptions? options)
@@ -4885,7 +4228,7 @@ internal static class Program
         out DebugServeOptions? options)
     {
         options = null;
-        if (args.Count < 4 || args[0] != "debug-serve" || args[1].StartsWith("--", StringComparison.Ordinal))
+        if (args.Count < 2 || args[0] != "debug-serve" || args[1].StartsWith("--", StringComparison.Ordinal))
         {
             return false;
         }
@@ -4990,7 +4333,7 @@ internal static class Program
             }
         }
 
-        if (contentRoot is null || port is < 1024 or > 65535)
+        if (port is < 1024 or > 65535)
         {
             return false;
         }
@@ -6225,17 +5568,12 @@ internal static class Program
         "  finare apply-declaration-patch <input.cs> --declaration-patch <patch.json> " +
         "--out <output.cs> --out-asset <asset.json> [options]\n" +
         "  finare execute <input.cs> (--method <name> | --method-id <us_...>) [options]\n" +
-        "  finare debug-serve <input.cs> --root <visual-editor-directory> [--project <project.csproj>] [--port <number>] [--api-browser <api-browser.json>] [options]\n" +
+        "  finare debug-serve <input.cs> [--root <directory>] [--project <project.csproj>] [--port <number>] [--api-browser <api-browser.json>] [options]\n" +
         "  finare debug-frame-serve <input.cs> [--port <number>] [--max-connections <count>] [options]\n" +
         "  finare ue-bindings <reflection.json> --out <bindings.cs> [--api-library | --project <managed.csproj> ...] [--configuration <name>] [--dotnet <path>] [--native-extensions <declarations.json>] [--native-out <thunks.cpp>] [--nodes-out <nodes.json>] [--browser-out <api-browser.json>] [--report <coverage.json>] [--fail-on-rejected] [--namespace <name>]\n" +
         "  finare ue-reflection-hints --project <managed.csproj> [--project <managed.csproj>...] --namespace <name> --out <type-hints.json> [--native-extensions <declarations.json>] [--configuration <name>] [--dotnet <path>]\n" +
         "  finare ue-data-plane <schema.json> --managed-out <layouts.g.cs> --native-out <layouts.gen.h>\n" +
         "  finare ue-data-plane-extension <schema.json> --managed-out <extension.g.cs> --native-out <extension.gen.h> --catalog-out <catalog.json>\n" +
-        "  finare ue-puerts-inventory <puerts-project> --out <inventory.json> [--native-project <target-project>] [--project-name <name>] [--coverage <coverage.json> --report <report.json> --fail-on-uncovered]\n" +
-        "  finare ue-puerts-scan <puerts-project> --out <scan.json> [--native-project <project>] [--project-name <name>] [--script-root <directory>]... [--native-root <directory>]... [--fail-on-blockers]\n" +
-        "  finare ue-puerts-plan <scan.json> --out <directory> [--namespace <name>] [--fail-on-blockers]\n" +
-        "  finare ue-puerts-coexist <migration-plan.json> --out <directory> [--unified <SourceType=Managed.Type>]... [--fail-on-blockers]\n" +
-        "  finare ue-puerts-verify <harness.json> --puerts <evidence.json> --unified <evidence.json> --out <report.json> [--fail-on-mismatch]\n" +
         "  finare ue-profile-diagnose --baseline <profile.json> --current <profile.json> --evidence <evidence.json> --out <report.json>\n" +
         "  finare ue-workload-capture --manifest <suite.json> --measurement <raw.json> --out <capture.json>\n" +
         "  finare ue-workload-assemble --manifest <suite.json> --captures <directory> --engine <unifiedScript|puerts> --out <result.json>\n" +
@@ -6256,7 +5594,7 @@ internal static class Program
         "  --receiver <asset-id-or-type>  Select an instance Script Asset receiver for execute.\n" +
         "  --args <json-array>     Execute arguments; defaults to an empty array.\n" +
         "  --layout <file.usgraph> Existing visual layout required by layout-sync.\n" +
-        "  --root <directory>      Static visual workbench root required by debug-serve.\n" +
+        "  --root <directory>      Optional static root served by debug-serve.\n" +
         "  --port <number>         Loopback server port; debug-serve defaults to 4173, frame server to 4174.\n" +
         "  --max-connections <n>   Remote debug frame connection cap; defaults to 32.\n" +
         "  --source <input.cs>     Add a debug compilation source; may repeat.\n" +
@@ -6277,10 +5615,6 @@ internal static class Program
         "  --report <path>         Emit native/fallback/rejected UE API coverage JSON.\n" +
         "  --fail-on-rejected      Return data-error status when any UE member is rejected.\n" +
         "  --managed-out <path>    Emit schema-generated managed data-plane layouts.\n" +
-        "  --coverage <path>       Validate every Puerts inventory item against an explicit migration route.\n" +
-        "  --native-project <path> Scan remaining native facade functions in the migration target.\n" +
-        "  --project-name <name>   Stable inventory name when source and target projects differ.\n" +
-        "  --fail-on-uncovered     Return data-error status for drift, missing, or stale migration routes.\n" +
         "  --requirements <file>   Visual/C# round-trip methods and execution cases.\n" +
         "  --visual-identity <file> Persistent IDs for the Visual-authored source.\n" +
         "  --code-identity <file>  Reconciled persistent IDs for the C#-edited source.\n" +
@@ -6325,7 +5659,7 @@ internal static class Program
 
     private sealed record DebugServeOptions(
         string InputPath,
-        string ContentRoot,
+        string? ContentRoot,
         int Port,
         string? EffectCatalogPath,
         string AssemblyName,
@@ -6507,43 +5841,6 @@ internal static class Program
         bool Restore,
         bool Build,
         string? DotNetPath);
-
-    private sealed record UnrealPuertsInventoryOptions(
-        string ProjectRoot,
-        string NativeProjectRoot,
-        string? ProjectName,
-        string OutputPath,
-        string? CoveragePath,
-        string? ReportPath,
-        bool FailOnUncovered);
-
-    private sealed record UnrealPuertsScanOptions(
-        string ProjectRoot,
-        string NativeProjectRoot,
-        string? ProjectName,
-        string OutputPath,
-        IReadOnlyList<string> ScriptRoots,
-        IReadOnlyList<string> NativeRoots,
-        bool FailOnBlockers);
-
-    private sealed record UnrealPuertsPlanOptions(
-        string ScanPath,
-        string OutputDirectory,
-        string? ManagedNamespace,
-        bool FailOnBlockers);
-
-    private sealed record UnrealPuertsVerifyOptions(
-        string HarnessPath,
-        string PuertsEvidencePath,
-        string FinareEvidencePath,
-        string OutputPath,
-        bool FailOnMismatch);
-
-    private sealed record UnrealPuertsCoexistOptions(
-        string PlanPath,
-        string OutputDirectory,
-        IReadOnlyDictionary<string, string> UnifiedManagedTypes,
-        bool FailOnBlockers);
 
     private sealed record IdentityOptions(
         string InputPath,

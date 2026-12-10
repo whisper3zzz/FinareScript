@@ -41,9 +41,10 @@ def validate_architecture(root: Path) -> list[str]:
             result.update(closure(dependency, (*stack, name), graph))
         return result
 
-    neutral = {"Finare.Core": set(), "Finare.Semantics": {"Finare.Core"},
-               "Finare.Graph": {"Finare.Core", "Finare.Semantics"},
-               "Finare.Authoring": {"Finare.Core", "Finare.Graph"}}
+    neutral = {
+        "Finare.Core": set(),
+        "Finare.Visual.Core": {"Finare.Core"},
+    }
     for name, allowed in neutral.items():
         if extra := edges.get(name, set()) - allowed:
             issues.append(f"{name}: forbidden direct dependencies {sorted(extra)}")
@@ -52,14 +53,21 @@ def validate_architecture(root: Path) -> list[str]:
         # not enter the runtime assembly dependency closure.
         closure(name, graph=build_edges)
         dependencies = closure(name)
-        if name in {"Finare.Runtime", "Finare.Unreal", "Finare.ProgramModel", *neutral}:
-            forbidden = dependencies & {"Finare.CSharp", "Finare.Compilation", "Finare.Cli"}
+        if name in {"Finare.Core", "Finare.Runtime", "Finare.Unreal"}:
+            forbidden = dependencies & {
+                "Finare.Visual.Core",
+                "Finare.CSharp",
+                "Finare.Compilation",
+                "Finare.Cli",
+                "Finare.Unreal.Codegen",
+            }
             if forbidden:
-                issues.append(f"{name}: compiler/tooling leaked into runtime contracts: {sorted(forbidden)}")
+                issues.append(f"{name}: visual/compiler/tooling leaked into runtime closure: {sorted(forbidden)}")
+        if name in {"Finare.Runtime", "Finare.Unreal", *neutral}:
             compiler_packages = {package for dependency in dependencies for package in packages.get(dependency, set())
                                  if package.startswith("Microsoft.CodeAnalysis")}
             if compiler_packages:
                 issues.append(f"{name}: transitive Roslyn dependency: {sorted(compiler_packages)}")
-        if name == "Finare.CSharp" and dependencies & {"Finare.Runtime", "Finare.Unreal"}:
+        if name == "Finare.CSharp" and dependencies & {"Finare.Runtime", "Finare.Unreal", "Finare.Unreal.Codegen"}:
             issues.append("Finare.CSharp: compiler depends on runtime or Unreal")
     return sorted(set(issues))

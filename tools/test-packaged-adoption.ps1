@@ -161,7 +161,6 @@ foreach ($fixture in @(
             'Plugins\Finare\Tools\Documentation\UNREAL_FIRST_PROJECT.md',
             'Plugins\Finare\Tools\Documentation\UNREAL_GAMEPLAY_RECIPES.md',
             'Plugins\Finare\Tools\Documentation\UNREAL_USABILITY.md',
-            'Plugins\Finare\Authoring\Workbench\index.html',
             "Managed\$assemblyName\FirstScript.cs",
             "Managed\$assemblyName\$assemblyName.slnx",
             'Managed\Finare.ide.json',

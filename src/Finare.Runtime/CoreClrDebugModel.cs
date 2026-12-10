@@ -73,8 +73,3 @@ public sealed record CoreClrDebugEvaluation(
 public sealed record CoreClrDebugExecution(
     CoreClrProgramGeneration Generation,
     long ExecutionId);
-
-public sealed record CoreClrDebugReloadResult(
-    CoreClrProgramGeneration Generation,
-    BreakpointBindingSnapshot Breakpoints,
-    IReadOnlyList<IdentitySidecarDocument> IdentitySidecars);

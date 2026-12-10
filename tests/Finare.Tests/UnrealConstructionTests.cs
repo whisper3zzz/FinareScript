@@ -36,10 +36,13 @@ public sealed partial class UnrealConstructionTests
     }
 
     [Fact]
-    public async Task ConstructorRejectsAccessFromAnotherThreadBeforeNativeCall()
+    public void ConstructorRejectsAccessFromAnotherThreadBeforeNativeCall()
     {
         using var context = new UnrealConstructionContext(new FakeBridge(), Host, false, (_, _, _, _, _) => Host);
-        var failure = await Task.Run(() => Record.Exception(() => context.Host));
+        Exception? failure = null;
+        var thread = new Thread(() => failure = Record.Exception(() => context.Host));
+        thread.Start();
+        thread.Join();
         Assert.IsType<InvalidOperationException>(failure);
     }
 

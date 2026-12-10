@@ -12,7 +12,7 @@ public sealed class RuntimeAssemblyDependencyTests
     public void RuntimeAndUnrealReferenceClosuresExcludeCompilerAssemblies()
     {
         AssertNoCompilerAssembly(
-            typeof(CoreClrExecutionHost).Assembly,
+            typeof(CoreClrCompiledChunkHost).Assembly,
             "Finare.Runtime");
         AssertNoCompilerAssembly(
             typeof(UnrealWorldManagedEntryPoint).Assembly,
@@ -74,5 +74,7 @@ public sealed class RuntimeAssemblyDependencyTests
     private static bool IsForbidden(string assemblyName) =>
         string.Equals(assemblyName, "Finare.CSharp", StringComparison.Ordinal) ||
         string.Equals(assemblyName, "Finare.Compilation", StringComparison.Ordinal) ||
+        string.Equals(assemblyName, "Finare.Visual.Core", StringComparison.Ordinal) ||
+        string.Equals(assemblyName, "Finare.Unreal.Codegen", StringComparison.Ordinal) ||
         assemblyName.StartsWith("Microsoft.CodeAnalysis", StringComparison.Ordinal);
 }

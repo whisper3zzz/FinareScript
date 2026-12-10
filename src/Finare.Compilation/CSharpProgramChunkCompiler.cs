@@ -27,7 +27,11 @@ public sealed class CSharpProgramChunkCompiler
     {
         ArgumentNullException.ThrowIfNull(image);
         options ??= new CSharpProgramChunkOptions();
-        ProgramImageKey imageKey = ProgramImageKey.FromImage(image);
+        ProgramImageKey imageKey = ProgramImageKey.FromArtifacts(
+            image.AssemblyName,
+            image.PortableExecutable,
+            image.PortablePdb,
+            image.SourceMap);
         string[] availableTypes = image.Hir.Types
             .Select(static type => type.QualifiedName)
             .Concat(image.ScriptAssets.Assets.Select(static asset => asset.QualifiedName))

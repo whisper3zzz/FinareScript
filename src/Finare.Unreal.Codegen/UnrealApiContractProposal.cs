@@ -6,6 +6,29 @@ using Finare.Core;
 
 namespace Finare.Unreal;
 
+public sealed record UnrealApiContractRequestLocation(string SourcePath, int Line);
+
+public sealed record UnrealApiContractRequest(
+    string Id,
+    string TypeName,
+    string? SuggestedTypePath,
+    string? MemberName,
+    string RequestKind,
+    string SuggestedRoute,
+    IReadOnlyList<string> SourceApis,
+    IReadOnlyList<UnrealApiContractRequestLocation> Locations);
+
+public sealed record UnrealApiContractRequestSet(
+    string SchemaVersion,
+    string ProjectName,
+    string ScanFingerprint,
+    string? ContractFingerprint,
+    IReadOnlyList<UnrealApiContractRequest> Requests)
+{
+    public const string CurrentSchemaVersion =
+        "finare.api-contract-requests/v0.1";
+}
+
 public sealed record UnrealApiContractProposalDecision(
     string RequestId,
     string RequestKind,
@@ -61,6 +84,26 @@ public static class UnrealApiContractProposalJson
                 CreateOptions(writeIndented: true));
         return Validate(proposal ??
             throw new JsonException("The Unreal API Contract proposal was empty."));
+    }
+
+    public static string SerializeRequests(
+        UnrealApiContractRequestSet value,
+        bool writeIndented = true)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        return JsonSerializer.Serialize(value, CreateOptions(writeIndented))
+            .ReplaceLineEndings("\n") + "\n";
+    }
+
+    public static UnrealApiContractRequestSet DeserializeRequests(string json)
+    {
+        ArgumentNullException.ThrowIfNull(json);
+        UnrealApiContractRequestSet? requests =
+            JsonSerializer.Deserialize<UnrealApiContractRequestSet>(
+                json,
+                CreateOptions(writeIndented: true));
+        return requests ??
+            throw new JsonException("The Unreal API Contract request set was empty.");
     }
 
     private static UnrealApiContractProposal Validate(UnrealApiContractProposal proposal)
@@ -167,14 +210,14 @@ public sealed class UnrealApiContractProposalGenerator
 {
     public UnrealApiContractProposal Generate(
         UnrealReflectionManifest reflection,
-        UnrealPuertsContractRequestSet requests,
+        UnrealApiContractRequestSet requests,
         UnrealApiContract baseContract)
     {
         UnrealReflectionManifest normalizedReflection =
             UnrealReflectionJson.NormalizeAndValidate(reflection);
         UnrealApiContract normalizedContract = UnrealApiContractJson.Deserialize(
             UnrealApiContractJson.Serialize(baseContract, writeIndented: false));
-        UnrealPuertsContractRequestSet normalizedRequests = NormalizeRequests(requests);
+        UnrealApiContractRequestSet normalizedRequests = NormalizeRequests(requests);
 
         // A proposal must start from a valid, current Contract rather than repairing stale input.
         UnrealApiContractProjection baseProjection = UnrealApiContractProjector.Project(
@@ -183,7 +226,7 @@ public sealed class UnrealApiContractProposalGenerator
         string reflectionFingerprint = Sha256(
             UnrealReflectionJson.Serialize(normalizedReflection, writeIndented: false));
         string requestFingerprint = Sha256(
-            UnrealPuertsMigrationPackageJson.Serialize(normalizedRequests));
+            UnrealApiContractProposalJson.SerializeRequests(normalizedRequests));
         string contractFingerprint = Sha256(
             UnrealApiContractJson.Serialize(normalizedContract, writeIndented: false));
         if (normalizedRequests.ContractFingerprint is not null &&
@@ -191,7 +234,7 @@ public sealed class UnrealApiContractProposalGenerator
         {
             throw new InvalidDataException(
                 "The contract request set was assessed against a different API Contract. " +
-                "Regenerate the migration plan before proposing Contract changes.");
+                "Regenerate the contract requests before proposing Contract changes.");
         }
 
         var selected = baseProjection.EffectiveContract.Types.ToDictionary(
@@ -203,7 +246,7 @@ public sealed class UnrealApiContractProposalGenerator
         UnrealReflectionManifest available = normalizedContract.NativeExtensions is null
             ? normalizedReflection
             : UnrealNativeExtensions.Apply(normalizedReflection, normalizedContract.NativeExtensions);
-        foreach (UnrealPuertsContractRequest request in normalizedRequests.Requests)
+        foreach (UnrealApiContractRequest request in normalizedRequests.Requests)
         {
             decisions.Add(ResolveRequest(request, available.Types, selected));
         }
@@ -237,7 +280,7 @@ public sealed class UnrealApiContractProposalGenerator
     }
 
     private static UnrealApiContractProposalDecision ResolveRequest(
-        UnrealPuertsContractRequest request,
+        UnrealApiContractRequest request,
         IReadOnlyList<UnrealReflectedType> reflectedTypes,
         IDictionary<string, HashSet<string>> selected)
     {
@@ -361,7 +404,7 @@ public sealed class UnrealApiContractProposalGenerator
     }
 
     private static UnrealReflectedType[] ResolveTypes(
-        UnrealPuertsContractRequest request,
+        UnrealApiContractRequest request,
         IReadOnlyList<UnrealReflectedType> reflectedTypes)
     {
         if (request.SuggestedTypePath is not null)
@@ -426,7 +469,7 @@ public sealed class UnrealApiContractProposalGenerator
     }
 
     private static UnrealApiContractProposalDecision Decision(
-        UnrealPuertsContractRequest request,
+        UnrealApiContractRequest request,
         string status,
         string message,
         string? typePath,
@@ -442,25 +485,25 @@ public sealed class UnrealApiContractProposalGenerator
             member,
             candidates.Order(StringComparer.Ordinal).ToArray());
 
-    private static UnrealPuertsContractRequestSet NormalizeRequests(
-        UnrealPuertsContractRequestSet requests)
+    private static UnrealApiContractRequestSet NormalizeRequests(
+        UnrealApiContractRequestSet requests)
     {
         ArgumentNullException.ThrowIfNull(requests);
-        if (requests.SchemaVersion != "unifiedscript.puerts-contract-requests/v0.1" ||
+        if (requests.SchemaVersion != UnrealApiContractRequestSet.CurrentSchemaVersion ||
             string.IsNullOrWhiteSpace(requests.ProjectName) ||
             !IsSha256(requests.ScanFingerprint) ||
             requests.Requests is null)
         {
-            throw new JsonException("The Puerts contract request set has invalid required fields.");
+            throw new JsonException("The contract request set has invalid required fields.");
         }
         if (requests.ContractFingerprint is not null &&
             !IsSupportedSha256(requests.ContractFingerprint))
         {
-            throw new JsonException("The Puerts contract request set has an invalid Contract fingerprint.");
+            throw new JsonException("The contract request set has an invalid Contract fingerprint.");
         }
 
         var ids = new HashSet<string>(StringComparer.Ordinal);
-        UnrealPuertsContractRequest[] normalized = requests.Requests.Select(request =>
+        UnrealApiContractRequest[] normalized = requests.Requests.Select(request =>
         {
             string requestId = request?.Id?.Trim() ?? string.Empty;
             if (request is null ||
@@ -474,7 +517,7 @@ public sealed class UnrealApiContractProposalGenerator
                     location is null || string.IsNullOrWhiteSpace(location.SourcePath) ||
                     location.Line < 1))
             {
-                throw new JsonException("The Puerts contract request set contains an invalid request.");
+                throw new JsonException("The contract request set contains an invalid request.");
             }
             return request with
             {
@@ -498,7 +541,7 @@ public sealed class UnrealApiContractProposalGenerator
         }).OrderBy(static request => request.Id, StringComparer.Ordinal).ToArray();
         if (normalized.Any(static request => request.SourceApis.Count == 0))
         {
-            throw new JsonException("Every Puerts contract request must retain at least one source API.");
+            throw new JsonException("Every contract request must retain at least one source API.");
         }
         return requests with
         {

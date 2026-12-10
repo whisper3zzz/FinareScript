@@ -38,6 +38,7 @@ public partial class FixtureDerived : global::Finare.Unreal.Generated.Matrix.Fix
         get => ReadProperty<global::System.Collections.Generic.IReadOnlyDictionary<string, OuterData>>(0xB7F421BF0120AEFFUL, "/Script/BindingMatrix.FixtureDerived:MapValue");
         set => WriteProperty(0xB7F421BF0120AEFFUL, "/Script/BindingMatrix.FixtureDerived:MapValue", value);
     }
+    public global::Finare.Unreal.UnrealMapView<string, OuterData> MapValueNative => new(this, "/Script/BindingMatrix.FixtureDerived:MapValue");
 
     public FixtureMode Mode
     {
@@ -141,9 +142,25 @@ public readonly record struct FixtureMode(long Value) : global::Finare.Unreal.IU
 public readonly record struct InnerData(
     [property: global::Finare.Unreal.UnrealStructFieldAttribute(0, "Value")] int Value);
 
+public sealed class InnerDataNativeView : global::Finare.Unreal.UnrealNativeView
+{
+    public InnerDataNativeView(global::Finare.Unreal.UnrealObject owner, string path) : base(owner, path) { }
+    public int Value
+    {
+        get => Field<int>("Value").Value;
+        set => Field<int>("Value").Value = value;
+    }
+}
 [global::Finare.Unreal.UnrealInheritanceAttribute(null)]
 [global::Finare.Unreal.UnrealStructAttribute("/Script/BindingMatrix.OuterData", "FOuterData")]
 [global::Finare.Unreal.UnrealValueAttribute]
 public readonly record struct OuterData(
     [property: global::Finare.Unreal.UnrealStructFieldAttribute(0, "Inner")] InnerData Inner,
     [property: global::Finare.Unreal.UnrealStructFieldAttribute(1, "Modes")] global::System.Collections.Generic.IReadOnlyList<FixtureMode> Modes);
+
+public sealed class OuterDataNativeView : global::Finare.Unreal.UnrealNativeView
+{
+    public OuterDataNativeView(global::Finare.Unreal.UnrealObject owner, string path) : base(owner, path) { }
+    public InnerDataNativeView Inner => new(OwnerForView, FieldPath("Inner"));
+    public global::Finare.Unreal.UnrealArrayView<FixtureMode> Modes => new(OwnerForView, FieldPath("Modes"));
+}

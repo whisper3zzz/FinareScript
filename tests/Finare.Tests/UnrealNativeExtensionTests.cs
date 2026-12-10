@@ -109,7 +109,7 @@ public sealed class UnrealNativeExtensionTests
     [Fact]
     public void SourceDrivenContractProposalCanResolveNativeOnlyMembers()
     {
-        var requests = new UnrealPuertsContractRequestSet("unifiedscript.puerts-contract-requests/v0.1",
+        var requests = new UnrealApiContractRequestSet(UnrealApiContractRequestSet.CurrentSchemaVersion,
             "NativeFixture", new string('a', 64), null,
             [new("counter", "NativeObject", Path, "Counter", "contract-member", "contract", ["obj.Counter"], [])]);
         var proposal = new UnrealApiContractProposalGenerator().Generate(Reflection(), requests, Contract());

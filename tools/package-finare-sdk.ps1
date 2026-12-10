@@ -389,9 +389,6 @@ try {
     Copy-PayloadTree `
         -Source (Join-Path $repoRoot 'templates\UnrealProject') `
         -Destination (Join-Path $sdkRoot 'Templates\UnrealProject')
-    Copy-PayloadTree `
-        -Source (Join-Path $repoRoot 'prototype\visual-editor') `
-        -Destination (Join-Path $sdkRoot 'Authoring\Workbench')
     $documentationDirectory = Join-Path $sdkRoot 'Documentation'
     New-Item -ItemType Directory -Force -Path $documentationDirectory | Out-Null
     foreach ($document in $releaseDocumentation) {
@@ -438,7 +435,6 @@ try {
         'Documentation\RUNTIME_DIAGNOSTICS.md',
         'Documentation\PERFORMANCE_WORKLOAD_SUITE.md',
         'Documentation\UNREAL_RELEASE.md',
-        'Documentation\PUERTS_MIGRATION.md',
         'Plugins\Finare\Finare.uplugin',
         'Plugins\Finare\Source\FinareRuntime',
         'Plugins\Finare\Source\FinareEditor',
@@ -450,8 +446,7 @@ try {
         'Templates\UnrealProject\Managed\Project.Finare.slnx.template',
         'Templates\UnrealProject\IDE\Project.Finare.code-workspace.template',
         'Templates\UnrealProject\IDE\Finare.ide.json.template',
-        'Templates\UnrealProject\Config\Finare.onboarding.json.template',
-        'Authoring\Workbench\index.html')) {
+        'Templates\UnrealProject\Config\Finare.onboarding.json.template')) {
         $candidate = Join-Path $sdkRoot $requiredPayload
         if (-not (Test-Path -LiteralPath $candidate)) {
             Throw-SdkError 'USSDK1101' "SDK payload is incomplete: $requiredPayload"

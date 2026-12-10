@@ -38,7 +38,7 @@ if ($outputRootPath -eq $artifactRoot -or !$outputRootPath.StartsWith($artifactR
 if (!(Test-Path -LiteralPath $projectPath -PathType Leaf)) { throw "Fixture project is missing: $projectPath" }
 if (!(Test-Path -LiteralPath $DotNet -PathType Leaf)) { throw "Bundled dotnet is missing: $DotNet" }
 if (!(Test-Path -LiteralPath $CliAssembly -PathType Leaf)) { throw "Finare CLI is missing: $CliAssembly" }
-foreach ($name in @('Finare.Core.dll','Finare.CSharp.dll','Finare.Graph.dll','Finare.Runtime.dll','Finare.Semantics.dll','Finare.Unreal.dll')) {
+foreach ($name in @('Finare.Core.dll','Finare.CSharp.dll','Finare.Runtime.dll','Finare.Unreal.dll','Finare.Visual.Core.dll')) {
     if (!(Test-Path -LiteralPath (Join-Path $HostDirectory $name) -PathType Leaf)) { throw "Deployed managed host dependency is missing: $(Join-Path $HostDirectory $name)" }
 }
 
