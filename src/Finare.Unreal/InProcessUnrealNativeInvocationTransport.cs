@@ -1,80 +1,10 @@
+using System.Buffers;
 using System.Buffers.Binary;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
 
 namespace Finare.Unreal;
-
-[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-public delegate void UnrealNativeResultCallbackV1(
-    nint userData,
-    byte success,
-    byte valueKind,
-    byte booleanValue,
-    int int32Value,
-    nint stringData,
-    int stringLength,
-    byte error,
-    byte handleError,
-    nint messageData,
-    int messageLength);
-
-[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-public delegate void UnrealNativeReadPropertyV1(
-    nint context,
-    ulong target,
-    nint propertyPathData,
-    int propertyPathLength,
-    UnrealNativeResultCallbackV1 callback,
-    nint userData);
-
-[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-public delegate void UnrealNativeWritePropertyV1(
-    nint context,
-    ulong target,
-    nint propertyPathData,
-    int propertyPathLength,
-    nint value,
-    UnrealNativeResultCallbackV1 callback,
-    nint userData);
-
-[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-public delegate void UnrealNativeInvokeV1(
-    nint context,
-    ulong target,
-    nint functionPathData,
-    int functionPathLength,
-    nint arguments,
-    int argumentCount,
-    UnrealNativeResultCallbackV1 callback,
-    nint userData);
-
-[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-public delegate void UnrealNativeReadPropertyByIdV2(
-    nint context,
-    ulong target,
-    ulong memberId,
-    UnrealNativeResultCallbackV1 callback,
-    nint userData);
-
-[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-public delegate void UnrealNativeWritePropertyByIdV2(
-    nint context,
-    ulong target,
-    ulong memberId,
-    nint value,
-    UnrealNativeResultCallbackV1 callback,
-    nint userData);
-
-[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-public delegate void UnrealNativeInvokeByIdV2(
-    nint context,
-    ulong target,
-    ulong memberId,
-    nint arguments,
-    int argumentCount,
-    UnrealNativeResultCallbackV1 callback,
-    nint userData);
 
 [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
 public delegate void UnrealNativeExecuteByIdV3(
@@ -219,14 +149,10 @@ internal delegate uint UnrealNativeAsyncCancelOwnerV5(
     uint ownerGeneration);
 
 /// <summary>
-/// Calls the versioned synchronous function table exported by the UE plugin.
-/// The function table is borrowed from the plugin. The context is retained until
-/// this transport is disposed, and becomes unavailable after its world detaches.
-/// ABI v1 uses canonical member paths; ABI v2 appends generated member-ID thunks.
+/// Calls the unified Host ABI v2 function table exported by the UE plugin.
 /// </summary>
 public sealed partial class InProcessUnrealNativeInvocationTransport
     : IUnrealNativeInvocationTransport,
-      IUnrealNativeFastInvocationTransport,
       IUnrealNativeCallFrameTransportV3,
       IUnrealNativeScalarInvocationTransportV3,
       IUnrealNativeFixedInvocationTransportV3,
@@ -241,19 +167,12 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
       IUnrealOwnedEventBridge,
       IDisposable
 {
-    private const uint MinimumAbiVersion = 1;
-    private const uint MaximumAbiVersion = 2;
-
-    private static readonly UnrealNativeResultCallbackV1 ResultCallback = ReceiveResult;
     private static readonly UnrealNativeEventCallbackV4 EventCallback = ReceiveEvent;
 
     private readonly nint _context;
-    private readonly UnrealNativeReadPropertyV1 _readProperty;
-    private readonly UnrealNativeWritePropertyV1 _writeProperty;
-    private readonly UnrealNativeInvokeV1 _invoke;
-    private readonly UnrealNativeReadPropertyByIdV2? _readPropertyById;
-    private readonly UnrealNativeWritePropertyByIdV2? _writePropertyById;
-    private readonly UnrealNativeInvokeByIdV2? _invokeById;
+    private readonly nint _readPropertyByPath;
+    private readonly nint _writePropertyByPath;
+    private readonly nint _invokeByPath;
     private readonly nint _readPropertyByIdV3;
     private readonly nint _writePropertyByIdV3;
     private readonly nint _invokeByIdV3;
@@ -299,7 +218,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
     private int _activeNativeInvocations;
     private bool _contextReleased;
 
-    public InProcessUnrealNativeInvocationTransport(nint context, nint tablePointer)
+    public InProcessUnrealNativeInvocationTransport(nint context, nint hostApiPointer)
     {
         if (context == nint.Zero)
         {
@@ -307,449 +226,329 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
                 "A live native invocation context is required.",
                 nameof(context));
         }
-        if (tablePointer == nint.Zero)
+        if (hostApiPointer == nint.Zero)
         {
             throw new ArgumentException(
-                "A native invocation function table is required.",
-                nameof(tablePointer));
+                "A native HostApi v2 function table is required.",
+                nameof(hostApiPointer));
         }
 
-        NativeTransportTableV1 table = Marshal.PtrToStructure<NativeTransportTableV1>(
-            tablePointer);
-        uint expectedTableSize = checked((uint)Marshal.SizeOf<NativeTransportTableV1>());
-        uint expectedValueSize = checked((uint)Marshal.SizeOf<NativeValue>());
-        if (table.AbiVersion < MinimumAbiVersion || table.AbiVersion > MaximumAbiVersion)
+        UnrealHostApiV2 hostApi = Marshal.PtrToStructure<UnrealHostApiV2>(hostApiPointer);
+        if (hostApi.AbiVersion != UnrealHostAbiV2.Version)
         {
             throw new NotSupportedException(
-                $"Native Unreal transport ABI {table.AbiVersion} is not supported.");
+                $"Native Unreal HostApi ABI {hostApi.AbiVersion} is not supported.");
         }
-        if (table.TableSize < expectedTableSize)
+        if (hostApi.StructSize < UnrealHostAbiV2.HostApiSize)
         {
             throw new InvalidOperationException(
-                $"Native Unreal transport table is {table.TableSize} bytes; " +
-                $"at least {expectedTableSize} are required.");
+                $"Native Unreal HostApi table is {hostApi.StructSize} bytes; " +
+                $"at least {UnrealHostAbiV2.HostApiSize} are required.");
         }
-        if (table.ValueSize != expectedValueSize)
+        if (hostApi.RetainContext == nint.Zero ||
+            hostApi.ReleaseContext == nint.Zero ||
+            hostApi.Dispatch == nint.Zero)
         {
             throw new InvalidOperationException(
-                $"Native Unreal value size is {table.ValueSize} bytes; " +
-                $"managed code requires {expectedValueSize}.");
+                "The native Unreal HostApi v2 table is incomplete.");
         }
-        if (table.ReadProperty == nint.Zero ||
-            table.WriteProperty == nint.Zero ||
-            table.Invoke == nint.Zero ||
-            table.RetainContext == nint.Zero ||
-            table.ReleaseContext == nint.Zero)
+
+        UnrealDispatchApiV2 dispatch = Marshal.PtrToStructure<UnrealDispatchApiV2>(hostApi.Dispatch);
+        if (dispatch.StructSize < UnrealHostAbiV2.DispatchApiSize ||
+            dispatch.ValueSize != UnrealHostAbiV2.ValueSize ||
+            dispatch.CallFrameSize != UnrealHostAbiV2.CallFrameSize)
         {
             throw new InvalidOperationException(
-                "The native Unreal transport table is incomplete.");
+                "The native Unreal DispatchApi v2 table has an incompatible layout.");
+        }
+        if (dispatch.ReadPropertyByPath == nint.Zero ||
+            dispatch.WritePropertyByPath == nint.Zero ||
+            dispatch.InvokeByPath == nint.Zero ||
+            dispatch.ReadPropertyById == nint.Zero ||
+            dispatch.WritePropertyById == nint.Zero ||
+            dispatch.InvokeById == nint.Zero)
+        {
+            throw new InvalidOperationException(
+                "The native Unreal DispatchApi v2 entry points are incomplete.");
         }
 
         _context = context;
-        _readProperty = Marshal.GetDelegateForFunctionPointer<UnrealNativeReadPropertyV1>(
-            table.ReadProperty);
-        _writeProperty = Marshal.GetDelegateForFunctionPointer<UnrealNativeWritePropertyV1>(
-            table.WriteProperty);
-        _invoke = Marshal.GetDelegateForFunctionPointer<UnrealNativeInvokeV1>(table.Invoke);
+        _readPropertyByPath = dispatch.ReadPropertyByPath;
+        _writePropertyByPath = dispatch.WritePropertyByPath;
+        _invokeByPath = dispatch.InvokeByPath;
+        _capabilitiesV3 = (UnrealNativeCapabilitiesV3)dispatch.Capabilities;
+        _readPropertyByIdV3 = dispatch.ReadPropertyById;
+        _writePropertyByIdV3 = dispatch.WritePropertyById;
+        _invokeByIdV3 = dispatch.InvokeById;
+        _invokeInt32x2ByIdV3 = dispatch.InvokeInt32x2ById;
+        _invokeFixedByIdV3 = dispatch.InvokeFixedById;
+        LoadCorrelatedCalls(dispatch);
+        LoadNativeData(dispatch);
 
-        if (table.AbiVersion == 2)
+        if (hostApi.Callbacks != nint.Zero)
         {
-            uint expectedV2TableSize = checked(
-                (uint)Marshal.SizeOf<NativeTransportTableV2>());
-            if (table.TableSize < expectedV2TableSize)
+            UnrealCallbackApiV2 callbacks = Marshal.PtrToStructure<UnrealCallbackApiV2>(hostApi.Callbacks);
+            if (callbacks.StructSize < UnrealHostAbiV2.CallbackApiSize ||
+                callbacks.EventFrameSize != UnrealNativeEventAbiV4.FrameSize)
             {
                 throw new InvalidOperationException(
-                    $"Native Unreal transport ABI v2 table is {table.TableSize} bytes; " +
-                    $"at least {expectedV2TableSize} are required.");
+                    "The native Unreal CallbackApi v2 table has an incompatible layout.");
             }
+            if (callbacks.SubscribeEvent != nint.Zero || callbacks.UnsubscribeEvent != nint.Zero)
+            {
+                if (callbacks.SubscribeEvent == nint.Zero || callbacks.UnsubscribeEvent == nint.Zero)
+                {
+                    throw new InvalidOperationException(
+                        "The native Unreal CallbackApi v2 event endpoints are incomplete.");
+                }
+                _subscribeEvent = Marshal.GetDelegateForFunctionPointer<
+                    UnrealNativeSubscribeEventV4>(callbacks.SubscribeEvent);
+                _unsubscribeEvent = Marshal.GetDelegateForFunctionPointer<
+                    UnrealNativeUnsubscribeEventV4>(callbacks.UnsubscribeEvent);
+            }
+            LoadCallbacks(callbacks);
+        }
 
-            NativeTransportTableV2 tableV2 =
-                Marshal.PtrToStructure<NativeTransportTableV2>(tablePointer);
-            if (tableV2.ReadPropertyById == nint.Zero ||
-                tableV2.WritePropertyById == nint.Zero ||
-                tableV2.InvokeById == nint.Zero)
+        if (hostApi.Objects != nint.Zero)
+        {
+            UnrealObjectApiV2 objects = Marshal.PtrToStructure<UnrealObjectApiV2>(hostApi.Objects);
+            if (objects.StructSize < UnrealHostAbiV2.ObjectApiSize ||
+                objects.ValueSize != UnrealHostAbiV2.ValueSize)
             {
                 throw new InvalidOperationException(
-                    "The native Unreal transport ABI v2 fast-member table is incomplete.");
+                    "The native Unreal ObjectApi v2 table has an incompatible layout.");
             }
-            _readPropertyById = Marshal.GetDelegateForFunctionPointer<
-                UnrealNativeReadPropertyByIdV2>(tableV2.ReadPropertyById);
-            _writePropertyById = Marshal.GetDelegateForFunctionPointer<
-                UnrealNativeWritePropertyByIdV2>(tableV2.WritePropertyById);
-            _invokeById = Marshal.GetDelegateForFunctionPointer<
-                UnrealNativeInvokeByIdV2>(tableV2.InvokeById);
+            LoadNativeObjects(objects);
+            LoadObjectReferences(objects);
+        }
 
-            uint extendedV2Size = checked((uint)Marshal.SizeOf<NativeTransportTableV2Extended>());
-            if (table.TableSize >= extendedV2Size)
+        if (hostApi.Services != nint.Zero)
+        {
+            UnrealServiceApiV2 services = Marshal.PtrToStructure<UnrealServiceApiV2>(hostApi.Services);
+            if (services.StructSize < UnrealHostAbiV2.ServiceApiSize)
             {
-                NativeTransportTableV2Extended extended =
-                    Marshal.PtrToStructure<NativeTransportTableV2Extended>(tablePointer);
-                if (extended.CallFrameTransport != nint.Zero)
+                throw new InvalidOperationException(
+                    "The native Unreal ServiceApi v2 table has an incompatible layout.");
+            }
+
+            if (services.SharedData != nint.Zero)
+            {
+                UnrealSharedDataTransportTableV4 sharedTable =
+                    Marshal.PtrToStructure<UnrealSharedDataTransportTableV4>(services.SharedData);
+                const UnrealSharedDataCapabilitiesV4 requiredCapabilities =
+                    UnrealSharedDataCapabilitiesV4.TransformSnapshot |
+                    UnrealSharedDataCapabilitiesV4.DoubleBuffered |
+                    UnrealSharedDataCapabilitiesV4.WorldScopedHandles;
+                if (sharedTable.AbiVersion != UnrealSharedDataAbiV4.Version ||
+                    sharedTable.TableSize < UnrealSharedDataAbiV4.TransportTableSize ||
+                    sharedTable.SnapshotViewSize != UnrealSharedDataAbiV4.SnapshotViewSize ||
+                    sharedTable.TransformEntrySize != UnrealSharedDataAbiV4.TransformEntrySize ||
+                    sharedTable.TransformSchemaId != UnrealSharedDataAbiV4.TransformSnapshotSchemaId ||
+                    (sharedTable.Capabilities & requiredCapabilities) != requiredCapabilities ||
+                    sharedTable.RetainContext != hostApi.RetainContext ||
+                    sharedTable.ReleaseContext != hostApi.ReleaseContext ||
+                    sharedTable.AcquireTransformSnapshot == nint.Zero)
                 {
-                    UnrealNativeTransportTableV3 tableV3 =
-                        Marshal.PtrToStructure<UnrealNativeTransportTableV3>(
-                            extended.CallFrameTransport);
-                    if (tableV3.AbiVersion != UnrealNativeAbiV3.Version ||
-                        tableV3.TableSize < UnrealNativeAbiV3.TransportTableSize ||
-                        tableV3.ValueSize != UnrealNativeAbiV3.ValueSize ||
-                        tableV3.CallFrameSize != UnrealNativeAbiV3.CallFrameSize)
+                    throw new InvalidOperationException(
+                        "The optional native Shared Data ABI v4 table has an incompatible layout.");
+                }
+                _acquireTransformSnapshot = Marshal.GetDelegateForFunctionPointer<
+                    UnrealNativeAcquireTransformSnapshotV4>(sharedTable.AcquireTransformSnapshot);
+                if (sharedTable.TableSize >= UnrealSharedDataAbiV4.ExtendedTransportTableSize)
+                {
+                    UnrealSharedDataTransportTableV4Extended extended =
+                        Marshal.PtrToStructure<UnrealSharedDataTransportTableV4Extended>(services.SharedData);
+                    const UnrealSharedDataCapabilitiesV4 generatedCapabilities =
+                        UnrealSharedDataCapabilitiesV4.SchemaGeneratedLayouts |
+                        UnrealSharedDataCapabilitiesV4.CapacityTelemetry;
+                    if (extended.LayoutCompatibilityId != UnrealDataPlaneLayoutV1.CompatibilityId ||
+                        extended.LayoutRevision < UnrealDataPlaneLayoutV1.Revision ||
+                        extended.MaximumTransformSnapshotCount != UnrealSharedDataAbiV4.MaximumTransformSnapshotCount ||
+                        (extended.Capabilities & generatedCapabilities) != generatedCapabilities ||
+                        extended.GetTelemetry == nint.Zero)
                     {
                         throw new InvalidOperationException(
-                            "The optional native Unreal ABI v3 table has an incompatible layout.");
+                            "The native Shared Data schema extension is incompatible.");
                     }
-                    if (tableV3.RetainContext != table.RetainContext ||
-                        tableV3.ReleaseContext != table.ReleaseContext ||
-                        tableV3.ReadPropertyById == nint.Zero ||
-                        tableV3.WritePropertyById == nint.Zero ||
-                        tableV3.InvokeById == nint.Zero)
+                    _getSharedDataTelemetry = Marshal.GetDelegateForFunctionPointer<
+                        UnrealNativeGetSharedDataTelemetryV1>(extended.GetTelemetry);
+                }
+                if (sharedTable.TableSize >= UnrealSharedDataAbiV4.ChannelsExtendedTransportTableSize)
+                {
+                    UnrealSharedDataTransportTableV4ChannelsExtended extended =
+                        Marshal.PtrToStructure<UnrealSharedDataTransportTableV4ChannelsExtended>(services.SharedData);
+                    if ((extended.Capabilities & UnrealSharedDataCapabilitiesV4.GeneratedSnapshotChannels) == 0 ||
+                        extended.GeneratedChannelViewSize != UnrealSharedDataAbiV4.GeneratedChannelViewSize ||
+                        extended.MaximumGeneratedSnapshotCount != UnrealSharedDataAbiV4.MaximumGeneratedSnapshotCount ||
+                        extended.MaximumGeneratedChannelBytes != UnrealSharedDataAbiV4.MaximumGeneratedChannelBytes ||
+                        extended.AcquireGeneratedSnapshot == nint.Zero)
                     {
                         throw new InvalidOperationException(
-                            "The optional native Unreal ABI v3 table has an incompatible context or entry points.");
+                            "The native generated snapshot channel extension is incompatible.");
                     }
-                    _capabilitiesV3 = tableV3.Capabilities;
-                    _readPropertyByIdV3 = tableV3.ReadPropertyById;
-                    _writePropertyByIdV3 = tableV3.WritePropertyById;
-                    _invokeByIdV3 = tableV3.InvokeById;
-                    LoadCorrelatedCalls(extended.CallFrameTransport, tableV3);
-                    if (tableV3.TableSize >= UnrealNativeAbiV3.ScalarTransportTableSize)
-                    {
-                        UnrealNativeScalarTransportTableV3 scalarTable =
-                            Marshal.PtrToStructure<UnrealNativeScalarTransportTableV3>(
-                                extended.CallFrameTransport);
-                        _invokeInt32x2ByIdV3 = scalarTable.InvokeInt32x2ById;
-                    }
-                    if (tableV3.TableSize >= UnrealNativeAbiV3.FixedTransportTableSize)
-                    {
-                        UnrealNativeFixedTransportTableV3 fixedTable =
-                            Marshal.PtrToStructure<UnrealNativeFixedTransportTableV3>(
-                                extended.CallFrameTransport);
-                        _invokeFixedByIdV3 = fixedTable.InvokeFixedById;
-                    }
+                    _acquireGeneratedSnapshot = Marshal.GetDelegateForFunctionPointer<
+                        UnrealNativeAcquireGeneratedDataV1>(extended.AcquireGeneratedSnapshot);
                 }
             }
 
-            uint eventV2Size = checked(
-                (uint)Marshal.SizeOf<NativeTransportTableV2Events>());
-            if (table.TableSize >= eventV2Size)
+            if (services.GameplayData != nint.Zero)
             {
-                NativeTransportTableV2Events eventExtension =
-                    Marshal.PtrToStructure<NativeTransportTableV2Events>(tablePointer);
-                if (eventExtension.EventTransport != nint.Zero)
+                UnrealGameplayDataTransportTableV4 gameplayTable =
+                    Marshal.PtrToStructure<UnrealGameplayDataTransportTableV4>(services.GameplayData);
+                const UnrealGameplayDataCapabilitiesV4 requiredCapabilities =
+                    UnrealGameplayDataCapabilitiesV4.WorldPhaseScheduler |
+                    UnrealGameplayDataCapabilitiesV4.CommandBuffer |
+                    UnrealGameplayDataCapabilitiesV4.EventBuffer |
+                    UnrealGameplayDataCapabilitiesV4.BatchLineTrace |
+                    UnrealGameplayDataCapabilitiesV4.BatchSphereTrace |
+                    UnrealGameplayDataCapabilitiesV4.BatchBoxTrace;
+                if (gameplayTable.AbiVersion != UnrealGameplayDataAbiV4.Version ||
+                    gameplayTable.TableSize < UnrealGameplayDataAbiV4.TransportTableSize ||
+                    gameplayTable.CommandEntrySize != UnrealGameplayDataAbiV4.CommandEntrySize ||
+                    gameplayTable.EventEntrySize != UnrealGameplayDataAbiV4.EventEntrySize ||
+                    gameplayTable.TraceRequestEntrySize != UnrealGameplayDataAbiV4.TraceRequestEntrySize ||
+                    gameplayTable.TraceResultEntrySize != UnrealGameplayDataAbiV4.TraceResultEntrySize ||
+                    (gameplayTable.Capabilities & requiredCapabilities) != requiredCapabilities ||
+                    gameplayTable.RetainContext != hostApi.RetainContext ||
+                    gameplayTable.ReleaseContext != hostApi.ReleaseContext ||
+                    gameplayTable.BeginCommandBatch == nint.Zero ||
+                    gameplayTable.CommitCommandBatch == nint.Zero ||
+                    gameplayTable.AcquireEvents == nint.Zero ||
+                    gameplayTable.BeginTraceBatch == nint.Zero ||
+                    gameplayTable.ExecuteTraceBatch == nint.Zero ||
+                    gameplayTable.CancelTraceBatch == nint.Zero ||
+                    gameplayTable.GetPhase == nint.Zero)
                 {
-                    UnrealNativeEventTransportTableV4 eventTable =
-                        Marshal.PtrToStructure<UnrealNativeEventTransportTableV4>(
-                            eventExtension.EventTransport);
-                    if (eventTable.AbiVersion != UnrealNativeEventAbiV4.Version ||
-                        eventTable.TableSize < UnrealNativeEventAbiV4.TransportTableSize ||
-                        eventTable.FrameSize != UnrealNativeEventAbiV4.FrameSize ||
-                        eventTable.ValueSize != UnrealNativeAbiV3.ValueSize ||
-                        eventTable.RetainContext != table.RetainContext ||
-                        eventTable.ReleaseContext != table.ReleaseContext ||
-                        eventTable.Subscribe == nint.Zero ||
-                        eventTable.Unsubscribe == nint.Zero)
+                    throw new InvalidOperationException(
+                        "The optional native Gameplay Data ABI v4 table has an incompatible layout.");
+                }
+                _beginCommandBatch = Marshal.GetDelegateForFunctionPointer<
+                    UnrealNativeBeginCommandBatchV4>(gameplayTable.BeginCommandBatch);
+                _commitCommandBatch = Marshal.GetDelegateForFunctionPointer<
+                    UnrealNativeCommitCommandBatchV4>(gameplayTable.CommitCommandBatch);
+                _acquireGameplayEvents = Marshal.GetDelegateForFunctionPointer<
+                    UnrealNativeAcquireGameplayEventsV4>(gameplayTable.AcquireEvents);
+                _beginTraceBatch = Marshal.GetDelegateForFunctionPointer<
+                    UnrealNativeBeginTraceBatchV4>(gameplayTable.BeginTraceBatch);
+                _executeTraceBatch = Marshal.GetDelegateForFunctionPointer<
+                    UnrealNativeExecuteTraceBatchV4>(gameplayTable.ExecuteTraceBatch);
+                _cancelTraceBatch = Marshal.GetDelegateForFunctionPointer<
+                    UnrealNativeCancelTraceBatchV4>(gameplayTable.CancelTraceBatch);
+                _getGameplayPhase = Marshal.GetDelegateForFunctionPointer<
+                    UnrealNativeGetGameplayPhaseV4>(gameplayTable.GetPhase);
+                if (gameplayTable.TableSize >= UnrealGameplayDataAbiV4.ExtendedTransportTableSize)
+                {
+                    UnrealGameplayDataTransportTableV4Extended extended =
+                        Marshal.PtrToStructure<UnrealGameplayDataTransportTableV4Extended>(services.GameplayData);
+                    const UnrealGameplayDataCapabilitiesV4 generatedCapabilities =
+                        UnrealGameplayDataCapabilitiesV4.SchemaGeneratedLayouts |
+                        UnrealGameplayDataCapabilitiesV4.CapacityTelemetry;
+                    if (extended.LayoutCompatibilityId != UnrealDataPlaneLayoutV1.CompatibilityId ||
+                        extended.LayoutRevision < UnrealDataPlaneLayoutV1.Revision ||
+                        extended.MaximumCommandCount != UnrealGameplayDataAbiV4.MaximumCommandCount ||
+                        extended.MaximumEventCount != UnrealGameplayDataAbiV4.MaximumEventCount ||
+                        extended.MaximumTraceCount != UnrealGameplayDataAbiV4.MaximumTraceCount ||
+                        (extended.Capabilities & generatedCapabilities) != generatedCapabilities ||
+                        extended.GetTelemetry == nint.Zero)
                     {
                         throw new InvalidOperationException(
-                            "The optional native Unreal event ABI v4 table has an incompatible layout.");
+                            "The native Gameplay Data schema extension is incompatible.");
                     }
-                    _subscribeEvent = Marshal.GetDelegateForFunctionPointer<
-                        UnrealNativeSubscribeEventV4>(eventTable.Subscribe);
-                    _unsubscribeEvent = Marshal.GetDelegateForFunctionPointer<
-                        UnrealNativeUnsubscribeEventV4>(eventTable.Unsubscribe);
+                    _getGameplayDataTelemetry = Marshal.GetDelegateForFunctionPointer<
+                        UnrealNativeGetGameplayDataTelemetryV1>(extended.GetTelemetry);
+                }
+                if (gameplayTable.TableSize >= UnrealGameplayDataAbiV4.OverlapTransportTableSize)
+                {
+                    UnrealGameplayDataTransportTableV4OverlapExtended extended =
+                        Marshal.PtrToStructure<UnrealGameplayDataTransportTableV4OverlapExtended>(services.GameplayData);
+                    const UnrealGameplayDataCapabilitiesV4 overlapCapabilities =
+                        UnrealGameplayDataCapabilitiesV4.BatchSphereOverlap |
+                        UnrealGameplayDataCapabilitiesV4.BatchBoxOverlap;
+                    if (extended.LayoutCompatibilityId != UnrealDataPlaneLayoutV1.CompatibilityId ||
+                        extended.LayoutRevision < UnrealDataPlaneLayoutV1.Revision ||
+                        extended.OverlapRequestEntrySize != UnrealGameplayDataAbiV4.OverlapRequestEntrySize ||
+                        extended.OverlapResultEntrySize != UnrealGameplayDataAbiV4.OverlapResultEntrySize ||
+                        extended.MaximumOverlapCount != UnrealGameplayDataAbiV4.MaximumOverlapCount ||
+                        extended.Reserved != 0 ||
+                        (extended.Capabilities & overlapCapabilities) != overlapCapabilities ||
+                        extended.BeginOverlapBatch == nint.Zero ||
+                        extended.ExecuteOverlapBatch == nint.Zero ||
+                        extended.CancelOverlapBatch == nint.Zero)
+                    {
+                        throw new InvalidOperationException(
+                            "The native Batch Overlap schema extension is incompatible.");
+                    }
+                    _beginOverlapBatch = Marshal.GetDelegateForFunctionPointer<
+                        UnrealNativeBeginOverlapBatchV1>(extended.BeginOverlapBatch);
+                    _executeOverlapBatch = Marshal.GetDelegateForFunctionPointer<
+                        UnrealNativeExecuteOverlapBatchV1>(extended.ExecuteOverlapBatch);
+                    _cancelOverlapBatch = Marshal.GetDelegateForFunctionPointer<
+                        UnrealNativeCancelOverlapBatchV1>(extended.CancelOverlapBatch);
+                }
+                if (gameplayTable.TableSize >= UnrealGameplayDataAbiV4.ChannelsExtendedTransportTableSize)
+                {
+                    UnrealGameplayDataTransportTableV4ChannelsExtended extended =
+                        Marshal.PtrToStructure<UnrealGameplayDataTransportTableV4ChannelsExtended>(services.GameplayData);
+                    if ((extended.Capabilities & UnrealGameplayDataCapabilitiesV4.GeneratedEventChannels) == 0 ||
+                        extended.GeneratedChannelViewSize != UnrealSharedDataAbiV4.GeneratedChannelViewSize ||
+                        extended.MaximumGeneratedEventCount != UnrealGameplayDataAbiV4.MaximumGeneratedEventCount ||
+                        extended.MaximumGeneratedChannelBytes != UnrealGameplayDataAbiV4.MaximumGeneratedChannelBytes ||
+                        extended.AcquireGeneratedEvents == nint.Zero)
+                    {
+                        throw new InvalidOperationException(
+                            "The native generated event channel extension is incompatible.");
+                    }
+                    _acquireGeneratedEvents = Marshal.GetDelegateForFunctionPointer<
+                        UnrealNativeAcquireGeneratedDataV1>(extended.AcquireGeneratedEvents);
                 }
             }
 
-            uint sharedDataV2Size = checked(
-                (uint)Marshal.SizeOf<NativeTransportTableV2SharedData>());
-            if (table.TableSize >= sharedDataV2Size)
+            if (services.Async != nint.Zero)
             {
-                NativeTransportTableV2SharedData sharedExtension =
-                    Marshal.PtrToStructure<NativeTransportTableV2SharedData>(tablePointer);
-                if (sharedExtension.SharedDataTransport != nint.Zero)
+                UnrealAsyncTransportTableV5 asyncTable =
+                    Marshal.PtrToStructure<UnrealAsyncTransportTableV5>(services.Async);
+                if (asyncTable.AbiVersion != UnrealAsyncServiceAbiV5.Version ||
+                    asyncTable.TableSize < UnrealAsyncServiceAbiV5.TransportTableSize ||
+                    asyncTable.RequestSize != UnrealAsyncServiceAbiV5.RequestSize ||
+                    asyncTable.CompletionSize != UnrealAsyncServiceAbiV5.CompletionSize ||
+                    asyncTable.CompletionViewSize != UnrealAsyncServiceAbiV5.CompletionViewSize ||
+                    asyncTable.Reserved != 0 ||
+                    (asyncTable.Capabilities & UnrealAsyncServiceAbiV5.RequiredCapabilities) !=
+                        UnrealAsyncServiceAbiV5.RequiredCapabilities ||
+                    asyncTable.RetainContext != hostApi.RetainContext ||
+                    asyncTable.ReleaseContext != hostApi.ReleaseContext ||
+                    asyncTable.SubmitRequest == nint.Zero ||
+                    asyncTable.PumpOwner == nint.Zero ||
+                    asyncTable.CancelRequest == nint.Zero ||
+                    asyncTable.PollCompletions == nint.Zero ||
+                    asyncTable.CancelOwner == nint.Zero)
                 {
-                    UnrealSharedDataTransportTableV4 sharedTable =
-                        Marshal.PtrToStructure<UnrealSharedDataTransportTableV4>(
-                            sharedExtension.SharedDataTransport);
-                    const UnrealSharedDataCapabilitiesV4 requiredCapabilities =
-                        UnrealSharedDataCapabilitiesV4.TransformSnapshot |
-                        UnrealSharedDataCapabilitiesV4.DoubleBuffered |
-                        UnrealSharedDataCapabilitiesV4.WorldScopedHandles;
-                    if (sharedTable.AbiVersion != UnrealSharedDataAbiV4.Version ||
-                        sharedTable.TableSize < UnrealSharedDataAbiV4.TransportTableSize ||
-                        sharedTable.SnapshotViewSize != UnrealSharedDataAbiV4.SnapshotViewSize ||
-                        sharedTable.TransformEntrySize != UnrealSharedDataAbiV4.TransformEntrySize ||
-                        sharedTable.TransformSchemaId != UnrealSharedDataAbiV4.TransformSnapshotSchemaId ||
-                        (sharedTable.Capabilities & requiredCapabilities) != requiredCapabilities ||
-                        sharedTable.RetainContext != table.RetainContext ||
-                        sharedTable.ReleaseContext != table.ReleaseContext ||
-                        sharedTable.AcquireTransformSnapshot == nint.Zero)
-                    {
-                        throw new InvalidOperationException(
-                            "The optional native Shared Data ABI v4 table has an incompatible layout.");
-                    }
-                    _acquireTransformSnapshot = Marshal.GetDelegateForFunctionPointer<
-                        UnrealNativeAcquireTransformSnapshotV4>(
-                            sharedTable.AcquireTransformSnapshot);
-                    if (sharedTable.TableSize >=
-                        UnrealSharedDataAbiV4.ExtendedTransportTableSize)
-                    {
-                        UnrealSharedDataTransportTableV4Extended extended =
-                            Marshal.PtrToStructure<UnrealSharedDataTransportTableV4Extended>(
-                                sharedExtension.SharedDataTransport);
-                        const UnrealSharedDataCapabilitiesV4 generatedCapabilities =
-                            UnrealSharedDataCapabilitiesV4.SchemaGeneratedLayouts |
-                            UnrealSharedDataCapabilitiesV4.CapacityTelemetry;
-                        if (extended.LayoutCompatibilityId !=
-                                UnrealDataPlaneLayoutV1.CompatibilityId ||
-                            extended.LayoutRevision < UnrealDataPlaneLayoutV1.Revision ||
-                            extended.MaximumTransformSnapshotCount !=
-                                UnrealSharedDataAbiV4.MaximumTransformSnapshotCount ||
-                            (extended.Capabilities & generatedCapabilities) !=
-                                generatedCapabilities ||
-                            extended.GetTelemetry == nint.Zero)
-                        {
-                            throw new InvalidOperationException(
-                                "The native Shared Data schema extension is incompatible.");
-                        }
-                        _getSharedDataTelemetry = Marshal.GetDelegateForFunctionPointer<
-                            UnrealNativeGetSharedDataTelemetryV1>(extended.GetTelemetry);
-                    }
-                    if (sharedTable.TableSize >=
-                        UnrealSharedDataAbiV4.ChannelsExtendedTransportTableSize)
-                    {
-                        UnrealSharedDataTransportTableV4ChannelsExtended extended =
-                            Marshal.PtrToStructure<
-                                UnrealSharedDataTransportTableV4ChannelsExtended>(
-                                sharedExtension.SharedDataTransport);
-                        if ((extended.Capabilities &
-                                UnrealSharedDataCapabilitiesV4.GeneratedSnapshotChannels) == 0 ||
-                            extended.GeneratedChannelViewSize !=
-                                UnrealSharedDataAbiV4.GeneratedChannelViewSize ||
-                            extended.MaximumGeneratedSnapshotCount !=
-                                UnrealSharedDataAbiV4.MaximumGeneratedSnapshotCount ||
-                            extended.MaximumGeneratedChannelBytes !=
-                                UnrealSharedDataAbiV4.MaximumGeneratedChannelBytes ||
-                            extended.AcquireGeneratedSnapshot == nint.Zero)
-                        {
-                            throw new InvalidOperationException(
-                                "The native generated snapshot channel extension is incompatible.");
-                        }
-                        _acquireGeneratedSnapshot = Marshal.GetDelegateForFunctionPointer<
-                            UnrealNativeAcquireGeneratedDataV1>(
-                            extended.AcquireGeneratedSnapshot);
-                    }
+                    throw new InvalidOperationException(
+                        "The optional native Unreal async service ABI v5 table has an incompatible layout.");
                 }
-            }
-
-            uint gameplayDataV2Size = checked(
-                (uint)Marshal.SizeOf<NativeTransportTableV2GameplayData>());
-            if (table.TableSize >= gameplayDataV2Size)
-            {
-                NativeTransportTableV2GameplayData gameplayExtension =
-                    Marshal.PtrToStructure<NativeTransportTableV2GameplayData>(
-                        tablePointer);
-                if (gameplayExtension.GameplayDataTransport != nint.Zero)
-                {
-                    UnrealGameplayDataTransportTableV4 gameplayTable =
-                        Marshal.PtrToStructure<UnrealGameplayDataTransportTableV4>(
-                            gameplayExtension.GameplayDataTransport);
-                    const UnrealGameplayDataCapabilitiesV4 requiredCapabilities =
-                        UnrealGameplayDataCapabilitiesV4.WorldPhaseScheduler |
-                        UnrealGameplayDataCapabilitiesV4.CommandBuffer |
-                        UnrealGameplayDataCapabilitiesV4.EventBuffer |
-                        UnrealGameplayDataCapabilitiesV4.BatchLineTrace |
-                        UnrealGameplayDataCapabilitiesV4.BatchSphereTrace |
-                        UnrealGameplayDataCapabilitiesV4.BatchBoxTrace;
-                    if (gameplayTable.AbiVersion != UnrealGameplayDataAbiV4.Version ||
-                        gameplayTable.TableSize < UnrealGameplayDataAbiV4.TransportTableSize ||
-                        gameplayTable.CommandEntrySize != UnrealGameplayDataAbiV4.CommandEntrySize ||
-                        gameplayTable.EventEntrySize != UnrealGameplayDataAbiV4.EventEntrySize ||
-                        gameplayTable.TraceRequestEntrySize != UnrealGameplayDataAbiV4.TraceRequestEntrySize ||
-                        gameplayTable.TraceResultEntrySize != UnrealGameplayDataAbiV4.TraceResultEntrySize ||
-                        (gameplayTable.Capabilities & requiredCapabilities) != requiredCapabilities ||
-                        gameplayTable.RetainContext != table.RetainContext ||
-                        gameplayTable.ReleaseContext != table.ReleaseContext ||
-                        gameplayTable.BeginCommandBatch == nint.Zero ||
-                        gameplayTable.CommitCommandBatch == nint.Zero ||
-                        gameplayTable.AcquireEvents == nint.Zero ||
-                        gameplayTable.BeginTraceBatch == nint.Zero ||
-                        gameplayTable.ExecuteTraceBatch == nint.Zero ||
-                        gameplayTable.CancelTraceBatch == nint.Zero ||
-                        gameplayTable.GetPhase == nint.Zero)
-                    {
-                        throw new InvalidOperationException(
-                            "The optional native Gameplay Data ABI v4 table has an incompatible layout.");
-                    }
-                    _beginCommandBatch = Marshal.GetDelegateForFunctionPointer<
-                        UnrealNativeBeginCommandBatchV4>(gameplayTable.BeginCommandBatch);
-                    _commitCommandBatch = Marshal.GetDelegateForFunctionPointer<
-                        UnrealNativeCommitCommandBatchV4>(gameplayTable.CommitCommandBatch);
-                    _acquireGameplayEvents = Marshal.GetDelegateForFunctionPointer<
-                        UnrealNativeAcquireGameplayEventsV4>(gameplayTable.AcquireEvents);
-                    _beginTraceBatch = Marshal.GetDelegateForFunctionPointer<
-                        UnrealNativeBeginTraceBatchV4>(gameplayTable.BeginTraceBatch);
-                    _executeTraceBatch = Marshal.GetDelegateForFunctionPointer<
-                        UnrealNativeExecuteTraceBatchV4>(gameplayTable.ExecuteTraceBatch);
-                    _cancelTraceBatch = Marshal.GetDelegateForFunctionPointer<
-                        UnrealNativeCancelTraceBatchV4>(gameplayTable.CancelTraceBatch);
-                    _getGameplayPhase = Marshal.GetDelegateForFunctionPointer<
-                        UnrealNativeGetGameplayPhaseV4>(gameplayTable.GetPhase);
-                    if (gameplayTable.TableSize >=
-                        UnrealGameplayDataAbiV4.ExtendedTransportTableSize)
-                    {
-                        UnrealGameplayDataTransportTableV4Extended extended =
-                            Marshal.PtrToStructure<UnrealGameplayDataTransportTableV4Extended>(
-                                gameplayExtension.GameplayDataTransport);
-                        const UnrealGameplayDataCapabilitiesV4 generatedCapabilities =
-                            UnrealGameplayDataCapabilitiesV4.SchemaGeneratedLayouts |
-                            UnrealGameplayDataCapabilitiesV4.CapacityTelemetry;
-                        if (extended.LayoutCompatibilityId !=
-                                UnrealDataPlaneLayoutV1.CompatibilityId ||
-                            extended.LayoutRevision < UnrealDataPlaneLayoutV1.Revision ||
-                            extended.MaximumCommandCount !=
-                                UnrealGameplayDataAbiV4.MaximumCommandCount ||
-                            extended.MaximumEventCount !=
-                                UnrealGameplayDataAbiV4.MaximumEventCount ||
-                            extended.MaximumTraceCount !=
-                                UnrealGameplayDataAbiV4.MaximumTraceCount ||
-                            (extended.Capabilities & generatedCapabilities) !=
-                                generatedCapabilities ||
-                            extended.GetTelemetry == nint.Zero)
-                        {
-                            throw new InvalidOperationException(
-                                "The native Gameplay Data schema extension is incompatible.");
-                        }
-                        _getGameplayDataTelemetry = Marshal.GetDelegateForFunctionPointer<
-                            UnrealNativeGetGameplayDataTelemetryV1>(extended.GetTelemetry);
-                    }
-                    if (gameplayTable.TableSize >=
-                        UnrealGameplayDataAbiV4.OverlapTransportTableSize)
-                    {
-                        UnrealGameplayDataTransportTableV4OverlapExtended extended =
-                            Marshal.PtrToStructure<
-                                UnrealGameplayDataTransportTableV4OverlapExtended>(
-                                gameplayExtension.GameplayDataTransport);
-                        const UnrealGameplayDataCapabilitiesV4 overlapCapabilities =
-                            UnrealGameplayDataCapabilitiesV4.BatchSphereOverlap |
-                            UnrealGameplayDataCapabilitiesV4.BatchBoxOverlap;
-                        if (extended.LayoutCompatibilityId !=
-                                UnrealDataPlaneLayoutV1.CompatibilityId ||
-                            extended.LayoutRevision < UnrealDataPlaneLayoutV1.Revision ||
-                            extended.OverlapRequestEntrySize !=
-                                UnrealGameplayDataAbiV4.OverlapRequestEntrySize ||
-                            extended.OverlapResultEntrySize !=
-                                UnrealGameplayDataAbiV4.OverlapResultEntrySize ||
-                            extended.MaximumOverlapCount !=
-                                UnrealGameplayDataAbiV4.MaximumOverlapCount ||
-                            extended.Reserved != 0 ||
-                            (extended.Capabilities & overlapCapabilities) !=
-                                overlapCapabilities ||
-                            extended.BeginOverlapBatch == nint.Zero ||
-                            extended.ExecuteOverlapBatch == nint.Zero ||
-                            extended.CancelOverlapBatch == nint.Zero)
-                        {
-                            throw new InvalidOperationException(
-                                "The native Batch Overlap schema extension is incompatible.");
-                        }
-                        _beginOverlapBatch = Marshal.GetDelegateForFunctionPointer<
-                            UnrealNativeBeginOverlapBatchV1>(extended.BeginOverlapBatch);
-                        _executeOverlapBatch = Marshal.GetDelegateForFunctionPointer<
-                            UnrealNativeExecuteOverlapBatchV1>(extended.ExecuteOverlapBatch);
-                        _cancelOverlapBatch = Marshal.GetDelegateForFunctionPointer<
-                            UnrealNativeCancelOverlapBatchV1>(extended.CancelOverlapBatch);
-                    }
-                    if (gameplayTable.TableSize >=
-                        UnrealGameplayDataAbiV4.ChannelsExtendedTransportTableSize)
-                    {
-                        UnrealGameplayDataTransportTableV4ChannelsExtended extended =
-                            Marshal.PtrToStructure<
-                                UnrealGameplayDataTransportTableV4ChannelsExtended>(
-                                gameplayExtension.GameplayDataTransport);
-                        if ((extended.Capabilities &
-                                UnrealGameplayDataCapabilitiesV4.GeneratedEventChannels) == 0 ||
-                            extended.GeneratedChannelViewSize !=
-                                UnrealSharedDataAbiV4.GeneratedChannelViewSize ||
-                            extended.MaximumGeneratedEventCount !=
-                                UnrealGameplayDataAbiV4.MaximumGeneratedEventCount ||
-                            extended.MaximumGeneratedChannelBytes !=
-                                UnrealGameplayDataAbiV4.MaximumGeneratedChannelBytes ||
-                            extended.AcquireGeneratedEvents == nint.Zero)
-                        {
-                            throw new InvalidOperationException(
-                                "The native generated event channel extension is incompatible.");
-                        }
-                        _acquireGeneratedEvents = Marshal.GetDelegateForFunctionPointer<
-                            UnrealNativeAcquireGeneratedDataV1>(
-                            extended.AcquireGeneratedEvents);
-                    }
-                }
-            }
-
-            uint asyncServicesV2Size = checked(
-                (uint)Marshal.SizeOf<NativeTransportTableV2AsyncServices>());
-            if (table.TableSize >= asyncServicesV2Size)
-            {
-                NativeTransportTableV2AsyncServices asyncExtension =
-                    Marshal.PtrToStructure<NativeTransportTableV2AsyncServices>(
-                        tablePointer);
-                if (asyncExtension.AsyncTransport != nint.Zero)
-                {
-                    UnrealAsyncTransportTableV5 asyncTable =
-                        Marshal.PtrToStructure<UnrealAsyncTransportTableV5>(
-                            asyncExtension.AsyncTransport);
-                    if (asyncTable.AbiVersion != UnrealAsyncServiceAbiV5.Version ||
-                        asyncTable.TableSize < UnrealAsyncServiceAbiV5.TransportTableSize ||
-                        asyncTable.RequestSize != UnrealAsyncServiceAbiV5.RequestSize ||
-                        asyncTable.CompletionSize != UnrealAsyncServiceAbiV5.CompletionSize ||
-                        asyncTable.CompletionViewSize != UnrealAsyncServiceAbiV5.CompletionViewSize ||
-                        asyncTable.Reserved != 0 ||
-                        (asyncTable.Capabilities & UnrealAsyncServiceAbiV5.RequiredCapabilities) !=
-                            UnrealAsyncServiceAbiV5.RequiredCapabilities ||
-                        asyncTable.RetainContext != table.RetainContext ||
-                        asyncTable.ReleaseContext != table.ReleaseContext ||
-                        asyncTable.SubmitRequest == nint.Zero ||
-                        asyncTable.PumpOwner == nint.Zero ||
-                        asyncTable.CancelRequest == nint.Zero ||
-                        asyncTable.PollCompletions == nint.Zero ||
-                        asyncTable.CancelOwner == nint.Zero)
-                    {
-                        throw new InvalidOperationException(
-                            "The optional native Unreal async service ABI v5 table has an incompatible layout.");
-                    }
-                    _asyncCapabilities = asyncTable.Capabilities;
-                    _asyncSubmit = Marshal.GetDelegateForFunctionPointer<
-                        UnrealNativeAsyncSubmitV5>(asyncTable.SubmitRequest);
-                    _asyncPumpOwner = Marshal.GetDelegateForFunctionPointer<
-                        UnrealNativeAsyncPumpOwnerV5>(asyncTable.PumpOwner);
-                    _asyncCancel = Marshal.GetDelegateForFunctionPointer<
-                        UnrealNativeAsyncCancelV5>(asyncTable.CancelRequest);
-                    _asyncPoll = Marshal.GetDelegateForFunctionPointer<
-                        UnrealNativeAsyncPollV5>(asyncTable.PollCompletions);
-                    _asyncCancelOwner = Marshal.GetDelegateForFunctionPointer<
-                        UnrealNativeAsyncCancelOwnerV5>(asyncTable.CancelOwner);
-                }
+                _asyncCapabilities = asyncTable.Capabilities;
+                _asyncSubmit = Marshal.GetDelegateForFunctionPointer<
+                    UnrealNativeAsyncSubmitV5>(asyncTable.SubmitRequest);
+                _asyncPumpOwner = Marshal.GetDelegateForFunctionPointer<
+                    UnrealNativeAsyncPumpOwnerV5>(asyncTable.PumpOwner);
+                _asyncCancel = Marshal.GetDelegateForFunctionPointer<
+                    UnrealNativeAsyncCancelV5>(asyncTable.CancelRequest);
+                _asyncPoll = Marshal.GetDelegateForFunctionPointer<
+                    UnrealNativeAsyncPollV5>(asyncTable.PollCompletions);
+                _asyncCancelOwner = Marshal.GetDelegateForFunctionPointer<
+                    UnrealNativeAsyncCancelOwnerV5>(asyncTable.CancelOwner);
             }
         }
 
         UnrealNativeRetainContextV1 retainContext =
-            Marshal.GetDelegateForFunctionPointer<UnrealNativeRetainContextV1>(
-                table.RetainContext);
-        _releaseContext = Marshal.GetDelegateForFunctionPointer<UnrealNativeReleaseContextV1>(
-            table.ReleaseContext);
-        LoadNativeObjects(tablePointer, table);
-        LoadCallbacks(tablePointer, table);
-        LoadObjectReferences(tablePointer, table);
-        LoadNativeData(tablePointer, table);
+            Marshal.GetDelegateForFunctionPointer<UnrealNativeRetainContextV1>(hostApi.RetainContext);
+        _releaseContext = Marshal.GetDelegateForFunctionPointer<UnrealNativeReleaseContextV1>(hostApi.ReleaseContext);
         if (retainContext(_context) == 0)
         {
             throw new InvalidOperationException(
                 "The native Unreal world invocation context is detached.");
         }
     }
-
-    public bool SupportsFastInvocation =>
-        _readPropertyById is not null &&
-        _writePropertyById is not null &&
-        _invokeById is not null;
 
     public UnrealNativeCapabilitiesV3 Capabilities => _capabilitiesV3;
 
@@ -1241,122 +1040,499 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
 
     public UnrealInvocationResponse ReadProperty(
         UnrealObjectHandle target,
-        string propertyPath)
-    {
-        using (EnterNativeInvocation())
-        {
-            using var path = new Utf8Buffer(propertyPath);
-            return Capture(userData => _readProperty(
-                _context,
-                target.Value,
-                path.Pointer,
-                path.Length,
-                ResultCallback,
-                userData));
-        }
-    }
+        string propertyPath) =>
+        ExecuteByPathCallFrame(UnrealNativeOperationV3.ReadProperty, target, propertyPath, []);
 
     public UnrealInvocationResponse WriteProperty(
         UnrealObjectHandle target,
         string propertyPath,
-        UnrealInvocationValue value)
-    {
-        using (EnterNativeInvocation())
-        {
-            using var path = new Utf8Buffer(propertyPath);
-            using var nativeValue = new NativeValueArrayLease([value]);
-            return Capture(userData => _writeProperty(
-                _context,
-                target.Value,
-                path.Pointer,
-                path.Length,
-                nativeValue.Pointer,
-                ResultCallback,
-                userData));
-        }
-    }
+        UnrealInvocationValue value) =>
+        ExecuteByPathCallFrame(UnrealNativeOperationV3.WriteProperty, target, propertyPath, [value]);
 
     public UnrealInvocationResponse Invoke(
         UnrealObjectHandle target,
         string functionPath,
         IReadOnlyList<UnrealInvocationValue> arguments)
     {
-        using (EnterNativeInvocation())
-        {
-            ArgumentNullException.ThrowIfNull(arguments);
-            using var path = new Utf8Buffer(functionPath);
-            using var nativeArguments = new NativeValueArrayLease(arguments);
-            return Capture(userData => _invoke(
-                _context,
-                target.Value,
-                path.Pointer,
-                path.Length,
-                nativeArguments.Pointer,
-                nativeArguments.Count,
-                ResultCallback,
-                userData));
-        }
+        ArgumentNullException.ThrowIfNull(arguments);
+        return ExecuteByPathCallFrame(UnrealNativeOperationV3.Invoke, target, functionPath, arguments);
     }
 
-    public UnrealInvocationResponse ReadPropertyById(
+    private unsafe UnrealInvocationResponse ExecuteByPathCallFrame(
+        UnrealNativeOperationV3 operation,
         UnrealObjectHandle target,
-        ulong memberId)
-    {
-        using (EnterNativeInvocation())
-        {
-            UnrealNativeReadPropertyByIdV2 readProperty = _readPropertyById ??
-                throw new NotSupportedException(
-                    "The native Unreal transport does not expose ABI v2 fast members.");
-            return Capture(userData => readProperty(
-                _context,
-                target.Value,
-                memberId,
-                ResultCallback,
-                userData));
-        }
-    }
-
-    public UnrealInvocationResponse WritePropertyById(
-        UnrealObjectHandle target,
-        ulong memberId,
-        UnrealInvocationValue value)
-    {
-        using (EnterNativeInvocation())
-        {
-            UnrealNativeWritePropertyByIdV2 writeProperty = _writePropertyById ??
-                throw new NotSupportedException(
-                    "The native Unreal transport does not expose ABI v2 fast members.");
-            using var nativeValue = new NativeValueArrayLease([value]);
-            return Capture(userData => writeProperty(
-                _context,
-                target.Value,
-                memberId,
-                nativeValue.Pointer,
-                ResultCallback,
-                userData));
-        }
-    }
-
-    public UnrealInvocationResponse InvokeById(
-        UnrealObjectHandle target,
-        ulong memberId,
+        string memberPath,
         IReadOnlyList<UnrealInvocationValue> arguments)
     {
+        ArgumentNullException.ThrowIfNull(memberPath);
+        nint pathFn = operation switch
+        {
+            UnrealNativeOperationV3.ReadProperty => _readPropertyByPath,
+            UnrealNativeOperationV3.WriteProperty => _writePropertyByPath,
+            UnrealNativeOperationV3.Invoke => _invokeByPath,
+            _ => nint.Zero,
+        };
+        if (pathFn == nint.Zero)
+        {
+            throw new NotSupportedException("The native Unreal ByPath operation is unavailable.");
+        }
+
         using (EnterNativeInvocation())
         {
-            ArgumentNullException.ThrowIfNull(arguments);
-            UnrealNativeInvokeByIdV2 invoke = _invokeById ??
-                throw new NotSupportedException(
-                    "The native Unreal transport does not expose ABI v2 fast members.");
-            using var nativeArguments = new NativeValueArrayLease(arguments);
-            return Capture(userData => invoke(
-                _context,
-                target.Value,
-                memberId,
-                nativeArguments.Pointer,
-                nativeArguments.Count,
-                ResultCallback,
-                userData));
+            using var nativePath = new Utf8Buffer(memberPath);
+            int byteCapacity = 4096;
+            int expectedResultCount = operation == UnrealNativeOperationV3.ReadProperty ? 1 : 0;
+            int resultCapacity = operation == UnrealNativeOperationV3.WriteProperty ? 0 : 1;
+            var encodedArguments = arguments.Count == 0
+                ? []
+                : new UnrealNativeValueV3[arguments.Count];
+
+            while (true)
+            {
+                byte[] rentedBytes = ArrayPool<byte>.Shared.Rent(byteCapacity);
+                var results = resultCapacity == 0
+                    ? []
+                    : new UnrealNativeValueV3[resultCapacity];
+                try
+                {
+                    int inputByteCount = 0;
+                    bool encoded = true;
+                    for (int index = 0; index < arguments.Count; ++index)
+                    {
+                        if (!TryEncodeInvocationValue(
+                                arguments[index],
+                                rentedBytes.AsSpan(0, byteCapacity),
+                                ref inputByteCount,
+                                out encodedArguments[index]))
+                        {
+                            encoded = false;
+                            break;
+                        }
+                    }
+
+                    if (!encoded)
+                    {
+                        if (byteCapacity < UnrealByteBuffer.MaximumCallBytes)
+                        {
+                            byteCapacity = checked((int)Math.Min((long)byteCapacity * 2, UnrealByteBuffer.MaximumCallBytes));
+                            continue;
+                        }
+                        throw new ArgumentException("Arguments exceed the maximum call-frame byte arena capacity.");
+                    }
+
+                    fixed (UnrealNativeValueV3* argumentPointer = encodedArguments)
+                    fixed (UnrealNativeValueV3* resultPointer = results)
+                    fixed (byte* bytePointer = rentedBytes)
+                    {
+                        var frame = new UnrealNativeCallFrameV3
+                        {
+                            Arguments = (nint)argumentPointer,
+                            ArgumentCount = checked((uint)encodedArguments.Length),
+                            Results = (nint)resultPointer,
+                            ResultCapacity = checked((uint)results.Length),
+                            ResultCount = checked((uint)expectedResultCount),
+                            ByteBuffer = (nint)bytePointer,
+                            ByteCapacity = checked((uint)byteCapacity),
+                            ByteCount = checked((uint)inputByteCount),
+                            Status = UnrealNativeCallStatusV3.Uninitialized,
+                        };
+                        ((delegate* unmanaged[Cdecl]<nint, ulong, nint, int, UnrealNativeCallFrameV3*, void>)pathFn)(
+                            _context,
+                            target.Value,
+                            nativePath.Pointer,
+                            nativePath.Length,
+                            &frame);
+
+                        if (!Enum.IsDefined(frame.Status) ||
+                            frame.ResultCount > results.Length ||
+                            frame.ByteCount > byteCapacity ||
+                            frame.RequiredResultCapacity > int.MaxValue ||
+                            frame.RequiredByteCapacity > int.MaxValue)
+                        {
+                            throw new InvalidOperationException(
+                                "The native Unreal ABI v2 DispatchApi returned an invalid call frame.");
+                        }
+
+                        if (frame.Status == UnrealNativeCallStatusV3.BufferTooSmall)
+                        {
+                            int nextResultCapacity = Math.Max(resultCapacity, checked((int)frame.RequiredResultCapacity));
+                            int nextByteCapacity = Math.Max(byteCapacity, checked((int)frame.RequiredByteCapacity));
+                            if ((nextByteCapacity > byteCapacity || nextResultCapacity > resultCapacity) &&
+                                nextByteCapacity <= UnrealByteBuffer.MaximumCallBytes &&
+                                nextResultCapacity <= 64)
+                            {
+                                byteCapacity = nextByteCapacity;
+                                resultCapacity = nextResultCapacity;
+                                continue;
+                            }
+                            throw new InvalidOperationException(
+                                "Native call-frame output exceeded maximum ABI v2 bounds.");
+                        }
+
+                        if (frame.Status == UnrealNativeCallStatusV3.TransportUnavailable)
+                        {
+                            return UnrealInvocationResponse.Failed(
+                                UnrealInvocationError.TransportUnavailable,
+                                "The Finare world invocation context has been detached.");
+                        }
+
+                        if (frame.Status == UnrealNativeCallStatusV3.InvocationFailure)
+                        {
+                            string message = frame.ErrorMessageLength > 0 &&
+                                (ulong)frame.ErrorMessageOffset + frame.ErrorMessageLength <= frame.ByteCount
+                                ? Encoding.UTF8.GetString(rentedBytes.AsSpan(
+                                    checked((int)frame.ErrorMessageOffset),
+                                    checked((int)frame.ErrorMessageLength)))
+                                : ((UnrealInvocationError)frame.InvocationError).ToString();
+                            return UnrealInvocationResponse.Failed(
+                                (UnrealInvocationError)frame.InvocationError,
+                                message,
+                                (UnrealObjectHandleError)frame.HandleError);
+                        }
+
+                        if (frame.Status != UnrealNativeCallStatusV3.Success)
+                        {
+                            throw new InvalidOperationException(
+                                $"Native Unreal ByPath dispatch failed with frame status {frame.Status}.");
+                        }
+
+                        if (frame.ResultCount == 0)
+                        {
+                            return UnrealInvocationResponse.Succeeded(UnrealInvocationValue.Void);
+                        }
+
+                        UnrealInvocationValue resultValue = DecodeInvocationValue(
+                            results[0],
+                            rentedBytes.AsSpan(0, checked((int)frame.ByteCount)),
+                            inputByteCount);
+                        return UnrealInvocationResponse.Succeeded(resultValue);
+                    }
+                }
+                finally
+                {
+                    ArrayPool<byte>.Shared.Return(rentedBytes);
+                }
+            }
+        }
+    }
+
+    private static bool TryEncodeInvocationValue(
+        UnrealInvocationValue value,
+        Span<byte> arena,
+        ref int byteCursor,
+        out UnrealNativeValueV3 cell)
+    {
+        cell = default;
+        switch (value.Kind)
+        {
+            case UnrealInvocationValueKind.Void:
+                return true;
+            case UnrealInvocationValueKind.Boolean:
+                cell.Kind = UnrealNativeValueKindV3.Boolean;
+                cell.Payload0 = value.BooleanValue ? 1UL : 0UL;
+                return true;
+            case UnrealInvocationValueKind.Int8:
+                cell.Kind = UnrealNativeValueKindV3.Int8;
+                cell.Payload0 = unchecked((ulong)value.SignedIntegerValue);
+                return true;
+            case UnrealInvocationValueKind.UInt8:
+                cell.Kind = UnrealNativeValueKindV3.UInt8;
+                cell.Payload0 = value.UnsignedIntegerValue;
+                return true;
+            case UnrealInvocationValueKind.Int16:
+                cell.Kind = UnrealNativeValueKindV3.Int16;
+                cell.Payload0 = unchecked((ulong)value.SignedIntegerValue);
+                return true;
+            case UnrealInvocationValueKind.UInt16:
+                cell.Kind = UnrealNativeValueKindV3.UInt16;
+                cell.Payload0 = value.UnsignedIntegerValue;
+                return true;
+            case UnrealInvocationValueKind.Int32:
+                cell.Kind = UnrealNativeValueKindV3.Int32;
+                cell.Payload0 = unchecked((ulong)value.Int32Value);
+                return true;
+            case UnrealInvocationValueKind.UInt32:
+                cell.Kind = UnrealNativeValueKindV3.UInt32;
+                cell.Payload0 = value.UnsignedIntegerValue;
+                return true;
+            case UnrealInvocationValueKind.Int64:
+                cell.Kind = UnrealNativeValueKindV3.Int64;
+                cell.Payload0 = unchecked((ulong)value.SignedIntegerValue);
+                return true;
+            case UnrealInvocationValueKind.UInt64:
+                cell.Kind = UnrealNativeValueKindV3.UInt64;
+                cell.Payload0 = value.UnsignedIntegerValue;
+                return true;
+            case UnrealInvocationValueKind.Float32:
+                cell.Kind = UnrealNativeValueKindV3.Float32;
+                cell.Payload0 = unchecked((ulong)(uint)BitConverter.SingleToInt32Bits((float)value.FloatingPointValue));
+                return true;
+            case UnrealInvocationValueKind.Float64:
+                cell.Kind = UnrealNativeValueKindV3.Float64;
+                cell.Payload0 = unchecked((ulong)BitConverter.DoubleToInt64Bits(value.FloatingPointValue));
+                return true;
+            case UnrealInvocationValueKind.Enum:
+                cell.Kind = UnrealNativeValueKindV3.Enum;
+                cell.TypeId = value.EnumTypeId;
+                cell.Payload0 = unchecked((ulong)value.SignedIntegerValue);
+                return true;
+            case UnrealInvocationValueKind.String:
+            case UnrealInvocationValueKind.SoftObject:
+            case UnrealInvocationValueKind.SoftClass:
+            case UnrealInvocationValueKind.Name:
+            case UnrealInvocationValueKind.Text:
+            {
+                string text = value.StringValue ?? string.Empty;
+                int byteLength = Encoding.UTF8.GetByteCount(text);
+                if (byteCursor > arena.Length || byteLength > arena.Length - byteCursor)
+                {
+                    return false;
+                }
+                if (byteLength > 0)
+                {
+                    Encoding.UTF8.GetBytes(text, arena.Slice(byteCursor, byteLength));
+                }
+                cell.Kind = value.Kind switch
+                {
+                    UnrealInvocationValueKind.Name => UnrealNativeValueKindV3.Name,
+                    UnrealInvocationValueKind.Text => UnrealNativeValueKindV3.Text,
+                    _ => UnrealNativeValueKindV3.String,
+                };
+                cell.Flags = UnrealNativeValueFlagsV3.ArenaBacked;
+                cell.Payload0 = (ulong)byteCursor;
+                cell.Payload1 = (ulong)byteLength;
+                byteCursor += byteLength;
+                return true;
+            }
+            case UnrealInvocationValueKind.Object:
+                cell.Kind = UnrealNativeValueKindV3.Object;
+                cell.Payload0 = value.ObjectHandle.Value;
+                return true;
+            case UnrealInvocationValueKind.Class:
+                cell.Kind = UnrealNativeValueKindV3.Class;
+                cell.Payload0 = value.ObjectHandle.Value;
+                return true;
+            case UnrealInvocationValueKind.Vector:
+                cell.Kind = UnrealNativeValueKindV3.Vector3;
+                cell.Payload0 = unchecked((ulong)BitConverter.DoubleToInt64Bits(value.VectorValue.X));
+                cell.Payload1 = unchecked((ulong)BitConverter.DoubleToInt64Bits(value.VectorValue.Y));
+                cell.Payload2 = unchecked((ulong)BitConverter.DoubleToInt64Bits(value.VectorValue.Z));
+                return true;
+            case UnrealInvocationValueKind.Rotator:
+                cell.Kind = UnrealNativeValueKindV3.Rotator3;
+                cell.Payload0 = unchecked((ulong)BitConverter.DoubleToInt64Bits(value.RotatorValue.Pitch));
+                cell.Payload1 = unchecked((ulong)BitConverter.DoubleToInt64Bits(value.RotatorValue.Yaw));
+                cell.Payload2 = unchecked((ulong)BitConverter.DoubleToInt64Bits(value.RotatorValue.Roll));
+                return true;
+            case UnrealInvocationValueKind.Transform:
+            {
+                const int transformBytes = 10 * sizeof(double);
+                if (byteCursor > arena.Length || transformBytes > arena.Length - byteCursor)
+                {
+                    return false;
+                }
+                Span<byte> dest = arena.Slice(byteCursor, transformBytes);
+                double[] cells =
+                [
+                    value.TransformValue.Rotation.X,
+                    value.TransformValue.Rotation.Y,
+                    value.TransformValue.Rotation.Z,
+                    value.TransformValue.Rotation.W,
+                    value.TransformValue.Translation.X,
+                    value.TransformValue.Translation.Y,
+                    value.TransformValue.Translation.Z,
+                    value.TransformValue.Scale3D.X,
+                    value.TransformValue.Scale3D.Y,
+                    value.TransformValue.Scale3D.Z,
+                ];
+                for (int i = 0; i < cells.Length; ++i)
+                {
+                    BinaryPrimitives.WriteInt64LittleEndian(
+                        dest.Slice(i * sizeof(double), sizeof(double)),
+                        BitConverter.DoubleToInt64Bits(cells[i]));
+                }
+                cell.Kind = UnrealNativeValueKindV3.Transform;
+                cell.Flags = UnrealNativeValueFlagsV3.ArenaBacked;
+                cell.Payload0 = (ulong)byteCursor;
+                cell.Payload1 = (ulong)transformBytes;
+                byteCursor += transformBytes;
+                return true;
+            }
+            case UnrealInvocationValueKind.Array:
+            case UnrealInvocationValueKind.Set:
+            case UnrealInvocationValueKind.Map:
+            {
+                if (value.ContainerPayload is not ReadOnlyMemory<byte> containerPayload ||
+                    containerPayload.Length < UnrealNativeAbiV3.ValueSize)
+                {
+                    throw new ArgumentException("A collection value requires an owned V3 payload.");
+                }
+                ReadOnlySpan<byte> src = containerPayload.Span;
+                int subArenaLength = src.Length - UnrealNativeAbiV3.ValueSize;
+                if (byteCursor > arena.Length || subArenaLength > arena.Length - byteCursor)
+                {
+                    return false;
+                }
+                cell = MemoryMarshal.Read<UnrealNativeValueV3>(src[..UnrealNativeAbiV3.ValueSize]);
+                if (subArenaLength > 0)
+                {
+                    Span<byte> destSubArena = arena.Slice(byteCursor, subArenaLength);
+                    src[UnrealNativeAbiV3.ValueSize..].CopyTo(destSubArena);
+                    RelocateContainerArena(ref cell, destSubArena, (long)byteCursor);
+                    byteCursor += subArenaLength;
+                }
+                return true;
+            }
+            default:
+                throw new NotSupportedException($"Unsupported invocation argument kind {value.Kind}.");
+        }
+    }
+
+    private static UnrealInvocationValue DecodeInvocationValue(
+        in UnrealNativeValueV3 cell,
+        ReadOnlySpan<byte> arena,
+        int entryByteCount)
+    {
+        switch (cell.Kind)
+        {
+            case UnrealNativeValueKindV3.Void:
+                return UnrealInvocationValue.Void;
+            case UnrealNativeValueKindV3.Boolean:
+                return UnrealInvocationValue.FromBoolean(cell.Payload0 != 0);
+            case UnrealNativeValueKindV3.Int8:
+                return UnrealInvocationValue.FromInt8(checked((sbyte)(long)cell.Payload0));
+            case UnrealNativeValueKindV3.UInt8:
+                return UnrealInvocationValue.FromUInt8(checked((byte)cell.Payload0));
+            case UnrealNativeValueKindV3.Int16:
+                return UnrealInvocationValue.FromInt16(checked((short)(long)cell.Payload0));
+            case UnrealNativeValueKindV3.UInt16:
+                return UnrealInvocationValue.FromUInt16(checked((ushort)cell.Payload0));
+            case UnrealNativeValueKindV3.Int32:
+                return UnrealInvocationValue.FromInt32(checked((int)(long)cell.Payload0));
+            case UnrealNativeValueKindV3.UInt32:
+                return UnrealInvocationValue.FromUInt32(checked((uint)cell.Payload0));
+            case UnrealNativeValueKindV3.Int64:
+                return UnrealInvocationValue.FromInt64(unchecked((long)cell.Payload0));
+            case UnrealNativeValueKindV3.UInt64:
+                return UnrealInvocationValue.FromUInt64(cell.Payload0);
+            case UnrealNativeValueKindV3.Float32:
+                return UnrealInvocationValue.FromFloat32(
+                    BitConverter.Int32BitsToSingle(unchecked((int)(uint)cell.Payload0)));
+            case UnrealNativeValueKindV3.Float64:
+                return UnrealInvocationValue.FromFloat64(
+                    BitConverter.Int64BitsToDouble(unchecked((long)cell.Payload0)));
+            case UnrealNativeValueKindV3.Enum:
+                return UnrealInvocationValue.FromEnumTypeId(cell.TypeId, unchecked((long)cell.Payload0));
+            case UnrealNativeValueKindV3.String:
+                return UnrealInvocationValue.FromString(DecodeUtf8Slice(cell, arena));
+            case UnrealNativeValueKindV3.Name:
+                return UnrealInvocationValue.FromName(new UnrealName(DecodeUtf8Slice(cell, arena)));
+            case UnrealNativeValueKindV3.Text:
+                return UnrealInvocationValue.FromText(new UnrealText(DecodeUtf8Slice(cell, arena)));
+            case UnrealNativeValueKindV3.Object:
+                return UnrealInvocationValue.FromObjectHandle(
+                    new UnrealObjectHandle(cell.Payload0),
+                    isClass: false);
+            case UnrealNativeValueKindV3.Class:
+                return UnrealInvocationValue.FromObjectHandle(
+                    new UnrealObjectHandle(cell.Payload0),
+                    isClass: true);
+            case UnrealNativeValueKindV3.Vector3:
+                return UnrealInvocationValue.FromVector(new(
+                    BitConverter.Int64BitsToDouble(unchecked((long)cell.Payload0)),
+                    BitConverter.Int64BitsToDouble(unchecked((long)cell.Payload1)),
+                    BitConverter.Int64BitsToDouble(unchecked((long)cell.Payload2))));
+            case UnrealNativeValueKindV3.Rotator3:
+                return UnrealInvocationValue.FromRotator(new(
+                    BitConverter.Int64BitsToDouble(unchecked((long)cell.Payload0)),
+                    BitConverter.Int64BitsToDouble(unchecked((long)cell.Payload1)),
+                    BitConverter.Int64BitsToDouble(unchecked((long)cell.Payload2))));
+            case UnrealNativeValueKindV3.Transform:
+            {
+                ReadOnlySpan<byte> slice = arena.Slice(checked((int)cell.Payload0), 10 * sizeof(double));
+                static double At(ReadOnlySpan<byte> s, int idx) => BitConverter.Int64BitsToDouble(
+                    BinaryPrimitives.ReadInt64LittleEndian(s.Slice(idx * sizeof(double), sizeof(double))));
+                return UnrealInvocationValue.FromTransform(new(
+                    new(At(slice, 0), At(slice, 1), At(slice, 2), At(slice, 3)),
+                    new(At(slice, 4), At(slice, 5), At(slice, 6)),
+                    new(At(slice, 7), At(slice, 8), At(slice, 9))));
+            }
+            case UnrealNativeValueKindV3.Array:
+            case UnrealNativeValueKindV3.Set:
+            case UnrealNativeValueKindV3.Map:
+            {
+                UnrealInvocationValueKind kind = cell.Kind switch
+                {
+                    UnrealNativeValueKindV3.Array => UnrealInvocationValueKind.Array,
+                    UnrealNativeValueKindV3.Set => UnrealInvocationValueKind.Set,
+                    _ => UnrealInvocationValueKind.Map,
+                };
+                int outputBytes = Math.Max(0, arena.Length - entryByteCount);
+                byte[] payload = new byte[UnrealNativeAbiV3.ValueSize + outputBytes];
+                UnrealNativeValueV3 rebasedRoot = cell;
+                if (outputBytes > 0)
+                {
+                    Span<byte> destSubArena = payload.AsSpan(UnrealNativeAbiV3.ValueSize, outputBytes);
+                    arena.Slice(entryByteCount, outputBytes).CopyTo(destSubArena);
+                    RelocateContainerArena(ref rebasedRoot, destSubArena, -(long)entryByteCount);
+                }
+                MemoryMarshal.Write(payload.AsSpan(0, UnrealNativeAbiV3.ValueSize), in rebasedRoot);
+                return UnrealInvocationValue.FromContainerPayload(kind, payload);
+            }
+            default:
+                throw new InvalidOperationException(
+                    $"The native Unreal transport returned unknown value kind {cell.Kind}.");
+        }
+    }
+
+    private static string DecodeUtf8Slice(in UnrealNativeValueV3 cell, ReadOnlySpan<byte> arena)
+    {
+        int offset = checked((int)cell.Payload0);
+        int length = checked((int)cell.Payload1);
+        return length == 0
+            ? string.Empty
+            : Encoding.UTF8.GetString(arena.Slice(offset, length));
+    }
+
+    private static void RelocateContainerArena(
+        ref UnrealNativeValueV3 root,
+        Span<byte> subArena,
+        long delta)
+    {
+        if (delta == 0)
+        {
+            return;
+        }
+        if ((root.Flags & UnrealNativeValueFlagsV3.ArenaBacked) != 0)
+        {
+            long descriptorOffsetInSubArena = delta > 0
+                ? (long)root.Payload0
+                : checked((long)root.Payload0 + delta);
+            root.Payload0 = checked((ulong)((long)root.Payload0 + delta));
+            int descriptorBytes = checked((int)root.Payload1);
+            int entrySize = UnrealNativeAbiV3.ValueSize;
+            int count = descriptorBytes / entrySize;
+            Span<byte> descriptorSpan = subArena.Slice(
+                checked((int)descriptorOffsetInSubArena),
+                descriptorBytes);
+            for (int index = 0; index < count; ++index)
+            {
+                Span<byte> childSlice = descriptorSpan.Slice(index * entrySize, entrySize);
+                UnrealNativeValueV3 child = MemoryMarshal.Read<UnrealNativeValueV3>(childSlice);
+                if (child.Kind is UnrealNativeValueKindV3.Struct or
+                    UnrealNativeValueKindV3.Array or
+                    UnrealNativeValueKindV3.Set or
+                    UnrealNativeValueKindV3.Map)
+                {
+                    RelocateContainerArena(ref child, subArena, delta);
+                    MemoryMarshal.Write(childSlice, in child);
+                }
+                else if ((child.Flags & UnrealNativeValueFlagsV3.ArenaBacked) != 0)
+                {
+                    child.Payload0 = checked((ulong)((long)child.Payload0 + delta));
+                    MemoryMarshal.Write(childSlice, in child);
+                }
+            }
         }
     }
 
@@ -1816,390 +1992,6 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
         Volatile.Write(ref box.LastDispatchException, normalized);
     }
 
-    private static UnrealInvocationResponse Capture(Action<nint> invoke)
-    {
-        var box = new ResultBox();
-        GCHandle handle = GCHandle.Alloc(box);
-        try
-        {
-            invoke(GCHandle.ToIntPtr(handle));
-            if (box.Exception is not null)
-            {
-                throw new InvalidOperationException(
-                    "The native Unreal transport returned an invalid response.",
-                    box.Exception);
-            }
-            if (box.Response is not UnrealInvocationResponse response)
-            {
-                throw new InvalidOperationException(
-                    "The native Unreal transport did not complete synchronously.");
-            }
-            return response;
-        }
-        finally
-        {
-            handle.Free();
-        }
-    }
-
-    private static void ReceiveResult(
-        nint userData,
-        byte success,
-        byte valueKind,
-        byte booleanValue,
-        int int32Value,
-        nint stringData,
-        int stringLength,
-        byte error,
-        byte handleError,
-        nint messageData,
-        int messageLength)
-    {
-        var box = (ResultBox)GCHandle.FromIntPtr(userData).Target!;
-        if (box.Response is not null || box.Exception is not null)
-        {
-            box.Exception = new InvalidOperationException(
-                "The native Unreal transport invoked its result callback more than once.");
-            return;
-        }
-
-        try
-        {
-            if (success > 1 || booleanValue > 1)
-            {
-                throw new InvalidOperationException(
-                    "The native Unreal transport returned a non-boolean ABI flag.");
-            }
-            var invocationError = (UnrealInvocationError)error;
-            var objectHandleError = (UnrealObjectHandleError)handleError;
-            if (!Enum.IsDefined(invocationError) || !Enum.IsDefined(objectHandleError))
-            {
-                throw new InvalidOperationException(
-                    "The native Unreal transport returned an unknown error category.");
-            }
-
-            if (success != 0)
-            {
-                if (invocationError != UnrealInvocationError.None ||
-                    objectHandleError != UnrealObjectHandleError.None)
-                {
-                    throw new InvalidOperationException(
-                        "The native Unreal transport mixed success and failure categories.");
-                }
-                box.Response = UnrealInvocationResponse.Succeeded(ReadValue(
-                    valueKind,
-                    booleanValue,
-                    int32Value,
-                    stringData,
-                    stringLength));
-                return;
-            }
-
-            box.Response = UnrealInvocationResponse.Failed(
-                invocationError,
-                ReadUtf8(messageData, messageLength),
-                objectHandleError);
-        }
-        catch (Exception exception)
-        {
-            box.Exception = exception;
-        }
-    }
-
-    private static UnrealInvocationValue ReadValue(
-        byte kind,
-        byte booleanValue,
-        int int32Value,
-        nint stringData,
-        int stringLength) =>
-        (UnrealInvocationValueKind)kind switch
-        {
-            UnrealInvocationValueKind.Void => UnrealInvocationValue.Void,
-            UnrealInvocationValueKind.Boolean =>
-                UnrealInvocationValue.FromBoolean(booleanValue != 0),
-            UnrealInvocationValueKind.Int32 =>
-                UnrealInvocationValue.FromInt32(int32Value),
-            UnrealInvocationValueKind.Int8 => UnrealInvocationValue.FromInt8(checked((sbyte)int32Value)),
-            UnrealInvocationValueKind.UInt8 => UnrealInvocationValue.FromUInt8(checked((byte)int32Value)),
-            UnrealInvocationValueKind.Int16 => UnrealInvocationValue.FromInt16(checked((short)int32Value)),
-            UnrealInvocationValueKind.UInt16 => UnrealInvocationValue.FromUInt16(checked((ushort)int32Value)),
-            UnrealInvocationValueKind.UInt32 => UnrealInvocationValue.FromUInt32(unchecked((uint)int32Value)),
-            UnrealInvocationValueKind.Int64 => UnrealInvocationValue.FromInt64(unchecked((long)ReadUInt64Payload(stringData, stringLength))),
-            UnrealInvocationValueKind.UInt64 => UnrealInvocationValue.FromUInt64(ReadUInt64Payload(stringData, stringLength)),
-            UnrealInvocationValueKind.Float32 =>
-                UnrealInvocationValue.FromFloat32(BitConverter.Int32BitsToSingle(int32Value)),
-            UnrealInvocationValueKind.Float64 =>
-                UnrealInvocationValue.FromFloat64(BitConverter.Int64BitsToDouble(unchecked((long)ReadUInt64Payload(stringData, stringLength)))),
-            UnrealInvocationValueKind.String =>
-                UnrealInvocationValue.FromString(ReadUtf8(stringData, stringLength)),
-            UnrealInvocationValueKind.SoftObject =>
-                UnrealInvocationValue.FromSoftObject(
-                    new UnrealSoftObjectHandle(ReadUtf8(stringData, stringLength))),
-            UnrealInvocationValueKind.SoftClass =>
-                UnrealInvocationValue.FromSoftClass(
-                    new UnrealSoftClassHandle(ReadUtf8(stringData, stringLength))),
-            UnrealInvocationValueKind.Name =>
-                UnrealInvocationValue.FromName(new UnrealName(ReadUtf8(stringData, stringLength))),
-            UnrealInvocationValueKind.Text =>
-                UnrealInvocationValue.FromText(new UnrealText(ReadUtf8(stringData, stringLength))),
-            UnrealInvocationValueKind.Object =>
-                UnrealInvocationValue.FromObjectHandle(
-                    new UnrealObjectHandle(ReadUInt64Payload(stringData, stringLength))),
-            UnrealInvocationValueKind.Class =>
-                UnrealInvocationValue.FromObjectHandle(
-                    new UnrealObjectHandle(ReadUInt64Payload(stringData, stringLength)),
-                    isClass: true),
-            UnrealInvocationValueKind.Vector =>
-                UnrealInvocationValue.FromVector(ReadVectorPayload(stringData, stringLength)),
-            UnrealInvocationValueKind.Rotator => ReadRotatorPayload(stringData, stringLength),
-            UnrealInvocationValueKind.Transform => ReadTransformPayload(stringData, stringLength),
-            UnrealInvocationValueKind.Enum => ReadEnumPayload(stringData, stringLength),
-            UnrealInvocationValueKind.Array or
-                UnrealInvocationValueKind.Set or
-                UnrealInvocationValueKind.Map => ReadContainerPayload(
-                    (UnrealInvocationValueKind)kind,
-                    stringData,
-                    stringLength),
-            _ => throw new InvalidOperationException(
-                $"The native Unreal transport returned unknown value kind {kind}."),
-        };
-
-    private static UnrealInvocationValue ReadContainerPayload(
-        UnrealInvocationValueKind kind,
-        nint data,
-        int length)
-    {
-        int rootSize = Marshal.SizeOf<UnrealNativeValueV3>();
-        if (length < rootSize || length > UnrealByteBuffer.MaximumCallBytes)
-        {
-            throw new InvalidOperationException("The native Unreal transport returned an invalid collection payload.");
-        }
-        return UnrealInvocationValue.FromContainerPayload(
-            kind,
-            ReadPayload(data, length, length));
-    }
-
-    private static UnrealInvocationValue ReadEnumPayload(nint data, int length)
-    {
-        if (length < 16 || length > 16 + 4096)
-            throw new InvalidOperationException("The native enum payload has an invalid size.");
-        byte[] bytes = ReadPayload(data, length, length);
-        long value = BinaryPrimitives.ReadInt64LittleEndian(bytes);
-        ulong typeId = BinaryPrimitives.ReadUInt64LittleEndian(bytes.AsSpan(8));
-        if (length == 16) return UnrealInvocationValue.FromEnumTypeId(typeId, value);
-        string path = new UTF8Encoding(false, true).GetString(bytes.AsSpan(16));
-        if (string.IsNullOrWhiteSpace(path) || path.Contains('\0') || UnrealMemberId.FromPath(path) != typeId)
-            throw new InvalidOperationException("The native enum payload has inconsistent type identity.");
-        return UnrealInvocationValue.FromEnum(new UnrealEnumValue(path, value));
-    }
-
-    private static UnrealInvocationValue ReadRotatorPayload(nint data, int length)
-    {
-        UnrealVector value = ReadVectorPayload(data, length);
-        return UnrealInvocationValue.FromRotator(new(value.X, value.Y, value.Z));
-    }
-
-    private static UnrealInvocationValue ReadTransformPayload(nint data, int length)
-    {
-        byte[] bytes = ReadPayload(data, length, 80);
-        double At(int index) => ReadDoubleLittleEndian(bytes.AsSpan(index * 8, 8));
-        return UnrealInvocationValue.FromTransform(new(new(At(0), At(1), At(2), At(3)),
-            new(At(4), At(5), At(6)), new(At(7), At(8), At(9))));
-    }
-
-    private static ulong ReadUInt64Payload(nint data, int length)
-    {
-        byte[] payload = ReadPayload(data, length, sizeof(ulong));
-        return BinaryPrimitives.ReadUInt64LittleEndian(payload);
-    }
-
-    private static UnrealVector ReadVectorPayload(nint data, int length)
-    {
-        const int componentSize = sizeof(ulong);
-        byte[] payload = ReadPayload(data, length, componentSize * 3);
-        return new UnrealVector(
-            ReadDoubleLittleEndian(payload.AsSpan(0, componentSize)),
-            ReadDoubleLittleEndian(payload.AsSpan(componentSize, componentSize)),
-            ReadDoubleLittleEndian(payload.AsSpan(componentSize * 2, componentSize)));
-    }
-
-    private static double ReadDoubleLittleEndian(ReadOnlySpan<byte> payload) =>
-        BitConverter.Int64BitsToDouble(unchecked((long)
-            BinaryPrimitives.ReadUInt64LittleEndian(payload)));
-
-    private static byte[] ReadPayload(nint data, int length, int expectedLength)
-    {
-        if (length != expectedLength || data == nint.Zero)
-        {
-            throw new InvalidOperationException(
-                $"The native Unreal transport returned an invalid {expectedLength}-byte value payload.");
-        }
-        byte[] payload = new byte[length];
-        Marshal.Copy(data, payload, 0, length);
-        return payload;
-    }
-
-    private static string ReadUtf8(nint data, int length)
-    {
-        if (length < 0 || (length > 0 && data == nint.Zero))
-        {
-            throw new InvalidOperationException(
-                "The native Unreal transport returned an invalid UTF-8 slice.");
-        }
-        return length == 0
-            ? string.Empty
-            : Marshal.PtrToStringUTF8(data, length) ?? string.Empty;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct NativeTransportTableV1
-    {
-        public uint AbiVersion;
-        public uint TableSize;
-        public uint ValueSize;
-        public uint Reserved;
-        public nint ReadProperty;
-        public nint WriteProperty;
-        public nint Invoke;
-        public nint RetainContext;
-        public nint ReleaseContext;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct NativeTransportTableV2
-    {
-        public uint AbiVersion;
-        public uint TableSize;
-        public uint ValueSize;
-        public uint Reserved;
-        public nint ReadProperty;
-        public nint WriteProperty;
-        public nint Invoke;
-        public nint RetainContext;
-        public nint ReleaseContext;
-        public nint ReadPropertyById;
-        public nint WritePropertyById;
-        public nint InvokeById;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct NativeTransportTableV2Extended
-    {
-        public uint AbiVersion;
-        public uint TableSize;
-        public uint ValueSize;
-        public uint Reserved;
-        public nint ReadProperty;
-        public nint WriteProperty;
-        public nint Invoke;
-        public nint RetainContext;
-        public nint ReleaseContext;
-        public nint ReadPropertyById;
-        public nint WritePropertyById;
-        public nint InvokeById;
-        public nint CallFrameTransport;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct NativeTransportTableV2Events
-    {
-        public uint AbiVersion;
-        public uint TableSize;
-        public uint ValueSize;
-        public uint Reserved;
-        public nint ReadProperty;
-        public nint WriteProperty;
-        public nint Invoke;
-        public nint RetainContext;
-        public nint ReleaseContext;
-        public nint ReadPropertyById;
-        public nint WritePropertyById;
-        public nint InvokeById;
-        public nint CallFrameTransport;
-        public nint EventTransport;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct NativeTransportTableV2SharedData
-    {
-        public uint AbiVersion;
-        public uint TableSize;
-        public uint ValueSize;
-        public uint Reserved;
-        public nint ReadProperty;
-        public nint WriteProperty;
-        public nint Invoke;
-        public nint RetainContext;
-        public nint ReleaseContext;
-        public nint ReadPropertyById;
-        public nint WritePropertyById;
-        public nint InvokeById;
-        public nint CallFrameTransport;
-        public nint EventTransport;
-        public nint SharedDataTransport;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct NativeTransportTableV2GameplayData
-    {
-        public uint AbiVersion;
-        public uint TableSize;
-        public uint ValueSize;
-        public uint Reserved;
-        public nint ReadProperty;
-        public nint WriteProperty;
-        public nint Invoke;
-        public nint RetainContext;
-        public nint ReleaseContext;
-        public nint ReadPropertyById;
-        public nint WritePropertyById;
-        public nint InvokeById;
-        public nint CallFrameTransport;
-        public nint EventTransport;
-        public nint SharedDataTransport;
-        public nint GameplayDataTransport;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct NativeTransportTableV2AsyncServices
-    {
-        public uint AbiVersion;
-        public uint TableSize;
-        public uint ValueSize;
-        public uint Reserved;
-        public nint ReadProperty;
-        public nint WriteProperty;
-        public nint Invoke;
-        public nint RetainContext;
-        public nint ReleaseContext;
-        public nint ReadPropertyById;
-        public nint WritePropertyById;
-        public nint InvokeById;
-        public nint CallFrameTransport;
-        public nint EventTransport;
-        public nint SharedDataTransport;
-        public nint GameplayDataTransport;
-        public nint AsyncTransport;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct NativeValue
-    {
-        public byte Kind;
-        public byte BooleanValue;
-        public ushort Reserved;
-        public int Int32Value;
-        public nint StringData;
-        public int StringLength;
-    }
-
-    private sealed class ResultBox
-    {
-        public UnrealInvocationResponse? Response { get; set; }
-
-        public Exception? Exception { get; set; }
-    }
-
     private sealed class EventCallbackBox(
         InProcessUnrealNativeInvocationTransport owner,
         UnrealEventDescriptor descriptor,
@@ -2273,190 +2065,4 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
         }
     }
 
-    private sealed class NativeValueLease : IDisposable
-    {
-        private Utf8Buffer? _string;
-        private NativeByteBuffer? _payload;
-
-        public NativeValueLease(UnrealInvocationValue value)
-        {
-            var nativeValue = new NativeValue
-            {
-                Kind = (byte)value.Kind,
-                BooleanValue = value.BooleanValue ? (byte)1 : (byte)0,
-                Int32Value = value.Kind switch
-                {
-                    UnrealInvocationValueKind.Int8 or UnrealInvocationValueKind.Int16 => checked((int)value.SignedIntegerValue),
-                    UnrealInvocationValueKind.UInt8 or UnrealInvocationValueKind.UInt16 => checked((int)value.UnsignedIntegerValue),
-                    UnrealInvocationValueKind.UInt32 => unchecked((int)value.UnsignedIntegerValue),
-                    UnrealInvocationValueKind.Float32 => BitConverter.SingleToInt32Bits((float)value.FloatingPointValue),
-                    _ => value.Int32Value,
-                },
-            };
-            if (value.Kind is UnrealInvocationValueKind.String or
-                UnrealInvocationValueKind.SoftObject or UnrealInvocationValueKind.SoftClass or
-                UnrealInvocationValueKind.Name or UnrealInvocationValueKind.Text)
-            {
-                _string = new Utf8Buffer(value.StringValue ?? string.Empty);
-                nativeValue.StringData = _string.Pointer;
-                nativeValue.StringLength = _string.Length;
-            }
-            else if (value.Kind is UnrealInvocationValueKind.Float64 or UnrealInvocationValueKind.Int64 or UnrealInvocationValueKind.UInt64)
-            {
-                byte[] payload = new byte[sizeof(double)];
-                ulong bits = value.Kind switch
-                {
-                    UnrealInvocationValueKind.Int64 => unchecked((ulong)value.SignedIntegerValue),
-                    UnrealInvocationValueKind.UInt64 => value.UnsignedIntegerValue,
-                    _ => unchecked((ulong)BitConverter.DoubleToInt64Bits(value.FloatingPointValue)),
-                };
-                BinaryPrimitives.WriteUInt64LittleEndian(payload, bits);
-                _payload = new NativeByteBuffer(payload);
-                nativeValue.StringData = _payload.Pointer;
-                nativeValue.StringLength = _payload.Length;
-            }
-            else if (value.Kind is UnrealInvocationValueKind.Object or
-                UnrealInvocationValueKind.Class)
-            {
-                byte[] payload = new byte[sizeof(ulong)];
-                BinaryPrimitives.WriteUInt64LittleEndian(payload, value.ObjectHandle.Value);
-                _payload = new NativeByteBuffer(payload);
-                nativeValue.StringData = _payload.Pointer;
-                nativeValue.StringLength = _payload.Length;
-            }
-            else if (value.Kind == UnrealInvocationValueKind.Enum)
-            {
-                byte[] path = value.StringValue is null ? [] : Encoding.UTF8.GetBytes(value.StringValue);
-                if (value.EnumTypeId == 0 || path.Length > 4096 || value.StringValue?.Contains('\0') == true)
-                    throw new ArgumentException("An enum requires a stable type identity and a bounded path.");
-                byte[] payload = new byte[16 + path.Length];
-                BinaryPrimitives.WriteInt64LittleEndian(payload, value.SignedIntegerValue);
-                BinaryPrimitives.WriteUInt64LittleEndian(payload.AsSpan(8), value.EnumTypeId);
-                path.CopyTo(payload, 16);
-                _payload = new NativeByteBuffer(payload);
-                nativeValue.StringData = _payload.Pointer;
-                nativeValue.StringLength = _payload.Length;
-            }
-            else if (value.Kind is UnrealInvocationValueKind.Vector or UnrealInvocationValueKind.Rotator or UnrealInvocationValueKind.Transform)
-            {
-                double[] cells = value.Kind switch
-                {
-                    UnrealInvocationValueKind.Vector => [value.VectorValue.X, value.VectorValue.Y, value.VectorValue.Z],
-                    UnrealInvocationValueKind.Rotator => [value.RotatorValue.Pitch, value.RotatorValue.Yaw, value.RotatorValue.Roll],
-                    _ => [value.TransformValue.Rotation.X, value.TransformValue.Rotation.Y, value.TransformValue.Rotation.Z, value.TransformValue.Rotation.W,
-                        value.TransformValue.Translation.X, value.TransformValue.Translation.Y, value.TransformValue.Translation.Z,
-                        value.TransformValue.Scale3D.X, value.TransformValue.Scale3D.Y, value.TransformValue.Scale3D.Z],
-                };
-                byte[] payload = new byte[cells.Length * sizeof(double)];
-                for (int index = 0; index < cells.Length; ++index)
-                    WriteDoubleLittleEndian(payload.AsSpan(index * 8, 8), cells[index]);
-                _payload = new NativeByteBuffer(payload);
-                nativeValue.StringData = _payload.Pointer;
-                nativeValue.StringLength = _payload.Length;
-            }
-            else if (value.Kind is UnrealInvocationValueKind.Array or
-                UnrealInvocationValueKind.Set or UnrealInvocationValueKind.Map)
-            {
-                if (value.ContainerPayload is not ReadOnlyMemory<byte> containerPayload)
-                    throw new ArgumentException("A collection value requires an owned V3 payload.");
-                _payload = new NativeByteBuffer(containerPayload.Span);
-                nativeValue.StringData = _payload.Pointer;
-                nativeValue.StringLength = _payload.Length;
-            }
-            Value = nativeValue;
-        }
-
-        public NativeValue Value { get; }
-
-        public void Dispose()
-        {
-            _string?.Dispose();
-            _string = null;
-            _payload?.Dispose();
-            _payload = null;
-        }
-
-        private static void WriteDoubleLittleEndian(Span<byte> destination, double value) =>
-            BinaryPrimitives.WriteUInt64LittleEndian(
-                destination,
-                unchecked((ulong)BitConverter.DoubleToInt64Bits(value)));
-    }
-
-    private sealed class NativeByteBuffer : IDisposable
-    {
-        public NativeByteBuffer(ReadOnlySpan<byte> value)
-        {
-            Length = value.Length;
-            Pointer = Marshal.AllocHGlobal(Math.Max(1, Length));
-            if (Length > 0)
-            {
-                Marshal.Copy(value.ToArray(), 0, Pointer, Length);
-            }
-        }
-
-        public nint Pointer { get; private set; }
-
-        public int Length { get; }
-
-        public void Dispose()
-        {
-            if (Pointer != nint.Zero)
-            {
-                Marshal.FreeHGlobal(Pointer);
-                Pointer = nint.Zero;
-            }
-        }
-    }
-
-    private sealed class NativeValueArrayLease : IDisposable
-    {
-        private readonly List<NativeValueLease> _values = [];
-
-        public NativeValueArrayLease(IReadOnlyList<UnrealInvocationValue> values)
-        {
-            Count = values.Count;
-            if (Count == 0)
-            {
-                return;
-            }
-
-            int valueSize = Marshal.SizeOf<NativeValue>();
-            Pointer = Marshal.AllocHGlobal(checked(valueSize * Count));
-            try
-            {
-                for (int index = 0; index < Count; index++)
-                {
-                    var lease = new NativeValueLease(values[index]);
-                    _values.Add(lease);
-                    Marshal.StructureToPtr(
-                        lease.Value,
-                        Pointer + index * valueSize,
-                        false);
-                }
-            }
-            catch
-            {
-                Dispose();
-                throw;
-            }
-        }
-
-        public nint Pointer { get; private set; }
-
-        public int Count { get; }
-
-        public void Dispose()
-        {
-            foreach (NativeValueLease value in _values)
-            {
-                value.Dispose();
-            }
-            _values.Clear();
-            if (Pointer != nint.Zero)
-            {
-                Marshal.FreeHGlobal(Pointer);
-                Pointer = nint.Zero;
-            }
-        }
-    }
 }

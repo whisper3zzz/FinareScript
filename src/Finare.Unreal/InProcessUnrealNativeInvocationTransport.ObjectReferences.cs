@@ -12,55 +12,25 @@ public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealOb
     private delegate UnrealObjectReferenceStatus NativeObjectReferenceOperation(
         nint context, ulong scope, ulong handle);
 
-    [StructLayout(LayoutKind.Sequential)]
-    private struct NativeTransportTableV2ObjectReferences
-    {
-        public NativeTransportTableV2NativeObjects Base;
-        public nint CallbackTransport;
-        public nint ObjectReferenceTransport;
-    }
-
     private NativeOpenObjectReferenceScope? _openObjectReferenceScope;
     private NativeCloseObjectReferenceScope? _closeObjectReferenceScope;
     private NativeObjectReferenceOperation? _retainObjectReference;
     private NativeObjectReferenceOperation? _releaseObjectReference;
     private readonly HashSet<ulong> _objectReferenceScopes = [];
 
-    private void LoadObjectReferences(nint tablePointer, NativeTransportTableV1 parent)
+    private void LoadObjectReferences(UnrealObjectApiV2 objects)
     {
-        if (parent.AbiVersion != 2 ||
-            parent.TableSize < Marshal.SizeOf<NativeTransportTableV2ObjectReferences>())
+        if (objects.OpenUObjectScope == nint.Zero) return;
+        if (objects.CloseUObjectScope == nint.Zero ||
+            objects.RetainUObject == nint.Zero ||
+            objects.ReleaseUObject == nint.Zero)
         {
-            return;
+            throw new InvalidOperationException("The optional UObject reference table is incomplete.");
         }
-        NativeTransportTableV2ObjectReferences extension =
-            Marshal.PtrToStructure<NativeTransportTableV2ObjectReferences>(tablePointer);
-        if (extension.ObjectReferenceTransport == nint.Zero) return;
-        NativeNativeObjectReferenceHeader header = Marshal.PtrToStructure<NativeNativeObjectReferenceHeader>(
-            extension.ObjectReferenceTransport);
-        uint baseSize = checked((uint)Marshal.SizeOf<UnrealNativeObjectReferenceTransportTableV1>());
-        if (header.AbiVersion != 1 || header.TableSize < baseSize || header.ValueSize != 0 || header.Reserved != 0)
-        {
-            throw new InvalidOperationException("The optional UObject reference ABI has an incompatible layout.");
-        }
-        UnrealNativeObjectReferenceTransportTableV1 table =
-            Marshal.PtrToStructure<UnrealNativeObjectReferenceTransportTableV1>(extension.ObjectReferenceTransport);
-        if (table.RetainContext != parent.RetainContext || table.ReleaseContext != parent.ReleaseContext ||
-            table.OpenScope == nint.Zero || table.CloseScope == nint.Zero ||
-            table.Retain == nint.Zero || table.Release == nint.Zero)
-        {
-            throw new InvalidOperationException("The optional UObject reference table is incomplete or belongs to another context.");
-        }
-        _openObjectReferenceScope = Marshal.GetDelegateForFunctionPointer<NativeOpenObjectReferenceScope>(table.OpenScope);
-        _closeObjectReferenceScope = Marshal.GetDelegateForFunctionPointer<NativeCloseObjectReferenceScope>(table.CloseScope);
-        _retainObjectReference = Marshal.GetDelegateForFunctionPointer<NativeObjectReferenceOperation>(table.Retain);
-        _releaseObjectReference = Marshal.GetDelegateForFunctionPointer<NativeObjectReferenceOperation>(table.Release);
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct NativeNativeObjectReferenceHeader
-    {
-        public uint AbiVersion, TableSize, ValueSize, Reserved;
+        _openObjectReferenceScope = Marshal.GetDelegateForFunctionPointer<NativeOpenObjectReferenceScope>(objects.OpenUObjectScope);
+        _closeObjectReferenceScope = Marshal.GetDelegateForFunctionPointer<NativeCloseObjectReferenceScope>(objects.CloseUObjectScope);
+        _retainObjectReference = Marshal.GetDelegateForFunctionPointer<NativeObjectReferenceOperation>(objects.RetainUObject);
+        _releaseObjectReference = Marshal.GetDelegateForFunctionPointer<NativeObjectReferenceOperation>(objects.ReleaseUObject);
     }
 
     public bool SupportsObjectReferences => !_disposed &&

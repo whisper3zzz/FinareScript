@@ -2,8 +2,8 @@
 
 #include "CoreMinimal.h"
 #include "Subsystems/WorldSubsystem.h"
+#include "FinareHostApiV2.h"
 #include "FinareNativeTransport.h"
-#include "FinareManagedFunctionAbi.h"
 #include "FinareObjectRegistry.h"
 #include "FinareDataPlaneExtension.h"
 #include "UObject/ObjectKey.h"
@@ -305,13 +305,6 @@ public:
 		FFinareObjectHandle Argument,
 		FString& OutError);
 
-	bool InvokeManagedScriptFunction(
-		uint64 InstanceId,
-		const FString& FunctionName,
-		TConstArrayView<FFinareManagedFunctionValueV1> Arguments,
-		FFinareManagedFunctionValueV1& OutResult,
-		FString& OutError);
-
 	bool InvokeManagedScriptFunctionV2(
 		uint64 InstanceId,
 		const FString& AssemblyPath,
@@ -402,10 +395,10 @@ public:
 
 	int32 GetOwnedAsyncResourceCount() const;
 
-	/** Borrowed pointer. A consumer must retain it through the transport table. */
+	/** Borrowed pointer. A consumer must retain it through the Host API table. */
 	FFinareNativeBridgeContext* GetNativeInvocationContext() const;
 
-	const FFinareNativeTransportV2* GetNativeTransport() const;
+	const FFinareHostApiV2* GetHostApi() const;
 
 private:
 	void HandleWorldPreActorTick(UWorld* World, ELevelTick TickType, float DeltaSeconds);

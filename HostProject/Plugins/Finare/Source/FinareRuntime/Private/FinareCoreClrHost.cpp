@@ -37,133 +37,54 @@ namespace UE::Finare::CoreClr::Private
 		const FFinareHostChar* DelegateTypeName,
 		void* Reserved,
 		void** Delegate);
-	using FCreateWorldEntryPoint = int32(FINARE_HOSTFXR_CALLTYPE *)(
+	using FGetLastErrorEntryPoint = int32(FINARE_ABI_CALL *)(
 		uint64 WorldHostId,
-		void* Context,
-		const FFinareNativeTransportV2* Transport);
-	using FDestroyWorldEntryPoint = int32(FINARE_HOSTFXR_CALLTYPE *)(uint64 WorldHostId);
-	using FGetWorldCountEntryPoint = int32(FINARE_HOSTFXR_CALLTYPE *)();
-	using FCollectRetiredLoadContextsEntryPoint = int32(FINARE_HOSTFXR_CALLTYPE *)();
-	using FCreateScriptEntryPoint = int32(FINARE_HOSTFXR_CALLTYPE *)(
-		uint64 WorldHostId,
-		uint64 InstanceId,
-		uint64 Host,
-		uint64 Target,
-		const uint8* AssemblyPathData,
-		int32 AssemblyPathLength,
-		const uint8* TypeNameData,
-		int32 TypeNameLength);
-	using FCreateScriptWithBlueprintContractEntryPoint = int32(
-		FINARE_HOSTFXR_CALLTYPE *)(
-		uint64 WorldHostId,
-		uint64 InstanceId,
-		uint64 Host,
-		uint64 Target,
-		const uint8* AssemblyPathData,
-		int32 AssemblyPathLength,
-		const uint8* TypeNameData,
-		int32 TypeNameLength,
-		const uint8* ContractData,
-		int32 ContractLength);
-	using FTickScriptEntryPoint = int32(FINARE_HOSTFXR_CALLTYPE *)(
-		uint64 WorldHostId,
-		uint64 InstanceId,
-		float DeltaSeconds);
-	using FConfigureScriptDebugEntryPoint = int32(FINARE_HOSTFXR_CALLTYPE *)(
-		uint64 WorldHostId,
-		uint64 InstanceId,
-		const uint8* ConfigurationData,
-		int32 ConfigurationLength);
-	using FBeginScriptDebugTickEntryPoint = int32(FINARE_HOSTFXR_CALLTYPE *)(
-		uint64 WorldHostId,
-		uint64 InstanceId,
-		float DeltaSeconds);
-	using FGetScriptDebugStateEntryPoint = int32(FINARE_HOSTFXR_CALLTYPE *)(
+		uint8* Buffer,
+		int32 BufferCapacity);
+	using FGetScriptDebugStateEntryPoint = int32(FINARE_ABI_CALL *)(
 		uint64 WorldHostId,
 		uint64 InstanceId,
 		uint8* Buffer,
 		int32 BufferCapacity);
-	using FGetScriptReloadStateEntryPoint = FGetScriptDebugStateEntryPoint;
-	using FSetScriptProfilerEnabledEntryPoint = int32(FINARE_HOSTFXR_CALLTYPE *)(
-		uint64 WorldHostId,
-		uint64 InstanceId,
-		int32 Enabled);
-	using FGetScriptProfilerTraceEntryPoint = FGetScriptDebugStateEntryPoint;
-	using FControlScriptDebugEntryPoint = int32(FINARE_HOSTFXR_CALLTYPE *)(
-		uint64 WorldHostId,
-		uint64 InstanceId,
-		int32 Control,
-		const uint8* PauseIdData,
-		int32 PauseIdLength);
-	using FDisableScriptDebugEntryPoint = int32(FINARE_HOSTFXR_CALLTYPE *)(
-		uint64 WorldHostId,
-		uint64 InstanceId);
-	using FIsScriptDebugActiveEntryPoint = int32(FINARE_HOSTFXR_CALLTYPE *)(
-		uint64 WorldHostId,
-		uint64 InstanceId);
-	using FDispatchEventEntryPoint = int32(FINARE_HOSTFXR_CALLTYPE *)(
-		uint64 WorldHostId,
-		uint64 InstanceId,
-		int32 EventKind,
-		uint64 Source,
-		uint64 Argument);
-	using FInvokeScriptFunctionEntryPoint = int32(FINARE_HOSTFXR_CALLTYPE *)(
-		uint64 WorldHostId,
-		uint64 InstanceId,
-		const uint8* FunctionNameData,
-		int32 FunctionNameLength,
-		const FFinareManagedFunctionValueV1* Arguments,
-		int32 ArgumentCount,
-		FFinareManagedFunctionValueV1* OutResult);
-	using FInvokeScriptFunctionV2EntryPoint = int32(FINARE_HOSTFXR_CALLTYPE *)(
-		uint64 WorldHostId,
-		uint64 InstanceId,
-		const uint8* AssemblyPathData,
-		int32 AssemblyPathLength,
-		const uint8* TypeNameData,
-		int32 TypeNameLength,
-		const uint8* FunctionNameData,
-		int32 FunctionNameLength,
-		FFinareNativeCallFrameV3* Frame);
-	using FReloadScriptEntryPoint = int32(FINARE_HOSTFXR_CALLTYPE *)(
-		uint64 WorldHostId,
-		uint64 InstanceId,
-		const uint8* AssemblyPathData,
-		int32 AssemblyPathLength,
-		const uint8* TypeNameData,
-		int32 TypeNameLength);
-	using FPrepareScriptReloadEntryPoint = FReloadScriptEntryPoint;
-	using FCommitScriptReloadEntryPoint = int32(FINARE_HOSTFXR_CALLTYPE *)(
-		uint64 WorldHostId,
-		uint64 InstanceId,
-		int32 CandidateGeneration);
-	using FReloadControlEntryPoint = FCommitScriptReloadEntryPoint;
-	using FPrepareStaticLibraryReloadEntryPoint = int32(FINARE_HOSTFXR_CALLTYPE *)(
-		uint64 WorldHostId,
-		const uint8* AssemblyPathData,
-		int32 AssemblyPathLength,
-		const uint8* TypeNameData,
-		int32 TypeNameLength);
-	using FStaticLibraryReloadControlEntryPoint = int32(FINARE_HOSTFXR_CALLTYPE *)(
-		uint64 WorldHostId,
-		const uint8* AssemblyPathData,
-		int32 AssemblyPathLength,
-		const uint8* TypeNameData,
-		int32 TypeNameLength,
-		int32 CandidateGeneration);
-	using FDestroyScriptEntryPoint = int32(FINARE_HOSTFXR_CALLTYPE *)(
-		uint64 WorldHostId,
-		uint64 InstanceId);
-	using FGetScriptCountEntryPoint = int32(FINARE_HOSTFXR_CALLTYPE *)(
-		uint64 WorldHostId);
-	using FGetInvocationMetricsEntryPoint = int32(FINARE_HOSTFXR_CALLTYPE *)(
-		uint64 WorldHostId,
-		uint64* OutCallFrameInvocationCount,
-		uint64* OutLegacyInvocationCount);
-	using FGetLastErrorEntryPoint = int32(FINARE_HOSTFXR_CALLTYPE *)(
-		uint64 WorldHostId,
-		uint8* Buffer,
-		int32 BufferCapacity);
+	using FGetManagedEntryApiV2EntryPoint = int32(FINARE_ABI_CALL *)(
+		FFinareManagedEntryApiV2* OutApi);
+
+	bool IsManagedEntryApiComplete(const FFinareManagedEntryApiV2& Api)
+	{
+		return Api.CreateWorld != nullptr &&
+			Api.DestroyWorld != nullptr &&
+			Api.GetWorldCount != nullptr &&
+			Api.CollectRetiredLoadContexts != nullptr &&
+			Api.CreateScript != nullptr &&
+			Api.CreateScriptWithBlueprintContract != nullptr &&
+			Api.TickScript != nullptr &&
+			Api.ConfigureScriptDebug != nullptr &&
+			Api.BeginScriptDebugTick != nullptr &&
+			Api.GetScriptDebugState != nullptr &&
+			Api.GetScriptReloadState != nullptr &&
+			Api.SetScriptProfilerEnabled != nullptr &&
+			Api.GetScriptProfilerTrace != nullptr &&
+			Api.ControlScriptDebug != nullptr &&
+			Api.DisableScriptDebug != nullptr &&
+			Api.IsScriptDebugActive != nullptr &&
+			Api.DispatchEvent != nullptr &&
+			Api.InvokeScriptFunctionV2 != nullptr &&
+			Api.ReloadScript != nullptr &&
+			Api.PrepareScriptReload != nullptr &&
+			Api.CommitScriptReload != nullptr &&
+			Api.AbortScriptReload != nullptr &&
+			Api.FinalizeScriptReload != nullptr &&
+			Api.PrepareStaticLibraryReload != nullptr &&
+			Api.CommitStaticLibraryReload != nullptr &&
+			Api.AbortStaticLibraryReload != nullptr &&
+			Api.FinalizeStaticLibraryReload != nullptr &&
+			Api.DestroyScript != nullptr &&
+			Api.GetScriptCount != nullptr &&
+			Api.GetInvocationMetrics != nullptr &&
+			Api.GetLastError != nullptr &&
+			Api.HasConstruction != nullptr &&
+			Api.ConstructScript != nullptr;
+	}
 
 	constexpr int32 LoadAssemblyAndGetFunctionPointerDelegateType = 5;
 	constexpr int32 MaximumManagedBoundaryErrorBytes = 1024 * 1024;
@@ -397,36 +318,17 @@ bool FFinareCoreClrHost::Initialize()
 	return InitializeLocked();
 }
 
-namespace
-{
-	void* LoadConstructionEntry(FFinareCoreClrHost& Host, const TCHAR* Method, FString& Error)
-	{
-		using namespace UE::Finare::CoreClr::Private;
-		if (!Host.Initialize()) { Error = TEXT("CoreCLR is unavailable for native construction."); return nullptr; }
-		auto Load = reinterpret_cast<FLoadAssemblyAndGetFunctionPointer>(Host.GetLoadAssemblyAndGetFunctionPointer());
-		void* Entry = nullptr;
-#if PLATFORM_WINDOWS
-		const int32 Status = Load(*GetManagedAssemblyPath(),
-			TEXT("Finare.Unreal.UnrealWorldManagedEntryPoint, Finare.Unreal"), Method,
-			reinterpret_cast<const FFinareHostChar*>(MAX_uint64), nullptr, &Entry);
-#else
-		FTCHARToUTF8 Assembly(*GetManagedAssemblyPath()), Name(Method);
-		const int32 Status = Load(Assembly.Get(),
-			"Finare.Unreal.UnrealWorldManagedEntryPoint, Finare.Unreal", Name.Get(),
-			reinterpret_cast<const FFinareHostChar*>(MAX_uint64), nullptr, &Entry);
-#endif
-		if (Status != 0 || !Entry) Error = FString::Printf(TEXT("Managed constructor export %s is unavailable (%d)."), Method, Status);
-		return Entry;
-	}
-}
-
 bool FFinareCoreClrHost::HasManagedConstruction(const FString& Program, const FString& Type,
 	bool& OutHasHook, FString& OutError)
 {
 	OutHasHook = false;
-	using FEntry = int32(FINARE_HOSTFXR_CALLTYPE *)(const uint8*, int32, const uint8*, int32, uint8*, int32);
-	auto Entry = reinterpret_cast<FEntry>(LoadConstructionEntry(*this, TEXT("HasConstruction"), OutError));
-	if (!Entry) return false;
+	if (!Initialize()) { OutError = TEXT("CoreCLR is unavailable for native construction."); return false; }
+	decltype(ManagedEntryApi.HasConstruction) Entry = nullptr;
+	{
+		FScopeLock Lock(&StateLock);
+		Entry = ManagedEntryApi.HasConstruction;
+	}
+	if (!Entry) { OutError = TEXT("Managed constructor export HasConstruction is unavailable."); return false; }
 	FTCHARToUTF8 ProgramUtf8(*Program), TypeUtf8(*Type);
 	uint8 Error[4096] = {};
 	const int32 Status = Entry(reinterpret_cast<const uint8*>(ProgramUtf8.Get()), ProgramUtf8.Length(),
@@ -436,16 +338,19 @@ bool FFinareCoreClrHost::HasManagedConstruction(const FString& Program, const FS
 	return true;
 }
 
-bool FFinareCoreClrHost::ConstructManagedObject(void* Context, const FFinareNativeTransportV2* Transport,
+bool FFinareCoreClrHost::ConstructManagedObject(void* Context, const FFinareHostApiV2* HostApi,
 	const void* Operations, uint64 Host, bool bIsCDO, const FString& Program, const FString& Type, FString& OutError)
 {
-	using FEntry = int32(FINARE_HOSTFXR_CALLTYPE *)(void*, const void*, const void*, uint64, int32,
-		const uint8*, int32, const uint8*, int32, uint8*, int32);
-	auto Entry = reinterpret_cast<FEntry>(LoadConstructionEntry(*this, TEXT("ConstructScript"), OutError));
-	if (!Entry) return false;
+	if (!Initialize()) { OutError = TEXT("CoreCLR is unavailable for native construction."); return false; }
+	decltype(ManagedEntryApi.ConstructScript) Entry = nullptr;
+	{
+		FScopeLock Lock(&StateLock);
+		Entry = ManagedEntryApi.ConstructScript;
+	}
+	if (!Entry) { OutError = TEXT("Managed constructor export ConstructScript is unavailable."); return false; }
 	FTCHARToUTF8 ProgramUtf8(*Program), TypeUtf8(*Type);
 	uint8 Error[4096] = {};
-	const int32 Status = Entry(Context, Transport, Operations, Host, bIsCDO ? 1 : 0,
+	const int32 Status = Entry(Context, HostApi, Operations, Host, bIsCDO ? 1 : 0,
 		reinterpret_cast<const uint8*>(ProgramUtf8.Get()), ProgramUtf8.Length(),
 		reinterpret_cast<const uint8*>(TypeUtf8.Get()), TypeUtf8.Length(), Error, UE_ARRAY_COUNT(Error));
 	if (Status != 0) { OutError = UTF8_TO_TCHAR(reinterpret_cast<const ANSICHAR*>(Error)); return false; }
@@ -455,48 +360,15 @@ bool FFinareCoreClrHost::ConstructManagedObject(void* Context, const FFinareNati
 void FFinareCoreClrHost::Shutdown()
 {
 	FScopeLock Lock(&StateLock);
-	if (GetWorldCountEntryPoint != nullptr)
+	if (ManagedEntryApi.GetWorldCount != nullptr)
 	{
-		const int32 RemainingWorlds =
-			reinterpret_cast<UE::Finare::CoreClr::Private::FGetWorldCountEntryPoint>(
-				GetWorldCountEntryPoint)();
+		const int32 RemainingWorlds = ManagedEntryApi.GetWorldCount();
 		ensureMsgf(
 			RemainingWorlds == 0,
 			TEXT("Finare CoreCLR host stopped with %d managed Worlds."),
 			RemainingWorlds);
 	}
-	CreateWorldEntryPoint = nullptr;
-	DestroyWorldEntryPoint = nullptr;
-	GetWorldCountEntryPoint = nullptr;
-	CollectRetiredLoadContextsEntryPoint = nullptr;
-	CreateScriptEntryPoint = nullptr;
-	CreateScriptWithBlueprintContractEntryPoint = nullptr;
-	TickScriptEntryPoint = nullptr;
-	ConfigureScriptDebugEntryPoint = nullptr;
-	BeginScriptDebugTickEntryPoint = nullptr;
-	GetScriptDebugStateEntryPoint = nullptr;
-	GetScriptReloadStateEntryPoint = nullptr;
-	SetScriptProfilerEnabledEntryPoint = nullptr;
-	GetScriptProfilerTraceEntryPoint = nullptr;
-	ControlScriptDebugEntryPoint = nullptr;
-	DisableScriptDebugEntryPoint = nullptr;
-	IsScriptDebugActiveEntryPoint = nullptr;
-	DispatchEventEntryPoint = nullptr;
-	InvokeScriptFunctionEntryPoint = nullptr;
-	InvokeScriptFunctionV2EntryPoint = nullptr;
-	ReloadScriptEntryPoint = nullptr;
-	PrepareScriptReloadEntryPoint = nullptr;
-	CommitScriptReloadEntryPoint = nullptr;
-	AbortScriptReloadEntryPoint = nullptr;
-	FinalizeScriptReloadEntryPoint = nullptr;
-	PrepareStaticLibraryReloadEntryPoint = nullptr;
-	CommitStaticLibraryReloadEntryPoint = nullptr;
-	AbortStaticLibraryReloadEntryPoint = nullptr;
-	FinalizeStaticLibraryReloadEntryPoint = nullptr;
-	DestroyScriptEntryPoint = nullptr;
-	GetScriptCountEntryPoint = nullptr;
-	GetInvocationMetricsEntryPoint = nullptr;
-	GetLastManagedErrorEntryPoint = nullptr;
+	ManagedEntryApi = {};
 	LoadAssemblyAndGetFunctionPointer = nullptr;
 	if (HostFxrLibrary != nullptr)
 	{
@@ -528,25 +400,24 @@ void* FFinareCoreClrHost::GetLoadAssemblyAndGetFunctionPointer() const
 bool FFinareCoreClrHost::CreateManagedWorld(
 	uint64 WorldHostId,
 	FFinareNativeBridgeContext* Context,
-	const FFinareNativeTransportV2* Transport,
+	const FFinareHostApiV2* HostApi,
 	FString& OutError)
 {
 	using namespace UE::Finare::CoreClr::Private;
 	FScopeLock Lock(&StateLock);
 	if (State != EFinareCoreClrHostState::Ready ||
-		CreateWorldEntryPoint == nullptr)
+		ManagedEntryApi.CreateWorld == nullptr)
 	{
 		OutError = TEXT("The Finare managed World entry point is unavailable.");
 		return false;
 	}
-	const int32 Result = reinterpret_cast<FCreateWorldEntryPoint>(
-		CreateWorldEntryPoint)(WorldHostId, Context, Transport);
+	const int32 Result = ManagedEntryApi.CreateWorld(WorldHostId, Context, HostApi);
 	if (Result != 0)
 	{
 		OutError = DescribeManagedFailure(
 			TEXT("Managed World creation"),
 			Result,
-			reinterpret_cast<FGetLastErrorEntryPoint>(GetLastManagedErrorEntryPoint),
+			ManagedEntryApi.GetLastError,
 			WorldHostId);
 		return false;
 	}
@@ -561,19 +432,18 @@ bool FFinareCoreClrHost::DestroyManagedWorld(
 	using namespace UE::Finare::CoreClr::Private;
 	FScopeLock Lock(&StateLock);
 	if (State != EFinareCoreClrHostState::Ready ||
-		DestroyWorldEntryPoint == nullptr)
+		ManagedEntryApi.DestroyWorld == nullptr)
 	{
 		OutError = TEXT("The Finare managed World entry point is unavailable.");
 		return false;
 	}
-	const int32 Result = reinterpret_cast<FDestroyWorldEntryPoint>(
-		DestroyWorldEntryPoint)(WorldHostId);
+	const int32 Result = ManagedEntryApi.DestroyWorld(WorldHostId);
 	if (Result != 0)
 	{
 		OutError = DescribeManagedFailure(
 			TEXT("Managed World destruction"),
 			Result,
-			reinterpret_cast<FGetLastErrorEntryPoint>(GetLastManagedErrorEntryPoint),
+			ManagedEntryApi.GetLastError,
 			WorldHostId);
 		return false;
 	}
@@ -592,18 +462,18 @@ bool FFinareCoreClrHost::CreateManagedScript(
 {
 	using namespace UE::Finare::CoreClr::Private;
 	check(IsInGameThread());
-	FCreateScriptEntryPoint EntryPoint = nullptr;
+	decltype(ManagedEntryApi.CreateScript) EntryPoint = nullptr;
 	FGetLastErrorEntryPoint ErrorEntryPoint = nullptr;
 	{
 		FScopeLock Lock(&StateLock);
 		if (State != EFinareCoreClrHostState::Ready ||
-			CreateScriptEntryPoint == nullptr)
+			ManagedEntryApi.CreateScript == nullptr)
 		{
 			OutError = TEXT("The Finare managed script entry point is unavailable.");
 			return false;
 		}
-		EntryPoint = reinterpret_cast<FCreateScriptEntryPoint>(CreateScriptEntryPoint);
-		ErrorEntryPoint = reinterpret_cast<FGetLastErrorEntryPoint>(GetLastManagedErrorEntryPoint);
+		EntryPoint = ManagedEntryApi.CreateScript;
+		ErrorEntryPoint = ManagedEntryApi.GetLastError;
 	}
 	if (AssemblyPath.IsEmpty() || !IFileManager::Get().FileExists(*AssemblyPath))
 	{
@@ -654,21 +524,19 @@ bool FFinareCoreClrHost::CreateManagedScriptWithBlueprintContract(
 {
 	using namespace UE::Finare::CoreClr::Private;
 	check(IsInGameThread());
-	FCreateScriptWithBlueprintContractEntryPoint EntryPoint = nullptr;
+	decltype(ManagedEntryApi.CreateScriptWithBlueprintContract) EntryPoint = nullptr;
 	FGetLastErrorEntryPoint ErrorEntryPoint = nullptr;
 	{
 		FScopeLock Lock(&StateLock);
 		if (State != EFinareCoreClrHostState::Ready ||
-			CreateScriptWithBlueprintContractEntryPoint == nullptr)
+			ManagedEntryApi.CreateScriptWithBlueprintContract == nullptr)
 		{
 			OutError = TEXT(
 				"The validated managed script entry point is unavailable; stage the updated Finare.Unreal runtime.");
 			return false;
 		}
-		EntryPoint = reinterpret_cast<FCreateScriptWithBlueprintContractEntryPoint>(
-			CreateScriptWithBlueprintContractEntryPoint);
-		ErrorEntryPoint = reinterpret_cast<FGetLastErrorEntryPoint>(
-			GetLastManagedErrorEntryPoint);
+		EntryPoint = ManagedEntryApi.CreateScriptWithBlueprintContract;
+		ErrorEntryPoint = ManagedEntryApi.GetLastError;
 	}
 	if (AssemblyPath.IsEmpty() || !IFileManager::Get().FileExists(*AssemblyPath))
 	{
@@ -723,18 +591,18 @@ bool FFinareCoreClrHost::TickManagedScript(
 {
 	using namespace UE::Finare::CoreClr::Private;
 	check(IsInGameThread());
-	FTickScriptEntryPoint EntryPoint = nullptr;
+	decltype(ManagedEntryApi.TickScript) EntryPoint = nullptr;
 	FGetLastErrorEntryPoint ErrorEntryPoint = nullptr;
 	{
 		FScopeLock Lock(&StateLock);
 		if (State != EFinareCoreClrHostState::Ready ||
-			TickScriptEntryPoint == nullptr)
+			ManagedEntryApi.TickScript == nullptr)
 		{
 			OutError = TEXT("The Finare managed tick entry point is unavailable.");
 			return false;
 		}
-		EntryPoint = reinterpret_cast<FTickScriptEntryPoint>(TickScriptEntryPoint);
-		ErrorEntryPoint = reinterpret_cast<FGetLastErrorEntryPoint>(GetLastManagedErrorEntryPoint);
+		EntryPoint = ManagedEntryApi.TickScript;
+		ErrorEntryPoint = ManagedEntryApi.GetLastError;
 	}
 	const int32 Result = EntryPoint(WorldHostId, InstanceId, DeltaSeconds);
 	if (Result != 0)
@@ -758,20 +626,18 @@ bool FFinareCoreClrHost::ConfigureManagedScriptDebug(
 {
 	using namespace UE::Finare::CoreClr::Private;
 	check(IsInGameThread());
-	FConfigureScriptDebugEntryPoint EntryPoint = nullptr;
+	decltype(ManagedEntryApi.ConfigureScriptDebug) EntryPoint = nullptr;
 	FGetLastErrorEntryPoint ErrorEntryPoint = nullptr;
 	{
 		FScopeLock Lock(&StateLock);
 		if (State != EFinareCoreClrHostState::Ready ||
-			ConfigureScriptDebugEntryPoint == nullptr)
+			ManagedEntryApi.ConfigureScriptDebug == nullptr)
 		{
 			OutError = TEXT("The live World debug configuration entry point is unavailable.");
 			return false;
 		}
-		EntryPoint = reinterpret_cast<FConfigureScriptDebugEntryPoint>(
-			ConfigureScriptDebugEntryPoint);
-		ErrorEntryPoint = reinterpret_cast<FGetLastErrorEntryPoint>(
-			GetLastManagedErrorEntryPoint);
+		EntryPoint = ManagedEntryApi.ConfigureScriptDebug;
+		ErrorEntryPoint = ManagedEntryApi.GetLastError;
 	}
 	if (ConfigurationJson.IsEmpty())
 	{
@@ -805,20 +671,18 @@ bool FFinareCoreClrHost::BeginManagedScriptDebugTick(
 {
 	using namespace UE::Finare::CoreClr::Private;
 	check(IsInGameThread());
-	FBeginScriptDebugTickEntryPoint EntryPoint = nullptr;
+	decltype(ManagedEntryApi.BeginScriptDebugTick) EntryPoint = nullptr;
 	FGetLastErrorEntryPoint ErrorEntryPoint = nullptr;
 	{
 		FScopeLock Lock(&StateLock);
 		if (State != EFinareCoreClrHostState::Ready ||
-			BeginScriptDebugTickEntryPoint == nullptr)
+			ManagedEntryApi.BeginScriptDebugTick == nullptr)
 		{
 			OutError = TEXT("The live World debug tick entry point is unavailable.");
 			return false;
 		}
-		EntryPoint = reinterpret_cast<FBeginScriptDebugTickEntryPoint>(
-			BeginScriptDebugTickEntryPoint);
-		ErrorEntryPoint = reinterpret_cast<FGetLastErrorEntryPoint>(
-			GetLastManagedErrorEntryPoint);
+		EntryPoint = ManagedEntryApi.BeginScriptDebugTick;
+		ErrorEntryPoint = ManagedEntryApi.GetLastError;
 	}
 	const int32 Result = EntryPoint(WorldHostId, InstanceId, DeltaSeconds);
 	if (Result != 0)
@@ -842,21 +706,19 @@ bool FFinareCoreClrHost::GetManagedScriptDebugState(
 {
 	using namespace UE::Finare::CoreClr::Private;
 	check(IsInGameThread());
-	FGetScriptDebugStateEntryPoint EntryPoint = nullptr;
+	decltype(ManagedEntryApi.GetScriptDebugState) EntryPoint = nullptr;
 	FGetLastErrorEntryPoint ErrorEntryPoint = nullptr;
 	{
 		FScopeLock Lock(&StateLock);
 		if (State != EFinareCoreClrHostState::Ready ||
-			GetScriptDebugStateEntryPoint == nullptr)
+			ManagedEntryApi.GetScriptDebugState == nullptr)
 		{
 			OutJson.Reset();
 			OutError = TEXT("The live World debug state entry point is unavailable.");
 			return false;
 		}
-		EntryPoint = reinterpret_cast<FGetScriptDebugStateEntryPoint>(
-			GetScriptDebugStateEntryPoint);
-		ErrorEntryPoint = reinterpret_cast<FGetLastErrorEntryPoint>(
-			GetLastManagedErrorEntryPoint);
+		EntryPoint = ManagedEntryApi.GetScriptDebugState;
+		ErrorEntryPoint = ManagedEntryApi.GetLastError;
 	}
 	OutJson = ReadManagedDebugState(EntryPoint, WorldHostId, InstanceId);
 	if (OutJson.IsEmpty())
@@ -882,21 +744,19 @@ bool FFinareCoreClrHost::GetManagedScriptReloadState(
 {
 	using namespace UE::Finare::CoreClr::Private;
 	check(IsInGameThread());
-	FGetScriptReloadStateEntryPoint EntryPoint = nullptr;
+	decltype(ManagedEntryApi.GetScriptReloadState) EntryPoint = nullptr;
 	FGetLastErrorEntryPoint ErrorEntryPoint = nullptr;
 	{
 		FScopeLock Lock(&StateLock);
 		if (State != EFinareCoreClrHostState::Ready ||
-			GetScriptReloadStateEntryPoint == nullptr)
+			ManagedEntryApi.GetScriptReloadState == nullptr)
 		{
 			OutJson.Reset();
 			OutError = TEXT("The managed reload transaction entry point is unavailable.");
 			return false;
 		}
-		EntryPoint = reinterpret_cast<FGetScriptReloadStateEntryPoint>(
-			GetScriptReloadStateEntryPoint);
-		ErrorEntryPoint = reinterpret_cast<FGetLastErrorEntryPoint>(
-			GetLastManagedErrorEntryPoint);
+		EntryPoint = ManagedEntryApi.GetScriptReloadState;
+		ErrorEntryPoint = ManagedEntryApi.GetLastError;
 	}
 	OutJson = ReadManagedDebugState(EntryPoint, WorldHostId, InstanceId);
 	if (OutJson.IsEmpty())
@@ -922,20 +782,18 @@ bool FFinareCoreClrHost::SetManagedScriptProfilerEnabled(
 {
 	using namespace UE::Finare::CoreClr::Private;
 	check(IsInGameThread());
-	FSetScriptProfilerEnabledEntryPoint EntryPoint = nullptr;
+	decltype(ManagedEntryApi.SetScriptProfilerEnabled) EntryPoint = nullptr;
 	FGetLastErrorEntryPoint ErrorEntryPoint = nullptr;
 	{
 		FScopeLock Lock(&StateLock);
 		if (State != EFinareCoreClrHostState::Ready ||
-			SetScriptProfilerEnabledEntryPoint == nullptr)
+			ManagedEntryApi.SetScriptProfilerEnabled == nullptr)
 		{
 			OutError = TEXT("The managed gameplay profiler control entry point is unavailable.");
 			return false;
 		}
-		EntryPoint = reinterpret_cast<FSetScriptProfilerEnabledEntryPoint>(
-			SetScriptProfilerEnabledEntryPoint);
-		ErrorEntryPoint = reinterpret_cast<FGetLastErrorEntryPoint>(
-			GetLastManagedErrorEntryPoint);
+		EntryPoint = ManagedEntryApi.SetScriptProfilerEnabled;
+		ErrorEntryPoint = ManagedEntryApi.GetLastError;
 	}
 	const int32 Result = EntryPoint(WorldHostId, InstanceId, bEnabled ? 1 : 0);
 	if (Result != 0)
@@ -959,21 +817,19 @@ bool FFinareCoreClrHost::GetManagedScriptProfilerTrace(
 {
 	using namespace UE::Finare::CoreClr::Private;
 	check(IsInGameThread());
-	FGetScriptProfilerTraceEntryPoint EntryPoint = nullptr;
+	decltype(ManagedEntryApi.GetScriptProfilerTrace) EntryPoint = nullptr;
 	FGetLastErrorEntryPoint ErrorEntryPoint = nullptr;
 	{
 		FScopeLock Lock(&StateLock);
 		if (State != EFinareCoreClrHostState::Ready ||
-			GetScriptProfilerTraceEntryPoint == nullptr)
+			ManagedEntryApi.GetScriptProfilerTrace == nullptr)
 		{
 			OutJson.Reset();
 			OutError = TEXT("The managed gameplay profiler trace entry point is unavailable.");
 			return false;
 		}
-		EntryPoint = reinterpret_cast<FGetScriptProfilerTraceEntryPoint>(
-			GetScriptProfilerTraceEntryPoint);
-		ErrorEntryPoint = reinterpret_cast<FGetLastErrorEntryPoint>(
-			GetLastManagedErrorEntryPoint);
+		EntryPoint = ManagedEntryApi.GetScriptProfilerTrace;
+		ErrorEntryPoint = ManagedEntryApi.GetLastError;
 	}
 	OutJson = ReadManagedDebugState(EntryPoint, WorldHostId, InstanceId);
 	if (OutJson.IsEmpty())
@@ -1000,20 +856,18 @@ bool FFinareCoreClrHost::ControlManagedScriptDebug(
 {
 	using namespace UE::Finare::CoreClr::Private;
 	check(IsInGameThread());
-	FControlScriptDebugEntryPoint EntryPoint = nullptr;
+	decltype(ManagedEntryApi.ControlScriptDebug) EntryPoint = nullptr;
 	FGetLastErrorEntryPoint ErrorEntryPoint = nullptr;
 	{
 		FScopeLock Lock(&StateLock);
 		if (State != EFinareCoreClrHostState::Ready ||
-			ControlScriptDebugEntryPoint == nullptr)
+			ManagedEntryApi.ControlScriptDebug == nullptr)
 		{
 			OutError = TEXT("The live World debug control entry point is unavailable.");
 			return false;
 		}
-		EntryPoint = reinterpret_cast<FControlScriptDebugEntryPoint>(
-			ControlScriptDebugEntryPoint);
-		ErrorEntryPoint = reinterpret_cast<FGetLastErrorEntryPoint>(
-			GetLastManagedErrorEntryPoint);
+		EntryPoint = ManagedEntryApi.ControlScriptDebug;
+		ErrorEntryPoint = ManagedEntryApi.GetLastError;
 	}
 	const FTCHARToUTF8 PauseIdUtf8(*PauseId);
 	const int32 Result = EntryPoint(
@@ -1042,20 +896,18 @@ bool FFinareCoreClrHost::DisableManagedScriptDebug(
 {
 	using namespace UE::Finare::CoreClr::Private;
 	check(IsInGameThread());
-	FDisableScriptDebugEntryPoint EntryPoint = nullptr;
+	decltype(ManagedEntryApi.DisableScriptDebug) EntryPoint = nullptr;
 	FGetLastErrorEntryPoint ErrorEntryPoint = nullptr;
 	{
 		FScopeLock Lock(&StateLock);
 		if (State != EFinareCoreClrHostState::Ready ||
-			DisableScriptDebugEntryPoint == nullptr)
+			ManagedEntryApi.DisableScriptDebug == nullptr)
 		{
 			OutError = TEXT("The live World debug detach entry point is unavailable.");
 			return false;
 		}
-		EntryPoint = reinterpret_cast<FDisableScriptDebugEntryPoint>(
-			DisableScriptDebugEntryPoint);
-		ErrorEntryPoint = reinterpret_cast<FGetLastErrorEntryPoint>(
-			GetLastManagedErrorEntryPoint);
+		EntryPoint = ManagedEntryApi.DisableScriptDebug;
+		ErrorEntryPoint = ManagedEntryApi.GetLastError;
 	}
 	const int32 Result = EntryPoint(WorldHostId, InstanceId);
 	if (Result != 0)
@@ -1080,20 +932,18 @@ bool FFinareCoreClrHost::IsManagedScriptDebugActive(
 	using namespace UE::Finare::CoreClr::Private;
 	check(IsInGameThread());
 	bOutActive = false;
-	FIsScriptDebugActiveEntryPoint EntryPoint = nullptr;
+	decltype(ManagedEntryApi.IsScriptDebugActive) EntryPoint = nullptr;
 	FGetLastErrorEntryPoint ErrorEntryPoint = nullptr;
 	{
 		FScopeLock Lock(&StateLock);
 		if (State != EFinareCoreClrHostState::Ready ||
-			IsScriptDebugActiveEntryPoint == nullptr)
+			ManagedEntryApi.IsScriptDebugActive == nullptr)
 		{
 			OutError = TEXT("The live World debug activity entry point is unavailable.");
 			return false;
 		}
-		EntryPoint = reinterpret_cast<FIsScriptDebugActiveEntryPoint>(
-			IsScriptDebugActiveEntryPoint);
-		ErrorEntryPoint = reinterpret_cast<FGetLastErrorEntryPoint>(
-			GetLastManagedErrorEntryPoint);
+		EntryPoint = ManagedEntryApi.IsScriptDebugActive;
+		ErrorEntryPoint = ManagedEntryApi.GetLastError;
 	}
 	const int32 Result = EntryPoint(WorldHostId, InstanceId);
 	if (Result < 0)
@@ -1120,18 +970,18 @@ bool FFinareCoreClrHost::DispatchManagedEvent(
 {
 	using namespace UE::Finare::CoreClr::Private;
 	check(IsInGameThread());
-	FDispatchEventEntryPoint EntryPoint = nullptr;
+	decltype(ManagedEntryApi.DispatchEvent) EntryPoint = nullptr;
 	FGetLastErrorEntryPoint ErrorEntryPoint = nullptr;
 	{
 		FScopeLock Lock(&StateLock);
 		if (State != EFinareCoreClrHostState::Ready ||
-			DispatchEventEntryPoint == nullptr)
+			ManagedEntryApi.DispatchEvent == nullptr)
 		{
 			OutError = TEXT("The Finare managed event entry point is unavailable.");
 			return false;
 		}
-		EntryPoint = reinterpret_cast<FDispatchEventEntryPoint>(DispatchEventEntryPoint);
-		ErrorEntryPoint = reinterpret_cast<FGetLastErrorEntryPoint>(GetLastManagedErrorEntryPoint);
+		EntryPoint = ManagedEntryApi.DispatchEvent;
+		ErrorEntryPoint = ManagedEntryApi.GetLastError;
 	}
 	const int32 Result = EntryPoint(
 		WorldHostId,
@@ -1152,63 +1002,6 @@ bool FFinareCoreClrHost::DispatchManagedEvent(
 	return true;
 }
 
-bool FFinareCoreClrHost::InvokeManagedScriptFunction(
-	uint64 WorldHostId,
-	uint64 InstanceId,
-	const FString& FunctionName,
-	TConstArrayView<FFinareManagedFunctionValueV1> Arguments,
-	FFinareManagedFunctionValueV1& OutResult,
-	FString& OutError)
-{
-	using namespace UE::Finare::CoreClr::Private;
-	check(IsInGameThread());
-	OutResult = {};
-	FInvokeScriptFunctionEntryPoint EntryPoint = nullptr;
-	FGetLastErrorEntryPoint ErrorEntryPoint = nullptr;
-	{
-		FScopeLock Lock(&StateLock);
-		if (State != EFinareCoreClrHostState::Ready ||
-			InvokeScriptFunctionEntryPoint == nullptr)
-		{
-			OutError = TEXT("The Finare managed function entry point is unavailable.");
-			return false;
-		}
-		EntryPoint = reinterpret_cast<FInvokeScriptFunctionEntryPoint>(
-			InvokeScriptFunctionEntryPoint);
-		ErrorEntryPoint = reinterpret_cast<FGetLastErrorEntryPoint>(
-			GetLastManagedErrorEntryPoint);
-	}
-	FString TrimmedName = FunctionName;
-	TrimmedName.TrimStartAndEndInline();
-	if (InstanceId == 0 || TrimmedName.IsEmpty() || Arguments.Num() > 4)
-	{
-		OutError = TEXT("A managed function call requires an instance, name, and at most four arguments.");
-		return false;
-	}
-
-	const FTCHARToUTF8 FunctionNameUtf8(*TrimmedName);
-	const int32 Result = EntryPoint(
-		WorldHostId,
-		InstanceId,
-		reinterpret_cast<const uint8*>(FunctionNameUtf8.Get()),
-		FunctionNameUtf8.Length(),
-		Arguments.GetData(),
-		Arguments.Num(),
-		&OutResult);
-	if (Result != 0)
-	{
-		OutResult = {};
-		OutError = DescribeManagedFailure(
-			TEXT("Managed script function dispatch"),
-			Result,
-			ErrorEntryPoint,
-			WorldHostId);
-		return false;
-	}
-	OutError.Reset();
-	return true;
-}
-
 bool FFinareCoreClrHost::InvokeManagedScriptFunctionV2(
 	uint64 WorldHostId,
 	uint64 InstanceId,
@@ -1220,20 +1013,18 @@ bool FFinareCoreClrHost::InvokeManagedScriptFunctionV2(
 {
 	using namespace UE::Finare::CoreClr::Private;
 	check(IsInGameThread());
-	FInvokeScriptFunctionV2EntryPoint EntryPoint = nullptr;
+	decltype(ManagedEntryApi.InvokeScriptFunctionV2) EntryPoint = nullptr;
 	FGetLastErrorEntryPoint ErrorEntryPoint = nullptr;
 	{
 		FScopeLock Lock(&StateLock);
 		if (State != EFinareCoreClrHostState::Ready ||
-			InvokeScriptFunctionV2EntryPoint == nullptr)
+			ManagedEntryApi.InvokeScriptFunctionV2 == nullptr)
 		{
 			OutError = TEXT("The Finare managed function ABI v2 entry point is unavailable.");
 			return false;
 		}
-		EntryPoint = reinterpret_cast<FInvokeScriptFunctionV2EntryPoint>(
-			InvokeScriptFunctionV2EntryPoint);
-		ErrorEntryPoint = reinterpret_cast<FGetLastErrorEntryPoint>(
-			GetLastManagedErrorEntryPoint);
+		EntryPoint = ManagedEntryApi.InvokeScriptFunctionV2;
+		ErrorEntryPoint = ManagedEntryApi.GetLastError;
 	}
 
 	FString TrimmedFunctionName = FunctionName;
@@ -1301,18 +1092,18 @@ bool FFinareCoreClrHost::ReloadManagedScript(
 	using namespace UE::Finare::CoreClr::Private;
 	check(IsInGameThread());
 	OutGeneration = 0;
-	FReloadScriptEntryPoint EntryPoint = nullptr;
+	decltype(ManagedEntryApi.ReloadScript) EntryPoint = nullptr;
 	FGetLastErrorEntryPoint ErrorEntryPoint = nullptr;
 	{
 		FScopeLock Lock(&StateLock);
 		if (State != EFinareCoreClrHostState::Ready ||
-			ReloadScriptEntryPoint == nullptr)
+			ManagedEntryApi.ReloadScript == nullptr)
 		{
 			OutError = TEXT("The Finare managed reload entry point is unavailable.");
 			return false;
 		}
-		EntryPoint = reinterpret_cast<FReloadScriptEntryPoint>(ReloadScriptEntryPoint);
-		ErrorEntryPoint = reinterpret_cast<FGetLastErrorEntryPoint>(GetLastManagedErrorEntryPoint);
+		EntryPoint = ManagedEntryApi.ReloadScript;
+		ErrorEntryPoint = ManagedEntryApi.GetLastError;
 	}
 	if (AssemblyPath.IsEmpty() || !IFileManager::Get().FileExists(*AssemblyPath))
 	{
@@ -1361,20 +1152,18 @@ bool FFinareCoreClrHost::PrepareManagedScriptReload(
 	using namespace UE::Finare::CoreClr::Private;
 	check(IsInGameThread());
 	OutCandidateGeneration = 0;
-	FPrepareScriptReloadEntryPoint EntryPoint = nullptr;
+	decltype(ManagedEntryApi.PrepareScriptReload) EntryPoint = nullptr;
 	FGetLastErrorEntryPoint ErrorEntryPoint = nullptr;
 	{
 		FScopeLock Lock(&StateLock);
 		if (State != EFinareCoreClrHostState::Ready ||
-			PrepareScriptReloadEntryPoint == nullptr)
+			ManagedEntryApi.PrepareScriptReload == nullptr)
 		{
 			OutError = TEXT("The Finare managed prepare-reload entry point is unavailable.");
 			return false;
 		}
-		EntryPoint = reinterpret_cast<FPrepareScriptReloadEntryPoint>(
-			PrepareScriptReloadEntryPoint);
-		ErrorEntryPoint = reinterpret_cast<FGetLastErrorEntryPoint>(
-			GetLastManagedErrorEntryPoint);
+		EntryPoint = ManagedEntryApi.PrepareScriptReload;
+		ErrorEntryPoint = ManagedEntryApi.GetLastError;
 	}
 	if (AssemblyPath.IsEmpty() || !IFileManager::Get().FileExists(*AssemblyPath))
 	{
@@ -1422,20 +1211,18 @@ bool FFinareCoreClrHost::CommitManagedScriptReload(
 	using namespace UE::Finare::CoreClr::Private;
 	check(IsInGameThread());
 	OutActiveGeneration = 0;
-	FCommitScriptReloadEntryPoint EntryPoint = nullptr;
+	decltype(ManagedEntryApi.CommitScriptReload) EntryPoint = nullptr;
 	FGetLastErrorEntryPoint ErrorEntryPoint = nullptr;
 	{
 		FScopeLock Lock(&StateLock);
 		if (State != EFinareCoreClrHostState::Ready ||
-			CommitScriptReloadEntryPoint == nullptr)
+			ManagedEntryApi.CommitScriptReload == nullptr)
 		{
 			OutError = TEXT("The Finare managed commit-reload entry point is unavailable.");
 			return false;
 		}
-		EntryPoint = reinterpret_cast<FCommitScriptReloadEntryPoint>(
-			CommitScriptReloadEntryPoint);
-		ErrorEntryPoint = reinterpret_cast<FGetLastErrorEntryPoint>(
-			GetLastManagedErrorEntryPoint);
+		EntryPoint = ManagedEntryApi.CommitScriptReload;
+		ErrorEntryPoint = ManagedEntryApi.GetLastError;
 	}
 	if (CandidateGeneration <= 0)
 	{
@@ -1465,20 +1252,18 @@ bool FFinareCoreClrHost::AbortManagedScriptReload(
 {
 	using namespace UE::Finare::CoreClr::Private;
 	check(IsInGameThread());
-	FReloadControlEntryPoint EntryPoint = nullptr;
+	decltype(ManagedEntryApi.AbortScriptReload) EntryPoint = nullptr;
 	FGetLastErrorEntryPoint ErrorEntryPoint = nullptr;
 	{
 		FScopeLock Lock(&StateLock);
 		if (State != EFinareCoreClrHostState::Ready ||
-			AbortScriptReloadEntryPoint == nullptr)
+			ManagedEntryApi.AbortScriptReload == nullptr)
 		{
 			OutError = TEXT("The Finare managed abort-reload entry point is unavailable.");
 			return false;
 		}
-		EntryPoint = reinterpret_cast<FReloadControlEntryPoint>(
-			AbortScriptReloadEntryPoint);
-		ErrorEntryPoint = reinterpret_cast<FGetLastErrorEntryPoint>(
-			GetLastManagedErrorEntryPoint);
+		EntryPoint = ManagedEntryApi.AbortScriptReload;
+		ErrorEntryPoint = ManagedEntryApi.GetLastError;
 	}
 	const int32 Result = EntryPoint(WorldHostId, InstanceId, CandidateGeneration);
 	if (Result != 0)
@@ -1502,20 +1287,18 @@ bool FFinareCoreClrHost::FinalizeManagedScriptReload(
 {
 	using namespace UE::Finare::CoreClr::Private;
 	check(IsInGameThread());
-	FReloadControlEntryPoint EntryPoint = nullptr;
+	decltype(ManagedEntryApi.AbortScriptReload) EntryPoint = nullptr;
 	FGetLastErrorEntryPoint ErrorEntryPoint = nullptr;
 	{
 		FScopeLock Lock(&StateLock);
 		if (State != EFinareCoreClrHostState::Ready ||
-			FinalizeScriptReloadEntryPoint == nullptr)
+			ManagedEntryApi.FinalizeScriptReload == nullptr)
 		{
 			OutError = TEXT("The Finare managed finalize-reload entry point is unavailable.");
 			return false;
 		}
-		EntryPoint = reinterpret_cast<FReloadControlEntryPoint>(
-			FinalizeScriptReloadEntryPoint);
-		ErrorEntryPoint = reinterpret_cast<FGetLastErrorEntryPoint>(
-			GetLastManagedErrorEntryPoint);
+		EntryPoint = ManagedEntryApi.FinalizeScriptReload;
+		ErrorEntryPoint = ManagedEntryApi.GetLastError;
 	}
 	const int32 Result = EntryPoint(WorldHostId, InstanceId, CandidateGeneration);
 	if (Result != 0)
@@ -1541,24 +1324,22 @@ bool FFinareCoreClrHost::PrepareManagedStaticLibraryReload(
 	using namespace UE::Finare::CoreClr::Private;
 	check(IsInGameThread());
 	OutCandidateGeneration = 0;
-	FPrepareStaticLibraryReloadEntryPoint EntryPoint = nullptr;
+	decltype(ManagedEntryApi.PrepareStaticLibraryReload) EntryPoint = nullptr;
 	FGetLastErrorEntryPoint ErrorEntryPoint = nullptr;
 	{
 		FScopeLock Lock(&StateLock);
 		if (State != EFinareCoreClrHostState::Ready ||
-			PrepareStaticLibraryReloadEntryPoint == nullptr ||
-			CommitStaticLibraryReloadEntryPoint == nullptr ||
-			AbortStaticLibraryReloadEntryPoint == nullptr ||
-			FinalizeStaticLibraryReloadEntryPoint == nullptr)
+			ManagedEntryApi.PrepareStaticLibraryReload == nullptr ||
+			ManagedEntryApi.CommitStaticLibraryReload == nullptr ||
+			ManagedEntryApi.AbortStaticLibraryReload == nullptr ||
+			ManagedEntryApi.FinalizeStaticLibraryReload == nullptr)
 		{
 			OutError = TEXT(
 				"The managed static-library reload prepare entry point is unavailable.");
 			return false;
 		}
-		EntryPoint = reinterpret_cast<FPrepareStaticLibraryReloadEntryPoint>(
-			PrepareStaticLibraryReloadEntryPoint);
-		ErrorEntryPoint = reinterpret_cast<FGetLastErrorEntryPoint>(
-			GetLastManagedErrorEntryPoint);
+		EntryPoint = ManagedEntryApi.PrepareStaticLibraryReload;
+		ErrorEntryPoint = ManagedEntryApi.GetLastError;
 	}
 	if (AssemblyPath.IsEmpty())
 	{
@@ -1604,21 +1385,19 @@ bool FFinareCoreClrHost::CommitManagedStaticLibraryReload(
 	using namespace UE::Finare::CoreClr::Private;
 	check(IsInGameThread());
 	OutActiveGeneration = 0;
-	FStaticLibraryReloadControlEntryPoint EntryPoint = nullptr;
+	decltype(ManagedEntryApi.CommitStaticLibraryReload) EntryPoint = nullptr;
 	FGetLastErrorEntryPoint ErrorEntryPoint = nullptr;
 	{
 		FScopeLock Lock(&StateLock);
 		if (State != EFinareCoreClrHostState::Ready ||
-			CommitStaticLibraryReloadEntryPoint == nullptr)
+			ManagedEntryApi.CommitStaticLibraryReload == nullptr)
 		{
 			OutError = TEXT(
 				"The managed static-library reload commit entry point is unavailable.");
 			return false;
 		}
-		EntryPoint = reinterpret_cast<FStaticLibraryReloadControlEntryPoint>(
-			CommitStaticLibraryReloadEntryPoint);
-		ErrorEntryPoint = reinterpret_cast<FGetLastErrorEntryPoint>(
-			GetLastManagedErrorEntryPoint);
+		EntryPoint = ManagedEntryApi.CommitStaticLibraryReload;
+		ErrorEntryPoint = ManagedEntryApi.GetLastError;
 	}
 	if (AssemblyPath.IsEmpty() || TypeName.IsEmpty() || CandidateGeneration <= 0)
 	{
@@ -1657,21 +1436,19 @@ bool FFinareCoreClrHost::AbortManagedStaticLibraryReload(
 {
 	using namespace UE::Finare::CoreClr::Private;
 	check(IsInGameThread());
-	FStaticLibraryReloadControlEntryPoint EntryPoint = nullptr;
+	decltype(ManagedEntryApi.CommitStaticLibraryReload) EntryPoint = nullptr;
 	FGetLastErrorEntryPoint ErrorEntryPoint = nullptr;
 	{
 		FScopeLock Lock(&StateLock);
 		if (State != EFinareCoreClrHostState::Ready ||
-			AbortStaticLibraryReloadEntryPoint == nullptr)
+			ManagedEntryApi.AbortStaticLibraryReload == nullptr)
 		{
 			OutError = TEXT(
 				"The managed static-library reload abort entry point is unavailable.");
 			return false;
 		}
-		EntryPoint = reinterpret_cast<FStaticLibraryReloadControlEntryPoint>(
-			AbortStaticLibraryReloadEntryPoint);
-		ErrorEntryPoint = reinterpret_cast<FGetLastErrorEntryPoint>(
-			GetLastManagedErrorEntryPoint);
+		EntryPoint = ManagedEntryApi.AbortStaticLibraryReload;
+		ErrorEntryPoint = ManagedEntryApi.GetLastError;
 	}
 	if (AssemblyPath.IsEmpty() || TypeName.IsEmpty() || CandidateGeneration <= 0)
 	{
@@ -1709,21 +1486,19 @@ bool FFinareCoreClrHost::FinalizeManagedStaticLibraryReload(
 {
 	using namespace UE::Finare::CoreClr::Private;
 	check(IsInGameThread());
-	FStaticLibraryReloadControlEntryPoint EntryPoint = nullptr;
+	decltype(ManagedEntryApi.CommitStaticLibraryReload) EntryPoint = nullptr;
 	FGetLastErrorEntryPoint ErrorEntryPoint = nullptr;
 	{
 		FScopeLock Lock(&StateLock);
 		if (State != EFinareCoreClrHostState::Ready ||
-			FinalizeStaticLibraryReloadEntryPoint == nullptr)
+			ManagedEntryApi.FinalizeStaticLibraryReload == nullptr)
 		{
 			OutError = TEXT(
 				"The managed static-library reload finalize entry point is unavailable.");
 			return false;
 		}
-		EntryPoint = reinterpret_cast<FStaticLibraryReloadControlEntryPoint>(
-			FinalizeStaticLibraryReloadEntryPoint);
-		ErrorEntryPoint = reinterpret_cast<FGetLastErrorEntryPoint>(
-			GetLastManagedErrorEntryPoint);
+		EntryPoint = ManagedEntryApi.FinalizeStaticLibraryReload;
+		ErrorEntryPoint = ManagedEntryApi.GetLastError;
 	}
 	if (AssemblyPath.IsEmpty() || TypeName.IsEmpty() || CandidateGeneration <= 0)
 	{
@@ -1759,18 +1534,18 @@ bool FFinareCoreClrHost::DestroyManagedScript(
 {
 	using namespace UE::Finare::CoreClr::Private;
 	check(IsInGameThread());
-	FDestroyScriptEntryPoint EntryPoint = nullptr;
+	decltype(ManagedEntryApi.DestroyScript) EntryPoint = nullptr;
 	FGetLastErrorEntryPoint ErrorEntryPoint = nullptr;
 	{
 		FScopeLock Lock(&StateLock);
 		if (State != EFinareCoreClrHostState::Ready ||
-			DestroyScriptEntryPoint == nullptr)
+			ManagedEntryApi.DestroyScript == nullptr)
 		{
 			OutError = TEXT("The Finare managed destroy-script entry point is unavailable.");
 			return false;
 		}
-		EntryPoint = reinterpret_cast<FDestroyScriptEntryPoint>(DestroyScriptEntryPoint);
-		ErrorEntryPoint = reinterpret_cast<FGetLastErrorEntryPoint>(GetLastManagedErrorEntryPoint);
+		EntryPoint = ManagedEntryApi.DestroyScript;
+		ErrorEntryPoint = ManagedEntryApi.GetLastError;
 	}
 	const int32 Result = EntryPoint(WorldHostId, InstanceId);
 	if (Result != 0)
@@ -1791,12 +1566,11 @@ int32 FFinareCoreClrHost::GetManagedScriptCount(uint64 WorldHostId) const
 	using namespace UE::Finare::CoreClr::Private;
 	FScopeLock Lock(&StateLock);
 	if (State != EFinareCoreClrHostState::Ready ||
-		GetScriptCountEntryPoint == nullptr)
+		ManagedEntryApi.GetScriptCount == nullptr)
 	{
 		return 0;
 	}
-	const int32 Result = reinterpret_cast<FGetScriptCountEntryPoint>(
-		GetScriptCountEntryPoint)(WorldHostId);
+	const int32 Result = ManagedEntryApi.GetScriptCount(WorldHostId);
 	return FMath::Max(Result, 0);
 }
 
@@ -1810,12 +1584,11 @@ bool FFinareCoreClrHost::GetManagedInvocationMetrics(
 	OutCallFrameInvocationCount = 0;
 	OutLegacyInvocationCount = 0;
 	if (State != EFinareCoreClrHostState::Ready ||
-		GetInvocationMetricsEntryPoint == nullptr)
+		ManagedEntryApi.GetInvocationMetrics == nullptr)
 	{
 		return false;
 	}
-	const int32 Result = reinterpret_cast<FGetInvocationMetricsEntryPoint>(
-		GetInvocationMetricsEntryPoint)(
+	const int32 Result = ManagedEntryApi.GetInvocationMetrics(
 		WorldHostId,
 		&OutCallFrameInvocationCount,
 		&OutLegacyInvocationCount);
@@ -1827,8 +1600,8 @@ int32 FFinareCoreClrHost::GetManagedWorldCount() const
 	using namespace UE::Finare::CoreClr::Private;
 	FScopeLock Lock(&StateLock);
 	return State == EFinareCoreClrHostState::Ready &&
-	       GetWorldCountEntryPoint != nullptr
-		       ? reinterpret_cast<FGetWorldCountEntryPoint>(GetWorldCountEntryPoint)()
+	       ManagedEntryApi.GetWorldCount != nullptr
+		       ? ManagedEntryApi.GetWorldCount()
 		       : 0;
 }
 
@@ -1837,9 +1610,8 @@ int32 FFinareCoreClrHost::CollectRetiredManagedLoadContexts() const
 	using namespace UE::Finare::CoreClr::Private;
 	FScopeLock Lock(&StateLock);
 	return State == EFinareCoreClrHostState::Ready &&
-	       CollectRetiredLoadContextsEntryPoint != nullptr
-		       ? reinterpret_cast<FCollectRetiredLoadContextsEntryPoint>(
-			       CollectRetiredLoadContextsEntryPoint)()
+	       ManagedEntryApi.CollectRetiredLoadContexts != nullptr
+		       ? ManagedEntryApi.CollectRetiredLoadContexts()
 		       : 0;
 }
 
@@ -1979,181 +1751,42 @@ bool FFinareCoreClrHost::InitializeLocked()
 	};
 #endif
 
+	void* RawGetManagedEntryApiV2 = nullptr;
 #if PLATFORM_WINDOWS
-	const int32 CreateResult = LoadEntryPoint(TEXT("CreateWorld"), &CreateWorldEntryPoint);
-	const int32 DestroyResult = LoadEntryPoint(TEXT("DestroyWorld"), &DestroyWorldEntryPoint);
-	const int32 CountResult = LoadEntryPoint(TEXT("GetWorldCount"), &GetWorldCountEntryPoint);
-	const int32 CollectResult = LoadEntryPoint(
-		TEXT("CollectRetiredLoadContexts"),
-		&CollectRetiredLoadContextsEntryPoint);
-	const int32 CreateScriptResult = LoadEntryPoint(TEXT("CreateScript"), &CreateScriptEntryPoint);
-	LoadEntryPoint(
-		TEXT("CreateScriptWithBlueprintContract"),
-		&CreateScriptWithBlueprintContractEntryPoint);
-	const int32 TickScriptResult = LoadEntryPoint(TEXT("TickScript"), &TickScriptEntryPoint);
-	const int32 ConfigureDebugResult = LoadEntryPoint(
-		TEXT("ConfigureScriptDebug"), &ConfigureScriptDebugEntryPoint);
-	const int32 BeginDebugTickResult = LoadEntryPoint(
-		TEXT("BeginScriptDebugTick"), &BeginScriptDebugTickEntryPoint);
-	const int32 DebugStateResult = LoadEntryPoint(
-		TEXT("GetScriptDebugState"), &GetScriptDebugStateEntryPoint);
-	const int32 ReloadStateResult = LoadEntryPoint(
-		TEXT("GetScriptReloadState"), &GetScriptReloadStateEntryPoint);
-	const int32 ProfilerControlResult = LoadEntryPoint(
-		TEXT("SetScriptProfilerEnabled"), &SetScriptProfilerEnabledEntryPoint);
-	const int32 ProfilerTraceResult = LoadEntryPoint(
-		TEXT("GetScriptProfilerTrace"), &GetScriptProfilerTraceEntryPoint);
-	const int32 DebugControlResult = LoadEntryPoint(
-		TEXT("ControlScriptDebug"), &ControlScriptDebugEntryPoint);
-	const int32 DisableDebugResult = LoadEntryPoint(
-		TEXT("DisableScriptDebug"), &DisableScriptDebugEntryPoint);
-	const int32 DebugActiveResult = LoadEntryPoint(
-		TEXT("IsScriptDebugActive"), &IsScriptDebugActiveEntryPoint);
-	const int32 DispatchEventResult = LoadEntryPoint(TEXT("DispatchEvent"), &DispatchEventEntryPoint);
-	const int32 InvokeFunctionResult = LoadEntryPoint(
-		TEXT("InvokeScriptFunction"), &InvokeScriptFunctionEntryPoint);
-	const int32 InvokeFunctionV2Result = LoadEntryPoint(
-		TEXT("InvokeScriptFunctionV2"), &InvokeScriptFunctionV2EntryPoint);
-	const int32 ReloadScriptResult = LoadEntryPoint(TEXT("ReloadScript"), &ReloadScriptEntryPoint);
-	const int32 PrepareReloadResult = LoadEntryPoint(
-		TEXT("PrepareScriptReload"), &PrepareScriptReloadEntryPoint);
-	const int32 CommitReloadResult = LoadEntryPoint(
-		TEXT("CommitScriptReload"), &CommitScriptReloadEntryPoint);
-	const int32 AbortReloadResult = LoadEntryPoint(
-		TEXT("AbortScriptReload"), &AbortScriptReloadEntryPoint);
-	const int32 FinalizeReloadResult = LoadEntryPoint(
-		TEXT("FinalizeScriptReload"), &FinalizeScriptReloadEntryPoint);
-	LoadEntryPoint(TEXT("PrepareStaticLibraryReload"), &PrepareStaticLibraryReloadEntryPoint);
-	LoadEntryPoint(TEXT("CommitStaticLibraryReload"), &CommitStaticLibraryReloadEntryPoint);
-	LoadEntryPoint(TEXT("AbortStaticLibraryReload"), &AbortStaticLibraryReloadEntryPoint);
-	LoadEntryPoint(TEXT("FinalizeStaticLibraryReload"), &FinalizeStaticLibraryReloadEntryPoint);
-	const int32 DestroyScriptResult = LoadEntryPoint(TEXT("DestroyScript"), &DestroyScriptEntryPoint);
-	const int32 ScriptCountResult = LoadEntryPoint(TEXT("GetScriptCount"), &GetScriptCountEntryPoint);
-	const int32 MetricsResult = LoadEntryPoint(TEXT("GetInvocationMetrics"), &GetInvocationMetricsEntryPoint);
-	const int32 LastErrorResult = LoadEntryPoint(TEXT("GetLastError"), &GetLastManagedErrorEntryPoint);
+	const int32 BootstrapResult = LoadEntryPoint(
+		TEXT("GetManagedEntryApiV2"),
+		&RawGetManagedEntryApiV2);
 #else
-	const int32 CreateResult = LoadEntryPoint("CreateWorld", &CreateWorldEntryPoint);
-	const int32 DestroyResult = LoadEntryPoint("DestroyWorld", &DestroyWorldEntryPoint);
-	const int32 CountResult = LoadEntryPoint("GetWorldCount", &GetWorldCountEntryPoint);
-	const int32 CollectResult = LoadEntryPoint(
-		"CollectRetiredLoadContexts",
-		&CollectRetiredLoadContextsEntryPoint);
-	const int32 CreateScriptResult = LoadEntryPoint("CreateScript", &CreateScriptEntryPoint);
-	LoadEntryPoint(
-		"CreateScriptWithBlueprintContract",
-		&CreateScriptWithBlueprintContractEntryPoint);
-	const int32 TickScriptResult = LoadEntryPoint("TickScript", &TickScriptEntryPoint);
-	const int32 ConfigureDebugResult = LoadEntryPoint(
-		"ConfigureScriptDebug", &ConfigureScriptDebugEntryPoint);
-	const int32 BeginDebugTickResult = LoadEntryPoint(
-		"BeginScriptDebugTick", &BeginScriptDebugTickEntryPoint);
-	const int32 DebugStateResult = LoadEntryPoint(
-		"GetScriptDebugState", &GetScriptDebugStateEntryPoint);
-	const int32 ReloadStateResult = LoadEntryPoint(
-		"GetScriptReloadState", &GetScriptReloadStateEntryPoint);
-	const int32 ProfilerControlResult = LoadEntryPoint(
-		"SetScriptProfilerEnabled", &SetScriptProfilerEnabledEntryPoint);
-	const int32 ProfilerTraceResult = LoadEntryPoint(
-		"GetScriptProfilerTrace", &GetScriptProfilerTraceEntryPoint);
-	const int32 DebugControlResult = LoadEntryPoint(
-		"ControlScriptDebug", &ControlScriptDebugEntryPoint);
-	const int32 DisableDebugResult = LoadEntryPoint(
-		"DisableScriptDebug", &DisableScriptDebugEntryPoint);
-	const int32 DebugActiveResult = LoadEntryPoint(
-		"IsScriptDebugActive", &IsScriptDebugActiveEntryPoint);
-	const int32 DispatchEventResult = LoadEntryPoint("DispatchEvent", &DispatchEventEntryPoint);
-	const int32 InvokeFunctionResult = LoadEntryPoint(
-		"InvokeScriptFunction", &InvokeScriptFunctionEntryPoint);
-	const int32 InvokeFunctionV2Result = LoadEntryPoint(
-		"InvokeScriptFunctionV2", &InvokeScriptFunctionV2EntryPoint);
-	const int32 ReloadScriptResult = LoadEntryPoint("ReloadScript", &ReloadScriptEntryPoint);
-	const int32 PrepareReloadResult = LoadEntryPoint(
-		"PrepareScriptReload", &PrepareScriptReloadEntryPoint);
-	const int32 CommitReloadResult = LoadEntryPoint(
-		"CommitScriptReload", &CommitScriptReloadEntryPoint);
-	const int32 AbortReloadResult = LoadEntryPoint(
-		"AbortScriptReload", &AbortScriptReloadEntryPoint);
-	const int32 FinalizeReloadResult = LoadEntryPoint(
-		"FinalizeScriptReload", &FinalizeScriptReloadEntryPoint);
-	LoadEntryPoint("PrepareStaticLibraryReload", &PrepareStaticLibraryReloadEntryPoint);
-	LoadEntryPoint("CommitStaticLibraryReload", &CommitStaticLibraryReloadEntryPoint);
-	LoadEntryPoint("AbortStaticLibraryReload", &AbortStaticLibraryReloadEntryPoint);
-	LoadEntryPoint("FinalizeStaticLibraryReload", &FinalizeStaticLibraryReloadEntryPoint);
-	const int32 DestroyScriptResult = LoadEntryPoint("DestroyScript", &DestroyScriptEntryPoint);
-	const int32 ScriptCountResult = LoadEntryPoint("GetScriptCount", &GetScriptCountEntryPoint);
-	const int32 MetricsResult = LoadEntryPoint("GetInvocationMetrics", &GetInvocationMetricsEntryPoint);
-	const int32 LastErrorResult = LoadEntryPoint("GetLastError", &GetLastManagedErrorEntryPoint);
+	const int32 BootstrapResult = LoadEntryPoint(
+		"GetManagedEntryApiV2",
+		&RawGetManagedEntryApiV2);
 #endif
-	if (CreateResult != 0 || DestroyResult != 0 || CountResult != 0 || CollectResult != 0 ||
-		CreateScriptResult != 0 || TickScriptResult != 0 || DispatchEventResult != 0 ||
-		InvokeFunctionResult != 0 ||
-		InvokeFunctionV2Result != 0 ||
-		ConfigureDebugResult != 0 || BeginDebugTickResult != 0 || DebugStateResult != 0 ||
-		ReloadStateResult != 0 || ProfilerControlResult != 0 || ProfilerTraceResult != 0 ||
-		DebugControlResult != 0 || DisableDebugResult != 0 || DebugActiveResult != 0 ||
-		ReloadScriptResult != 0 || PrepareReloadResult != 0 ||
-		CommitReloadResult != 0 || AbortReloadResult != 0 ||
-		FinalizeReloadResult != 0 ||
-		DestroyScriptResult != 0 || ScriptCountResult != 0 || MetricsResult != 0 ||
-		LastErrorResult != 0 ||
-		CreateWorldEntryPoint == nullptr ||
-		DestroyWorldEntryPoint == nullptr ||
-		GetWorldCountEntryPoint == nullptr ||
-		CollectRetiredLoadContextsEntryPoint == nullptr ||
-		CreateScriptEntryPoint == nullptr ||
-		TickScriptEntryPoint == nullptr ||
-		ConfigureScriptDebugEntryPoint == nullptr ||
-		BeginScriptDebugTickEntryPoint == nullptr ||
-		GetScriptDebugStateEntryPoint == nullptr ||
-		GetScriptReloadStateEntryPoint == nullptr ||
-		SetScriptProfilerEnabledEntryPoint == nullptr ||
-		GetScriptProfilerTraceEntryPoint == nullptr ||
-		ControlScriptDebugEntryPoint == nullptr ||
-		DisableScriptDebugEntryPoint == nullptr ||
-		IsScriptDebugActiveEntryPoint == nullptr ||
-		DispatchEventEntryPoint == nullptr ||
-		InvokeScriptFunctionEntryPoint == nullptr ||
-		InvokeScriptFunctionV2EntryPoint == nullptr ||
-		ReloadScriptEntryPoint == nullptr ||
-		PrepareScriptReloadEntryPoint == nullptr ||
-		CommitScriptReloadEntryPoint == nullptr ||
-		AbortScriptReloadEntryPoint == nullptr ||
-		FinalizeScriptReloadEntryPoint == nullptr ||
-		DestroyScriptEntryPoint == nullptr ||
-		GetScriptCountEntryPoint == nullptr ||
-		GetInvocationMetricsEntryPoint == nullptr ||
-		GetLastManagedErrorEntryPoint == nullptr)
+	if (BootstrapResult != 0 || RawGetManagedEntryApiV2 == nullptr)
 	{
 		return FailLocked(FString::Printf(
-			TEXT(
-				"Managed entry-point loading failed: world=(0x%08X,0x%08X,0x%08X,0x%08X) script=(0x%08X,0x%08X,0x%08X,0x%08X,0x%08X,0x%08X,0x%08X,0x%08X,0x%08X,0x%08X,0x%08X) debug=(0x%08X,0x%08X,0x%08X,0x%08X,0x%08X,0x%08X,0x%08X) profiler=(0x%08X,0x%08X) diagnostics=(0x%08X,0x%08X)."),
-			static_cast<uint32>(CreateResult),
-			static_cast<uint32>(DestroyResult),
-			static_cast<uint32>(CountResult),
-			static_cast<uint32>(CollectResult),
-			static_cast<uint32>(CreateScriptResult),
-			static_cast<uint32>(TickScriptResult),
-			static_cast<uint32>(DispatchEventResult),
-			static_cast<uint32>(InvokeFunctionResult),
-			static_cast<uint32>(ReloadScriptResult),
-			static_cast<uint32>(PrepareReloadResult),
-			static_cast<uint32>(CommitReloadResult),
-			static_cast<uint32>(AbortReloadResult),
-			static_cast<uint32>(FinalizeReloadResult),
-			static_cast<uint32>(DestroyScriptResult),
-			static_cast<uint32>(ScriptCountResult),
-			static_cast<uint32>(ConfigureDebugResult),
-			static_cast<uint32>(BeginDebugTickResult),
-			static_cast<uint32>(DebugStateResult),
-			static_cast<uint32>(ReloadStateResult),
-			static_cast<uint32>(DebugControlResult),
-			static_cast<uint32>(DisableDebugResult),
-			static_cast<uint32>(DebugActiveResult),
-			static_cast<uint32>(ProfilerControlResult),
-			static_cast<uint32>(ProfilerTraceResult),
-			static_cast<uint32>(MetricsResult),
-			static_cast<uint32>(LastErrorResult)));
+			TEXT("Managed entry-point GetManagedEntryApiV2 failed with 0x%08X."),
+			static_cast<uint32>(BootstrapResult)));
 	}
+
+	FFinareManagedEntryApiV2 LoadedApi{};
+	const int32 PopulateResult = reinterpret_cast<FGetManagedEntryApiV2EntryPoint>(
+		RawGetManagedEntryApiV2)(&LoadedApi);
+	if (PopulateResult != 0 ||
+		LoadedApi.AbiVersion != UE::Finare::HostAbiV2::AbiVersion ||
+		LoadedApi.StructSize != sizeof(FFinareManagedEntryApiV2) ||
+		LoadedApi.ValueSize != sizeof(FFinareValueV2) ||
+		LoadedApi.CallFrameSize != sizeof(FFinareCallFrameV2) ||
+		!IsManagedEntryApiComplete(LoadedApi))
+	{
+		return FailLocked(FString::Printf(
+			TEXT("Managed entry API v2 validation failed (status=%d, abi=%u, size=%u, value=%u, frame=%u)."),
+			PopulateResult,
+			LoadedApi.AbiVersion,
+			LoadedApi.StructSize,
+			LoadedApi.ValueSize,
+			LoadedApi.CallFrameSize));
+	}
+	ManagedEntryApi = LoadedApi;
 
 	LastError.Reset();
 	State = EFinareCoreClrHostState::Ready;
@@ -2173,38 +1806,7 @@ bool FFinareCoreClrHost::FailLocked(FString Message)
 		HostFxrLibrary = nullptr;
 	}
 	LoadAssemblyAndGetFunctionPointer = nullptr;
-	CreateWorldEntryPoint = nullptr;
-	DestroyWorldEntryPoint = nullptr;
-	GetWorldCountEntryPoint = nullptr;
-	CollectRetiredLoadContextsEntryPoint = nullptr;
-	CreateScriptEntryPoint = nullptr;
-	CreateScriptWithBlueprintContractEntryPoint = nullptr;
-	TickScriptEntryPoint = nullptr;
-	ConfigureScriptDebugEntryPoint = nullptr;
-	BeginScriptDebugTickEntryPoint = nullptr;
-	GetScriptDebugStateEntryPoint = nullptr;
-	GetScriptReloadStateEntryPoint = nullptr;
-	SetScriptProfilerEnabledEntryPoint = nullptr;
-	GetScriptProfilerTraceEntryPoint = nullptr;
-	ControlScriptDebugEntryPoint = nullptr;
-	DisableScriptDebugEntryPoint = nullptr;
-	IsScriptDebugActiveEntryPoint = nullptr;
-	DispatchEventEntryPoint = nullptr;
-	InvokeScriptFunctionEntryPoint = nullptr;
-	InvokeScriptFunctionV2EntryPoint = nullptr;
-	ReloadScriptEntryPoint = nullptr;
-	PrepareScriptReloadEntryPoint = nullptr;
-	CommitScriptReloadEntryPoint = nullptr;
-	AbortScriptReloadEntryPoint = nullptr;
-	FinalizeScriptReloadEntryPoint = nullptr;
-	PrepareStaticLibraryReloadEntryPoint = nullptr;
-	CommitStaticLibraryReloadEntryPoint = nullptr;
-	AbortStaticLibraryReloadEntryPoint = nullptr;
-	FinalizeStaticLibraryReloadEntryPoint = nullptr;
-	DestroyScriptEntryPoint = nullptr;
-	GetScriptCountEntryPoint = nullptr;
-	GetInvocationMetricsEntryPoint = nullptr;
-	GetLastManagedErrorEntryPoint = nullptr;
+	ManagedEntryApi = {};
 	LastError = MoveTemp(Message);
 	State = EFinareCoreClrHostState::Failed;
 	UE_LOG(LogTemp, Error, TEXT("%s"), *LastError);

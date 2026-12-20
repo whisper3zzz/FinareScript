@@ -1,4 +1,5 @@
 #include "FinareNativeTransport.h"
+#include "FinareHostApiV2.h"
 #include "FinareNativeValueCodec.h"
 #include "FinareCppCallback.h"
 
@@ -553,27 +554,6 @@ bool FFinareNativeBridgeContext::ExecuteAsyncService(
 
 namespace UE::Finare::NativeTransport::Private
 {
-	constexpr int32 ObjectHandlePayloadSize = sizeof(uint64);
-	constexpr int32 VectorPayloadSize = sizeof(uint64) * 3;
-
-	void WriteUInt64LittleEndian(uint8* Destination, uint64 Value)
-	{
-		for (int32 Index = 0; Index < sizeof(uint64); ++Index)
-		{
-			Destination[Index] = static_cast<uint8>(Value >> (Index * 8));
-		}
-	}
-
-	uint64 ReadUInt64LittleEndian(const uint8* Source)
-	{
-		uint64 Value = 0;
-		for (int32 Index = 0; Index < sizeof(uint64); ++Index)
-		{
-			Value |= static_cast<uint64>(Source[Index]) << (Index * 8);
-		}
-		return Value;
-	}
-
 	bool TryDecodeUtf8(const uint8* Data, int32 Length, FString& OutValue)
 	{
 		if (Length < 0 || (Length > 0 && Data == nullptr))
@@ -589,811 +569,6 @@ namespace UE::Finare::NativeTransport::Private
 		const FUTF8ToTCHAR Converted(reinterpret_cast<const UTF8CHAR*>(Data), Length);
 		OutValue = FString(Converted.Length(), Converted.Get());
 		return true;
-	}
-
-	bool EncodeContainerPayloadV3(
-		const FFinareValue& Value,
-		TArray<uint8>& OutPayload);
-
-	bool DecodeContainerPayloadV3(
-		const FFinareNativeValueV1& NativeValue,
-		FFinareValue& OutValue);
-
-	void Complete(
-		FFinareNativeResultCallbackV1 Callback,
-		void* UserData,
-		const FFinareValue& Value,
-		const FFinareInvocationResult& Result)
-	{
-		if (Callback == nullptr)
-		{
-			return;
-		}
-
-		FFinareInvocationResult EffectiveResult = Result;
-		FFinareValue EmptyValue;
-		const FFinareValue* ReportedValue = &Value;
-		TArray<uint8> ContainerPayload;
-		if (EffectiveResult.IsSuccess() &&
-			(Value.Kind == EFinareValueKind::Array ||
-				Value.Kind == EFinareValueKind::Set ||
-				Value.Kind == EFinareValueKind::Map) &&
-			!EncodeContainerPayloadV3(Value, ContainerPayload))
-		{
-			EffectiveResult.Error = EFinareInvocationError::UnsupportedValueType;
-			EffectiveResult.Message = TEXT(
-				"The reflected collection result cannot be encoded in the bounded V3 payload.");
-			EmptyValue = {};
-			ReportedValue = &EmptyValue;
-		}
-		if (!EffectiveResult.IsSuccess())
-		{
-			EmptyValue = {};
-			ReportedValue = &EmptyValue;
-		}
-
-		FString StringValue;
-		switch (ReportedValue->Kind)
-		{
-		case EFinareValueKind::String:
-		case EFinareValueKind::SoftObject:
-		case EFinareValueKind::SoftClass:
-			StringValue = ReportedValue->StringValue;
-			break;
-		case EFinareValueKind::Name:
-			StringValue = ReportedValue->NameValue.ToString();
-			break;
-		case EFinareValueKind::Text:
-			StringValue = ReportedValue->TextValue.ToString();
-			break;
-		default:
-			break;
-		}
-		const FTCHARToUTF8 StringUtf8(*StringValue);
-		const FTCHARToUTF8 MessageUtf8(*EffectiveResult.Message);
-		const bool bHasString = ReportedValue->Kind == EFinareValueKind::String ||
-			ReportedValue->Kind == EFinareValueKind::SoftObject ||
-			ReportedValue->Kind == EFinareValueKind::SoftClass ||
-			ReportedValue->Kind == EFinareValueKind::Name ||
-			ReportedValue->Kind == EFinareValueKind::Text;
-		uint8 BinaryPayload[sizeof(double) * 10] = {};
-		TArray<uint8> EnumPayload;
-		int32 EncodedInt32 = ReportedValue->Int32Value;
-		switch (ReportedValue->Kind)
-		{
-		case EFinareValueKind::Int8: EncodedInt32 = ReportedValue->Int8Value;
-			break;
-		case EFinareValueKind::UInt8: EncodedInt32 = ReportedValue->UInt8Value;
-			break;
-		case EFinareValueKind::Int16: EncodedInt32 = ReportedValue->Int16Value;
-			break;
-		case EFinareValueKind::UInt16: EncodedInt32 = ReportedValue->UInt16Value;
-			break;
-		case EFinareValueKind::UInt32: EncodedInt32 = std::bit_cast<int32>(ReportedValue->UInt32Value);
-			break;
-		case EFinareValueKind::Float32: EncodedInt32 = std::bit_cast<int32>(ReportedValue->Float32Value);
-			break;
-		default: break;
-		}
-		const uint8* ValueData = bHasString
-			                         ? reinterpret_cast<const uint8*>(StringUtf8.Get())
-			                         : nullptr;
-		int32 ValueLength = bHasString ? StringUtf8.Length() : 0;
-		if (ReportedValue->Kind == EFinareValueKind::Int64 || ReportedValue->Kind == EFinareValueKind::UInt64)
-		{
-			WriteUInt64LittleEndian(BinaryPayload, ReportedValue->Kind == EFinareValueKind::Int64
-				                                       ? std::bit_cast<uint64>(ReportedValue->Int64Value)
-				                                       : ReportedValue->UInt64Value);
-			ValueData = BinaryPayload;
-			ValueLength = sizeof(uint64);
-		}
-		else if (ReportedValue->Kind == EFinareValueKind::Enum)
-		{
-			const FTCHARToUTF8 Path(ReportedValue->TypePath.IsNone() ? TEXT("") : *ReportedValue->TypePath.ToString());
-			if (ReportedValue->TypeIdValue == 0 || Path.Length() > 4096)
-			{
-				FFinareInvocationResult Failure;
-				Failure.Error = EFinareInvocationError::ValueTypeMismatch;
-				Failure.Message = TEXT("Enum result requires a stable type ID and a bounded type path.");
-				Complete(Callback, UserData, {}, Failure);
-				return;
-			}
-			EnumPayload.SetNumUninitialized(16 + Path.Length());
-			WriteUInt64LittleEndian(EnumPayload.GetData(), std::bit_cast<uint64>(ReportedValue->Int64Value));
-			WriteUInt64LittleEndian(EnumPayload.GetData() + 8, ReportedValue->TypeIdValue);
-			if (Path.Length() > 0)
-			{
-				FMemory::Memcpy(EnumPayload.GetData() + 16, Path.Get(), Path.Length());
-			}
-			ValueData = EnumPayload.GetData();
-			ValueLength = EnumPayload.Num();
-		}
-		else if (ReportedValue->Kind == EFinareValueKind::Float64)
-		{
-			WriteUInt64LittleEndian(BinaryPayload, std::bit_cast<uint64>(ReportedValue->Float64Value));
-			ValueData = BinaryPayload;
-			ValueLength = sizeof(double);
-		}
-		else if (ReportedValue->Kind == EFinareValueKind::Object ||
-			ReportedValue->Kind == EFinareValueKind::Class)
-		{
-			WriteUInt64LittleEndian(BinaryPayload, ReportedValue->ObjectHandleValue.Value);
-			ValueData = BinaryPayload;
-			ValueLength = ObjectHandlePayloadSize;
-		}
-		else if (ReportedValue->Kind == EFinareValueKind::Vector)
-		{
-			WriteUInt64LittleEndian(
-				BinaryPayload,
-				std::bit_cast<uint64>(ReportedValue->VectorValue.X));
-			WriteUInt64LittleEndian(
-				BinaryPayload + sizeof(uint64),
-				std::bit_cast<uint64>(ReportedValue->VectorValue.Y));
-			WriteUInt64LittleEndian(
-				BinaryPayload + sizeof(uint64) * 2,
-				std::bit_cast<uint64>(ReportedValue->VectorValue.Z));
-			ValueData = BinaryPayload;
-			ValueLength = VectorPayloadSize;
-		}
-		else if (ReportedValue->Kind == EFinareValueKind::Rotator)
-		{
-			WriteUInt64LittleEndian(BinaryPayload, std::bit_cast<uint64>(ReportedValue->RotatorValue.Pitch));
-			WriteUInt64LittleEndian(BinaryPayload + 8, std::bit_cast<uint64>(ReportedValue->RotatorValue.Yaw));
-			WriteUInt64LittleEndian(BinaryPayload + 16, std::bit_cast<uint64>(ReportedValue->RotatorValue.Roll));
-			ValueData = BinaryPayload;
-			ValueLength = 24;
-		}
-		else if (ReportedValue->Kind == EFinareValueKind::Transform)
-		{
-			const FQuat Q = ReportedValue->TransformValue.GetRotation();
-			const FVector T = ReportedValue->TransformValue.GetTranslation();
-			const FVector S = ReportedValue->TransformValue.GetScale3D();
-			const double Cells[] = {Q.X, Q.Y, Q.Z, Q.W, T.X, T.Y, T.Z, S.X, S.Y, S.Z};
-			for (int32 Index = 0; Index < 10; ++Index)
-			{
-				WriteUInt64LittleEndian(BinaryPayload + Index * 8, std::bit_cast<uint64>(Cells[Index]));
-			}
-			ValueData = BinaryPayload;
-			ValueLength = 80;
-		}
-		else if (ReportedValue->Kind == EFinareValueKind::Array ||
-			ReportedValue->Kind == EFinareValueKind::Set ||
-			ReportedValue->Kind == EFinareValueKind::Map)
-		{
-			ValueData = ContainerPayload.GetData();
-			ValueLength = ContainerPayload.Num();
-		}
-		Callback(
-			UserData,
-			EffectiveResult.IsSuccess() ? 1 : 0,
-			static_cast<uint8>(ReportedValue->Kind),
-			ReportedValue->BooleanValue ? 1 : 0,
-			EncodedInt32,
-			ValueData,
-			ValueLength,
-			static_cast<uint8>(EffectiveResult.Error),
-			static_cast<uint8>(EffectiveResult.HandleError),
-			reinterpret_cast<const uint8*>(MessageUtf8.Get()),
-			MessageUtf8.Length());
-	}
-
-	void CompleteFailure(
-		FFinareNativeResultCallbackV1 Callback,
-		void* UserData,
-		EFinareInvocationError Error,
-		const TCHAR* Message)
-	{
-		FFinareInvocationResult Result;
-		Result.Error = Error;
-		Result.Message = Message;
-		Complete(Callback, UserData, {}, Result);
-	}
-
-	FFinareNativeBridgeContext* ResolveContext(
-		void* Context,
-		FFinareNativeResultCallbackV1 Callback,
-		void* UserData)
-	{
-		if (Context != nullptr)
-		{
-			return static_cast<FFinareNativeBridgeContext*>(Context);
-		}
-
-		CompleteFailure(
-			Callback,
-			UserData,
-			EFinareInvocationError::TransportUnavailable,
-			TEXT("The Finare native invocation context is unavailable."));
-		return nullptr;
-	}
-
-	bool DecodeMemberPath(
-		const uint8* Data,
-		int32 Length,
-		FString& OutPath,
-		FFinareNativeResultCallbackV1 Callback,
-		void* UserData)
-	{
-		if (TryDecodeUtf8(Data, Length, OutPath) && !OutPath.IsEmpty())
-		{
-			return true;
-		}
-
-		CompleteFailure(
-			Callback,
-			UserData,
-			EFinareInvocationError::InvalidMemberPath,
-			TEXT("The Finare native member path is invalid UTF-8 or empty."));
-		return false;
-	}
-
-	bool DecodeValue(
-		const FFinareNativeValueV1& NativeValue,
-		FFinareValue& OutValue,
-		FFinareNativeResultCallbackV1 Callback,
-		void* UserData)
-	{
-		const auto Invalid = [&](const TCHAR* Message)
-		{
-			CompleteFailure(Callback, UserData, EFinareInvocationError::ValueTypeMismatch, Message);
-			return false;
-		};
-		if (NativeValue.Reserved != 0)
-		{
-			CompleteFailure(
-				Callback,
-				UserData,
-				EFinareInvocationError::ValueTypeMismatch,
-				TEXT("The Finare native value contains non-zero reserved data."));
-			return false;
-		}
-
-		switch (static_cast<EFinareValueKind>(NativeValue.Kind))
-		{
-		case EFinareValueKind::Boolean:
-			if (NativeValue.BooleanValue > 1)
-			{
-				CompleteFailure(
-					Callback,
-					UserData,
-					EFinareInvocationError::ValueTypeMismatch,
-					TEXT("The Finare native boolean value is invalid."));
-				return false;
-			}
-			OutValue = FFinareValue::FromBoolean(NativeValue.BooleanValue != 0);
-			return true;
-		case EFinareValueKind::Int32:
-			OutValue = FFinareValue::FromInt32(NativeValue.Int32Value);
-			return true;
-		case EFinareValueKind::Int8:
-			if (NativeValue.Int32Value < MIN_int8 || NativeValue.Int32Value > MAX_int8)
-			{
-				return Invalid(TEXT("Int8 payload is outside its declared width."));
-			}
-			OutValue = FFinareValue::FromInt8(static_cast<int8>(NativeValue.Int32Value));
-			return true;
-		case EFinareValueKind::UInt8:
-			if (NativeValue.Int32Value < 0 || NativeValue.Int32Value > MAX_uint8)
-			{
-				return Invalid(TEXT("UInt8 payload is outside its declared width."));
-			}
-			OutValue = FFinareValue::FromUInt8(static_cast<uint8>(NativeValue.Int32Value));
-			return true;
-		case EFinareValueKind::Int16:
-			if (NativeValue.Int32Value < MIN_int16 || NativeValue.Int32Value > MAX_int16)
-			{
-				return Invalid(TEXT("Int16 payload is outside its declared width."));
-			}
-			OutValue = FFinareValue::FromInt16(static_cast<int16>(NativeValue.Int32Value));
-			return true;
-		case EFinareValueKind::UInt16:
-			if (NativeValue.Int32Value < 0 || NativeValue.Int32Value > MAX_uint16)
-			{
-				return Invalid(TEXT("UInt16 payload is outside its declared width."));
-			}
-			OutValue = FFinareValue::FromUInt16(static_cast<uint16>(NativeValue.Int32Value));
-			return true;
-		case EFinareValueKind::UInt32:
-			OutValue = FFinareValue::FromUInt32(std::bit_cast<uint32>(NativeValue.Int32Value));
-			return true;
-		case EFinareValueKind::Int64:
-		case EFinareValueKind::UInt64:
-			if (NativeValue.StringData == nullptr || NativeValue.StringLength != 8)
-			{
-				return Invalid(TEXT("64-bit integer payload requires exactly eight bytes."));
-			}
-			OutValue = static_cast<EFinareValueKind>(NativeValue.Kind) == EFinareValueKind::Int64
-				           ? FFinareValue::FromInt64(
-					           std::bit_cast<int64>(ReadUInt64LittleEndian(NativeValue.StringData)))
-				           : FFinareValue::FromUInt64(ReadUInt64LittleEndian(NativeValue.StringData));
-			return true;
-		case EFinareValueKind::Enum:
-			{
-				if (NativeValue.StringData == nullptr || NativeValue.StringLength < 16 || NativeValue.StringLength > 16
-					+ 4096)
-				{
-					return Invalid(TEXT("Enum payload requires a value, type ID and optional bounded type path."));
-				}
-				const int64 Value = std::bit_cast<int64>(ReadUInt64LittleEndian(NativeValue.StringData));
-				const uint64 TypeId = ReadUInt64LittleEndian(NativeValue.StringData + 8);
-				if (TypeId == 0)
-				{
-					return Invalid(TEXT("Enum payload requires a nonzero type ID."));
-				}
-				if (NativeValue.StringLength == 16)
-				{
-					OutValue = FFinareValue::FromEnumTypeId(Value, TypeId);
-					return true;
-				}
-				for (int32 Index = 16; Index < NativeValue.StringLength; ++Index)
-				{
-					if (NativeValue.StringData[Index] == 0)
-					{
-						return Invalid(TEXT("Enum type path contains a null byte."));
-					}
-				}
-				FString Path;
-				if (!TryDecodeUtf8(NativeValue.StringData + 16, NativeValue.StringLength - 16, Path) || Path.
-					TrimStartAndEnd().IsEmpty())
-				{
-					return Invalid(TEXT("Enum type path is invalid."));
-				}
-				const FTCHARToUTF8 PathUtf8(*Path);
-				if (FinareMemberId(PathUtf8.Get()) != TypeId)
-				{
-					return Invalid(TEXT("Enum type path and ID disagree."));
-				}
-				OutValue = FFinareValue::FromEnum(Value, FName(*Path));
-				return true;
-			}
-		case EFinareValueKind::Float32:
-			OutValue = FFinareValue::FromFloat32(std::bit_cast<float>(NativeValue.Int32Value));
-			return true;
-		case EFinareValueKind::Float64:
-			if (NativeValue.StringData == nullptr || NativeValue.StringLength != sizeof(double))
-			{
-				CompleteFailure(Callback, UserData, EFinareInvocationError::ValueTypeMismatch,
-				                TEXT("The Finare native binary64 payload must contain exactly eight bytes."));
-				return false;
-			}
-			OutValue = FFinareValue::FromFloat64(std::bit_cast<double>(ReadUInt64LittleEndian(NativeValue.StringData)));
-			return true;
-		case EFinareValueKind::String:
-		case EFinareValueKind::SoftObject:
-		case EFinareValueKind::SoftClass:
-			{
-				FString StringValue;
-				if (!TryDecodeUtf8(
-					NativeValue.StringData,
-					NativeValue.StringLength,
-					StringValue))
-				{
-					CompleteFailure(
-						Callback,
-						UserData,
-						EFinareInvocationError::ValueTypeMismatch,
-						TEXT("The Finare native string slice is invalid."));
-					return false;
-				}
-				OutValue = static_cast<EFinareValueKind>(NativeValue.Kind) ==
-				           EFinareValueKind::SoftObject
-					           ? FFinareValue::FromSoftObjectPath(MoveTemp(StringValue))
-					           : static_cast<EFinareValueKind>(NativeValue.Kind) ==
-					           EFinareValueKind::SoftClass
-					           ? FFinareValue::FromSoftClassPath(MoveTemp(StringValue))
-					           : FFinareValue::FromString(MoveTemp(StringValue));
-				return true;
-			}
-		case EFinareValueKind::Name:
-		case EFinareValueKind::Text:
-			{
-				FString StringValue;
-				if (!TryDecodeUtf8(
-					NativeValue.StringData,
-					NativeValue.StringLength,
-					StringValue))
-				{
-					CompleteFailure(
-						Callback,
-						UserData,
-						EFinareInvocationError::ValueTypeMismatch,
-						TEXT("The Finare native text value is invalid UTF-8."));
-					return false;
-				}
-				OutValue = static_cast<EFinareValueKind>(NativeValue.Kind) ==
-				           EFinareValueKind::Name
-					           ? FFinareValue::FromName(FName(*StringValue))
-					           : FFinareValue::FromText(FText::FromString(StringValue));
-				return true;
-			}
-		case EFinareValueKind::Object:
-		case EFinareValueKind::Class:
-			if (NativeValue.StringData == nullptr ||
-				NativeValue.StringLength != ObjectHandlePayloadSize)
-			{
-				CompleteFailure(
-					Callback,
-					UserData,
-					EFinareInvocationError::ValueTypeMismatch,
-					TEXT("The Finare native object handle payload is invalid."));
-				return false;
-			}
-			OutValue = FFinareValue::FromObjectHandle(
-				{ReadUInt64LittleEndian(NativeValue.StringData)},
-				static_cast<EFinareValueKind>(NativeValue.Kind) ==
-				EFinareValueKind::Class);
-			return true;
-		case EFinareValueKind::Vector:
-			if (NativeValue.StringData == nullptr ||
-				NativeValue.StringLength != VectorPayloadSize)
-			{
-				CompleteFailure(
-					Callback,
-					UserData,
-					EFinareInvocationError::ValueTypeMismatch,
-					TEXT("The Finare native vector payload is invalid."));
-				return false;
-			}
-			OutValue = FFinareValue::FromVector(FVector(
-				std::bit_cast<double>(ReadUInt64LittleEndian(NativeValue.StringData)),
-				std::bit_cast<double>(ReadUInt64LittleEndian(
-					NativeValue.StringData + sizeof(uint64))),
-				std::bit_cast<double>(ReadUInt64LittleEndian(
-					NativeValue.StringData + sizeof(uint64) * 2))));
-			return true;
-		case EFinareValueKind::Rotator:
-			if (NativeValue.StringData == nullptr || NativeValue.StringLength != 24)
-			{
-				return Invalid(TEXT("Rotator payload requires three binary64 cells."));
-			}
-			OutValue = FFinareValue::FromRotator(FRotator(
-				std::bit_cast<double>(ReadUInt64LittleEndian(NativeValue.StringData)),
-				std::bit_cast<double>(ReadUInt64LittleEndian(NativeValue.StringData + 8)),
-				std::bit_cast<double>(ReadUInt64LittleEndian(NativeValue.StringData + 16))));
-			return true;
-		case EFinareValueKind::Transform:
-			{
-				if (NativeValue.StringData == nullptr || NativeValue.StringLength != 80)
-				{
-					return Invalid(TEXT("Transform payload requires ten binary64 cells."));
-				}
-				const auto At = [&](int32 Index)
-				{
-					return std::bit_cast<double>(ReadUInt64LittleEndian(NativeValue.StringData + Index * 8));
-				};
-				OutValue = FFinareValue::FromTransform(FTransform(FQuat(At(0), At(1), At(2), At(3)),
-				                                                  FVector(At(4), At(5), At(6)),
-				                                                  FVector(At(7), At(8), At(9))));
-				return true;
-			}
-		case EFinareValueKind::Array:
-		case EFinareValueKind::Set:
-		case EFinareValueKind::Map:
-			if (DecodeContainerPayloadV3(NativeValue, OutValue))
-			{
-				return true;
-			}
-			return Invalid(TEXT("The Finare reflected collection payload is invalid."));
-		default:
-			CompleteFailure(
-				Callback,
-				UserData,
-				EFinareInvocationError::UnsupportedValueType,
-				TEXT("The Finare native value kind is unsupported."));
-			return false;
-		}
-	}
-
-	void ReadProperty(
-		void* Context,
-		uint64 Target,
-		const uint8* PropertyPathData,
-		int32 PropertyPathLength,
-		FFinareNativeResultCallbackV1 Callback,
-		void* UserData)
-	{
-		FFinareNativeBridgeContext* NativeContext =
-			ResolveContext(Context, Callback, UserData);
-		if (NativeContext == nullptr)
-		{
-			return;
-		}
-		if (!NativeContext->Execute(
-			[&](FFinareInvocationBridge& Bridge)
-			{
-				FString PropertyPath;
-				if (!DecodeMemberPath(
-					PropertyPathData,
-					PropertyPathLength,
-					PropertyPath,
-					Callback,
-					UserData))
-				{
-					return;
-				}
-				FFinareValue Value;
-				FFinareInvocationResult Result;
-				Bridge.ReadProperty({Target}, PropertyPath, Value, Result);
-				Complete(Callback, UserData, Value, Result);
-			}))
-		{
-			CompleteFailure(
-				Callback,
-				UserData,
-				EFinareInvocationError::TransportUnavailable,
-				TEXT("The Finare world invocation context has been detached."));
-		}
-	}
-
-	void WriteProperty(
-		void* Context,
-		uint64 Target,
-		const uint8* PropertyPathData,
-		int32 PropertyPathLength,
-		const FFinareNativeValueV1* NativeValue,
-		FFinareNativeResultCallbackV1 Callback,
-		void* UserData)
-	{
-		FFinareNativeBridgeContext* NativeContext =
-			ResolveContext(Context, Callback, UserData);
-		if (NativeContext == nullptr)
-		{
-			return;
-		}
-		if (!NativeContext->Execute(
-			[&](FFinareInvocationBridge& Bridge)
-			{
-				FString PropertyPath;
-				if (!DecodeMemberPath(
-					PropertyPathData,
-					PropertyPathLength,
-					PropertyPath,
-					Callback,
-					UserData))
-				{
-					return;
-				}
-				if (NativeValue == nullptr)
-				{
-					CompleteFailure(
-						Callback,
-						UserData,
-						EFinareInvocationError::ValueTypeMismatch,
-						TEXT("The Finare native property value is missing."));
-					return;
-				}
-
-				FFinareValue Value;
-				if (!DecodeValue(*NativeValue, Value, Callback, UserData))
-				{
-					return;
-				}
-
-				FFinareInvocationResult Result;
-				Bridge.WriteProperty({Target}, PropertyPath, Value, Result);
-				Complete(Callback, UserData, {}, Result);
-			}))
-		{
-			CompleteFailure(
-				Callback,
-				UserData,
-				EFinareInvocationError::TransportUnavailable,
-				TEXT("The Finare world invocation context has been detached."));
-		}
-	}
-
-	void Invoke(
-		void* Context,
-		uint64 Target,
-		const uint8* FunctionPathData,
-		int32 FunctionPathLength,
-		const FFinareNativeValueV1* NativeArguments,
-		int32 ArgumentCount,
-		FFinareNativeResultCallbackV1 Callback,
-		void* UserData)
-	{
-		FFinareNativeBridgeContext* NativeContext =
-			ResolveContext(Context, Callback, UserData);
-		if (NativeContext == nullptr)
-		{
-			return;
-		}
-		if (!NativeContext->Execute(
-			[&](FFinareInvocationBridge& Bridge)
-			{
-				FString FunctionPath;
-				if (!DecodeMemberPath(
-					FunctionPathData,
-					FunctionPathLength,
-					FunctionPath,
-					Callback,
-					UserData))
-				{
-					return;
-				}
-				if (ArgumentCount < 0 ||
-					(ArgumentCount > 0 && NativeArguments == nullptr))
-				{
-					CompleteFailure(
-						Callback,
-						UserData,
-						EFinareInvocationError::ArgumentCountMismatch,
-						TEXT("The Finare native argument slice is invalid."));
-					return;
-				}
-
-				TArray<FFinareValue, TInlineAllocator<8>> Arguments;
-				Arguments.Reserve(ArgumentCount);
-				for (int32 Index = 0; Index < ArgumentCount; ++Index)
-				{
-					FFinareValue Value;
-					if (!DecodeValue(
-						NativeArguments[Index],
-						Value,
-						Callback,
-						UserData))
-					{
-						return;
-					}
-					Arguments.Add(MoveTemp(Value));
-				}
-
-				FFinareValue ReturnValue;
-				FFinareInvocationResult Result;
-				Bridge.Invoke(
-					{Target},
-					FunctionPath,
-					Arguments,
-					ReturnValue,
-					Result);
-				Complete(Callback, UserData, ReturnValue, Result);
-			}))
-		{
-			CompleteFailure(
-				Callback,
-				UserData,
-				EFinareInvocationError::TransportUnavailable,
-				TEXT("The Finare world invocation context has been detached."));
-		}
-	}
-
-	void ReadPropertyById(
-		void* Context,
-		uint64 Target,
-		uint64 MemberId,
-		FFinareNativeResultCallbackV1 Callback,
-		void* UserData)
-	{
-		FFinareNativeBridgeContext* NativeContext =
-			ResolveContext(Context, Callback, UserData);
-		if (NativeContext == nullptr)
-		{
-			return;
-		}
-		if (!NativeContext->Execute(
-			[&](FFinareInvocationBridge& Bridge)
-			{
-				FFinareValue Value;
-				FFinareInvocationResult Result;
-				Bridge.ReadPropertyById({Target}, MemberId, Value, Result);
-				Complete(Callback, UserData, Value, Result);
-			}))
-		{
-			CompleteFailure(
-				Callback,
-				UserData,
-				EFinareInvocationError::TransportUnavailable,
-				TEXT("The Finare world invocation context has been detached."));
-		}
-	}
-
-	void WritePropertyById(
-		void* Context,
-		uint64 Target,
-		uint64 MemberId,
-		const FFinareNativeValueV1* NativeValue,
-		FFinareNativeResultCallbackV1 Callback,
-		void* UserData)
-	{
-		FFinareNativeBridgeContext* NativeContext =
-			ResolveContext(Context, Callback, UserData);
-		if (NativeContext == nullptr)
-		{
-			return;
-		}
-		if (!NativeContext->Execute(
-			[&](FFinareInvocationBridge& Bridge)
-			{
-				if (NativeValue == nullptr)
-				{
-					CompleteFailure(
-						Callback,
-						UserData,
-						EFinareInvocationError::ValueTypeMismatch,
-						TEXT("The Finare native fast property value is missing."));
-					return;
-				}
-
-				FFinareValue Value;
-				if (!DecodeValue(*NativeValue, Value, Callback, UserData))
-				{
-					return;
-				}
-				FFinareInvocationResult Result;
-				Bridge.WritePropertyById({Target}, MemberId, Value, Result);
-				Complete(Callback, UserData, {}, Result);
-			}))
-		{
-			CompleteFailure(
-				Callback,
-				UserData,
-				EFinareInvocationError::TransportUnavailable,
-				TEXT("The Finare world invocation context has been detached."));
-		}
-	}
-
-	void InvokeById(
-		void* Context,
-		uint64 Target,
-		uint64 MemberId,
-		const FFinareNativeValueV1* NativeArguments,
-		int32 ArgumentCount,
-		FFinareNativeResultCallbackV1 Callback,
-		void* UserData)
-	{
-		FFinareNativeBridgeContext* NativeContext =
-			ResolveContext(Context, Callback, UserData);
-		if (NativeContext == nullptr)
-		{
-			return;
-		}
-		if (!NativeContext->Execute(
-			[&](FFinareInvocationBridge& Bridge)
-			{
-				if (ArgumentCount < 0 ||
-					(ArgumentCount > 0 && NativeArguments == nullptr))
-				{
-					CompleteFailure(
-						Callback,
-						UserData,
-						EFinareInvocationError::ArgumentCountMismatch,
-						TEXT("The Finare native fast argument slice is invalid."));
-					return;
-				}
-
-				TArray<FFinareValue, TInlineAllocator<8>> Arguments;
-				Arguments.Reserve(ArgumentCount);
-				for (int32 Index = 0; Index < ArgumentCount; ++Index)
-				{
-					FFinareValue Value;
-					if (!DecodeValue(
-						NativeArguments[Index],
-						Value,
-						Callback,
-						UserData))
-					{
-						return;
-					}
-					Arguments.Add(MoveTemp(Value));
-				}
-
-				FFinareValue ReturnValue;
-				FFinareInvocationResult Result;
-				Bridge.InvokeById(
-					{Target},
-					MemberId,
-					Arguments,
-					ReturnValue,
-					Result);
-				Complete(Callback, UserData, ReturnValue, Result);
-			}))
-		{
-			CompleteFailure(
-				Callback,
-				UserData,
-				EFinareInvocationError::TransportUnavailable,
-				TEXT("The Finare world invocation context has been detached."));
-		}
 	}
 
 	constexpr uint32 V3TransformByteSize = 10u * sizeof(double);
@@ -2208,154 +1383,6 @@ namespace UE::Finare::NativeTransport::Private
 			}
 		default:
 			return false;
-		}
-		return true;
-	}
-
-	bool IsFlatOwnedCollectionValue(const FFinareValue& Value)
-	{
-		// Property state collections are deliberately flat in this tranche. A
-		// nested container/struct must not accidentally become a generic V3 DAG
-		// accepted by the legacy property-path lane.
-		return Value.Kind != EFinareValueKind::Struct &&
-			Value.Kind != EFinareValueKind::Array &&
-			Value.Kind != EFinareValueKind::Set &&
-			Value.Kind != EFinareValueKind::Map;
-	}
-
-	bool EncodeContainerPayloadV3(
-		const FFinareValue& Value,
-		TArray<uint8>& OutPayload)
-	{
-		if ((Value.Kind != EFinareValueKind::Array &&
-				Value.Kind != EFinareValueKind::Set &&
-				Value.Kind != EFinareValueKind::Map) ||
-			Value.TypeIdValue == 0 ||
-			(Value.Kind == EFinareValueKind::Map &&
-				Value.ContainerValues.Num() % 2 != 0))
-		{
-			return false;
-		}
-		for (const FFinareValue& Child : Value.ContainerValues)
-		{
-			if (!IsFlatOwnedCollectionValue(Child))
-			{
-				return false;
-			}
-		}
-
-		constexpr uint32 RootSize = sizeof(FFinareNativeValueV3);
-		if (FFinareByteBuffer::MaximumCallBytes < RootSize)
-		{
-			return false;
-		}
-		const uint32 MaximumArena =
-			FFinareByteBuffer::MaximumCallBytes - RootSize;
-		uint32 RequiredBytes = 0;
-		if (!MeasureValueV3(Value, RequiredBytes) || RequiredBytes > MaximumArena)
-		{
-			return false;
-		}
-		TArray<uint8> Arena;
-		Arena.SetNumZeroed(static_cast<int32>(RequiredBytes));
-		FFinareNativeCallFrameV3 Frame;
-		Frame.ByteBuffer = Arena.GetData();
-		Frame.ByteCapacity = RequiredBytes;
-		FFinareNativeValueV3 Root;
-		uint32 ByteCursor = 0;
-		if (!EncodeValueV3(Value, Frame, Root, ByteCursor) ||
-			ByteCursor != RequiredBytes)
-		{
-			return false;
-		}
-
-		OutPayload.SetNumUninitialized(static_cast<int32>(RootSize + ByteCursor));
-		FMemory::Memcpy(OutPayload.GetData(), &Root, RootSize);
-		if (ByteCursor > 0)
-		{
-			FMemory::Memcpy(OutPayload.GetData() + RootSize, Arena.GetData(), ByteCursor);
-		}
-		return true;
-	}
-
-	bool DecodeContainerPayloadV3(
-		const FFinareNativeValueV1& NativeValue,
-		FFinareValue& OutValue)
-	{
-		constexpr uint32 RootSize = sizeof(FFinareNativeValueV3);
-		if (NativeValue.StringData == nullptr ||
-			NativeValue.StringLength < static_cast<int32>(RootSize) ||
-			NativeValue.StringLength > static_cast<int32>(FFinareByteBuffer::MaximumCallBytes))
-		{
-			return false;
-		}
-		FFinareNativeValueV3 Root;
-		FMemory::Memcpy(&Root, NativeValue.StringData, RootSize);
-		const EFinareValueKind ExpectedKind =
-			static_cast<EFinareValueKind>(NativeValue.Kind);
-		const EFinareNativeValueKindV3 ExpectedNativeKind =
-			ExpectedKind == EFinareValueKind::Array
-				? EFinareNativeValueKindV3::Array
-				: ExpectedKind == EFinareValueKind::Set
-				? EFinareNativeValueKindV3::Set
-				: EFinareNativeValueKindV3::Map;
-		if (Root.Kind != ExpectedNativeKind)
-		{
-			return false;
-		}
-		const uint64 CellsPerEntry = ExpectedKind == EFinareValueKind::Map ? 2ull : 1ull;
-		if (Root.Reserved16 != 0 || Root.Auxiliary != 0 ||
-			Root.Flags != EFinareNativeValueFlagsV3::ArenaBacked ||
-			Root.TypeId == 0 || Root.Payload3 != sizeof(FFinareNativeValueV3) ||
-			Root.Payload2 > MAX_int32 ||
-			Root.Payload2 > MAX_uint64 / CellsPerEntry)
-		{
-			return false;
-		}
-		const uint64 CellCount = Root.Payload2 * CellsPerEntry;
-		if (CellCount > MAX_uint32 / sizeof(FFinareNativeValueV3) ||
-			Root.Payload1 != CellCount * sizeof(FFinareNativeValueV3))
-		{
-			return false;
-		}
-		const uint32 ArenaBytes =
-			static_cast<uint32>(NativeValue.StringLength - RootSize);
-		if (Root.Payload0 > ArenaBytes || Root.Payload1 > ArenaBytes - Root.Payload0)
-		{
-			return false;
-		}
-		const uint8* DescriptorData =
-			NativeValue.StringData + RootSize + Root.Payload0;
-		for (uint64 Index = 0; Index < CellCount; ++Index)
-		{
-			FFinareNativeValueV3 Cell;
-			FMemory::Memcpy(
-				&Cell,
-				DescriptorData + Index * sizeof(FFinareNativeValueV3),
-				sizeof(Cell));
-			if (Cell.Kind == EFinareNativeValueKindV3::Struct ||
-				Cell.Kind == EFinareNativeValueKindV3::Array ||
-				Cell.Kind == EFinareNativeValueKindV3::Set ||
-				Cell.Kind == EFinareNativeValueKindV3::Map)
-			{
-				return false;
-			}
-		}
-		FFinareNativeCallFrameV3 Frame;
-		Frame.ByteBuffer = const_cast<uint8*>(NativeValue.StringData + RootSize);
-		Frame.ByteCapacity = ArenaBytes;
-		Frame.ByteCount = ArenaBytes;
-		if (!DecodeValueV3(Root, Frame, ArenaBytes, OutValue) ||
-			OutValue.Kind != ExpectedKind)
-		{
-			return false;
-		}
-		for (const FFinareValue& Child : OutValue.ContainerValues)
-		{
-			if (!IsFlatOwnedCollectionValue(Child))
-			{
-				return false;
-			}
 		}
 		return true;
 	}
@@ -3732,58 +2759,261 @@ namespace UE::Finare::NativeTransport::Private
 			       ? 1
 			       : 0;
 	}
+
+	bool TryDecodeMemberPathV2(const uint8* PathData, int32 PathLength, FString& OutPath)
+	{
+		if (PathData == nullptr || PathLength <= 0 || PathLength > 4096)
+		{
+			return false;
+		}
+		for (int32 Index = 0; Index < PathLength; ++Index)
+		{
+			if (PathData[Index] == 0)
+			{
+				return false;
+			}
+		}
+		return TryDecodeUtf8(PathData, PathLength, OutPath) && !OutPath.IsEmpty();
+	}
+
+	void ReadPropertyByPathV2(
+		void* Context,
+		uint64 Target,
+		const uint8* PathData,
+		int32 PathLength,
+		FFinareCallFrameV2* Frame)
+	{
+		uint32 EntryByteCount = Frame != nullptr ? Frame->ByteCount : 0;
+		if (!ValidateFrameV3(Frame, 0, 1, EntryByteCount))
+		{
+			return;
+		}
+		FString Path;
+		if (!TryDecodeMemberPathV2(PathData, PathLength, Path))
+		{
+			FFinareInvocationResult Result;
+			Result.Error = EFinareInvocationError::InvalidMemberPath;
+			Result.Message = TEXT("Member path must be non-empty UTF-8 within 4096 bytes.");
+			InvocationFailureV3(*Frame, EntryByteCount, Result);
+			return;
+		}
+		const bool bExecuted = Context != nullptr &&
+			static_cast<FFinareNativeBridgeContext*>(Context)->Execute(
+				[&](FFinareInvocationBridge& Bridge)
+				{
+					FFinareValue Value;
+					FFinareInvocationResult Result;
+					if (!Bridge.ReadProperty({Target}, Path, Value, Result))
+					{
+						InvocationFailureV3(*Frame, EntryByteCount, Result);
+						return;
+					}
+					NormalizeReflectedFrameValue(Value);
+					if (Value.Kind == EFinareValueKind::Void)
+					{
+						ResetV3Output(*Frame, EntryByteCount);
+						Frame->Results[0] = {};
+						Frame->ResultCount = 1;
+						Frame->ByteCount = EntryByteCount;
+						Frame->Status = EFinareNativeCallStatusV3::Success;
+						return;
+					}
+					uint32 RequiredByteCapacity = EntryByteCount;
+					if (!MeasureValueV3(Value, RequiredByteCapacity))
+					{
+						UnsupportedValueV3(*Frame, EntryByteCount);
+						return;
+					}
+					if (RequiredByteCapacity > Frame->ByteCapacity)
+					{
+						ResetV3Output(*Frame, EntryByteCount);
+						Frame->RequiredResultCapacity = 1;
+						Frame->RequiredByteCapacity = RequiredByteCapacity;
+						Frame->Status = EFinareNativeCallStatusV3::BufferTooSmall;
+						return;
+					}
+					ResetV3Output(*Frame, EntryByteCount);
+					uint32 ByteCursor = EntryByteCount;
+					if (!EncodeValueV3(Value, *Frame, Frame->Results[0], ByteCursor))
+					{
+						UnsupportedValueV3(*Frame, EntryByteCount);
+						return;
+					}
+					Frame->ResultCount = 1;
+					Frame->ByteCount = ByteCursor;
+					Frame->Status = EFinareNativeCallStatusV3::Success;
+				});
+		if (!bExecuted)
+		{
+			ResetV3Output(*Frame, EntryByteCount);
+			Frame->Status = EFinareNativeCallStatusV3::TransportUnavailable;
+		}
+	}
+
+	void WritePropertyByPathV2(
+		void* Context,
+		uint64 Target,
+		const uint8* PathData,
+		int32 PathLength,
+		FFinareCallFrameV2* Frame)
+	{
+		uint32 EntryByteCount = Frame != nullptr ? Frame->ByteCount : 0;
+		if (!ValidateFrameV3(Frame, 1, 0, EntryByteCount))
+		{
+			return;
+		}
+		FString Path;
+		if (!TryDecodeMemberPathV2(PathData, PathLength, Path))
+		{
+			FFinareInvocationResult Result;
+			Result.Error = EFinareInvocationError::InvalidMemberPath;
+			Result.Message = TEXT("Member path must be non-empty UTF-8 within 4096 bytes.");
+			InvocationFailureV3(*Frame, EntryByteCount, Result);
+			return;
+		}
+		FFinareValue Value;
+		if (!DecodeValueV3(Frame->Arguments[0], *Frame, EntryByteCount, Value))
+		{
+			InvalidFrameV3(Frame, EntryByteCount);
+			return;
+		}
+		const bool bExecuted = Context != nullptr &&
+			static_cast<FFinareNativeBridgeContext*>(Context)->Execute(
+				[&](FFinareInvocationBridge& Bridge)
+				{
+					FFinareInvocationResult Result;
+					if (!Bridge.WriteProperty({Target}, Path, Value, Result))
+					{
+						InvocationFailureV3(*Frame, EntryByteCount, Result);
+						return;
+					}
+					ResetV3Output(*Frame, EntryByteCount);
+					Frame->Status = EFinareNativeCallStatusV3::Success;
+				});
+		if (!bExecuted)
+		{
+			ResetV3Output(*Frame, EntryByteCount);
+			Frame->Status = EFinareNativeCallStatusV3::TransportUnavailable;
+		}
+	}
+
+	void InvokeByPathV2(
+		void* Context,
+		uint64 Target,
+		const uint8* PathData,
+		int32 PathLength,
+		FFinareCallFrameV2* Frame)
+	{
+		uint32 EntryByteCount = Frame != nullptr ? Frame->ByteCount : 0;
+		if (Frame == nullptr || Frame->ArgumentCount > 64 || Frame->ResultCount > Frame->ResultCapacity ||
+			(Frame->ResultCapacity > 0 && Frame->Results == nullptr))
+		{
+			InvalidFrameV3(Frame, EntryByteCount);
+			return;
+		}
+		if (!ValidateFrameV3(Frame, Frame->ArgumentCount, Frame->ResultCount, EntryByteCount))
+		{
+			return;
+		}
+		FString Path;
+		if (!TryDecodeMemberPathV2(PathData, PathLength, Path))
+		{
+			FFinareInvocationResult Result;
+			Result.Error = EFinareInvocationError::InvalidMemberPath;
+			Result.Message = TEXT("Member path must be non-empty UTF-8 within 4096 bytes.");
+			InvocationFailureV3(*Frame, EntryByteCount, Result);
+			return;
+		}
+		TArray<FFinareValue> Arguments;
+		Arguments.Reserve(static_cast<int32>(Frame->ArgumentCount));
+		for (uint32 Index = 0; Index < Frame->ArgumentCount; ++Index)
+		{
+			FFinareValue ArgValue;
+			if (!DecodeValueV3(Frame->Arguments[Index], *Frame, EntryByteCount, ArgValue))
+			{
+				InvalidFrameV3(Frame, EntryByteCount);
+				return;
+			}
+			Arguments.Add(MoveTemp(ArgValue));
+		}
+		const bool bExecuted = Context != nullptr &&
+			static_cast<FFinareNativeBridgeContext*>(Context)->Execute(
+				[&](FFinareInvocationBridge& Bridge)
+				{
+					FFinareValue ReturnValue;
+					TArray<FFinareValue> OutputValues;
+					FFinareInvocationResult Result;
+					if (!Bridge.Invoke({Target}, Path, Arguments, ReturnValue, OutputValues, Result))
+					{
+						InvocationFailureV3(*Frame, EntryByteCount, Result);
+						return;
+					}
+					NormalizeReflectedFrameValue(ReturnValue);
+					for (auto& OutputValue : OutputValues)
+					{
+						NormalizeReflectedFrameValue(OutputValue);
+					}
+					const uint32 ProducedResultCount =
+						(ReturnValue.Kind == EFinareValueKind::Void ? 0u : 1u) +
+						static_cast<uint32>(OutputValues.Num());
+					if (ProducedResultCount > 64)
+					{
+						UnsupportedValueV3(*Frame, EntryByteCount);
+						return;
+					}
+					uint32 MeasuredByteCapacity = EntryByteCount;
+					bool bMeasured = ReturnValue.Kind == EFinareValueKind::Void ||
+						MeasureValueV3(ReturnValue, MeasuredByteCapacity);
+					for (const FFinareValue& OutputValue : OutputValues)
+					{
+						bMeasured = bMeasured && MeasureValueV3(OutputValue, MeasuredByteCapacity);
+					}
+					if (!bMeasured || MeasuredByteCapacity > FFinareByteBuffer::MaximumCallBytes)
+					{
+						UnsupportedValueV3(*Frame, EntryByteCount);
+						return;
+					}
+					if (ProducedResultCount > Frame->ResultCapacity || MeasuredByteCapacity > Frame->ByteCapacity)
+					{
+						ResetV3Output(*Frame, EntryByteCount);
+						Frame->RequiredResultCapacity = ProducedResultCount;
+						Frame->RequiredByteCapacity = MeasuredByteCapacity;
+						Frame->Status = EFinareNativeCallStatusV3::BufferTooSmall;
+						return;
+					}
+					ResetV3Output(*Frame, EntryByteCount);
+					uint32 ResultIndex = 0;
+					uint32 ByteCursor = EntryByteCount;
+					if (ReturnValue.Kind != EFinareValueKind::Void &&
+						!EncodeValueV3(ReturnValue, *Frame, Frame->Results[ResultIndex++], ByteCursor))
+					{
+						UnsupportedValueV3(*Frame, EntryByteCount);
+						return;
+					}
+					for (const FFinareValue& OutputValue : OutputValues)
+					{
+						if (!EncodeValueV3(OutputValue, *Frame, Frame->Results[ResultIndex++], ByteCursor))
+						{
+							UnsupportedValueV3(*Frame, EntryByteCount);
+							return;
+						}
+					}
+					Frame->ResultCount = ResultIndex;
+					Frame->ByteCount = ByteCursor;
+					Frame->Status = EFinareNativeCallStatusV3::Success;
+				});
+		if (!bExecuted)
+		{
+			ResetV3Output(*Frame, EntryByteCount);
+			Frame->Status = EFinareNativeCallStatusV3::TransportUnavailable;
+		}
+	}
 }
 
-extern "C" const FFinareNativeTransportV1*
-Finare_GetNativeTransportV1()
-{
-	using namespace UE::Finare::NativeTransport::Private;
-	static const FFinareNativeTransportV1 Transport = {
-		1,
-		sizeof(FFinareNativeTransportV1),
-		sizeof(FFinareNativeValueV1),
-		0,
-		&ReadProperty,
-		&WriteProperty,
-		&Invoke,
-		&RetainContext,
-		&ReleaseContext,
-	};
-	return &Transport;
-}
+#include "FinareNativeDataTransport.inl"
 
-extern "C" const FFinareNativeTransportV2*
-Finare_GetNativeTransportV2()
-{
-	using namespace UE::Finare::NativeTransport::Private;
-	static const FFinareNativeTransportV2 Transport = {
-		2,
-		sizeof(FFinareNativeTransportV2),
-		sizeof(FFinareNativeValueV1),
-		0,
-		&ReadProperty,
-		&WriteProperty,
-		&Invoke,
-		&RetainContext,
-		&ReleaseContext,
-		&ReadPropertyById,
-		&WritePropertyById,
-		&InvokeById,
-		Finare_GetNativeTransportV3(),
-		Finare_GetNativeEventTransportV4(),
-		Finare_GetSharedDataTransportV4(),
-		Finare_GetGameplayDataTransportV4(),
-		Finare_GetAsyncTransportV5(),
-		Finare_GetNativeObjectTransportV1(),
-		Finare_GetCallbackTransport(),
-		Finare_GetUObjectReferenceTransportV1(),
-		Finare_GetNativeDataTransportV1(),
-	};
-	return &Transport;
-}
-
-extern "C" const FFinareAsyncTransportV5*
-Finare_GetAsyncTransportV5()
+const FFinareAsyncTransportV5*
+UE::Finare::HostAbiV2::Internal::GetAsyncTransport()
 {
 	using namespace UE::Finare::NativeTransport::Private;
 	constexpr uint64 Capabilities =
@@ -3812,8 +3042,8 @@ Finare_GetAsyncTransportV5()
 	return &Transport;
 }
 
-extern "C" const FFinareGameplayDataTransportV4*
-Finare_GetGameplayDataTransportV4()
+const FFinareGameplayDataTransportV4*
+UE::Finare::HostAbiV2::Internal::GetGameplayDataTransport()
 {
 	using namespace UE::Finare::NativeTransport::Private;
 	constexpr uint64 Capabilities =
@@ -3867,8 +3097,8 @@ Finare_GetGameplayDataTransportV4()
 	return &Transport;
 }
 
-extern "C" const FFinareSharedDataTransportV4*
-Finare_GetSharedDataTransportV4()
+const FFinareSharedDataTransportV4*
+UE::Finare::HostAbiV2::Internal::GetSharedDataTransport()
 {
 	using namespace UE::Finare::NativeTransport::Private;
 	constexpr uint64 Capabilities =
@@ -3901,28 +3131,13 @@ Finare_GetSharedDataTransportV4()
 	return &Transport;
 }
 
-extern "C" const FFinareNativeEventTransportV4*
-Finare_GetNativeEventTransportV4()
+extern "C" const FFinareHostApiV2*
+Finare_GetHostApiV2()
 {
 	using namespace UE::Finare::NativeTransport::Private;
-	static const FFinareNativeEventTransportV4 Transport = {
-		4,
-		sizeof(FFinareNativeEventTransportV4),
-		sizeof(FFinareNativeEventFrameV4),
-		sizeof(FFinareNativeValueV3),
-		&RetainContext,
-		&ReleaseContext,
-		&SubscribeEvent,
-		&UnsubscribeEvent,
-	};
-	return &Transport;
-}
+	using namespace UE::Finare::HostAbiV2::Internal;
 
-extern "C" const FFinareNativeTransportV3*
-Finare_GetNativeTransportV3()
-{
-	using namespace UE::Finare::NativeTransport::Private;
-	constexpr uint64 Capabilities =
+	constexpr uint64 DispatchCapabilities =
 		static_cast<uint64>(EFinareNativeCapabilitiesV3::FixedScalars) |
 		static_cast<uint64>(EFinareNativeCapabilitiesV3::Enums) |
 		static_cast<uint64>(EFinareNativeCapabilitiesV3::ObjectHandles) |
@@ -3939,14 +3154,15 @@ Finare_GetNativeTransportV3()
 		static_cast<uint64>(EFinareNativeCapabilitiesV3::CorrelatedResults) |
 		static_cast<uint64>(EFinareNativeCapabilitiesV3::BlueprintParentCalls);
 
-	static const FFinareNativeTransportV3 Transport = {
-		3,
-		sizeof(FFinareNativeTransportV3),
-		sizeof(FFinareNativeValueV3),
-		sizeof(FFinareNativeCallFrameV3),
-		Capabilities,
-		&RetainContext,
-		&ReleaseContext,
+	static const FFinareDispatchApiV2 DispatchApi = {
+		sizeof(FFinareDispatchApiV2),
+		sizeof(FFinareValueV2),
+		sizeof(FFinareCallFrameV2),
+		0,
+		DispatchCapabilities,
+		&ReadPropertyByPathV2,
+		&WritePropertyByPathV2,
+		&InvokeByPathV2,
 		&ReadPropertyByIdV3,
 		&WritePropertyByIdV3,
 		&InvokeByIdV3,
@@ -3954,7 +3170,50 @@ Finare_GetNativeTransportV3()
 		&InvokeFixedByIdV3,
 		&InvokeCorrelatedByIdV3,
 		&ReleaseCorrelatedResultV3,
+		&ExecuteNativeData,
+		&BorrowNativeData,
 	};
-	return &Transport;
+
+	static const FFinareObjectApiV2 ObjectApi = []()
+	{
+		FFinareObjectApiV2 Api;
+		PopulateUObjectApiV2(Api);
+		PopulateNativeObjectApiV2(Api);
+		return Api;
+	}();
+
+	static const FFinareCallbackApiV2 CallbackApi = []()
+	{
+		FFinareCallbackApiV2 Api;
+		Api.SubscribeEvent = &SubscribeEvent;
+		Api.UnsubscribeEvent = &UnsubscribeEvent;
+		PopulateCallbackApiV2(Api);
+		return Api;
+	}();
+
+	static const FFinareServiceApiV2 ServiceApi = {
+		sizeof(FFinareServiceApiV2),
+		0,
+		GetSharedDataTransport(),
+		GetGameplayDataTransport(),
+		GetAsyncTransport(),
+	};
+
+	static const FFinareHostApiV2 HostApi = {
+		UE::Finare::HostAbiV2::AbiVersion,
+		sizeof(FFinareHostApiV2),
+		static_cast<uint64>(
+			EFinareHostCapabilitiesV2::Dispatch |
+			EFinareHostCapabilitiesV2::Objects |
+			EFinareHostCapabilitiesV2::Callbacks |
+			EFinareHostCapabilitiesV2::Services),
+		&RetainContext,
+		&ReleaseContext,
+		&DispatchApi,
+		&ObjectApi,
+		&CallbackApi,
+		&ServiceApi,
+		nullptr,
+	};
+	return &HostApi;
 }
-#include "FinareNativeDataTransport.inl"

@@ -1,11 +1,9 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "FinareManagedFunctionAbi.h"
+#include "FinareHostApiV2.h"
 
 class FFinareNativeBridgeContext;
-struct FFinareNativeTransportV2;
-struct FFinareNativeCallFrameV3;
 
 enum class EFinareCoreClrHostState : uint8
 {
@@ -22,7 +20,7 @@ public:
 
 	bool Initialize();
 	bool HasManagedConstruction(const FString& Program, const FString& Type, bool& OutHasHook, FString& OutError);
-	bool ConstructManagedObject(void* Context, const FFinareNativeTransportV2* Transport,
+	bool ConstructManagedObject(void* Context, const FFinareHostApiV2* HostApi,
 		const void* Operations, uint64 Host, bool bIsCDO, const FString& Program,
 		const FString& Type, FString& OutError);
 	void Shutdown();
@@ -33,7 +31,7 @@ public:
 	bool CreateManagedWorld(
 		uint64 WorldHostId,
 		FFinareNativeBridgeContext* Context,
-		const FFinareNativeTransportV2* Transport,
+		const FFinareHostApiV2* HostApi,
 		FString& OutError);
 	bool DestroyManagedWorld(uint64 WorldHostId, FString& OutError);
 	bool CreateManagedScript(
@@ -110,13 +108,6 @@ public:
 		int32 EventKind,
 		uint64 Source,
 		uint64 Argument,
-		FString& OutError);
-	bool InvokeManagedScriptFunction(
-		uint64 WorldHostId,
-		uint64 InstanceId,
-		const FString& FunctionName,
-		TConstArrayView<FFinareManagedFunctionValueV1> Arguments,
-		FFinareManagedFunctionValueV1& OutResult,
 		FString& OutError);
 	bool InvokeManagedScriptFunctionV2(
 		uint64 WorldHostId,
@@ -208,38 +199,7 @@ private:
 	EFinareCoreClrHostState State = EFinareCoreClrHostState::Stopped;
 	void* HostFxrLibrary = nullptr;
 	void* LoadAssemblyAndGetFunctionPointer = nullptr;
-	void* CreateWorldEntryPoint = nullptr;
-	void* DestroyWorldEntryPoint = nullptr;
-	void* GetWorldCountEntryPoint = nullptr;
-	void* CollectRetiredLoadContextsEntryPoint = nullptr;
-	void* CreateScriptEntryPoint = nullptr;
-	void* CreateScriptWithBlueprintContractEntryPoint = nullptr;
-	void* TickScriptEntryPoint = nullptr;
-	void* ConfigureScriptDebugEntryPoint = nullptr;
-	void* BeginScriptDebugTickEntryPoint = nullptr;
-	void* GetScriptDebugStateEntryPoint = nullptr;
-	void* GetScriptReloadStateEntryPoint = nullptr;
-	void* SetScriptProfilerEnabledEntryPoint = nullptr;
-	void* GetScriptProfilerTraceEntryPoint = nullptr;
-	void* ControlScriptDebugEntryPoint = nullptr;
-	void* DisableScriptDebugEntryPoint = nullptr;
-	void* IsScriptDebugActiveEntryPoint = nullptr;
-	void* DispatchEventEntryPoint = nullptr;
-	void* InvokeScriptFunctionEntryPoint = nullptr;
-	void* InvokeScriptFunctionV2EntryPoint = nullptr;
-	void* ReloadScriptEntryPoint = nullptr;
-	void* PrepareScriptReloadEntryPoint = nullptr;
-	void* CommitScriptReloadEntryPoint = nullptr;
-	void* AbortScriptReloadEntryPoint = nullptr;
-	void* FinalizeScriptReloadEntryPoint = nullptr;
-	void* PrepareStaticLibraryReloadEntryPoint = nullptr;
-	void* CommitStaticLibraryReloadEntryPoint = nullptr;
-	void* AbortStaticLibraryReloadEntryPoint = nullptr;
-	void* FinalizeStaticLibraryReloadEntryPoint = nullptr;
-	void* DestroyScriptEntryPoint = nullptr;
-	void* GetScriptCountEntryPoint = nullptr;
-	void* GetInvocationMetricsEntryPoint = nullptr;
-	void* GetLastManagedErrorEntryPoint = nullptr;
+	FFinareManagedEntryApiV2 ManagedEntryApi = {};
 	FString LoadedHostFxrPath;
 	FString LastError;
 };

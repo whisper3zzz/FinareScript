@@ -190,5 +190,7 @@ static_assert(std::is_trivially_copyable_v<FFinareAsyncTransportV5>);
 static_assert(sizeof(FFinareAsyncTransportV5) == 88);
 static_assert(STRUCT_OFFSET(FFinareAsyncTransportV5, Capabilities) == 24);
 
-extern "C" FINARERUNTIME_API const FFinareAsyncTransportV5*
-Finare_GetAsyncTransportV5();
+namespace UE::Finare::HostAbiV2::Internal
+{
+	const FFinareAsyncTransportV5* GetAsyncTransport();
+}

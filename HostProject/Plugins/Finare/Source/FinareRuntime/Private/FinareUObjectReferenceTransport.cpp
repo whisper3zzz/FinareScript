@@ -1,10 +1,5 @@
+#include "FinareHostApiV2.h"
 #include "FinareNativeTransport.h"
-
-namespace UE::Finare::NativeTransport::Private
-{
-	uint8 RetainContext(void* Context);
-	void ReleaseContext(void* Context);
-}
 
 namespace UE::Finare::UObjectReferenceTransport::Private
 {
@@ -53,21 +48,11 @@ namespace UE::Finare::UObjectReferenceTransport::Private
 	}
 }
 
-extern "C" const FFinareUObjectReferenceTransportV1*
-Finare_GetUObjectReferenceTransportV1()
+void UE::Finare::HostAbiV2::Internal::PopulateUObjectApiV2(FFinareObjectApiV2& OutApi)
 {
 	using namespace UE::Finare::UObjectReferenceTransport::Private;
-	static const FFinareUObjectReferenceTransportV1 Transport = {
-		1,
-		sizeof(FFinareUObjectReferenceTransportV1),
-		0,
-		0,
-		&UE::Finare::NativeTransport::Private::RetainContext,
-		&UE::Finare::NativeTransport::Private::ReleaseContext,
-		&OpenScope,
-		&CloseScope,
-		&Retain,
-		&Release,
-	};
-	return &Transport;
+	OutApi.OpenUObjectScope = &OpenScope;
+	OutApi.CloseUObjectScope = &CloseScope;
+	OutApi.RetainUObject = &Retain;
+	OutApi.ReleaseUObject = &Release;
 }

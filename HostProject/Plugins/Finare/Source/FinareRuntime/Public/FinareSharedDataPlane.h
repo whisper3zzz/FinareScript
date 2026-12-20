@@ -129,5 +129,7 @@ static_assert(std::is_standard_layout_v<FFinareSharedDataTransportV4>);
 static_assert(std::is_trivially_copyable_v<FFinareSharedDataTransportV4>);
 static_assert(sizeof(FFinareSharedDataTransportV4) == 104);
 
-extern "C" FINARERUNTIME_API const FFinareSharedDataTransportV4*
-Finare_GetSharedDataTransportV4();
+namespace UE::Finare::HostAbiV2::Internal
+{
+	const FFinareSharedDataTransportV4* GetSharedDataTransport();
+}

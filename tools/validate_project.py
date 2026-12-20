@@ -230,6 +230,19 @@ def main() -> int:
     )
     checks.append("FinareRuntime and repository are free of legacy test fixtures (Phase 2B)")
 
+    # 12. Phase 3 Unified ABI v2.0 invariants
+    runtime_public = plugin_root / "Source" / "FinareRuntime" / "Public"
+    native_transport_h = (runtime_public / "FinareNativeTransport.h").read_text(encoding="utf-8")
+    require(
+        (runtime_public / "FinareHostApiV2.h").is_file()
+        and not (runtime_public / "FinareManagedFunctionAbi.h").exists()
+        and "FFinareNativeTransportV1" not in native_transport_h
+        and "FFinareNativeTransportV2" not in native_transport_h
+        and "FFinareNativeValueV1" not in native_transport_h,
+        "Phase 3 ABI v2.0 invariants failed: legacy V1/V2 transport structs or FinareManagedFunctionAbi.h remain",
+    )
+    checks.append("Unified Interop ABI v2.0 invariants hold (Phase 3)")
+
     for check in checks:
         print(f"[ok] {check}")
     print(f"Validated {len(checks)} repository invariants.")

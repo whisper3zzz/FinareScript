@@ -54,10 +54,3 @@ namespace UE::Finare::NativeTransport::Private
 		return Success;
 	}
 }
-
-const FFinareNativeDataTransportV1* Finare_GetNativeDataTransportV1()
-{
-	using namespace UE::Finare::NativeTransport::Private;
-	static const FFinareNativeDataTransportV1 Table{1, sizeof(FFinareNativeDataTransportV1), &ExecuteNativeData, &BorrowNativeData};
-	return &Table;
-}

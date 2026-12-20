@@ -1438,36 +1438,6 @@ bool UFinareComponent::ReloadScript()
 	return ReloadScriptWithTransaction(FString());
 }
 
-bool UFinareComponent::InvokeManagedScriptFunction(
-	const FString& FunctionName,
-	TConstArrayView<FFinareManagedFunctionValueV1> Arguments,
-	FFinareManagedFunctionValueV1& OutResult,
-	FString& OutError)
-{
-	check(IsInGameThread());
-	OutResult = {};
-	if (!bScriptRunning || ManagedScriptInstanceId == 0)
-	{
-		OutError = TEXT("The Finare component has no running managed Script Class instance.");
-		return false;
-	}
-	UWorld* World = GetWorld();
-	UFinareWorldSubsystem* Host = World != nullptr
-		                              ? World->GetSubsystem<UFinareWorldSubsystem>()
-		                              : nullptr;
-	if (Host == nullptr)
-	{
-		OutError = TEXT("The Finare managed World host is unavailable.");
-		return false;
-	}
-	return Host->InvokeManagedScriptFunction(
-		ManagedScriptInstanceId,
-		FunctionName,
-		Arguments,
-		OutResult,
-		OutError);
-}
-
 bool UFinareComponent::InvokeManagedScriptFunctionV2(
 	const FString& FunctionName,
 	FFinareNativeCallFrameV3& Frame,

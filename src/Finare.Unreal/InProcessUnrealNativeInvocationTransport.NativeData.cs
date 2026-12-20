@@ -8,22 +8,12 @@ namespace Finare.Unreal;
 
 public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealNativeDataTransport
 {
-    [StructLayout(LayoutKind.Sequential)]
-    private struct NativeDataParent { public NativeTransportTableV2ObjectReferences Base; public nint Data; }
-    [StructLayout(LayoutKind.Sequential)]
-    internal struct NativeDataTable { public uint Version, Size; public nint Execute, Borrow; }
-    private NativeDataTable _nativeData;
+    private (nint Execute, nint Borrow) _nativeData;
     [ThreadStatic] private static bool _nativeMemoryCallback;
 
-    private void LoadNativeData(nint pointer, NativeTransportTableV1 parent)
+    private void LoadNativeData(UnrealDispatchApiV2 dispatch)
     {
-        if (parent.AbiVersion != 2 || parent.TableSize < Marshal.SizeOf<NativeDataParent>()) return;
-        nint data = Marshal.PtrToStructure<NativeDataParent>(pointer).Data;
-        if (data == 0) return;
-        var table = Marshal.PtrToStructure<NativeDataTable>(data);
-        if (table.Version != 1 || table.Size < Marshal.SizeOf<NativeDataTable>() || table.Execute == 0 || table.Borrow == 0)
-            throw new InvalidOperationException("Incompatible native data transport table.");
-        _nativeData = table;
+        _nativeData = (dispatch.ExecuteNativeData, dispatch.BorrowNativeData);
     }
 
     unsafe object? IUnrealNativeDataTransport.AccessData(UnrealObjectHandle owner, string path, byte operation,

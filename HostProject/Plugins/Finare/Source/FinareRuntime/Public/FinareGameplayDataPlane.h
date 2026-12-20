@@ -205,5 +205,7 @@ private:
 
 static_assert(sizeof(FFinareGameplayDataTransportV4) == 200);
 
-extern "C" FINARERUNTIME_API const FFinareGameplayDataTransportV4*
-Finare_GetGameplayDataTransportV4();
+namespace UE::Finare::HostAbiV2::Internal
+{
+	const FFinareGameplayDataTransportV4* GetGameplayDataTransport();
+}

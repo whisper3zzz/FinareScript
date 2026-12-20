@@ -150,13 +150,13 @@ public static partial class UnrealWorldManagedEntryPoint
     }
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-    public static unsafe int ConstructScript(nint nativeContext, nint transportTable, nint operations,
+    public static unsafe int ConstructScript(nint nativeContext, nint hostApi, nint operations,
         ulong host, int isClassDefaultObject, byte* program, int programLength, byte* type, int typeLength,
         byte* error, int errorCapacity)
     {
         try
         {
-            if (operations == 0 || nativeContext == 0 || transportTable == 0)
+            if (operations == 0 || nativeContext == 0 || hostApi == 0)
                 throw new ArgumentException("Construction transport is missing.");
             var table = Marshal.PtrToStructure<NativeConstructionOperations>(operations);
             if (table.Version != 1 || table.Size < sizeof(NativeConstructionOperations) || table.Execute == 0)
@@ -170,7 +170,7 @@ public static partial class UnrealWorldManagedEntryPoint
                 loader.ValidateEntryType(assembly, typeName);
                 var script = Activator.CreateInstance(assembly.GetType(typeName, throwOnError: true)!) as UnrealObjectScript
                     ?? throw new InvalidOperationException("Native construction requires UnrealObjectScript.");
-                using var transport = new InProcessUnrealNativeInvocationTransport(nativeContext, transportTable);
+                using var transport = new InProcessUnrealNativeInvocationTransport(nativeContext, hostApi);
                 var bridge = new NativeUnrealInvocationBridge(transport);
                 using var context = new UnrealConstructionContext(bridge, new(host), isClassDefaultObject != 0,
                     (op, target, other, name, classPath) => ExecuteConstruction(table.Execute, nativeContext, op, target, other, name, classPath));

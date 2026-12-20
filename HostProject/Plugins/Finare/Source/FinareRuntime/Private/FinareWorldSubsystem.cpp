@@ -100,7 +100,7 @@ void UFinareWorldSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 		if (CoreClrHost.CreateManagedWorld(
 			WorldHostId,
 			NativeContext,
-			GetNativeTransport(),
+			GetHostApi(),
 			Error))
 		{
 			HostState = EFinareWorldHostState::ManagedReady;
@@ -1078,28 +1078,6 @@ bool UFinareWorldSubsystem::DispatchManagedEvent(
 		OutError);
 }
 
-bool UFinareWorldSubsystem::InvokeManagedScriptFunction(
-	uint64 InstanceId,
-	const FString& FunctionName,
-	TConstArrayView<FFinareManagedFunctionValueV1> Arguments,
-	FFinareManagedFunctionValueV1& OutResult,
-	FString& OutError)
-{
-	if (!IsManagedWorldReady())
-	{
-		OutResult = {};
-		OutError = TEXT("The Finare managed World is not ready.");
-		return false;
-	}
-	return FFinareCoreClrHost::Get().InvokeManagedScriptFunction(
-		WorldHostId,
-		InstanceId,
-		FunctionName,
-		Arguments,
-		OutResult,
-		OutError);
-}
-
 bool UFinareWorldSubsystem::InvokeManagedScriptFunctionV2(
 	uint64 InstanceId,
 	const FString& AssemblyPath,
@@ -1427,10 +1405,10 @@ UFinareWorldSubsystem::GetNativeInvocationContext() const
 	return IsNativeRuntimeReady() ? NativeContext : nullptr;
 }
 
-const FFinareNativeTransportV2*
-UFinareWorldSubsystem::GetNativeTransport() const
+const FFinareHostApiV2*
+UFinareWorldSubsystem::GetHostApi() const
 {
-	return Finare_GetNativeTransportV2();
+	return Finare_GetHostApiV2();
 }
 
 void UFinareWorldSubsystem::ShutdownNativeRuntime()

@@ -3,7 +3,6 @@
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
 #include "StructUtils/PropertyBag.h"
-#include "FinareManagedFunctionAbi.h"
 #include "FinareRuntimeDiagnostic.h"
 #include "FinareComponent.generated.h"
 
@@ -160,13 +159,6 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category="Finare")
 	bool ReloadScript();
-
-	/** Routes a generated Blueprint function through the owning managed instance. */
-	bool InvokeManagedScriptFunction(
-		const FString& FunctionName,
-		TConstArrayView<FFinareManagedFunctionValueV1> Arguments,
-		FFinareManagedFunctionValueV1& OutResult,
-		FString& OutError);
 
 	bool InvokeManagedScriptFunctionV2(
 		const FString& FunctionName,

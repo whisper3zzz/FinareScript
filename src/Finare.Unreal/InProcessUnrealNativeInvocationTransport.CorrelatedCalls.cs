@@ -13,16 +13,13 @@ public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealNa
     private nint _invokeCorrelatedByIdV3, _releaseCorrelatedResultV3;
     private static long _nextCallFrameIdentity;
 
-    private void LoadCorrelatedCalls(nint pointer, UnrealNativeTransportTableV3 header)
+    private void LoadCorrelatedCalls(UnrealDispatchApiV2 dispatch)
     {
-        if ((header.Capabilities & UnrealNativeCapabilitiesV3.CorrelatedResults) == 0) return;
-        if (header.TableSize < UnrealNativeAbiV3.CorrelatedTransportTableSize)
-            throw new InvalidOperationException("Native correlated-result capability has no compatible table suffix.");
-        var table = Marshal.PtrToStructure<UnrealNativeCorrelatedTransportTableV3>(pointer);
-        if (table.InvokeCorrelatedById == 0 || table.ReleaseCorrelatedResult == 0)
+        if ((dispatch.Capabilities & UnrealNativeCapabilitiesV3.CorrelatedResults) == 0) return;
+        if (dispatch.InvokeCorrelatedById == 0 || dispatch.ReleaseCorrelatedResult == 0)
             throw new InvalidOperationException("Native correlated-result entrypoints are incomplete.");
-        _invokeCorrelatedByIdV3 = table.InvokeCorrelatedById;
-        _releaseCorrelatedResultV3 = table.ReleaseCorrelatedResult;
+        _invokeCorrelatedByIdV3 = dispatch.InvokeCorrelatedById;
+        _releaseCorrelatedResultV3 = dispatch.ReleaseCorrelatedResult;
     }
 
     IUnrealNativeCallFrameScope? IUnrealNativeCallFrameScopeFactory.BeginCallFrameInvocation()

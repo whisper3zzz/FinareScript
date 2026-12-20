@@ -87,11 +87,61 @@ public static partial class UnrealWorldManagedEntryPoint
         StringComparison.Ordinal);
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-    public static int CreateWorld(ulong worldId, nint context, nint transportTable)
+    public static unsafe int GetManagedEntryApiV2(UnrealManagedEntryApiV2* outApi)
+    {
+        if (outApi == null)
+        {
+            return (int)UnrealWorldManagedEntryStatus.InvalidArgument;
+        }
+        *outApi = new UnrealManagedEntryApiV2
+        {
+            AbiVersion = UnrealHostAbiV2.Version,
+            StructSize = UnrealHostAbiV2.ManagedEntryApiSize,
+            ValueSize = UnrealHostAbiV2.ValueSize,
+            CallFrameSize = UnrealHostAbiV2.CallFrameSize,
+            CreateWorld = (nint)(delegate* unmanaged[Cdecl]<ulong, nint, nint, int>)&CreateWorld,
+            DestroyWorld = (nint)(delegate* unmanaged[Cdecl]<ulong, int>)&DestroyWorld,
+            GetWorldCount = (nint)(delegate* unmanaged[Cdecl]<int>)&GetWorldCount,
+            CollectRetiredLoadContexts = (nint)(delegate* unmanaged[Cdecl]<int>)&CollectRetiredLoadContexts,
+            CreateScript = (nint)(delegate* unmanaged[Cdecl]<ulong, ulong, ulong, ulong, nint, int, nint, int, int>)&CreateScript,
+            CreateScriptWithBlueprintContract = (nint)(delegate* unmanaged[Cdecl]<ulong, ulong, ulong, ulong, nint, int, nint, int, nint, int, int>)&CreateScriptWithBlueprintContract,
+            TickScript = (nint)(delegate* unmanaged[Cdecl]<ulong, ulong, float, int>)&TickScript,
+            ConfigureScriptDebug = (nint)(delegate* unmanaged[Cdecl]<ulong, ulong, nint, int, int>)&ConfigureScriptDebug,
+            BeginScriptDebugTick = (nint)(delegate* unmanaged[Cdecl]<ulong, ulong, float, int>)&BeginScriptDebugTick,
+            GetScriptDebugState = (nint)(delegate* unmanaged[Cdecl]<ulong, ulong, nint, int, int>)&GetScriptDebugState,
+            GetScriptReloadState = (nint)(delegate* unmanaged[Cdecl]<ulong, ulong, nint, int, int>)&GetScriptReloadState,
+            SetScriptProfilerEnabled = (nint)(delegate* unmanaged[Cdecl]<ulong, ulong, int, int>)&SetScriptProfilerEnabled,
+            GetScriptProfilerTrace = (nint)(delegate* unmanaged[Cdecl]<ulong, ulong, nint, int, int>)&GetScriptProfilerTrace,
+            ControlScriptDebug = (nint)(delegate* unmanaged[Cdecl]<ulong, ulong, int, nint, int, int>)&ControlScriptDebug,
+            DisableScriptDebug = (nint)(delegate* unmanaged[Cdecl]<ulong, ulong, int>)&DisableScriptDebug,
+            IsScriptDebugActive = (nint)(delegate* unmanaged[Cdecl]<ulong, ulong, int>)&IsScriptDebugActive,
+            DispatchEvent = (nint)(delegate* unmanaged[Cdecl]<ulong, ulong, int, ulong, ulong, int>)&DispatchEvent,
+            InvokeScriptFunctionV2 = (nint)(delegate* unmanaged[Cdecl]<ulong, ulong, nint, int, nint, int, nint, int, nint, int>)&InvokeScriptFunctionV2,
+            ReloadScript = (nint)(delegate* unmanaged[Cdecl]<ulong, ulong, nint, int, nint, int, int>)&ReloadScript,
+            PrepareScriptReload = (nint)(delegate* unmanaged[Cdecl]<ulong, ulong, nint, int, nint, int, int>)&PrepareScriptReload,
+            CommitScriptReload = (nint)(delegate* unmanaged[Cdecl]<ulong, ulong, int, int>)&CommitScriptReload,
+            AbortScriptReload = (nint)(delegate* unmanaged[Cdecl]<ulong, ulong, int, int>)&AbortScriptReload,
+            FinalizeScriptReload = (nint)(delegate* unmanaged[Cdecl]<ulong, ulong, int, int>)&FinalizeScriptReload,
+            PrepareStaticLibraryReload = (nint)(delegate* unmanaged[Cdecl]<ulong, nint, int, nint, int, int>)&PrepareStaticLibraryReload,
+            CommitStaticLibraryReload = (nint)(delegate* unmanaged[Cdecl]<ulong, nint, int, nint, int, int, int>)&CommitStaticLibraryReload,
+            AbortStaticLibraryReload = (nint)(delegate* unmanaged[Cdecl]<ulong, nint, int, nint, int, int, int>)&AbortStaticLibraryReload,
+            FinalizeStaticLibraryReload = (nint)(delegate* unmanaged[Cdecl]<ulong, nint, int, nint, int, int, int>)&FinalizeStaticLibraryReload,
+            DestroyScript = (nint)(delegate* unmanaged[Cdecl]<ulong, ulong, int>)&DestroyScript,
+            GetScriptCount = (nint)(delegate* unmanaged[Cdecl]<ulong, int>)&GetScriptCount,
+            GetInvocationMetrics = (nint)(delegate* unmanaged[Cdecl]<ulong, nint, nint, int>)&GetInvocationMetrics,
+            GetLastError = (nint)(delegate* unmanaged[Cdecl]<ulong, nint, int, int>)&GetLastError,
+            HasConstruction = (nint)(delegate* unmanaged[Cdecl]<byte*, int, byte*, int, byte*, int, int>)&HasConstruction,
+            ConstructScript = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, ulong, int, byte*, int, byte*, int, byte*, int, int>)&ConstructScript,
+        };
+        return (int)UnrealWorldManagedEntryStatus.Success;
+    }
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    public static int CreateWorld(ulong worldId, nint context, nint hostApi)
     {
         _ = ProgramLoaderPrewarm.Start();
         ClearBoundaryFailure(worldId);
-        if (worldId == 0 || context == nint.Zero || transportTable == nint.Zero)
+        if (worldId == 0 || context == nint.Zero || hostApi == nint.Zero)
         {
             return (int)UnrealWorldManagedEntryStatus.InvalidArgument;
         }
@@ -99,7 +149,7 @@ public static partial class UnrealWorldManagedEntryPoint
         WorldEntry entry;
         try
         {
-            entry = new WorldEntry(worldId, context, transportTable);
+            entry = new WorldEntry(worldId, context, hostApi);
         }
         catch (InvalidOperationException)
         {
@@ -579,46 +629,6 @@ public static partial class UnrealWorldManagedEntryPoint
         catch (Exception exception)
         {
             ReportBoundaryFailure(worldId, instanceId, nameof(DispatchEvent), exception);
-            return (int)UnrealWorldManagedEntryStatus.InternalFailure;
-        }
-    }
-
-    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-    public static unsafe int InvokeScriptFunction(
-        ulong worldId,
-        ulong instanceId,
-        nint functionNameData,
-        int functionNameLength,
-        nint arguments,
-        int argumentCount,
-        nint resultData)
-    {
-        ClearBoundaryFailure(worldId);
-        if (instanceId == 0 || functionNameData == 0 ||
-            functionNameLength is <= 0 or > 1024 ||
-            argumentCount is < 0 or > UnrealManagedFunctionDispatcher.MaximumArgumentCount ||
-            (argumentCount > 0 && arguments == 0) || resultData == 0)
-        {
-            return (int)UnrealWorldManagedEntryStatus.InvalidArgument;
-        }
-        if (!Worlds.TryGetValue(worldId, out WorldEntry? entry))
-        {
-            return (int)UnrealWorldManagedEntryStatus.WorldNotFound;
-        }
-        try
-        {
-            UnrealWorldManagedEntryStatus status = entry.InvokeFunction(
-                instanceId,
-                ReadUtf8(functionNameData, functionNameLength),
-                arguments,
-                argumentCount,
-                out UnrealManagedFunctionValueV1 result);
-            *(UnrealManagedFunctionValueV1*)resultData = result;
-            return (int)status;
-        }
-        catch (Exception exception)
-        {
-            ReportBoundaryFailure(worldId, instanceId, nameof(InvokeScriptFunction), exception);
             return (int)UnrealWorldManagedEntryStatus.InternalFailure;
         }
     }
@@ -1120,12 +1130,12 @@ public static partial class UnrealWorldManagedEntryPoint
             new(StringComparer.Ordinal);
         private bool _disposed;
 
-        public WorldEntry(ulong worldId, nint context, nint transportTable)
+        public WorldEntry(ulong worldId, nint context, nint hostApi)
         {
             _worldId = worldId;
             _transport = new InProcessUnrealNativeInvocationTransport(
                 context,
-                transportTable);
+                hostApi);
             Bridge = new NativeUnrealInvocationBridge(_transport, worldId);
         }
 
@@ -1385,26 +1395,6 @@ public static partial class UnrealWorldManagedEntryPoint
                     return UnrealWorldManagedEntryStatus.ScriptNotFound;
                 }
                 script.DispatchEvent(scriptEvent);
-                return UnrealWorldManagedEntryStatus.Success;
-            }
-        }
-
-        internal UnrealWorldManagedEntryStatus InvokeFunction(
-            ulong instanceId,
-            string functionName,
-            nint arguments,
-            int argumentCount,
-            out UnrealManagedFunctionValueV1 result)
-        {
-            lock (_gate)
-            {
-                ObjectDisposedException.ThrowIf(_disposed, this);
-                result = default;
-                if (!_scripts.TryGetValue(instanceId, out ManagedScriptInstance? script))
-                {
-                    return UnrealWorldManagedEntryStatus.ScriptNotFound;
-                }
-                result = script.InvokeFunction(functionName, arguments, argumentCount);
                 return UnrealWorldManagedEntryStatus.Success;
             }
         }
@@ -1810,27 +1800,6 @@ public static partial class UnrealWorldManagedEntryPoint
             {
                 sink.OnUnrealEvent(scriptEvent);
             }
-        }
-
-        internal UnrealManagedFunctionValueV1 InvokeFunction(
-            string functionName,
-            nint arguments,
-            int argumentCount)
-        {
-            if (_preparedReload is not null)
-            {
-                throw new InvalidOperationException(
-                    "The managed script is inside a two-phase reload transaction.");
-            }
-            if (!_started)
-            {
-                throw new InvalidOperationException("The managed script is not started.");
-            }
-            return _current.Functions.Invoke(
-                _current.Script,
-                functionName,
-                arguments,
-                argumentCount);
         }
 
         internal void InvokeFunctionV2(string functionName, nint frameAddress)
@@ -2486,8 +2455,6 @@ public static partial class UnrealWorldManagedEntryPoint
                 long activationTicks = Stopwatch.GetTimestamp() - phaseStarted;
                 phaseStarted = Stopwatch.GetTimestamp();
                 var generationBridge = new UnrealGenerationInvocationBridge(_bridge);
-                UnrealManagedFunctionDispatcher functions =
-                    UnrealManagedFunctionDispatcher.Create(type);
                 UnrealManagedFunctionDispatcherV2 functionsV2 =
                     UnrealManagedFunctionDispatcherV2.Create(type, staticOnly: false);
                 CoreClrGenerationPrewarmOperation prewarm =
@@ -2511,7 +2478,6 @@ public static partial class UnrealWorldManagedEntryPoint
                     loadContext,
                     script,
                     generationBridge,
-                    functions,
                     functionsV2,
                     functionsV2.BlueprintOverrides,
                     prewarm);
@@ -2949,7 +2915,6 @@ public static partial class UnrealWorldManagedEntryPoint
         ScriptAssemblyLoadContext LoadContext,
         IUnrealManagedScript Script,
         UnrealGenerationInvocationBridge Bridge,
-        UnrealManagedFunctionDispatcher Functions,
         UnrealManagedFunctionDispatcherV2 FunctionsV2,
         IReadOnlyDictionary<string, UnrealBlueprintOverrideRoute> BlueprintOverrides,
         CoreClrGenerationPrewarmOperation Prewarm) : IDisposable

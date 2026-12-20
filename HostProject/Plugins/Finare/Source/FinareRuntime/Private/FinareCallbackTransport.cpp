@@ -1,4 +1,6 @@
 #include "FinareCallbackTransport.h"
+#include "FinareHostApiV2.h"
+#include "FinareNativeTransport.h"
 #include "FinareCppCallback.h"
 #include "FinareCallbackProxy.h"
 #include "FinareNativeValueCodec.h"
@@ -454,59 +456,54 @@ bool Finare_ResolveCallback(FFinareObjectRegistry& Registry, const FFinareValue&
 	return false;
 }
 
-extern "C" const FFinareCallbackTransport* Finare_GetCallbackTransport()
+void UE::Finare::HostAbiV2::Internal::PopulateCallbackApiV2(FFinareCallbackApiV2& OutApi)
 {
-	static const FFinareCallbackTransport Table = {
-		1, sizeof(FFinareCallbackTransport), sizeof(FFinareCallbackRequest), sizeof(FFinareCallbackResponse),
-		Finare_GetNativeTransportV1()->RetainContext, Finare_GetNativeTransportV1()->ReleaseContext,
-		[](void* Context, uint64* Scope)
+	OutApi.OpenCallbackScope = [](void* Context, uint64* Scope)
+	{
+		if (!Context || !Scope)
 		{
-			if (!Context || !Scope)
-			{
-				return Status::InvalidArgument;
-			}
-			return static_cast<FFinareNativeBridgeContext*>(Context)->OpenCallbackScope(*Scope);
-		},
-		[](void* Context, uint64 Scope)
-		{
-			return Context
-				       ? static_cast<FFinareNativeBridgeContext*>(Context)->CloseCallbackScope(Scope)
-				       : Status::Unavailable;
-		},
-		[](void* Context, uint64 Scope, const uint8* Path, uint32 Length, FFinareCallback Callback, void* UserData,
-		   uint64* Token)
-		{
-			if (Token)
-			{
-				*Token = 0;
-			}
-			if (!Context || !Path || !Length || Length > 4096 || !Token || !Callback)
-			{
-				return Status::InvalidArgument;
-			}
-			for (uint32 Index = 0; Index < Length; ++Index)
-			{
-				if (!Path[Index])
-				{
-					return Status::InvalidArgument;
-				}
-			}
-			FUTF8ToTCHAR Text(reinterpret_cast<const UTF8CHAR*>(Path), Length);
-			const FString Signature(Text.Length(), Text.Get());
-			FTCHARToUTF8 RoundTrip(*Signature);
-			if (uint32(RoundTrip.Length()) != Length || FMemory::Memcmp(RoundTrip.Get(), Path, Length))
-			{
-				return Status::InvalidArgument;
-			}
-			return static_cast<FFinareNativeBridgeContext*>(Context)->RegisterCallback(
-				Scope, Signature, Callback, UserData, *Token);
-		},
-		[](void* Context, uint64 Scope, uint64 Token)
-		{
-			return Context
-				       ? static_cast<FFinareNativeBridgeContext*>(Context)->ReleaseCallback(Scope, Token)
-				       : Status::Unavailable;
+			return Status::InvalidArgument;
 		}
+		return static_cast<FFinareNativeBridgeContext*>(Context)->OpenCallbackScope(*Scope);
 	};
-	return &Table;
+	OutApi.CloseCallbackScope = [](void* Context, uint64 Scope)
+	{
+		return Context
+			       ? static_cast<FFinareNativeBridgeContext*>(Context)->CloseCallbackScope(Scope)
+			       : Status::Unavailable;
+	};
+	OutApi.RegisterCallback = [](void* Context, uint64 Scope, const uint8* Path, uint32 Length, FFinareCallback Callback,
+	                             void* UserData, uint64* Token)
+	{
+		if (Token)
+		{
+			*Token = 0;
+		}
+		if (!Context || !Path || !Length || Length > 4096 || !Token || !Callback)
+		{
+			return Status::InvalidArgument;
+		}
+		for (uint32 Index = 0; Index < Length; ++Index)
+		{
+			if (!Path[Index])
+			{
+				return Status::InvalidArgument;
+			}
+		}
+		FUTF8ToTCHAR Text(reinterpret_cast<const UTF8CHAR*>(Path), Length);
+		const FString Signature(Text.Length(), Text.Get());
+		FTCHARToUTF8 RoundTrip(*Signature);
+		if (uint32(RoundTrip.Length()) != Length || FMemory::Memcmp(RoundTrip.Get(), Path, Length))
+		{
+			return Status::InvalidArgument;
+		}
+		return static_cast<FFinareNativeBridgeContext*>(Context)->RegisterCallback(
+			Scope, Signature, Callback, UserData, *Token);
+	};
+	OutApi.ReleaseCallback = [](void* Context, uint64 Scope, uint64 Token)
+	{
+		return Context
+			       ? static_cast<FFinareNativeBridgeContext*>(Context)->ReleaseCallback(Scope, Token)
+			       : Status::Unavailable;
+	};
 }

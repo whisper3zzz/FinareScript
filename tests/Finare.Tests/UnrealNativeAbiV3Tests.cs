@@ -32,30 +32,6 @@ public sealed class UnrealNativeAbiV3Tests
     }
 
     [Fact]
-    public void TransportTableLayoutMatchesNativeContract()
-    {
-        Assert.Equal(UnrealNativeAbiV3.TransportTableSize, Marshal.SizeOf<UnrealNativeTransportTableV3>());
-        Assert.Equal(0, OffsetOf<UnrealNativeTransportTableV3>(nameof(UnrealNativeTransportTableV3.AbiVersion)));
-        Assert.Equal(16, OffsetOf<UnrealNativeTransportTableV3>(nameof(UnrealNativeTransportTableV3.Capabilities)));
-        Assert.Equal(24, OffsetOf<UnrealNativeTransportTableV3>(nameof(UnrealNativeTransportTableV3.RetainContext)));
-        Assert.Equal(56, OffsetOf<UnrealNativeTransportTableV3>(nameof(UnrealNativeTransportTableV3.InvokeById)));
-        Assert.Equal(
-            UnrealNativeAbiV3.ScalarTransportTableSize,
-            Marshal.SizeOf<UnrealNativeScalarTransportTableV3>());
-        Assert.Equal(
-            UnrealNativeAbiV3.FixedTransportTableSize,
-            Marshal.SizeOf<UnrealNativeFixedTransportTableV3>());
-        Assert.Equal(
-            64,
-            OffsetOf<UnrealNativeScalarTransportTableV3>(
-                nameof(UnrealNativeScalarTransportTableV3.InvokeInt32x2ById)));
-        Assert.Equal(
-            72,
-            OffsetOf<UnrealNativeFixedTransportTableV3>(
-                nameof(UnrealNativeFixedTransportTableV3.InvokeFixedById)));
-    }
-
-    [Fact]
     public void StableEnumValuesAreAppendOnly()
     {
         Assert.Equal(0, (byte)UnrealNativeValueKindV3.Void);

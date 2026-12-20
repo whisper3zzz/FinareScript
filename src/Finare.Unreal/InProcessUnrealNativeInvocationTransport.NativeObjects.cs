@@ -25,15 +25,6 @@ public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealNa
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate UnrealNativeObjectStatus NativeDiscardText(nint context, ulong scope, ulong token);
 
-    [StructLayout(LayoutKind.Sequential)]
-    private struct NativeTransportTableV2NativeObjects
-    {
-        public NativeTransportTableV2AsyncServices Base;
-        public nint NativeObjectTransport;
-    }
-    [StructLayout(LayoutKind.Sequential)]
-    private struct NativeObjectHeader { public uint AbiVersion, TableSize, ValueSize, Reserved; }
-
     private NativeOpenScope? _nativeOpenScope;
     private NativeCloseScope? _nativeCloseScope;
     private NativeReleaseObject? _nativeReleaseObject;
@@ -44,55 +35,39 @@ public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealNa
     private NativeDiscardText? _nativeDiscardText;
     private uint _nativeTextMaxInputBytes, _nativeTextMaxOutputBytes;
     private nint _nativeObjectBorrow;
-    [StructLayout(LayoutKind.Sequential)]
-    private struct NativeObjectMemoryTable { public UnrealNativeObjectTransportTableWithText Base; public nint Borrow; }
     private readonly HashSet<ulong> _nativeObjectScopes = [];
 
-    private void LoadNativeObjects(nint tablePointer, NativeTransportTableV1 parent)
+    private void LoadNativeObjects(UnrealObjectApiV2 objects)
     {
-        if (parent.AbiVersion != 2 || parent.TableSize < Marshal.SizeOf<NativeTransportTableV2NativeObjects>()) return;
-        var extension = Marshal.PtrToStructure<NativeTransportTableV2NativeObjects>(tablePointer);
-        if (extension.NativeObjectTransport == 0) return;
-        var header = Marshal.PtrToStructure<NativeObjectHeader>(extension.NativeObjectTransport);
-        if (header.AbiVersion != 1 || header.TableSize < Marshal.SizeOf<UnrealNativeObjectTransportTableV1>() ||
-            header.ValueSize != UnrealNativeAbiV3.ValueSize || header.Reserved != 0)
-            throw new InvalidOperationException("The native object ownership ABI has an incompatible layout.");
-        var table = Marshal.PtrToStructure<UnrealNativeObjectTransportTableV1>(extension.NativeObjectTransport);
-        if (header.TableSize >= Marshal.SizeOf<NativeObjectMemoryTable>())
+        if (objects.OpenNativeScope == 0 && objects.InvokeNativeObject == 0) return;
+        if (objects.OpenNativeScope == 0 || objects.CloseNativeScope == 0 ||
+            objects.ReleaseNativeObject == 0 || objects.InvokeNativeObject == 0)
+            throw new InvalidOperationException("The native object ownership table is incomplete.");
+        if ((objects.NativeObjectCapabilities & UnrealNativeObjectCapabilitiesV2.MemoryBorrow) != 0)
         {
-            var memory = Marshal.PtrToStructure<NativeObjectMemoryTable>(extension.NativeObjectTransport);
-            if ((memory.Base.Base.Capabilities & 4UL) != 0)
-                _nativeObjectBorrow = memory.Borrow != 0 ? memory.Borrow : throw new InvalidOperationException("Native memory transport is incomplete.");
+            _nativeObjectBorrow = objects.BorrowNativeObjectMemory != 0
+                ? objects.BorrowNativeObjectMemory
+                : throw new InvalidOperationException("Native memory transport is incomplete.");
         }
-        if (table.RetainContext != parent.RetainContext || table.ReleaseContext != parent.ReleaseContext ||
-            table.OpenScope == 0 || table.CloseScope == 0 || table.ReleaseObject == 0 || table.Invoke == 0)
-            throw new InvalidOperationException("The native object ownership table is incomplete or belongs to another context ABI.");
-        _nativeOpenScope = Marshal.GetDelegateForFunctionPointer<NativeOpenScope>(table.OpenScope);
-        _nativeCloseScope = Marshal.GetDelegateForFunctionPointer<NativeCloseScope>(table.CloseScope);
-        _nativeReleaseObject = Marshal.GetDelegateForFunctionPointer<NativeReleaseObject>(table.ReleaseObject);
-        _nativeInvokeObject = Marshal.GetDelegateForFunctionPointer<NativeInvokeObject>(table.Invoke);
-        if (header.TableSize >= Marshal.SizeOf<UnrealNativeObjectTransportTableWithCapabilities>())
-            _nativeObjectArguments = (Marshal.PtrToStructure<UnrealNativeObjectTransportTableWithCapabilities>(extension.NativeObjectTransport).Capabilities & 1UL) != 0;
-        if (header.TableSize >= Marshal.SizeOf<UnrealNativeObjectTransportTableWithText>())
+        _nativeOpenScope = Marshal.GetDelegateForFunctionPointer<NativeOpenScope>(objects.OpenNativeScope);
+        _nativeCloseScope = Marshal.GetDelegateForFunctionPointer<NativeCloseScope>(objects.CloseNativeScope);
+        _nativeReleaseObject = Marshal.GetDelegateForFunctionPointer<NativeReleaseObject>(objects.ReleaseNativeObject);
+        _nativeInvokeObject = Marshal.GetDelegateForFunctionPointer<NativeInvokeObject>(objects.InvokeNativeObject);
+        _nativeObjectArguments = (objects.NativeObjectCapabilities & UnrealNativeObjectCapabilitiesV2.ObjectArguments) != 0;
+        if ((objects.NativeObjectCapabilities & UnrealNativeObjectCapabilitiesV2.TextLane) != 0)
         {
-            var extended = Marshal.PtrToStructure<UnrealNativeObjectTransportTableWithText>(extension.NativeObjectTransport);
-            if ((extended.Base.Capabilities & 2UL) != 0 && extended.TextTransport != 0)
-            {
-                var textHeader = Marshal.PtrToStructure<NativeObjectHeader>(extended.TextTransport);
-                if (textHeader.AbiVersion != 1 || textHeader.TableSize < Marshal.SizeOf<UnrealNativeObjectTextTransportTableV1>() ||
-                    textHeader.ValueSize != UnrealNativeAbiV3.ValueSize || textHeader.Reserved != 0)
-                    throw new InvalidOperationException("The native text tail has an incompatible layout.");
-                var text = Marshal.PtrToStructure<UnrealNativeObjectTextTransportTableV1>(extended.TextTransport);
-                if (text.MaxInputBytes == 0 || text.MaxOutputBytes == 0 || text.MaxPendingBytes == 0 || text.MaxPendingCount == 0 ||
-                    text.MaxInputBytes > MaximumTextBytes || text.MaxOutputBytes > MaximumTextBytes || text.MaxPendingBytes > MaximumTextBytes ||
-                    text.Begin == 0 || text.Read == 0 || text.Discard == 0)
-                    throw new InvalidOperationException("The native text tail is incomplete or unbounded.");
-                _nativeBeginText = Marshal.GetDelegateForFunctionPointer<NativeBeginText>(text.Begin);
-                _nativeReadText = Marshal.GetDelegateForFunctionPointer<NativeReadText>(text.Read);
-                _nativeDiscardText = Marshal.GetDelegateForFunctionPointer<NativeDiscardText>(text.Discard);
-                _nativeTextMaxInputBytes = text.MaxInputBytes;
-                _nativeTextMaxOutputBytes = text.MaxOutputBytes;
-            }
+            if (objects.MaxTextInputBytes == 0 || objects.MaxTextOutputBytes == 0 ||
+                objects.MaxTextPendingBytes == 0 || objects.MaxTextPendingCount == 0 ||
+                objects.MaxTextInputBytes > MaximumTextBytes ||
+                objects.MaxTextOutputBytes > MaximumTextBytes ||
+                objects.MaxTextPendingBytes > MaximumTextBytes ||
+                objects.BeginNativeText == 0 || objects.ReadNativeText == 0 || objects.DiscardNativeText == 0)
+                throw new InvalidOperationException("The native text tail is incomplete or unbounded.");
+            _nativeBeginText = Marshal.GetDelegateForFunctionPointer<NativeBeginText>(objects.BeginNativeText);
+            _nativeReadText = Marshal.GetDelegateForFunctionPointer<NativeReadText>(objects.ReadNativeText);
+            _nativeDiscardText = Marshal.GetDelegateForFunctionPointer<NativeDiscardText>(objects.DiscardNativeText);
+            _nativeTextMaxInputBytes = objects.MaxTextInputBytes;
+            _nativeTextMaxOutputBytes = objects.MaxTextOutputBytes;
         }
     }
 

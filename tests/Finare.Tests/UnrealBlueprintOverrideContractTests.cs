@@ -282,30 +282,37 @@ public sealed class UnrealBlueprintOverrideContractTests
     }
 
     [Fact]
-    public unsafe void BothManagedDispatchersReviewBlueprintOverrideMethods()
+    public unsafe void ManagedDispatcherV2ReviewsAndInvokesBlueprintOverrideMethods()
     {
-        var v1 = UnrealManagedFunctionDispatcher.Create(typeof(OverrideDispatcherFixture));
-        Span<UnrealManagedFunctionValueV1> arguments =
-        [
-            UnrealManagedFunctionValueV1.FromInt32(4),
-        ];
-        fixed (UnrealManagedFunctionValueV1* pointer = arguments)
-        {
-            UnrealManagedFunctionValueV1 result = v1.Invoke(
-                new OverrideDispatcherFixture(),
-                nameof(OverrideDispatcherFixture.CallParent),
-                (nint)pointer,
-                arguments.Length);
-            Assert.Equal(UnrealManagedFunctionValueKindV1.Int32, result.Kind);
-            Assert.Equal(5UL, result.Payload);
-        }
-
         UnrealManagedFunctionDispatcherV2 v2 = UnrealManagedFunctionDispatcherV2.Create(
             typeof(OverrideDispatcherFixture),
             staticOnly: false);
         Assert.Contains(
             nameof(OverrideDispatcherFixture.CallParent),
             v2.Signatures.Keys);
+
+        Span<UnrealNativeValueV3> arguments = stackalloc UnrealNativeValueV3[1];
+        Span<UnrealNativeValueV3> results = stackalloc UnrealNativeValueV3[1];
+        int bytes = 0;
+        Assert.True(UnrealNativeValueCodecV3.TryEncode(4, Span<byte>.Empty, ref bytes, out arguments[0], out _));
+        fixed (UnrealNativeValueV3* argPtr = arguments)
+        fixed (UnrealNativeValueV3* resPtr = results)
+        {
+            var frame = new UnrealNativeCallFrameV3
+            {
+                Arguments = (nint)argPtr,
+                ArgumentCount = 1,
+                Results = (nint)resPtr,
+                ResultCapacity = 1,
+            };
+            v2.Invoke(
+                new OverrideDispatcherFixture(),
+                nameof(OverrideDispatcherFixture.CallParent),
+                (nint)(&frame));
+            Assert.Equal(UnrealNativeCallStatusV3.Success, frame.Status);
+            Assert.True(UnrealNativeValueCodecV3.TryDecode(in results[0], ReadOnlySpan<byte>.Empty, 0, out int output));
+            Assert.Equal(5, output);
+        }
     }
 
     private static CSharpAnalysisResult Analyze(string source) =>

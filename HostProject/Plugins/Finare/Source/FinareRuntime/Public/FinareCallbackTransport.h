@@ -41,24 +41,16 @@ struct alignas(8) FFinareCallbackResponse
 
 using FFinareCallback = void (*)(void*, const FFinareCallbackRequest*, FFinareCallbackResponse*);
 
-struct alignas(8) FFinareCallbackTransport
+struct FFinareCallbackApiV2;
+
+namespace UE::Finare::HostAbiV2::Internal
 {
-	uint32 AbiVersion = 1, TableSize = 64, RequestSize = 64, ResponseSize = 56;
-	uint8 (*RetainContext)(void*) = nullptr;
-	void (*ReleaseContext)(void*) = nullptr;
-	EFinareCallbackStatus (*OpenScope)(void*, uint64*) = nullptr;
-	EFinareCallbackStatus (*CloseScope)(void*, uint64) = nullptr;
-	EFinareCallbackStatus (*RegisterCallback)(void*, uint64, const uint8*, uint32, FFinareCallback, void*, uint64*) =
-		nullptr;
-	EFinareCallbackStatus (*ReleaseCallback)(void*, uint64, uint64) = nullptr;
-};
+	void PopulateCallbackApiV2(FFinareCallbackApiV2& OutApi);
+}
 
 static_assert(sizeof(FFinareCallbackRequest) == 64);
 static_assert(sizeof(FFinareCallbackResponse) == 56);
-static_assert(sizeof(FFinareCallbackTransport) == 64);
 static_assert(STRUCT_OFFSET(FFinareCallbackResponse, Release) == 48);
-
-extern "C" FINARERUNTIME_API const FFinareCallbackTransport* Finare_GetCallbackTransport();
 
 FINARERUNTIME_API bool Finare_ResolveCallback(FFinareObjectRegistry& Registry,
                                               const FFinareValue& Value, uint64 SignatureId,

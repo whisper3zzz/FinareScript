@@ -132,54 +132,10 @@ public struct UnrealNativeCallFrameV3
     public uint Reserved32;
 }
 
-/// <summary>
-/// Independent 64-byte ABI v3 transport table. Capabilities are advertised
-/// only when all relevant entry points implement the call-frame contract.
-/// </summary>
-[StructLayout(LayoutKind.Sequential, Pack = 8)]
-public struct UnrealNativeTransportTableV3
-{
-    public uint AbiVersion;
-    public uint TableSize;
-    public uint ValueSize;
-    public uint CallFrameSize;
-    public UnrealNativeCapabilitiesV3 Capabilities;
-    public nint RetainContext;
-    public nint ReleaseContext;
-    public nint ReadPropertyById;
-    public nint WritePropertyById;
-    public nint InvokeById;
-}
-
-[StructLayout(LayoutKind.Sequential, Pack = 8)]
-public struct UnrealNativeScalarTransportTableV3
-{
-    public UnrealNativeTransportTableV3 Base;
-    public nint InvokeInt32x2ById;
-}
-
-[StructLayout(LayoutKind.Sequential, Pack = 8)]
-public struct UnrealNativeFixedTransportTableV3
-{
-    public UnrealNativeScalarTransportTableV3 Base;
-    public nint InvokeFixedById;
-}
-
-[StructLayout(LayoutKind.Sequential, Pack = 8)]
-public struct UnrealNativeCorrelatedTransportTableV3
-{
-    public UnrealNativeFixedTransportTableV3 Base;
-    public nint InvokeCorrelatedById, ReleaseCorrelatedResult;
-}
-
 public static class UnrealNativeAbiV3
 {
     public const uint Version = 3;
     public const int ValueSize = 48;
     public const int CallFrameSize = 72;
-    public const int TransportTableSize = 64;
-    public const int ScalarTransportTableSize = 72;
-    public const int FixedTransportTableSize = 80;
-    public const int CorrelatedTransportTableSize = 96;
     public const int MaximumFixedArgumentCount = 4;
 }

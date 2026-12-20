@@ -7,7 +7,7 @@ namespace Finare.Tests;
 public sealed class UnrealManagedFunctionDispatchTests
 {
     [Fact]
-    public unsafe void ScalarDispatchUsesFixedAbiWithoutReflectionInvokeOrBoxing()
+    public unsafe void ScalarDispatchUsesCallFrameAbiV2WithoutReflectionInvokeOrBoxing()
     {
         var transport = new FunctionTransport();
         var bridge = new NativeUnrealInvocationBridge(transport, worldHostId: 71);
@@ -22,78 +22,63 @@ public sealed class UnrealManagedFunctionDispatchTests
             typeof(ManagedFunctionDispatchScript).FullName!);
         instance.Start();
 
-        Span<UnrealManagedFunctionValueV1> mixArguments =
-        [
-            UnrealManagedFunctionValueV1.FromInt32(20),
-            UnrealManagedFunctionValueV1.FromBoolean(true),
-            UnrealManagedFunctionValueV1.FromByte(2),
-            UnrealManagedFunctionValueV1.FromInt64(5),
-        ];
-        fixed (UnrealManagedFunctionValueV1* pointer = mixArguments)
+        static unsafe T InvokeInstanceV2<T>(
+            UnrealWorldManagedEntryPoint.ManagedScriptInstance scriptInstance,
+            string name,
+            ReadOnlySpan<UnrealNativeValueV3> args)
         {
-            UnrealManagedFunctionValueV1 result = instance.InvokeFunction(
-                nameof(ManagedFunctionDispatchScript.Mix),
-                (nint)pointer,
-                mixArguments.Length);
-            Assert.Equal(UnrealManagedFunctionValueKindV1.Int64, result.Kind);
-            Assert.Equal(47, unchecked((long)result.Payload));
+            Span<UnrealNativeValueV3> results = stackalloc UnrealNativeValueV3[1];
+            fixed (UnrealNativeValueV3* argPtr = args)
+            fixed (UnrealNativeValueV3* resPtr = results)
+            {
+                var frame = new UnrealNativeCallFrameV3
+                {
+                    Arguments = (nint)argPtr,
+                    ArgumentCount = (uint)args.Length,
+                    Results = (nint)resPtr,
+                    ResultCapacity = 1,
+                };
+                scriptInstance.InvokeFunctionV2(name, (nint)(&frame));
+                Assert.Equal(UnrealNativeCallStatusV3.Success, frame.Status);
+                Assert.True(UnrealNativeValueCodecV3.TryDecode(
+                    in results[0], ReadOnlySpan<byte>.Empty, 0, out T decoded));
+                return decoded;
+            }
         }
 
-        Span<UnrealManagedFunctionValueV1> floatingArguments =
-        [
-            UnrealManagedFunctionValueV1.FromDouble(2.5),
-            UnrealManagedFunctionValueV1.FromSingle(4.0f),
-        ];
-        fixed (UnrealManagedFunctionValueV1* pointer = floatingArguments)
+        Span<UnrealNativeValueV3> mixArgs = stackalloc UnrealNativeValueV3[4];
+        int bytes = 0;
+        Assert.True(UnrealNativeValueCodecV3.TryEncode(20, Span<byte>.Empty, ref bytes, out mixArgs[0], out _));
+        Assert.True(UnrealNativeValueCodecV3.TryEncode(true, Span<byte>.Empty, ref bytes, out mixArgs[1], out _));
+        Assert.True(UnrealNativeValueCodecV3.TryEncode((byte)2, Span<byte>.Empty, ref bytes, out mixArgs[2], out _));
+        Assert.True(UnrealNativeValueCodecV3.TryEncode(5L, Span<byte>.Empty, ref bytes, out mixArgs[3], out _));
+        Assert.Equal(47L, InvokeInstanceV2<long>(instance, nameof(ManagedFunctionDispatchScript.Mix), mixArgs));
+
+        Span<UnrealNativeValueV3> floatArgs = stackalloc UnrealNativeValueV3[2];
+        Assert.True(UnrealNativeValueCodecV3.TryEncode(2.5, Span<byte>.Empty, ref bytes, out floatArgs[0], out _));
+        Assert.True(UnrealNativeValueCodecV3.TryEncode(4.0f, Span<byte>.Empty, ref bytes, out floatArgs[1], out _));
+        Assert.Equal(10.0, InvokeInstanceV2<double>(instance, nameof(ManagedFunctionDispatchScript.Multiply), floatArgs));
+
+        Assert.True(InvokeInstanceV2<bool>(instance, nameof(ManagedFunctionDispatchScript.AlwaysTrue), []));
+        Assert.Equal(17, InvokeInstanceV2<int>(instance, nameof(ManagedFunctionDispatchScript.BlueprintEventOnly), []));
+
+        Span<UnrealNativeValueV3> inputArgs = stackalloc UnrealNativeValueV3[1];
+        Assert.True(UnrealNativeValueCodecV3.TryEncode(2.5f, Span<byte>.Empty, ref bytes, out inputArgs[0], out _));
+        fixed (UnrealNativeValueV3* argPtr = inputArgs)
         {
-            UnrealManagedFunctionValueV1 result = instance.InvokeFunction(
-                nameof(ManagedFunctionDispatchScript.Multiply),
-                (nint)pointer,
-                floatingArguments.Length);
-            Assert.Equal(UnrealManagedFunctionValueKindV1.Double, result.Kind);
-            Assert.Equal(10.0, BitConverter.UInt64BitsToDouble(result.Payload));
+            var frame = new UnrealNativeCallFrameV3
+            {
+                Arguments = (nint)argPtr,
+                ArgumentCount = 1,
+            };
+            instance.InvokeFunctionV2(nameof(ManagedFunctionDispatchScript.OnMove), (nint)(&frame));
+            Assert.Equal(UnrealNativeCallStatusV3.Success, frame.Status);
+            Assert.Equal(0U, frame.ResultCount);
         }
 
-        UnrealManagedFunctionValueV1 inverted = instance.InvokeFunction(
-            nameof(ManagedFunctionDispatchScript.AlwaysTrue),
-            arguments: 0,
-            argumentCount: 0);
-        Assert.Equal(UnrealManagedFunctionValueKindV1.Boolean, inverted.Kind);
-        Assert.Equal(1UL, inverted.Payload);
-
-        UnrealManagedFunctionValueV1 blueprintEvent = instance.InvokeFunction(
-            nameof(ManagedFunctionDispatchScript.BlueprintEventOnly),
-            arguments: 0,
-            argumentCount: 0);
-        Assert.Equal(UnrealManagedFunctionValueKindV1.Int32, blueprintEvent.Kind);
-        Assert.Equal(17UL, blueprintEvent.Payload);
-
-        Span<UnrealManagedFunctionValueV1> inputArguments =
-        [
-            UnrealManagedFunctionValueV1.FromSingle(2.5f),
-        ];
-        fixed (UnrealManagedFunctionValueV1* pointer = inputArguments)
-        {
-            UnrealManagedFunctionValueV1 result = instance.InvokeFunction(
-                nameof(ManagedFunctionDispatchScript.OnMove),
-                (nint)pointer,
-                inputArguments.Length);
-            Assert.Equal(UnrealManagedFunctionValueKindV1.Void, result.Kind);
-        }
-
-        Span<UnrealManagedFunctionValueV1> interfaceArguments =
-        [
-            UnrealManagedFunctionValueV1.FromInt32(14),
-        ];
-        fixed (UnrealManagedFunctionValueV1* pointer = interfaceArguments)
-        {
-            UnrealManagedFunctionValueV1 result = instance.InvokeFunction(
-                nameof(ManagedFunctionDispatchScript.TransformManagedValue),
-                (nint)pointer,
-                interfaceArguments.Length);
-            Assert.Equal(UnrealManagedFunctionValueKindV1.Int32, result.Kind);
-            Assert.Equal(42UL, result.Payload);
-        }
+        Span<UnrealNativeValueV3> ifaceArgs = stackalloc UnrealNativeValueV3[1];
+        Assert.True(UnrealNativeValueCodecV3.TryEncode(14, Span<byte>.Empty, ref bytes, out ifaceArgs[0], out _));
+        Assert.Equal(42, InvokeInstanceV2<int>(instance, nameof(ManagedFunctionDispatchScript.TransformManagedValue), ifaceArgs));
     }
 
     [Fact]
@@ -113,20 +98,25 @@ public sealed class UnrealManagedFunctionDispatchTests
             typeof(ManagedFunctionDispatchScript).FullName!);
         instance.Start();
 
-        Span<UnrealManagedFunctionValueV1> wrong =
-        [
-            UnrealManagedFunctionValueV1.FromInt32(1),
-            UnrealManagedFunctionValueV1.FromInt32(2),
-        ];
-        fixed (UnrealManagedFunctionValueV1* pointer = wrong)
+        Span<UnrealNativeValueV3> wrong = stackalloc UnrealNativeValueV3[2];
+        int bytes = 0;
+        Assert.True(UnrealNativeValueCodecV3.TryEncode(1, Span<byte>.Empty, ref bytes, out wrong[0], out _));
+        Assert.True(UnrealNativeValueCodecV3.TryEncode(2, Span<byte>.Empty, ref bytes, out wrong[1], out _));
+        Span<UnrealNativeValueV3> results = stackalloc UnrealNativeValueV3[1];
+        fixed (UnrealNativeValueV3* argPtr = wrong)
+        fixed (UnrealNativeValueV3* resPtr = results)
         {
+            var frame = new UnrealNativeCallFrameV3
+            {
+                Arguments = (nint)argPtr,
+                ArgumentCount = 2,
+                Results = (nint)resPtr,
+                ResultCapacity = 1,
+            };
             ArgumentException? error = null;
             try
             {
-                _ = instance.InvokeFunction(
-                    nameof(ManagedFunctionDispatchScript.Multiply),
-                    (nint)pointer,
-                    wrong.Length);
+                instance.InvokeFunctionV2(nameof(ManagedFunctionDispatchScript.Multiply), (nint)(&frame));
             }
             catch (ArgumentException exception)
             {
@@ -134,10 +124,11 @@ public sealed class UnrealManagedFunctionDispatchTests
             }
             Assert.NotNull(error);
         }
-        Assert.Throws<MissingMethodException>(() => instance.InvokeFunction(
-            nameof(ManagedFunctionDispatchScript.UnsupportedString),
-            arguments: 0,
-            argumentCount: 0));
+        Assert.Throws<MissingMethodException>(() =>
+        {
+            var emptyFrame = new UnrealNativeCallFrameV3();
+            instance.InvokeFunctionV2(nameof(ManagedFunctionDispatchScript.OnTick), (nint)(&emptyFrame));
+        });
     }
 
     [Fact]

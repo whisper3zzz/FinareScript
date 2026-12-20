@@ -1,4 +1,5 @@
 #include "FinareNativeObjectTransport.h"
+#include "FinareHostApiV2.h"
 #include "FinareNativeTransport.h"
 
 namespace
@@ -118,24 +119,22 @@ namespace
 	}
 }
 
-extern "C" const FFinareNativeObjectTransportV1* Finare_GetNativeObjectTransportV1()
+void UE::Finare::HostAbiV2::Internal::PopulateNativeObjectApiV2(FFinareObjectApiV2& OutApi)
 {
-	static const FFinareNativeObjectTextTransportV1 TextTable{
-		1, sizeof(FFinareNativeObjectTextTransportV1), sizeof(FFinareNativeValueV3), 0,
-		16u * 1024u * 1024u, 16u * 1024u * 1024u, 16u * 1024u * 1024u, 64,
-		&BeginText, &ReadText, &DiscardText
-	};
-	static const FFinareNativeObjectTransportWithMemory Table{{
-		{
-			{
-				1, sizeof(FFinareNativeObjectTransportWithMemory), sizeof(FFinareNativeValueV3), 0,
-				Finare_GetNativeTransportV1()->RetainContext,
-				Finare_GetNativeTransportV1()->ReleaseContext,
-				&OpenScope, &CloseScope, &ReleaseObject, &Invoke
-			},
-			7
-		},
-		&TextTable
-	}, &Borrow};
-	return &Table.Base.Base.Base;
+	OutApi.NativeObjectCapabilities = static_cast<uint64>(
+		EFinareNativeObjectCapabilitiesV2::ObjectArguments |
+		EFinareNativeObjectCapabilitiesV2::TextLane |
+		EFinareNativeObjectCapabilitiesV2::MemoryBorrow);
+	OutApi.OpenNativeScope = &OpenScope;
+	OutApi.CloseNativeScope = &CloseScope;
+	OutApi.ReleaseNativeObject = &ReleaseObject;
+	OutApi.InvokeNativeObject = &Invoke;
+	OutApi.BorrowNativeObjectMemory = &Borrow;
+	OutApi.MaxTextInputBytes = 16u * 1024u * 1024u;
+	OutApi.MaxTextOutputBytes = 16u * 1024u * 1024u;
+	OutApi.MaxTextPendingBytes = 16u * 1024u * 1024u;
+	OutApi.MaxTextPendingCount = 64;
+	OutApi.BeginNativeText = &BeginText;
+	OutApi.ReadNativeText = &ReadText;
+	OutApi.DiscardNativeText = &DiscardText;
 }

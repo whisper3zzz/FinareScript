@@ -18,15 +18,6 @@ public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealNa
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     internal delegate UnrealCallbackStatus NativeReleaseCallback(nint context, ulong scope, ulong token);
 
-    [StructLayout(LayoutKind.Sequential)]
-    private struct NativeTransportTableV2Callbacks
-    {
-        public NativeTransportTableV2NativeObjects Base;
-        public nint CallbackTransport;
-    }
-    [StructLayout(LayoutKind.Sequential)]
-    private struct CallbackHeader { public uint AbiVersion, TableSize, RequestSize, ResponseSize; }
-
     private NativeOpenCallbackScope? _openCallbackScope;
     private NativeCloseCallbackScope? _closeCallbackScope;
     private NativeRegisterCallback? _registerCallback;
@@ -44,21 +35,17 @@ public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealNa
     public string? LastCallbackError => Volatile.Read(ref _lastCallbackError);
     internal static int ActiveCallbackTargets => CallbackTargets.Count;
 
-    private void LoadCallbacks(nint tablePointer, NativeTransportTableV1 parent)
+    private void LoadCallbacks(UnrealCallbackApiV2 table)
     {
-        if (parent.AbiVersion != 2 || parent.TableSize < Marshal.SizeOf<NativeTransportTableV2Callbacks>()) return;
-        var extension = Marshal.PtrToStructure<NativeTransportTableV2Callbacks>(tablePointer);
-        if (extension.CallbackTransport == 0) return;
-        var header = Marshal.PtrToStructure<CallbackHeader>(extension.CallbackTransport);
-        if (header.AbiVersion != UnrealNativeCallbackAbi.Version || header.TableSize < UnrealNativeCallbackAbi.TableSize ||
-            header.RequestSize != UnrealNativeCallbackAbi.RequestSize || header.ResponseSize != UnrealNativeCallbackAbi.ResponseSize)
+        if (table.StructSize < UnrealHostAbiV2.CallbackApiSize ||
+            table.CallbackRequestSize != UnrealNativeCallbackAbi.RequestSize ||
+            table.CallbackResponseSize != UnrealNativeCallbackAbi.ResponseSize)
             throw new InvalidOperationException("The native callback ABI has an incompatible layout.");
-        var table = Marshal.PtrToStructure<UnrealNativeCallbackTransportTable>(extension.CallbackTransport);
-        if (table.RetainContext != parent.RetainContext || table.ReleaseContext != parent.ReleaseContext ||
-            table.OpenScope == 0 || table.CloseScope == 0 || table.RegisterCallback == 0 || table.ReleaseCallback == 0)
-            throw new InvalidOperationException("The native callback table is incomplete or belongs to another context ABI.");
-        _openCallbackScope = Marshal.GetDelegateForFunctionPointer<NativeOpenCallbackScope>(table.OpenScope);
-        _closeCallbackScope = Marshal.GetDelegateForFunctionPointer<NativeCloseCallbackScope>(table.CloseScope);
+        if (table.OpenCallbackScope == 0 && table.RegisterCallback == 0) return;
+        if (table.OpenCallbackScope == 0 || table.CloseCallbackScope == 0 || table.RegisterCallback == 0 || table.ReleaseCallback == 0)
+            throw new InvalidOperationException("The native callback table is incomplete.");
+        _openCallbackScope = Marshal.GetDelegateForFunctionPointer<NativeOpenCallbackScope>(table.OpenCallbackScope);
+        _closeCallbackScope = Marshal.GetDelegateForFunctionPointer<NativeCloseCallbackScope>(table.CloseCallbackScope);
         _registerCallback = Marshal.GetDelegateForFunctionPointer<NativeRegisterCallback>(table.RegisterCallback);
         _releaseCallback = Marshal.GetDelegateForFunctionPointer<NativeReleaseCallback>(table.ReleaseCallback);
     }
