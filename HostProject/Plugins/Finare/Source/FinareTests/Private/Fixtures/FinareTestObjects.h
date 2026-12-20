@@ -1,6 +1,8 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "Components/SceneComponent.h"
 #include "UObject/Object.h"
 #include "FinareTestObjects.generated.h"
 
@@ -27,4 +29,20 @@ public:
 	{
 		return FString::Printf(TEXT("Echo:%s"), *Input);
 	}
+};
+
+UCLASS()
+class AFinareTestConstructActor : public AActor
+{
+	GENERATED_BODY()
+
+public:
+	UPROPERTY(EditAnywhere)
+	float MoveSpeed = 100.0f;
+
+	UPROPERTY(EditAnywhere)
+	float JumpHeight = 50.0f;
+
+	UPROPERTY()
+	TObjectPtr<USceneComponent> CustomSubobject;
 };

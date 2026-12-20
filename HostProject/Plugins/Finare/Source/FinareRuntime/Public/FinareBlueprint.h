@@ -302,9 +302,15 @@ public:
 	/** Actual CDO writes, used only while the Blueprint compiler merges defaults. */
 	UPROPERTY(Transient)
 	TSet<FName> ManagedConstructionProperties;
-	UPROPERTY(Transient)
+	UPROPERTY()
 	TMap<FName, FString> ManagedConstructionDefaults;
 
+	static bool InspectManagedConstruction(
+		const FString& Program,
+		const FString& Type,
+		bool& OutHasHook,
+		FString& OutDigest,
+		FString& OutError);
 	bool ConfigureManagedConstruction(UFinareAsset* Asset, FString& OutError);
 	bool ValidateManagedConstruction(const FString& Program, FString& OutError) const;
 	static void ConstructFinareObject(const FObjectInitializer& Initializer);

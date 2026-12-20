@@ -19,7 +19,7 @@ public:
 	static FFinareCoreClrHost& Get();
 
 	bool Initialize();
-	bool HasManagedConstruction(const FString& Program, const FString& Type, bool& OutHasHook, FString& OutError);
+	bool HasManagedConstruction(const FString& Program, const FString& Type, bool& OutHasHook, FString& OutDigest, FString& OutError);
 	bool ConstructManagedObject(void* Context, const FFinareHostApiV2* HostApi,
 		const void* Operations, uint64 Host, bool bIsCDO, const FString& Program,
 		const FString& Type, FString& OutError);

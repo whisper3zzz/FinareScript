@@ -7,10 +7,14 @@
 #include "FinareNativeTransport.h"
 #include "Components/SceneComponent.h"
 #include "Containers/StringConv.h"
+#include "HAL/CriticalSection.h"
 #include "HAL/FileManager.h"
-#include "Misc/SecureHash.h"
+#include "HAL/PlatformTLS.h"
+#include "Misc/Paths.h"
 #include "Misc/ScopeExit.h"
+#include "Misc/ScopeLock.h"
 #include "UObject/StructOnScope.h"
+#include "UObject/UObjectGlobals.h"
 #include "UObject/UnrealType.h"
 #include "UObject/UObjectThreadContext.h"
 #include "UObject/UObjectIterator.h"
@@ -21,8 +25,19 @@ namespace UE::Finare::Construction
 	{
 		const FObjectInitializer& Initializer;
 		FFinareObjectRegistry& Registry;
+		uint32 OwnerThreadId = 0;
+	};
+	struct FConstructionCacheEntry
+	{
+		int64 FileSize = -1;
+		int64 ModTimeTicks = 0;
+		bool bHasHook = false;
+		FString Digest;
 	};
 	static thread_local TMap<void*, FScope*> Scopes;
+	static FCriticalSection ConstructionCacheLock;
+	static TMap<FString, FConstructionCacheEntry> ConstructionCache;
+	static FCriticalSection ConstructionOwnerLock;
 
 	static FString Decode(const uint8* Bytes, int32 Length)
 	{
@@ -46,8 +61,10 @@ namespace UE::Finare::Construction
 	{
 		if (OutHandle) *OutHandle = 0;
 		FScope* Scope = Scopes.FindRef(Context);
-		if (!IsInGameThread() || !Scope || !OutHandle || !FUObjectThreadContext::Get().IsInConstructor)
-			return Fail(Error, Capacity, TEXT("Default subobjects require an active synchronous UE constructor."));
+		if ((!IsInGameThread() && !IsInAsyncLoadingThread()) || !Scope ||
+			Scope->OwnerThreadId != FPlatformTLS::GetCurrentThreadId() || !OutHandle ||
+			!FUObjectThreadContext::Get().IsInConstructor)
+			return Fail(Error, Capacity, TEXT("Default subobjects require an active synchronous UE constructor on the constructing thread."));
 		FFinareObjectHandleResult Result;
 		UObject* Object = Scope->Registry.ResolveObject({Target}, Result);
 		if (!Object) return Fail(Error, Capacity, Result.Message);
@@ -66,8 +83,18 @@ namespace UE::Finare::Construction
 					return Fail(Error, Capacity, FString::Printf(TEXT("Default subobject '%s' already exists."), *Name));
 				const FString Path = Decode(PathBytes, PathLength);
 				UClass* Class = FindObject<UClass>(nullptr, *Path);
-				if (!Class || Class->HasAnyClassFlags(CLASS_Abstract | CLASS_Deprecated | CLASS_NewerVersionExists))
-					return Fail(Error, Capacity, FString::Printf(TEXT("Default subobject type '%s' must be a loaded concrete UE class."), *Path));
+				if (!Class && IsInGameThread())
+				{
+					Class = StaticLoadClass(UObject::StaticClass(), nullptr, *Path);
+				}
+				if (!Class)
+				{
+					return Fail(Error, Capacity, IsInGameThread()
+						? FString::Printf(TEXT("Default subobject type '%s' could not be loaded as a UE class."), *Path)
+						: FString::Printf(TEXT("Default subobject type '%s' must already be loaded during async class loading."), *Path));
+				}
+				if (Class->HasAnyClassFlags(CLASS_Abstract | CLASS_Deprecated | CLASS_NewerVersionExists))
+					return Fail(Error, Capacity, FString::Printf(TEXT("Default subobject type '%s' must be a concrete UE class."), *Path));
 				Subobject = Scope->Initializer.CreateDefaultSubobject(Object, FName(*Name), Class, Class, true, false);
 			}
 		}
@@ -96,10 +123,65 @@ namespace UE::Finare::Construction
 	};
 	static_assert(sizeof(FOperations) == 16);
 	static const FOperations Operations;
-	static FString ProgramHash(const FString& Program)
+	static FString MakeCacheKey(const FString& Program, const FString& Type)
 	{
-		return LexToString(FMD5Hash::HashFile(*Program));
+		FString Canonical = FPaths::ConvertRelativePathToFull(Program);
+		FPaths::NormalizeFilename(Canonical);
+		return Canonical + TEXT("|") + Type;
 	}
+}
+
+bool UFinareBlueprintGeneratedClass::InspectManagedConstruction(
+	const FString& Program,
+	const FString& Type,
+	bool& OutHasHook,
+	FString& OutDigest,
+	FString& OutError)
+{
+	OutHasHook = false;
+	OutDigest.Reset();
+	if (Program.IsEmpty() || Type.IsEmpty())
+	{
+		OutError = TEXT("Managed construction inspection requires a program path and script type name.");
+		return false;
+	}
+	const FFileStatData Stat = IFileManager::Get().GetStatData(*Program);
+	if (!Stat.bIsValid || Stat.bIsDirectory)
+	{
+		OutError = FString::Printf(TEXT("The native construction program '%s' is missing."), *Program);
+		return false;
+	}
+	const FString CacheKey = UE::Finare::Construction::MakeCacheKey(Program, Type);
+	const int64 ModTimeTicks = Stat.ModificationTime.GetTicks();
+	{
+		FScopeLock Lock(&UE::Finare::Construction::ConstructionCacheLock);
+		if (const UE::Finare::Construction::FConstructionCacheEntry* Cached =
+			UE::Finare::Construction::ConstructionCache.Find(CacheKey))
+		{
+			if (Cached->FileSize == Stat.FileSize && Cached->ModTimeTicks == ModTimeTicks)
+			{
+				OutHasHook = Cached->bHasHook;
+				OutDigest = Cached->Digest;
+				OutError.Reset();
+				return true;
+			}
+		}
+	}
+	if (!FFinareCoreClrHost::Get().HasManagedConstruction(Program, Type, OutHasHook, OutDigest, OutError))
+	{
+		return false;
+	}
+	{
+		FScopeLock Lock(&UE::Finare::Construction::ConstructionCacheLock);
+		UE::Finare::Construction::FConstructionCacheEntry& Entry =
+			UE::Finare::Construction::ConstructionCache.FindOrAdd(CacheKey);
+		Entry.FileSize = Stat.FileSize;
+		Entry.ModTimeTicks = ModTimeTicks;
+		Entry.bHasHook = OutHasHook;
+		Entry.Digest = OutDigest;
+	}
+	OutError.Reset();
+	return true;
 }
 
 bool UFinareBlueprintGeneratedClass::ConfigureManagedConstruction(UFinareAsset* Asset, FString& OutError)
@@ -132,13 +214,14 @@ bool UFinareBlueprintGeneratedClass::ConfigureManagedConstruction(UFinareAsset* 
 		OutError.Reset(); return true;
 	}
 	bool bCandidateHasHook = false;
-	if (!FFinareCoreClrHost::Get().HasManagedConstruction(Program, Type, bCandidateHasHook, OutError)) return false;
-	const FString CandidateHash = UE::Finare::Construction::ProgramHash(Program);
+	FString CandidateDigest;
+	if (!InspectManagedConstruction(Program, Type, bCandidateHasHook, CandidateDigest, OutError)) return false;
 	for (TObjectIterator<UFinareComponent> It; It; ++It)
 	{
 		const auto* Active = It->bScriptRunning ? It->GetActiveManagedGeneratedClass() : nullptr;
 		if (Active && Active->ManagedScriptAsset == Asset && (Active->bHasManagedConstruction || bCandidateHasHook) &&
-			Active->ManagedConstructionProgramHash != CandidateHash)
+			(Active->bHasManagedConstruction != bCandidateHasHook ||
+				(bCandidateHasHook && Active->ManagedConstructionProgramHash != CandidateDigest)))
 		{
 			OutError = TEXT("Stop gameplay before rebuilding a class with changed native constructor code.");
 			return false;
@@ -146,7 +229,7 @@ bool UFinareBlueprintGeneratedClass::ConfigureManagedConstruction(UFinareAsset* 
 	}
 	bHasManagedConstruction = bCandidateHasHook;
 	ManagedScriptAsset = Asset;
-	ManagedConstructionProgramHash = CandidateHash;
+	ManagedConstructionProgramHash = bCandidateHasHook ? CandidateDigest : FString();
 	ManagedConstructionError.Reset();
 	if (!bCandidateHasHook)
 	{
@@ -158,9 +241,25 @@ bool UFinareBlueprintGeneratedClass::ConfigureManagedConstruction(UFinareAsset* 
 
 bool UFinareBlueprintGeneratedClass::ValidateManagedConstruction(const FString& Program, FString& OutError) const
 {
-	if (!ManagedConstructionError.IsEmpty()) { OutError = ManagedConstructionError; return false; }
-	if (bHasManagedConstruction && (ManagedConstructionProgramHash.IsEmpty() ||
-		ManagedConstructionProgramHash != UE::Finare::Construction::ProgramHash(Program)))
+	{
+		FScopeLock Lock(&UE::Finare::Construction::ConstructionOwnerLock);
+		if (!ManagedConstructionError.IsEmpty()) { OutError = ManagedConstructionError; return false; }
+	}
+	if (!bHasManagedConstruction) return true;
+	const FString Type = ManagedScriptAsset ? ManagedScriptAsset->ScriptTypeName : FString();
+	if (Type.IsEmpty())
+	{
+		OutError = TEXT("Native constructor validation requires a configured script type name.");
+		return false;
+	}
+	bool bCandidateHasHook = false;
+	FString CandidateDigest;
+	if (!InspectManagedConstruction(Program, Type, bCandidateHasHook, CandidateDigest, OutError))
+	{
+		return false;
+	}
+	if (!bCandidateHasHook || ManagedConstructionProgramHash.IsEmpty() ||
+		ManagedConstructionProgramHash != CandidateDigest)
 	{
 		OutError = TEXT("Native constructor program changed. Stop gameplay and rebuild the Script Class CDO before starting or reloading; the existing class was not reconstructed.");
 		return false;
@@ -187,12 +286,15 @@ void UFinareBlueprintGeneratedClass::ConstructFinareObject(const FObjectInitiali
 	if (Owner->ManagedScriptAsset && Owner->ManagedScriptAsset->GeneratedClassPath.ToString() != Owner->GetPathName()) return;
 	const auto Report = [&](const FString& Message)
 	{
-		Owner->ManagedConstructionError = Message;
+		{
+			FScopeLock Lock(&ConstructionOwnerLock);
+			Owner->ManagedConstructionError = Message;
+		}
 		UE_LOG(LogTemp, Error, TEXT("Finare native construction for %s failed: %s"), *ActualClass->GetPathName(), *Message);
 	};
-	if (!IsInGameThread())
+	if (!IsInGameThread() && !IsInAsyncLoadingThread())
 	{
-		Report(TEXT("Managed native construction currently requires synchronous game-thread class loading; async loading is unsupported."));
+		Report(TEXT("Managed native construction must execute on the game thread or async loading thread."));
 		return;
 	}
 	FString Program, Type, Error;
@@ -203,8 +305,10 @@ void UFinareBlueprintGeneratedClass::ConstructFinareObject(const FObjectInitiali
 
 	UObject* Object = Initializer.GetObj();
 	const bool bIsCDO = Object->HasAnyFlags(RF_ClassDefaultObject);
-	if (bIsCDO && ActualClass == Owner)
+	const bool bIsOwnerClass = (ActualClass == Owner);
+	if (bIsCDO && bIsOwnerClass)
 	{
+		FScopeLock Lock(&ConstructionOwnerLock);
 		Owner->ManagedConstructionProperties.Reset();
 		Owner->ManagedConstructionDefaults.Reset();
 	}
@@ -214,11 +318,11 @@ void UFinareBlueprintGeneratedClass::ConstructFinareObject(const FObjectInitiali
 	if (bIsCDO)
 		for (TFieldIterator<FProperty> It(ActualClass); It; ++It)
 			It->CopyCompleteValue_InContainer(Before->GetStructMemory(), Object);
+	const uint32 OwnerThreadId = FPlatformTLS::GetCurrentThreadId();
 	FFinareObjectRegistry Registry(*Object);
 	FFinareInvocationBridge Bridge(Registry);
-	auto* Context = new FFinareNativeBridgeContext(Bridge);
-	Context->SuspendWorkerDispatch();
-	FScope Scope{Initializer, Registry};
+	auto* Context = new FFinareNativeBridgeContext(Bridge, OwnerThreadId);
+	FScope Scope{Initializer, Registry, OwnerThreadId};
 	Scopes.Add(Context, &Scope);
 	ON_SCOPE_EXIT { Scopes.Remove(Context); Context->Detach(); Context->Release(); };
 	FFinareObjectHandleResult HandleResult;
@@ -234,8 +338,9 @@ void UFinareBlueprintGeneratedClass::ConstructFinareObject(const FObjectInitiali
 			if (!It->Identical_InContainer(Object, Before->GetStructMemory()))
 			{
 				Changed.Add(*It);
-				if (ActualClass == Owner)
+				if (bIsOwnerClass)
 				{
+					FScopeLock Lock(&ConstructionOwnerLock);
 					Owner->ManagedConstructionProperties.Add(It->GetFName());
 					FString Text;
 					It->ExportText_InContainer(0, Text, Object, nullptr, Object, PPF_None);
@@ -244,7 +349,23 @@ void UFinareBlueprintGeneratedClass::ConstructFinareObject(const FObjectInitiali
 				It->CopyCompleteValue_InContainer(Values->GetStructMemory(), Object);
 			}
 		const_cast<FObjectInitializer&>(Initializer).AddPropertyPostInitCallback(
-			[Object, Values, Changed = MoveTemp(Changed)]()
-			{ for (FProperty* Property : Changed) Property->CopyCompleteValue_InContainer(Object, Values->GetStructMemory()); });
+			[Object, Values, Changed = MoveTemp(Changed), bIsOwnerClass]()
+			{
+				for (FProperty* Property : Changed)
+				{
+					if (bIsOwnerClass)
+					{
+						Property->CopyCompleteValue_InContainer(Object, Values->GetStructMemory());
+					}
+					else if (const FObjectPropertyBase* ObjProp = CastField<FObjectPropertyBase>(Property))
+					{
+						UObject* SubObj = ObjProp->GetObjectPropertyValue_InContainer(Values->GetStructMemory());
+						if (SubObj != nullptr && SubObj->IsIn(Object))
+						{
+							ObjProp->CopyCompleteValue_InContainer(Object, Values->GetStructMemory());
+						}
+					}
+				}
+			});
 	}
 }

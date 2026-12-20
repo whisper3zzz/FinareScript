@@ -4,6 +4,7 @@
 
 #include "Engine/World.h"
 #include "HAL/CriticalSection.h"
+#include "HAL/PlatformTLS.h"
 #include "Misc/ScopeLock.h"
 #include "UObject/UObjectArray.h"
 #include "UObject/WeakObjectPtr.h"
@@ -75,15 +76,31 @@ struct FFinareObjectRegistry::FImpl final : FUObjectArray::FUObjectDeleteListene
 		bDeleteListenerRegistered = true;
 	}
 
-	explicit FImpl(UObject& InRoot) : FImpl(static_cast<UWorld*>(nullptr))
+	explicit FImpl(UObject& InRoot)
+		: World(nullptr)
+		, ConstructionRoot(&InRoot)
+		, ConstructionRootRaw(&InRoot)
+		, WorldIdentity(&InRoot)
+		, bConstructionScope(true)
+		, OwnerThreadId(FPlatformTLS::GetCurrentThreadId())
 	{
-		ConstructionRoot = &InRoot;
-		WorldIdentity = &InRoot;
+		if (IsInGameThread())
+		{
+			GUObjectArray.AddUObjectDeleteListener(this);
+			bDeleteListenerRegistered = true;
+		}
 	}
 
-	bool HasScope() const { return World.IsValid() || ConstructionRoot.IsValid(); }
+	bool HasScope() const
+	{
+		return bConstructionScope ? (ConstructionRootRaw != nullptr) : (World.IsValid() || ConstructionRoot.IsValid());
+	}
 	bool AcceptsObject(UObject* Object) const
 	{
+		if (bConstructionScope)
+		{
+			return ConstructionRootRaw != nullptr && (Object == ConstructionRootRaw || Object->IsIn(ConstructionRootRaw));
+		}
 		if (UObject* Root = ConstructionRoot.Get())
 			return Object == Root || Object->IsIn(Root);
 		UWorld* ObjectWorld = UE::Finare::WorldContext::Resolve(Object);
@@ -113,6 +130,7 @@ struct FFinareObjectRegistry::FImpl final : FUObjectArray::FUObjectDeleteListene
 			InvalidateAllLocked();
 			World.Reset();
 			ConstructionRoot.Reset();
+			ConstructionRootRaw = nullptr;
 			WorldIdentity = nullptr;
 			return;
 		}
@@ -145,6 +163,18 @@ struct FFinareObjectRegistry::FImpl final : FUObjectArray::FUObjectDeleteListene
 
 	bool ValidateThread(FFinareObjectHandleResult& OutResult) const
 	{
+		if (bConstructionScope)
+		{
+			if (FPlatformTLS::GetCurrentThreadId() == OwnerThreadId)
+			{
+				return true;
+			}
+			UE::Finare::Private::Fail(
+				OutResult,
+				EFinareObjectHandleError::NotGameThread,
+				TEXT("Finare construction handles may only be accessed on their constructing thread."));
+			return false;
+		}
 		if (IsInGameThread())
 		{
 			return true;
@@ -244,6 +274,7 @@ struct FFinareObjectRegistry::FImpl final : FUObjectArray::FUObjectDeleteListene
 
 	TWeakObjectPtr<UWorld> World;
 	TWeakObjectPtr<UObject> ConstructionRoot;
+	UObject* ConstructionRootRaw = nullptr;
 	const UObjectBase* WorldIdentity = nullptr;
 	TArray<FEntry> Entries;
 	TArray<uint32> FreeSlots;
@@ -251,6 +282,8 @@ struct FFinareObjectRegistry::FImpl final : FUObjectArray::FUObjectDeleteListene
 	mutable FCriticalSection CriticalSection;
 	int32 ActiveCount = 0;
 	TMap<uint64, TMap<uint64, uint32>> ReferenceScopes;
+	bool bConstructionScope = false;
+	uint32 OwnerThreadId = 0;
 	bool bDeleteListenerRegistered = false;
 };
 
@@ -278,7 +311,11 @@ FFinareObjectHandle FFinareObjectRegistry::RegisterObject(
 	{
 		return {};
 	}
-	if (Object == nullptr || !IsValid(Object))
+	const bool bLiveObject = Object != nullptr &&
+		(Impl->bConstructionScope
+			? !Object->HasAnyFlags(RF_BeginDestroyed | RF_FinishDestroyed)
+			: IsValid(Object));
+	if (!bLiveObject)
 	{
 		Fail(
 			OutResult,

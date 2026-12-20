@@ -99,6 +99,7 @@ public:
 	};
 
 	explicit FFinareNativeBridgeContext(FFinareInvocationBridge& InBridge);
+	FFinareNativeBridgeContext(FFinareInvocationBridge& InBridge, uint32 InConstructionThreadId);
 
 	/** Process-wide diagnostics used by lifecycle soak gates. */
 	static int32 GetLiveContextCount();
@@ -178,15 +179,17 @@ public:
 private:
 	struct FPendingGameThreadCall;
 	~FFinareNativeBridgeContext();
+	bool IsOnOwnerThread() const;
 
 	std::atomic<uint32> ReferenceCount{1};
+	uint32 ConstructionThreadId = 0;
 	FCriticalSection BridgeLock;
 	FFinareInvocationBridge* Bridge = nullptr;
 	std::atomic<FFinareInvocationBridge*> FastBridge{nullptr};
 	FFinareSharedDataPlane* SharedDataPlane = nullptr;
 	FFinareGameplayDataPlane* GameplayDataPlane = nullptr;
 	FFinareAsyncService* AsyncService = nullptr;
-	FFinareNativeObjectRegistry NativeObjects;
+	TUniquePtr<FFinareNativeObjectRegistry> NativeObjects;
 	FPendingCallFrameResult PendingCallFrameResult;
 	TMap<uint64, TSharedPtr<FPendingCallFrameResult>> CorrelatedResults;
 	uint64 CorrelatedResultBytes = 0;

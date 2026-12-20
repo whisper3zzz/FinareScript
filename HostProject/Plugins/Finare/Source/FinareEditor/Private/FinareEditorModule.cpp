@@ -89,6 +89,12 @@ namespace UE::Finare::Editor::Private
 			const FKismetCompilerOptions& CompilerOptions)
 			: FKismetCompilerContext(SourceBlueprint, MessageLog, CompilerOptions)
 		{
+			if (const auto* Existing = SourceBlueprint
+				? Cast<UFinareBlueprintGeneratedClass>(SourceBlueprint->GeneratedClass)
+				: nullptr)
+			{
+				PreviousManagedConstructionDefaults = Existing->ManagedConstructionDefaults;
+			}
 		}
 
 	protected:
@@ -96,18 +102,24 @@ namespace UE::Finare::Editor::Private
 		{
 			// Kismet may already have copied the old CDO over the newly constructed
 			// one. Merge actual constructor defaults at the same point as terms.
-			if (auto* Generated = Cast<UFinareBlueprintGeneratedClass>(DefaultObject->GetClass()))
+			TSet<FName> BlueprintVarNames;
+			UFinareBlueprintGeneratedClass* Generated = DefaultObject ? Cast<UFinareBlueprintGeneratedClass>(DefaultObject->GetClass()) : nullptr;
+			if (Generated)
 			{
 				if (!Generated->ManagedConstructionError.IsEmpty())
 					MessageLog.Error(*FString::Printf(TEXT("Native construction: %s"), *Generated->ManagedConstructionError));
 				for (const FBPVariableDescription& Variable : Blueprint->NewVariables)
 				{
+					BlueprintVarNames.Add(Variable.VarName);
 					const FName Key(TEXT("UnifiedScript.DeclarationDefault"));
 					// Kismet consumes and clears Variable.DefaultValue during layout.
 					// The pending term map retains the value being assigned this compile.
 					const FString* Pending = DefaultPropertyValueMap.Find(Variable.VarName);
+					const FString* PrevDefault = PreviousManagedConstructionDefaults.Find(Variable.VarName);
+					const bool bMatchesDeclaration = Pending != nullptr && Variable.HasMetaData(Key) && Variable.GetMetaData(Key) == *Pending;
+					const bool bMatchesPreviousCtor = Pending != nullptr && PrevDefault != nullptr && *PrevDefault == *Pending;
 					if (Generated->ManagedConstructionProperties.Contains(Variable.VarName) &&
-						Pending && Variable.HasMetaData(Key) && Variable.GetMetaData(Key) == *Pending)
+						(bMatchesDeclaration || bMatchesPreviousCtor))
 					{
 						if (const FString* Value = Generated->ManagedConstructionDefaults.Find(Variable.VarName))
 							DefaultPropertyValueMap.Add(Variable.VarName, *Value);
@@ -115,6 +127,57 @@ namespace UE::Finare::Editor::Private
 				}
 			}
 			FKismetCompilerContext::CopyTermDefaultsToDefaultObject(DefaultObject);
+			MergeNativeConstructionDefaults(DefaultObject, BlueprintVarNames);
+		}
+
+		virtual void OnPostCDOCompiled(const UObject::FPostCDOCompiledContext& Context) override
+		{
+			FKismetCompilerContext::OnPostCDOCompiled(Context);
+			if (UObject* DefaultObject = NewClass ? NewClass->GetDefaultObject(false) : nullptr)
+			{
+				TSet<FName> BlueprintVarNames;
+				for (const FBPVariableDescription& Variable : Blueprint->NewVariables)
+				{
+					BlueprintVarNames.Add(Variable.VarName);
+				}
+				MergeNativeConstructionDefaults(DefaultObject, BlueprintVarNames);
+			}
+		}
+
+		void MergeNativeConstructionDefaults(UObject* DefaultObject, const TSet<FName>& BlueprintVarNames)
+		{
+			UFinareBlueprintGeneratedClass* Generated = DefaultObject ? Cast<UFinareBlueprintGeneratedClass>(DefaultObject->GetClass()) : nullptr;
+			if (Generated && Generated->GetSuperClass())
+			{
+				UObject* SuperCdo = Generated->GetSuperClass()->GetDefaultObject();
+				for (const FName PropName : Generated->ManagedConstructionProperties)
+				{
+					if (BlueprintVarNames.Contains(PropName))
+					{
+						continue;
+					}
+					FProperty* Prop = Generated->FindPropertyByName(PropName);
+					const FString* NewValue = Generated->ManagedConstructionDefaults.Find(PropName);
+					if (!Prop || !NewValue || Prop->IsA<FObjectPropertyBase>())
+					{
+						continue;
+					}
+					FString CurrentText;
+					Prop->ExportText_InContainer(0, CurrentText, DefaultObject, nullptr, DefaultObject, PPF_None);
+					FString SuperText;
+					if (SuperCdo)
+					{
+						Prop->ExportText_InContainer(0, SuperText, SuperCdo, nullptr, SuperCdo, PPF_None);
+					}
+					const FString* PrevValue = PreviousManagedConstructionDefaults.Find(PropName);
+					const bool bMatchesSuper = SuperCdo && CurrentText == SuperText;
+					const bool bMatchesPrevCtor = PrevValue != nullptr && CurrentText == *PrevValue;
+					if (bMatchesSuper || bMatchesPrevCtor)
+					{
+						Prop->ImportText_InContainer(**NewValue, DefaultObject, DefaultObject, PPF_None);
+					}
+				}
+			}
 		}
 
 		virtual void EnsureProperGeneratedClass(UClass*& InTargetClass) override
@@ -144,6 +207,10 @@ namespace UE::Finare::Editor::Private
 			else
 			{
 				ManagedClass->ClassGeneratedBy = Blueprint;
+				if (PreviousManagedConstructionDefaults.IsEmpty())
+				{
+					PreviousManagedConstructionDefaults = ManagedClass->ManagedConstructionDefaults;
+				}
 				// Skeleton generation can run on the async loading thread.  The
 				// managed binding table is runtime-owned and its recompile helper
 				// deliberately requires the game thread; defer the actual bind
@@ -192,6 +259,7 @@ namespace UE::Finare::Editor::Private
 
 	private:
 		UFinareBlueprintGeneratedClass* ManagedClass = nullptr;
+		TMap<FName, FString> PreviousManagedConstructionDefaults;
 	};
 
 	TSharedPtr<FKismetCompilerContext> CreateFinareBlueprintCompiler(

@@ -140,9 +140,17 @@ public static partial class UnrealWorldManagedEntryPoint
                 Assembly assembly = loader.LoadMainAssembly();
                 loader.ValidateEntryType(assembly, typeName);
                 Type scriptType = assembly.GetType(typeName, throwOnError: true)!;
-                return typeof(UnrealObjectScript).IsAssignableFrom(scriptType) &&
+                bool hasHook = typeof(UnrealObjectScript).IsAssignableFrom(scriptType) &&
                     scriptType.GetMethod("OnConstruct", BindingFlags.NonPublic | BindingFlags.Instance,
-                        null, [typeof(UnrealConstructionContext)], null)?.DeclaringType != typeof(UnrealObjectScript) ? 1 : 0;
+                        null, [typeof(UnrealConstructionContext)], null)?.DeclaringType != typeof(UnrealObjectScript);
+                if (!hasHook)
+                {
+                    if (error != null && errorCapacity > 0) error[0] = 0;
+                    return 0;
+                }
+                string digest = UnrealConstructionFingerprint.Compute(scriptType, path);
+                WriteUtf8(error, errorCapacity, digest);
+                return 1;
             }
             finally { RetireLoadContext(loader); }
         }
@@ -204,11 +212,14 @@ public static partial class UnrealWorldManagedEntryPoint
         return Encoding.UTF8.GetString(new ReadOnlySpan<byte>(text, length));
     }
     private static unsafe void ConstructionError(byte* error, int capacity, Exception exception)
+        => WriteUtf8(error, capacity, exception.GetBaseException().Message);
+
+    private static unsafe void WriteUtf8(byte* buffer, int capacity, string message)
     {
-        if (error == null || capacity <= 0) return;
-        byte[] text = Encoding.UTF8.GetBytes(exception.GetBaseException().Message);
+        if (buffer == null || capacity <= 0) return;
+        byte[] text = Encoding.UTF8.GetBytes(message);
         int count = Math.Min(text.Length, capacity - 1);
-        text.AsSpan(0, count).CopyTo(new Span<byte>(error, count));
-        error[count] = 0;
+        text.AsSpan(0, count).CopyTo(new Span<byte>(buffer, count));
+        buffer[count] = 0;
     }
 }

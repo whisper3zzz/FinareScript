@@ -440,11 +440,14 @@ bool FFinareBlueprintClassMaterializer::SynchronizeJson(
 			if (!ScriptAsset.ResolveRuntimeConfiguration(true, Program, Type, ConstructionError))
 			{ OutError = ConstructionError; return false; }
 			const bool bProgramExists = IFileManager::Get().FileExists(*Program);
-			const bool bProgramChanged = bProgramExists &&
-				RuntimeClass->ManagedConstructionProgramHash != LexToString(FMD5Hash::HashFile(*Program));
 			bool bCandidateHasHook = false;
-			if (bProgramChanged && !FFinareCoreClrHost::Get().HasManagedConstruction(Program, Type, bCandidateHasHook, ConstructionError))
+			FString CandidateDigest;
+			if (bProgramExists && !UFinareBlueprintGeneratedClass::InspectManagedConstruction(
+				Program, Type, bCandidateHasHook, CandidateDigest, ConstructionError))
 			{ OutError = ConstructionError; return false; }
+			const bool bProgramChanged = bProgramExists &&
+				((RuntimeClass->bHasManagedConstruction != bCandidateHasHook) ||
+					(bCandidateHasHook && RuntimeClass->ManagedConstructionProgramHash != CandidateDigest));
 			if ((RuntimeClass->bHasManagedConstruction || bCandidateHasHook) &&
 				(bProgramChanged || !RuntimeClass->ValidateManagedConstruction(Program, ConstructionError)))
 			{

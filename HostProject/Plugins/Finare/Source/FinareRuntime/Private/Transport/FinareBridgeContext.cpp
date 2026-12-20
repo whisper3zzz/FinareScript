@@ -4,6 +4,7 @@
 #include "FinareCppCallback.h"
 #include "HAL/Event.h"
 #include "HAL/PlatformProcess.h"
+#include "HAL/PlatformTLS.h"
 #include "Misc/ScopeExit.h"
 #include "Misc/ScopeLock.h"
 #include "UObject/Field.h"
@@ -60,14 +61,38 @@ FFinareNativeBridgeContext::FFinareNativeBridgeContext(
 	FFinareInvocationBridge& InBridge)
 	: Bridge(&InBridge)
 	  , FastBridge(&InBridge)
+	  , NativeObjects(MakeUnique<FFinareNativeObjectRegistry>())
 {
-	NativeObjects.SetCallbackContext(this);
+	NativeObjects->SetCallbackContext(this);
 	UE::Finare::NativeTransport::LifecycleDiagnostics::GLiveContextCount.fetch_add(
 		1,
 		std::memory_order_relaxed);
 	UE::Finare::NativeTransport::LifecycleDiagnostics::GAttachedContextCount.fetch_add(
 		1,
 		std::memory_order_relaxed);
+}
+
+FFinareNativeBridgeContext::FFinareNativeBridgeContext(
+	FFinareInvocationBridge& InBridge,
+	uint32 InConstructionThreadId)
+	: ConstructionThreadId(InConstructionThreadId)
+	  , Bridge(&InBridge)
+	  , FastBridge(&InBridge)
+{
+	bAcceptWorkerDispatch.store(false, std::memory_order_release);
+	UE::Finare::NativeTransport::LifecycleDiagnostics::GLiveContextCount.fetch_add(
+		1,
+		std::memory_order_relaxed);
+	UE::Finare::NativeTransport::LifecycleDiagnostics::GAttachedContextCount.fetch_add(
+		1,
+		std::memory_order_relaxed);
+}
+
+bool FFinareNativeBridgeContext::IsOnOwnerThread() const
+{
+	return ConstructionThreadId != 0
+		? (FPlatformTLS::GetCurrentThreadId() == ConstructionThreadId)
+		: IsInGameThread();
 }
 
 FFinareNativeBridgeContext::~FFinareNativeBridgeContext()
@@ -157,7 +182,7 @@ void FFinareNativeBridgeContext::Release()
 
 void FFinareNativeBridgeContext::Detach()
 {
-	check(IsInGameThread());
+	check(IsOnOwnerThread());
 	SuspendWorkerDispatch();
 	TArray<TStrongObjectPtr<UObject>> Subscriptions;
 	bool bWasAttached = false;
@@ -190,7 +215,10 @@ void FFinareNativeBridgeContext::Detach()
 	}
 	if (bWasAttached)
 	{
-		NativeObjects.Detach();
+		if (NativeObjects)
+		{
+			NativeObjects->Detach();
+		}
 		UE::Finare::NativeTransport::LifecycleDiagnostics::GAttachedContextCount.fetch_sub(
 			1,
 			std::memory_order_relaxed);
@@ -210,7 +238,7 @@ bool FFinareNativeBridgeContext::Execute(
 	TUniqueFunction<void(FFinareInvocationBridge&)>&& Operation)
 {
 	if (Finare_IsNativeMemoryBorrowed()) return false;
-	if (IsInGameThread())
+	if (IsOnOwnerThread())
 	{
 		FScopeLock Lock(&BridgeLock);
 		if (Bridge == nullptr)
@@ -219,6 +247,10 @@ bool FFinareNativeBridgeContext::Execute(
 		}
 		Operation(*Bridge);
 		return true;
+	}
+	if (ConstructionThreadId != 0)
+	{
+		return false;
 	}
 
 	TSharedPtr<FPendingGameThreadCall> Pending =
@@ -248,7 +280,7 @@ bool FFinareNativeBridgeContext::ExecuteGameThreadFast(
 	TUniqueFunction<void(FFinareInvocationBridge&)>&& Operation)
 {
 	if (Finare_IsNativeMemoryBorrowed()) return false;
-	if (!IsInGameThread())
+	if (!IsOnOwnerThread())
 	{
 		return Execute(MoveTemp(Operation));
 	}
@@ -336,11 +368,11 @@ bool FFinareNativeBridgeContext::ExecuteNativeObjects(
 	TFunctionRef<void(FFinareNativeObjectRegistry&)> Operation)
 {
 	if (Finare_IsNativeMemoryBorrowed()) return false;
-	if (!IsInGameThread() || FastBridge.load(std::memory_order_acquire) == nullptr)
+	if (!NativeObjects || !IsInGameThread() || FastBridge.load(std::memory_order_acquire) == nullptr)
 	{
 		return false;
 	}
-	Operation(NativeObjects);
+	Operation(*NativeObjects);
 	return true;
 }
 
@@ -471,7 +503,7 @@ void FFinareNativeBridgeContext::PumpGameThreadCalls()
 
 void FFinareNativeBridgeContext::SuspendWorkerDispatch()
 {
-	check(IsInGameThread());
+	check(IsOnOwnerThread());
 	bAcceptWorkerDispatch.store(false, std::memory_order_release);
 	TSharedPtr<FPendingGameThreadCall> Pending;
 	while (PendingGameThreadCalls.Dequeue(Pending))

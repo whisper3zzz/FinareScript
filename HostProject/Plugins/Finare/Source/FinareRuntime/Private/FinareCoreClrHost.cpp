@@ -319,9 +319,10 @@ bool FFinareCoreClrHost::Initialize()
 }
 
 bool FFinareCoreClrHost::HasManagedConstruction(const FString& Program, const FString& Type,
-	bool& OutHasHook, FString& OutError)
+	bool& OutHasHook, FString& OutDigest, FString& OutError)
 {
 	OutHasHook = false;
+	OutDigest.Reset();
 	if (!Initialize()) { OutError = TEXT("CoreCLR is unavailable for native construction."); return false; }
 	decltype(ManagedEntryApi.HasConstruction) Entry = nullptr;
 	{
@@ -330,11 +331,15 @@ bool FFinareCoreClrHost::HasManagedConstruction(const FString& Program, const FS
 	}
 	if (!Entry) { OutError = TEXT("Managed constructor export HasConstruction is unavailable."); return false; }
 	FTCHARToUTF8 ProgramUtf8(*Program), TypeUtf8(*Type);
-	uint8 Error[4096] = {};
+	uint8 Output[4096] = {};
 	const int32 Status = Entry(reinterpret_cast<const uint8*>(ProgramUtf8.Get()), ProgramUtf8.Length(),
-		reinterpret_cast<const uint8*>(TypeUtf8.Get()), TypeUtf8.Length(), Error, UE_ARRAY_COUNT(Error));
-	if (Status < 0) { OutError = UTF8_TO_TCHAR(reinterpret_cast<const ANSICHAR*>(Error)); return false; }
-	OutHasHook = Status == 1;
+		reinterpret_cast<const uint8*>(TypeUtf8.Get()), TypeUtf8.Length(), Output, UE_ARRAY_COUNT(Output));
+	if (Status < 0) { OutError = UTF8_TO_TCHAR(reinterpret_cast<const ANSICHAR*>(Output)); return false; }
+	if (Status == 1)
+	{
+		OutHasHook = true;
+		OutDigest = UTF8_TO_TCHAR(reinterpret_cast<const ANSICHAR*>(Output));
+	}
 	return true;
 }
 
