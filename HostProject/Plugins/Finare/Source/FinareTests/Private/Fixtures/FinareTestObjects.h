@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "Components/SceneComponent.h"
+#include "UObject/Interface.h"
 #include "UObject/Object.h"
 #include "FinareTestObjects.generated.h"
 
@@ -45,4 +46,34 @@ public:
 
 	UPROPERTY()
 	TObjectPtr<USceneComponent> CustomSubobject;
+};
+
+UINTERFACE(BlueprintType)
+class UFinareTestInteractable : public UInterface
+{
+	GENERATED_BODY()
+};
+
+class IFinareTestInteractable
+{
+	GENERATED_BODY()
+
+public:
+	UFUNCTION(BlueprintCallable, BlueprintNativeEvent)
+	int32 ComputeInteractionScore(int32 Bonus);
+};
+
+UCLASS()
+class UFinareTestInteractableTarget : public UObject, public IFinareTestInteractable
+{
+	GENERATED_BODY()
+
+public:
+	UPROPERTY()
+	int32 BaseScore = 40;
+
+	virtual int32 ComputeInteractionScore_Implementation(int32 Bonus) override
+	{
+		return BaseScore + Bonus;
+	}
 };

@@ -518,6 +518,39 @@ public abstract partial class UnrealObjectScript : IUnrealManagedScript, IUnreal
         CancellationToken cancellationToken = default) =>
         LoadObjectAsync(objectReference.AssetPath, timeoutSeconds, cancellationToken);
 
+    /// <summary>Loads an object asynchronously and wraps it into a typed native-validated view.</summary>
+    protected async Task<T> LoadObjectAsync<T>(
+        string objectPath,
+        float timeoutSeconds = 0.0f,
+        CancellationToken cancellationToken = default)
+        where T : UnrealObject
+    {
+        UnrealScriptContext context = RequireRunning();
+        UnrealObjectHandle handle = await _asyncScope!.LoadObjectAsync(
+            objectPath,
+            timeoutSeconds,
+            cancellationToken).ConfigureAwait(false);
+        if (handle.IsNull)
+        {
+            throw new InvalidOperationException(
+                $"Unreal async object load for '{objectPath}' returned a null handle.");
+        }
+        T? wrapped = UnrealObject.Wrap<T>(handle, context.Bridge);
+        if (wrapped is null)
+        {
+            throw new InvalidCastException(
+                $"Loaded Unreal object '{objectPath}' cannot be wrapped as '{typeof(T).FullName}'.");
+        }
+        return wrapped;
+    }
+
+    protected Task<T> LoadObjectAsync<T>(
+        UnrealSoftObjectHandle objectReference,
+        float timeoutSeconds = 0.0f,
+        CancellationToken cancellationToken = default)
+        where T : UnrealObject =>
+        LoadObjectAsync<T>(objectReference.AssetPath, timeoutSeconds, cancellationToken);
+
     /// <summary>Loads a class through the World-owned async asset service.</summary>
     protected Task<UnrealObjectHandle> LoadClassAsync(
         string classPath,

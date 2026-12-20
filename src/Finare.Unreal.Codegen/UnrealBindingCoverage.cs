@@ -166,7 +166,8 @@ public sealed record UnrealBindingCoverageReport(
                     function.Path,
                     function.ReturnType,
                     function,
-                    function.NativeBinding is null && !type.Traits.Interface &&
+                    function.NativeBinding is null &&
+                        (!type.Traits.Interface || (!function.Traits.NativeInterfaceCall && function.Traits.NativeAccess == UnrealNativeAccess.Public)) &&
                         reflectionTypesSupported,
                     function.NativeBinding is not null ? "Native-only functions have no reflected fallback." : "Safe reflection fallback cannot marshal one or more function value types.",
                     policy.For(function.Path),
