@@ -69,7 +69,7 @@ automatically considered non-null in `OnTick`; code must retain a guard,
 conditional access, constructor guarantee, or explicit null-forgiving boundary
 when Roslyn cannot prove the lifecycle fact. Deliberate source-only escape
 points use the versioned opaque-code boundary documented in
-[`VISUAL_CSHARP_PROFILE.md`](VISUAL_CSHARP_PROFILE.md).
+[`VISUAL_CSHARP_PROFILE.md`](../../VISUAL_CSHARP_PROFILE.md).
 
 Round-trip semantic digests include `NullFlowState`, so Visual and C# candidates
 cannot pass equivalence after changing a guard or assignment in a way that

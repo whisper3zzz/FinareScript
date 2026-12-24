@@ -1,94 +1,76 @@
 # Finare
 
-Finare is an experimental C# gameplay system for Unreal. The default project
-uses ordinary C#, Roslyn compilation, CoreCLR execution and an available Unreal
-API library. Supported APIs appear in IDE completion before use. Saving gameplay
-source queues the Editor's Build & Reload flow.
+Finare is a C# gameplay system for Unreal Engine built around a dual-plane v2.0
+architecture: a lean, compiler-free **CoreCLR execution runtime** and an
+isolated **Roslyn + Visual C# authoring, codegen, and Editor toolchain**.
 
-Graph editing is optional. Only methods in the published
-[Visual C# profile](docs/VISUAL_CSHARP_PROFILE.md) promise lossless graph editing.
-Ordinary C# methods do not require Graph projection. The compiler,
-semantics and graph projects stay independent of Unreal Engine.
+Ordinary C# compiles directly via Roslyn and executes inside an embedded
+CoreCLR host with full Unreal reflection bindings. Graph editing is optional
+and decoupled: only methods marked `[Visual]` under the published
+[Visual C# profile](docs/VISUAL_CSHARP_PROFILE.md) require lossless graph
+projection.
 
-## Current status
+## Current status (v2.0)
 
-The declared platform is **Unreal Engine 5.8.1 / Win64 / .NET 10**. The SDK
-manifest retains version `1.0.0-rc.1`; its frozen release acceptance belongs to
-an earlier revision. Later development adds capabilities with separately scoped
-verification. See [capabilities and limits](docs/CAPABILITIES.md) before relying
-on a particular class, API, reload or packaging path.
-
-Current product work completes ordinary Actor/component class composition.
-The Lyra health/HUD pilot has recorded successful Editor sequences in two
-independent copies; asset/async failure coverage remains open. Further
-Cook/package validation is deferred in the current work scope. The
-[roadmap](docs/ROADMAP.md) owns the next outcome and its completion conditions.
-
-Formerly UEUnifiedScript / UnifiedScript. Assemblies, namespaces, Unreal plugin
-and modules were renamed to Finare. Existing managed scripts need rebuilding;
-assets referring to old UE types need regeneration or repair. The rename does
-not install Core Redirects. Follow the [SDK migration notes](docs/UNREAL_SDK.md).
+- **Validated platform**: **Unreal Engine 5.8.4 / Win64 / .NET 10**.
+- **Architecture**: Completed Phases 0–6 of the
+  [v2.0 architecture refactoring blueprint](docs/plans/2026-12-10-v2-architecture-refactor.md):
+  - Dual-plane C# solution (9 projects, zero Roslyn/Visual/Codegen leaks into runtime closure).
+  - 4-module UE plugin (`FinareRuntime`, `FinareEditor`, `FinareVisualEditor`, `FinareTests`) with zero test fixtures in shipping modules.
+  - [Unified Interop ABI v2.0](docs/ABI_V2.md) (`FFinareHostApiV2` + `FFinareManagedEntryApiV2`).
+  - Decomposed runtime/editor/visual/CLI modules (15 former God files split).
+  - Stabilized native `OnConstruct` (`ctor-v1` IL+call-graph fingerprint, ALT/GT thread-pinned scope, cross-hierarchy CDO defaults).
+  - Widened UHT reflection fallback (public Blueprint/reflected `UInterface`, Latent calls, accessible struct fields, typed `LoadObjectAsync<T>`).
+  - Verified SDK packaging, clean external `.uproject` adoption (with auto-materialized `SA_FirstScript` `.uschunk` + `BP_FirstScript` Blueprint), Win64 Development `BuildCookRun`, and standalone packaged `.exe` execution using the plugin-local CoreCLR runtime.
+- **SDK version**: `release/finare.release.json` retains `1.0.0-rc.1` pending a dedicated 2.0 release candidate cut. See [capabilities and limits](docs/CAPABILITIES.md) for exact boundaries and open items.
 
 ## Use Finare in an Unreal project
 
-Start with an extracted SDK and follow the
-[first-project guide](docs/UNREAL_FIRST_PROJECT.md). It covers adoption,
-project-local setup, first Play and a C# edit through Build & Reload.
+Start with a packaged SDK archive and follow the
+[first-project guide](docs/UNREAL_FIRST_PROJECT.md) for adoption, project-local
+onboarding, Blueprint materialization, first Play, and Win64 packaging.
 
-Continue with [gameplay recipes](docs/UNREAL_GAMEPLAY_RECIPES.md) for actors,
-components, events, asset loading, spawning, UI and async work. The
-[Lyra sample](samples/External/Lyra/README.md) documents the external health/HUD
-workflow and its required independent project copy.
+Continue with [gameplay recipes](docs/UNREAL_GAMEPLAY_RECIPES.md) and
+[Unreal SDK distribution](docs/UNREAL_SDK.md).
 
-SDK creation and installation are described in
-[Unreal SDK distribution](docs/UNREAL_SDK.md). Installation, generated bindings
-and build outputs must belong to a compatible managed/native set.
+## Build and test from source
 
-## Build and test the source
-
-Use the .NET SDK selected by [global.json](global.json) and Python 3.10+.
-Run these commands from the repository root:
+Use the .NET 10 SDK (system install or UE's bundled
+`Engine\Binaries\ThirdParty\DotNet\10.0\win-x64`) and Python 3.10+:
 
 ```powershell
 dotnet build Finare.slnx
-dotnet test tests/Finare.Tests/Finare.Tests.csproj --no-build
+dotnet test tests/Finare.Tests/Finare.Tests.csproj -c Debug
 python -B tools/validate_project.py
+python -B tools/run-tool-tests.py
 ```
 
-The [testing guide](docs/TESTING.md) gives focused managed suites, Python tool
-tests, UE integration entrypoints and the boundary between Editor and packaged
-acceptance. Full native/package/performance checks depend on the changed
-behavior; they are not required for an ordinary documentation edit.
+See the [testing guide](docs/TESTING.md) for UE 5.8.4 NullRHI Automation,
+deterministic codegen verification, SDK packaging, and packaged Win64 smoke
+commands.
 
 ## Documentation
 
 | Need | Start here |
 | --- | --- |
 | Install and write gameplay | [Product documentation](docs/DOCUMENTATION.md) |
-| Check supported scope | [Capabilities and limits](docs/CAPABILITIES.md) |
-| Choose the next product task | [Current roadmap](docs/ROADMAP.md) |
-| Change the compiler, runtime or adapter | [Architecture](docs/ARCHITECTURE.md), [contributing](CONTRIBUTING.md) |
-| Select and interpret tests | [Testing guide](docs/TESTING.md) |
-| Combine existing checks | [Optional Harness](docs/HARNESS.md), [CI lanes](docs/CI.md) |
-| Find detailed compiler/patch command examples | [Retained CLI examples](docs/history/IMPLEMENTATION_2026-09-11.md#analyze-the-sample) |
-| Understand previous milestones or acceptance | [History index](docs/history/README.md) |
-
-Current instructions, capability boundaries and historical evidence have
-different owners. Update the relevant document when behavior changes; keep
-run-by-run logs in the owning report or implementation plan.
+| Architecture & module boundaries | [Architecture](docs/ARCHITECTURE.md), [Contributing](CONTRIBUTING.md) |
+| Native-managed interop contract | [Unified ABI v2.0](docs/ABI_V2.md) |
+| Supported scope & limits | [Capabilities and limits](docs/CAPABILITIES.md) |
+| Next milestones | [Roadmap](docs/ROADMAP.md) |
+| Verification commands | [Testing guide](docs/TESTING.md), [CI lanes](docs/CI.md), [Harness](docs/HARNESS.md) |
+| v1.x historical specifications | [v1 archive](docs/archive/v1/README.md), [History index](docs/history/README.md) |
 
 ## Repository layout
 
 | Path | Purpose |
 | --- | --- |
-| `src/Finare.Core`, `Finare.Semantics`, `Finare.CSharp`, `Finare.Graph` | Language, identity, lowering and graph projection |
-| `src/Finare.ProgramModel`, `Finare.Compilation` | Shared program artifacts and compilation/debug orchestration |
-| `src/Finare.Authoring`, `Finare.Cli` | Authoring surface and project/tool commands |
-| `src/Finare.Runtime`, `Finare.Unreal` | CoreCLR execution and managed Unreal integration |
-| `HostProject/Plugins/Finare` | Native Unreal runtime, editor and Automation cases |
-| `tests/Finare.Tests`, `tools/tests` | Managed behavior and Python tooling tests |
-| `samples`, `templates`, `comparison` | Examples, consumer scaffolds and matched workloads |
-| `docs`, `schemas`, `release` | Documentation, versioned contracts and release declaration |
+| `src/Finare.Core`, `Finare.Runtime`, `Finare.Unreal`, `Finare.Unreal.Generators` | **Execution plane** (shipping runtime closure + incremental source generator) |
+| `src/Finare.Visual.Core`, `Finare.CSharp`, `Finare.Compilation`, `Finare.Unreal.Codegen`, `Finare.Cli` | **Compilation, Visual C#, Codegen & CLI plane** (non-shipping) |
+| `HostProject/Plugins/Finare` | 4-module UE plugin: `FinareRuntime`, `FinareEditor`, `FinareVisualEditor`, `FinareTests` |
+| `tests/Finare.Tests`, `tools/tests` | Managed xUnit suites and Python tooling tests |
+| `samples`, `templates`, `comparison`, `benchmarks` | Examples, consumer scaffolds, comparison scripts, and budget definitions |
+| `docs`, `schemas`, `release` | v2.0 documentation, versioned contracts, release manifest, and `docs/archive/v1/` |
 
 Generated outputs must be updated through their generators. Repository work
 follows [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md).

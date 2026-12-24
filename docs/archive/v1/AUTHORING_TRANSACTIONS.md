@@ -130,12 +130,12 @@ clients may omit the header, but the restricted C# source endpoint requires it
 and rejects direct commits. The native Unreal editor never bypasses its preview
 for a source-changing operation. Structured failures include diagnostic/quick-fix
 arrays and a rollback receipt. See
-[AUTHORING_DIAGNOSTICS.md](AUTHORING_DIAGNOSTICS.md).
+[AUTHORING_DIAGNOSTICS.md](../../AUTHORING_DIAGNOSTICS.md).
 The standalone review/merge schemas and conservative function-level merge
 boundary are documented in
-[SEMANTIC_DIFF_AND_MERGE.md](SEMANTIC_DIFF_AND_MERGE.md).
+[SEMANTIC_DIFF_AND_MERGE.md](../../SEMANTIC_DIFF_AND_MERGE.md).
 The AI envelope, offline pack command, and proposal-specific endpoints are
-documented in [AI_SEMANTIC_PROPOSALS.md](AI_SEMANTIC_PROPOSALS.md).
+documented in [AI_SEMANTIC_PROPOSALS.md](../../AI_SEMANTIC_PROPOSALS.md).
 
 `unifiedscript.csharp-source-text-patch/v0.1` is intentionally a whole-buffer
 transport, not an unrestricted file API. It identifies exactly one source that

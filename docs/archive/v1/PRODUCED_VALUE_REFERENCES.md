@@ -211,7 +211,7 @@ pair only after all stages succeed.
 
 ## Checked-in CLI sample
 
-[ConnectGeneratedValues.cs](../samples/Patching/ConnectGeneratedValues.cs)
+[ConnectGeneratedValues.cs](../../../samples/Patching/ConnectGeneratedValues.cs)
 starts with one fallback return. Its four-stage plan:
 
 1. inserts `int offset = 2;`;

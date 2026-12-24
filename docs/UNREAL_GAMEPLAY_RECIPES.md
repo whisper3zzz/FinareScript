@@ -540,7 +540,7 @@ ignored Actor, and batch-capacity behavior.
 
 Use generated UMG wrappers directly for ordinary widget creation, named-control
 lookup, button events, enabled state and text. The
-[async UI gameplay example](UNREAL_ASYNC_UI_DEMO.md) combines them with asset
+[async UI gameplay example](archive/v1/UNREAL_ASYNC_UI_DEMO.md) combines them with asset
 loading and Actor creation, including cancel/retry and generation cleanup.
 UMG/Blueprint can own the layout without owning or forwarding the gameplay.
 
@@ -585,7 +585,7 @@ This runtime does not provide Node/npm APIs or a NativeAOT/iOS/console execution
 path. See the current [release scope](UNREAL_RELEASE.md).
 
 Add `ProjectReference` or `PackageReference` entries to the gameplay project.
-The [MSBuild project loader](PROJECT_LOADING.md) reads both compilation references
+The [MSBuild project loader](archive/v1/PROJECT_LOADING.md) reads both compilation references
 and copy-local managed runtime dependencies. For package dependencies in an
 SDK-style class library, explicitly request runtime copies:
 
@@ -620,7 +620,7 @@ Library compilation does not expand the editable Graph language. Keep code that
 uses unsupported visual syntax in ordinary C# helper bodies. Project source
 generators are replayed by the Finare compilation host; standalone diagnostic
 analyzers, generator AdditionalFiles and analyzer-config inputs remain outside
-that path. See the [project-loading restrictions](PROJECT_LOADING.md) before
+that path. See the [project-loading restrictions](archive/v1/PROJECT_LOADING.md) before
 adopting a package that generates required source. Native dependencies and P/Invoke additionally need a matching
 OS/architecture, deployment and lifetime strategy; the managed dependency loader
 does not establish general native-package support.

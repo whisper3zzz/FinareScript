@@ -142,7 +142,7 @@ publication phase, and tighter per-channel row/byte limits into matched C++ and
 C# outputs. The World-owned registry rejects collisions and incompatible
 publication before the existing generic ABI is reached, then clears all
 registration state during World shutdown. See
-[Generated data-plane extensions](DATA_PLANE_EXTENSIONS.md).
+[Generated data-plane extensions](../../DATA_PLANE_EXTENSIONS.md).
 
 ## Batch Trace
 

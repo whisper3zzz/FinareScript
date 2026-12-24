@@ -1,0 +1,230 @@
+#include "Misc/AutomationTest.h"
+
+#include "Containers/StringConv.h"
+#include "FinareCoreClrHost.h"
+#include "FinareHostApiV2.h"
+#include "FinareInvocationBridge.h"
+#include "FinareNativeTransport.h"
+#include "FinareObjectRegistry.h"
+#include "Fixtures/FinareTestObjects.h"
+#include "HAL/PlatformTime.h"
+#include "Misc/ScopeExit.h"
+#include "UObject/Package.h"
+
+#include <algorithm>
+#include <array>
+
+#if WITH_AUTOMATION_TESTS
+
+namespace UE::Finare::Tests::Benchmark::Private
+{
+	double ComputeMedian(std::array<double, 5>& Samples)
+	{
+		std::sort(Samples.begin(), Samples.end());
+		return Samples[Samples.size() / 2];
+	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FFinareAbiV2BenchmarkTest,
+	"Finare.Benchmark.AbiV2.DispatchAndManagedEntry",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FFinareAbiV2BenchmarkTest::RunTest(const FString& Parameters)
+{
+	const FFinareHostApiV2* HostApi = Finare_GetHostApiV2();
+	TestNotNull(TEXT("Finare_GetHostApiV2 non-null"), HostApi);
+	if (HostApi == nullptr || HostApi->Dispatch == nullptr)
+	{
+		return false;
+	}
+
+	FFinareCoreClrHost& CoreClr = FFinareCoreClrHost::Get();
+	if (!CoreClr.Initialize())
+	{
+		AddError(FString::Printf(TEXT("CoreCLR init failed: %s"), *CoreClr.GetLastError()));
+		return false;
+	}
+
+	UFinareTestObject* TestObj = NewObject<UFinareTestObject>(GetTransientPackage());
+	TestNotNull(TEXT("Created UFinareTestObject"), TestObj);
+	if (TestObj == nullptr)
+	{
+		return false;
+	}
+
+	FFinareObjectRegistry Registry(*TestObj);
+	FFinareInvocationBridge Bridge(Registry);
+	FFinareNativeBridgeContext* Context = new FFinareNativeBridgeContext(Bridge);
+	ON_SCOPE_EXIT
+	{
+		Context->Detach();
+		Context->Release();
+	};
+
+	FFinareObjectHandleResult HandleResult;
+	const FFinareObjectHandle Target = Registry.RegisterObject(TestObj, HandleResult);
+	TestTrue(TEXT("Registered UFinareTestObject"), HandleResult.IsSuccess());
+
+	constexpr uint64 BenchWorldId = 0x46494E42454E4348ull;
+	FString Error;
+	if (!CoreClr.CreateManagedWorld(BenchWorldId, Context, HostApi, Error))
+	{
+		AddError(Error);
+		return false;
+	}
+	ON_SCOPE_EXIT
+	{
+		FString DestroyError;
+		CoreClr.DestroyManagedWorld(BenchWorldId, DestroyError);
+	};
+
+	constexpr int32 WarmupIterations = 4096;
+	constexpr int32 SampleIterations = 100000;
+	constexpr int32 SampleCount = 5;
+
+	const FTCHARToUTF8 CounterPath(TEXT("/Script/FinareTests.FinareTestObject:Counter"));
+	const FTCHARToUTF8 AddPath(TEXT("/Script/FinareTests.FinareTestObject:Add"));
+
+	auto RunReadProp = [&]() -> bool
+	{
+		FFinareValueV2 ResultCell{};
+		FFinareCallFrameV2 Frame{};
+		Frame.Results = &ResultCell;
+		Frame.ResultCapacity = 1;
+		Frame.ResultCount = 1;
+		HostApi->Dispatch->ReadPropertyByPath(
+			Context,
+			Target.Value,
+			reinterpret_cast<const uint8*>(CounterPath.Get()),
+			CounterPath.Length(),
+			&Frame);
+		return Frame.Status == EFinareNativeCallStatusV3::Success && ResultCell.Kind == EFinareNativeValueKindV3::Int32;
+	};
+
+	auto RunWriteProp = [&](int32 Value) -> bool
+	{
+		FFinareValueV2 Arg{};
+		Arg.Kind = EFinareNativeValueKindV3::Int32;
+		Arg.Payload0 = static_cast<uint64>(static_cast<int64>(Value));
+		FFinareCallFrameV2 Frame{};
+		Frame.Arguments = &Arg;
+		Frame.ArgumentCount = 1;
+		HostApi->Dispatch->WritePropertyByPath(
+			Context,
+			Target.Value,
+			reinterpret_cast<const uint8*>(CounterPath.Get()),
+			CounterPath.Length(),
+			&Frame);
+		return Frame.Status == EFinareNativeCallStatusV3::Success;
+	};
+
+	auto RunInvokeAdd = [&](int32 A, int32 B) -> bool
+	{
+		FFinareValueV2 Args[2]{};
+		Args[0].Kind = EFinareNativeValueKindV3::Int32;
+		Args[0].Payload0 = static_cast<uint64>(static_cast<int64>(A));
+		Args[1].Kind = EFinareNativeValueKindV3::Int32;
+		Args[1].Payload0 = static_cast<uint64>(static_cast<int64>(B));
+		FFinareValueV2 ResultCell{};
+		FFinareCallFrameV2 Frame{};
+		Frame.Arguments = Args;
+		Frame.ArgumentCount = 2;
+		Frame.Results = &ResultCell;
+		Frame.ResultCapacity = 1;
+		Frame.ResultCount = 1;
+		HostApi->Dispatch->InvokeByPath(
+			Context,
+			Target.Value,
+			reinterpret_cast<const uint8*>(AddPath.Get()),
+			AddPath.Length(),
+			&Frame);
+		return Frame.Status == EFinareNativeCallStatusV3::Success &&
+			static_cast<int32>(ResultCell.Payload0) == (A + B);
+	};
+
+	auto RunManagedEntry = [&]() -> bool
+	{
+		return CoreClr.GetManagedScriptCount(BenchWorldId) == 0;
+	};
+
+	// Warmup
+	for (int32 i = 0; i < WarmupIterations; ++i)
+	{
+		if (!RunWriteProp(i) || !RunReadProp() || !RunInvokeAdd(i, 3) || !RunManagedEntry())
+		{
+			AddError(TEXT("Warmup iteration failed."));
+			return false;
+		}
+	}
+
+	std::array<double, SampleCount> ReadSamples{};
+	std::array<double, SampleCount> WriteSamples{};
+	std::array<double, SampleCount> InvokeSamples{};
+	std::array<double, SampleCount> ManagedEntrySamples{};
+
+	for (int32 s = 0; s < SampleCount; ++s)
+	{
+		{
+			const double T0 = FPlatformTime::Seconds();
+			for (int32 i = 0; i < SampleIterations; ++i)
+			{
+				if (!RunReadProp()) { AddError(TEXT("ReadPropertyByPath failed.")); return false; }
+			}
+			ReadSamples[s] = (FPlatformTime::Seconds() - T0) * 1e9 / SampleIterations;
+		}
+		{
+			const double T0 = FPlatformTime::Seconds();
+			for (int32 i = 0; i < SampleIterations; ++i)
+			{
+				if (!RunWriteProp(i)) { AddError(TEXT("WritePropertyByPath failed.")); return false; }
+			}
+			WriteSamples[s] = (FPlatformTime::Seconds() - T0) * 1e9 / SampleIterations;
+		}
+		{
+			const double T0 = FPlatformTime::Seconds();
+			for (int32 i = 0; i < SampleIterations; ++i)
+			{
+				if (!RunInvokeAdd(i, 3)) { AddError(TEXT("InvokeByPath(Add) failed.")); return false; }
+			}
+			InvokeSamples[s] = (FPlatformTime::Seconds() - T0) * 1e9 / SampleIterations;
+		}
+		{
+			const double T0 = FPlatformTime::Seconds();
+			for (int32 i = 0; i < SampleIterations; ++i)
+			{
+				if (!RunManagedEntry()) { AddError(TEXT("GetManagedScriptCount failed.")); return false; }
+			}
+			ManagedEntrySamples[s] = (FPlatformTime::Seconds() - T0) * 1e9 / SampleIterations;
+		}
+	}
+
+	const double ReadMedian = UE::Finare::Tests::Benchmark::Private::ComputeMedian(ReadSamples);
+	const double WriteMedian = UE::Finare::Tests::Benchmark::Private::ComputeMedian(WriteSamples);
+	const double InvokeMedian = UE::Finare::Tests::Benchmark::Private::ComputeMedian(InvokeSamples);
+	const double ManagedEntryMedian = UE::Finare::Tests::Benchmark::Private::ComputeMedian(ManagedEntrySamples);
+
+	UE_LOG(
+		LogTemp,
+		Display,
+		TEXT("FINARE_ABI_V2_BENCH readPropNs=%.2f writePropNs=%.2f invokeAddNs=%.2f managedEntryNs=%.2f samples=%d iters=%d"),
+		ReadMedian,
+		WriteMedian,
+		InvokeMedian,
+		ManagedEntryMedian,
+		SampleCount,
+		SampleIterations);
+
+	AddInfo(FString::Printf(
+		TEXT("FINARE_ABI_V2_BENCH readPropNs=%.2f writePropNs=%.2f invokeAddNs=%.2f managedEntryNs=%.2f samples=%d iters=%d"),
+		ReadMedian,
+		WriteMedian,
+		InvokeMedian,
+		ManagedEntryMedian,
+		SampleCount,
+		SampleIterations));
+
+	return true;
+}
+
+#endif

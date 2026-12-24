@@ -113,7 +113,7 @@ The shared host has already been checked by the dependency graph, so this build
 must not copy its project-reference DLLs over the assemblies loaded by UE.
 Ordinary closed-editor setup still stages the shared host. Successful Build &
 Reload also refreshes connected native C#/Graph authoring from current project
-inputs; see [external source refresh](AUTHORING_TRANSACTIONS.md#import-external-edits-without-restarting).
+inputs; see [external source refresh](archive/v1/AUTHORING_TRANSACTIONS.md#import-external-edits-without-restarting).
 
 **Build, Restart & Continue** remains the explicit fallback. It saves
 dirty packages, launches the deferred helper with the current Editor process

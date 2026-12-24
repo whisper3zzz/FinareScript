@@ -107,4 +107,4 @@ dedicated worker while the GameThread remains responsive. Remaining debugger
 limits are async state-machine suspension, forced preemptive stops between
 cooperative probes, conditional/log breakpoints, remote-machine authentication,
 and DAP adaptation. The versioned bounded process framing itself is documented
-in [REMOTE_DEBUG_FRAMING.md](REMOTE_DEBUG_FRAMING.md).
+in [REMOTE_DEBUG_FRAMING.md](archive/v1/REMOTE_DEBUG_FRAMING.md).

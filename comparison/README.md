@@ -161,4 +161,4 @@ Build/Cook/Stage/Pak/Archive and packaged-smoke proof with
 `-RunUnreal -Package`. The report independently gates stable method identity,
 bound semantics, exact IL, execution cases, Script Assets, gameplay results,
 and package results. See
-[BlockBreaker Visual/C# round-trip proof](../docs/BLOCKBREAKER_ROUND_TRIP.md).
+[BlockBreaker Visual/C# round-trip proof](../docs/archive/v1/BLOCKBREAKER_ROUND_TRIP.md).

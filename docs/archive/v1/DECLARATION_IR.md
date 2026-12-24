@@ -47,7 +47,7 @@ the managed generation active through native ReceiveBeginPlay/ReceiveEndPlay.
 Manual startup after native BeginPlay does not replay the missed event. Cooked
 Win64 execution retains parent-call and lifecycle behavior; real-UE DLL body
 replacement remains in the active
-[event-extension checkpoint](plans/2026-09-07-blueprint-event-extension.md).
+[event-extension checkpoint](../../plans/2026-09-07-blueprint-event-extension.md).
 
 ## Container and Soft Reference function declarations
 
@@ -97,7 +97,7 @@ does not retain. This extends declaration metadata without changing the existing
 native call-frame ABI. Older consumers must be upgraded with the SDK before
 using network declarations; an older reader is not a networking fallback.
 
-See [networked gameplay](UNREAL_GAMEPLAY_RECIPES.md#replicated-state-and-rpc)
+See [networked gameplay](../../UNREAL_GAMEPLAY_RECIPES.md#replicated-state-and-rpc)
 for explicit send semantics and current runtime evidence.
 
 ## C# source contract

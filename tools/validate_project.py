@@ -34,6 +34,7 @@ REQUIRED_DOCUMENTS = (
     ROOT / "README.md",
     ROOT / "CONTRIBUTING.md",
     ROOT / "docs" / "ARCHITECTURE.md",
+    ROOT / "docs" / "ABI_V2.md",
     ROOT / "docs" / "CAPABILITIES.md",
     ROOT / "docs" / "ROADMAP.md",
     ROOT / "docs" / "TESTING.md",

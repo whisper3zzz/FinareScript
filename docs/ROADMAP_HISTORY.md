@@ -926,7 +926,7 @@ the Roslyn path validates literal runtime type, source freshness, effect order,
 scope, and identity before the ordinary Workbench transaction can publish.
 Promote reuses `introduceTemporary` and is deliberately limited to explicit
 local initializers and returns where evaluation order is proven unchanged. See
-[`PIN_AUTHORING.md`](PIN_AUTHORING.md). The 501/501 managed suite, UE 5.8 Editor
+[`PIN_AUTHORING.md`](archive/v1/PIN_AUTHORING.md). The 501/501 managed suite, UE 5.8 Editor
 build, focused native Authoring Surface Automation, and 51/51 repository
 invariants pass.
 
@@ -939,7 +939,7 @@ viewport, and click/drag navigation centers the GraphEditor. View location,
 zoom, and minimap visibility are stored per project/user, keyed by Surface path
 and function ID, so personal navigation never causes sidecar conflicts. `C`,
 `F`, and `Home` provide comment, focus-selection, and focus-all parity. See
-[`CANVAS_AUTHORING.md`](CANVAS_AUTHORING.md). The 501/501 managed suite, UE 5.8
+[`CANVAS_AUTHORING.md`](archive/v1/CANVAS_AUTHORING.md). The 501/501 managed suite, UE 5.8
 Editor build, focused native Authoring Surface Automation, and 52/52 repository
 invariants pass.
 
@@ -952,7 +952,7 @@ generated method/member/event identity, source span, and semantic ID. Selecting
 an action keeps ordinary authoring controls visible and puts the complete sorted
 contract, declaration references, edit capabilities, and source preview inside
 an initially collapsed **Advanced Node Details** area. See
-[`NODE_DETAILS.md`](NODE_DETAILS.md). The 501/501 managed suite, UE 5.8 Editor
+[`NODE_DETAILS.md`](archive/v1/NODE_DETAILS.md). The 501/501 managed suite, UE 5.8 Editor
 build, focused native Authoring Surface Automation, and 53/53 repository
 invariants pass. M8.2 now advances to compiler diagnostics, safe quick fixes,
 diff preview, source navigation, and explicit failed-transaction rollback UX.
@@ -1000,7 +1000,7 @@ edit, external C# rename, and four CoreCLR generations. The 507/507 managed
 suite, 54/54 repository invariants, UE 5.8.1 Editor build, and full 13/13 native
 Automation suite pass. M8.3 is complete and the cursor advances to M8.4
 whole-game round-trip proof. See
-[`STATE_OVERRIDE_MIGRATION.md`](STATE_OVERRIDE_MIGRATION.md).
+[`STATE_OVERRIDE_MIGRATION.md`](archive/v1/STATE_OVERRIDE_MIGRATION.md).
 
 ### M8.4 — Whole-game round-trip proof
 
@@ -1028,7 +1028,7 @@ packaged smoke. Workbench regression now rejects an in-group stale Surface with
 external post-preview edit with `UAW1002` without partially publishing source,
 identity, history, artifacts, or runtime generation. The 509/509 managed suite
 and 55/55 repository invariants pass. M8.4 is complete and the cursor advances
-to M8.5. See [`BLOCKBREAKER_ROUND_TRIP.md`](BLOCKBREAKER_ROUND_TRIP.md).
+to M8.5. See [`BLOCKBREAKER_ROUND_TRIP.md`](archive/v1/BLOCKBREAKER_ROUND_TRIP.md).
 
 ### M8.5 — Language-profile closure
 
@@ -1064,8 +1064,8 @@ profile even when visual lowering fails; authoring workspace v0.5, the browser
 prototype, and native Slate Workbench validate and display the same boundary.
 The 522/522 managed suite and 59/59 repository invariants pass for this slice.
 See
-[`NULLABILITY_FLOW.md`](NULLABILITY_FLOW.md) and
-[`FOREACH_LOOPS.md`](FOREACH_LOOPS.md), and
+[`NULLABILITY_FLOW.md`](archive/v1/NULLABILITY_FLOW.md) and
+[`FOREACH_LOOPS.md`](archive/v1/FOREACH_LOOPS.md), and
 [`VISUAL_CSHARP_PROFILE.md`](VISUAL_CSHARP_PROFILE.md).
 
 Acceptance: Player and Rifle logic can be changed from either surface and hot

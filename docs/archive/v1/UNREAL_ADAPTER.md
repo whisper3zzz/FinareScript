@@ -70,7 +70,7 @@ The original Binding v0.1 baseline covered primitives and raw handles. The
 current public surface includes typed nullable object/interface views, value
 structs/enums, static functions and supported output/reference parameters.
 Objects inside supported structs and containers use the same typed projection;
-the transport retains handles underneath. See [capabilities](CAPABILITIES.md)
+the transport retains handles underneath. See [capabilities](../../CAPABILITIES.md)
 for the supported combinations and their verification scope.
 
 `UnrealObject` rejects malformed handles and a null bridge. Handles are unsigned
@@ -449,7 +449,7 @@ Worlds and Win64 Development cooked execution using the former synchronization
 path. That historical Cook result does not validate the replacement accessor
 implementation. Native authoring owner selection and inherited
 function projections remain tracked in the
-[inheritance checkpoint](plans/2026-09-08-blueprint-inherited-defaults.md).
+[inheritance checkpoint](../../plans/2026-09-08-blueprint-inherited-defaults.md).
 
 The compiled declaration payload uses v1.4 for collection state,
 v1.3 for soft-reference state and v1.2
@@ -1073,7 +1073,7 @@ fixture directory is `artifacts/m13-3c-2-event-reload/fixture`; an optional
 `-BlueprintEventReloadFixtureRoot` overrides it. The test configures the real
 instances before BeginPlay and restores the active DLL afterward. Actor native
 subobject default inheritance remains C-3 work. Detailed evidence is in the
-[extension checkpoint](plans/2026-09-07-blueprint-event-extension.md).
+[extension checkpoint](../../plans/2026-09-07-blueprint-event-extension.md).
 
 Prepare the separate inherited Actor state fixture with
 `tools/build-blueprint-inherited-state-fixture.ps1`, then run CMD Automation
@@ -1089,7 +1089,7 @@ host dependency. Its generated C# constant makes the compiled `GeneratedClassPat
 the GUID Blueprint fixture directory. It does not replace the staged managed
 host or fixed Demo assets. This fixture isolates inherited scalar/collection
 state, native component ownership and per-World lifecycle/reload checks; see the
-[inheritance checkpoint](plans/2026-09-08-blueprint-inherited-defaults.md) for the
+[inheritance checkpoint](../../plans/2026-09-08-blueprint-inherited-defaults.md) for the
 current runtime and cook evidence.
 
 With the HostEditor target built, run
@@ -1106,7 +1106,7 @@ The four GUID-named content packages refer to three fixture program files under
 checks cooked classes and complete inherited state against that archive's chunk
 and bundled hostfxr. The driver removes its source fixture packages and program
 files after the cook/run attempt, retaining the archive, receipt and logs. The
-[inheritance checkpoint](plans/2026-09-08-blueprint-inherited-defaults.md) records
+[inheritance checkpoint](../../plans/2026-09-08-blueprint-inherited-defaults.md) records
 the latest verified boundary; this workflow does not close general C# base-state
 inheritance or class asset-operation coverage by itself.
 

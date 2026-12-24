@@ -9,7 +9,7 @@
 Formerly UEUnifiedScript / UnifiedScript. The solution, managed assemblies,
 namespaces, Unreal plugin and modules now use Finare. Rebuild managed scripts
 and regenerate or repair assets referencing the old UE types; this rename does
-not install Core Redirects. See [the migration notes](../../docs/UNREAL_SDK.md).
+not install Core Redirects. See [the migration notes](../UNREAL_SDK.md).
 
 Finare is an experimental dual-modal gameplay authoring system. A
 restricted C# profile and a structured visual graph are intended to be two
@@ -30,7 +30,7 @@ weakening the generated Contract or lifecycle model.
 
 ## Product roadmap
 
-[docs/ROADMAP.md](../../docs/ROADMAP.md) is the canonical execution queue from the
+[docs/ROADMAP.md](../ROADMAP.md) is the canonical execution queue from the
 current packaged BlockBreaker demo to an adoptable, production-ready Puerts
 alternative. It separates available capabilities from remaining limitations
 and prioritizes Puerts comparison and common capability completion (M13.5), then
@@ -40,11 +40,11 @@ core capability work does not wait for the full class model or a pilot. Resume
 M13.3 after common Puerts use cases work through reusable public APIs, not merely
 after each family has a Demo, and without waiting for exhaustive Puerts parity.
 Earlier implementation logs and acceptance results are retained in
-[docs/ROADMAP_HISTORY.md](../../docs/ROADMAP_HISTORY.md).
+[docs/ROADMAP_HISTORY.md](../ROADMAP_HISTORY.md).
 An unqualified request to continue iteration follows its current cursor.
 
 Repository work follows the delivery-first, risk-based rules in
-[AGENTS.md](../../AGENTS.md). The [Engineering Harness](../../docs/HARNESS.md) is optional:
+[AGENTS.md](../../AGENTS.md). The [Engineering Harness](../HARNESS.md) is optional:
 `status` shows source/evidence state, `plan --paths <owned files>` suggests
 possible coverage, and `run --profile <profile>` combines existing checks.
 Direct focused tests are valid; no mandatory status/plan/run ritual, plan file,
@@ -78,7 +78,7 @@ powershell -ExecutionPolicy Bypass -File tools/setup-unreal-project.ps1 `
 Re-run with `-ValidateOnly` to preflight Script Assets, compare deterministic
 generated outputs, enforce binding coverage, and execute the configured managed
 startup gate without rewriting project source. See
-[Unreal project onboarding](../../docs/UNREAL_ONBOARDING.md).
+[Unreal project onboarding](../UNREAL_ONBOARDING.md).
 
 For persistent Script Classes, the same Setup run now follows Script Asset
 deployment with generated-class reconciliation. Reviewed managed scalar state
@@ -90,7 +90,7 @@ overrides are preserved.
 
 M7.2 adds generated World services plus the World-scoped Async Service ABI v5
 for Delay, async object/class loading, timeout, cancellation, reload ownership,
-and teardown safety. See [Async Service ABI v5](../../docs/UNREAL_ASYNC_SERVICE_ABI_V5.md).
+and teardown safety. See [Async Service ABI v5](../archive/v1/UNREAL_ASYNC_SERVICE_ABI_V5.md).
 Its deletion/travel/PIE/multi-World/reload soak can be reproduced with:
 
 ```powershell
@@ -101,7 +101,7 @@ powershell -ExecutionPolicy Bypass `
 The v0.2 soak now adds 16 successful and 16 intentionally failed transactional
 reloads, reflected Host-event rebinding, stale-debug cleanup, and zero retained
 collectible contexts. See
-[Transactional hot-reload reliability](../../docs/HOT_RELOAD_RELIABILITY.md).
+[Transactional hot-reload reliability](../HOT_RELOAD_RELIABILITY.md).
 
 M7.3 generates Shared/Gameplay fixed layouts from one versioned schema and adds
 bounded telemetry plus Batch Overlap. Its live CoreCLR routing profile is:
@@ -116,7 +116,7 @@ capture or stop a live trace, focus the hottest resolvable semantic node, and
 save `unifiedscript.gameplay-profile/v0.3` JSON with per-node runtime-boundary
 cost under
 `Saved/Finare/Profiles`. See
-[Gameplay and bridge profiler](../../docs/GAMEPLAY_PROFILER.md).
+[Gameplay and bridge profiler](../GAMEPLAY_PROFILER.md).
 
 M7.4 adds a deterministic Puerts-project inventory and exact migration coverage
 gate. Re-run the whole-project BlockBreaker proof with:
@@ -132,7 +132,7 @@ The gate covers all 74 discovered scripts, types, methods, lifecycle hooks,
 imports, Puerts/Unreal APIs, resources, globals, async patterns, decorators,
 delegates, and native facades. It also requires 19 byte-identical gameplay
 assets, two Script Assets, 40 generated native thunks, and zero legacy targets.
-See [M7.4 BlockBreaker migration](../../docs/milestones/M7_4_BLOCKBREAKER_MIGRATION.md).
+See [M7.4 BlockBreaker migration](../milestones/M7_4_BLOCKBREAKER_MIGRATION.md).
 
 M12.1 generalizes that project-specific proof. Scan any Puerts project into a
 strict deterministic report with source ownership, modules, APIs, lifecycle,
@@ -190,7 +190,7 @@ It applies one atomic project-level Visual patch to the real Player and Rifle
 scripts, emits C#, applies behavior-preserving text edits, reopens equivalent
 Graphs, and runs both candidates through the same UE map and independently
 packaged executable. See
-[BlockBreaker Visual/C# round-trip proof](../../docs/BLOCKBREAKER_ROUND_TRIP.md).
+[BlockBreaker Visual/C# round-trip proof](../archive/v1/BLOCKBREAKER_ROUND_TRIP.md).
 
 Create a repository-independent alpha SDK with:
 
@@ -202,13 +202,13 @@ powershell -ExecutionPolicy Bypass -File tools/package-finare-sdk.ps1 `
 The deterministic ZIP contains a hash-verified installer, source plugin,
 managed runtime, CLI, schemas, templates, the product release manifest, and
 the complete release-owned documentation catalog while excluding
-engine-specific native outputs. See [Unreal SDK distribution](../../docs/UNREAL_SDK.md).
+engine-specific native outputs. See [Unreal SDK distribution](../UNREAL_SDK.md).
 To take a newly installed C++ project from no scripts to editor play, visual
 editing, hot reload, and packaged play, follow
-[First Finare in an Unreal project](../../docs/UNREAL_FIRST_SCRIPT.md).
+[First Finare in an Unreal project](../UNREAL_FIRST_SCRIPT.md).
 For the shorter product path use
-[First project golden path](../../docs/UNREAL_FIRST_PROJECT.md), then continue through
-the [Unreal gameplay task recipes](../../docs/UNREAL_GAMEPLAY_RECIPES.md).
+[First project golden path](../UNREAL_FIRST_PROJECT.md), then continue through
+the [Unreal gameplay task recipes](../UNREAL_GAMEPLAY_RECIPES.md).
 
 Run the complete repository alpha gate with:
 
@@ -220,7 +220,7 @@ powershell -ExecutionPolicy Bypass `
 
 It emits one machine-readable report and one concise summary covering managed
 tests, repository validation, UE generation/build/Automation, and packaged
-CoreCLR smoke. See [Alpha acceptance](../../docs/ALPHA_ACCEPTANCE.md).
+CoreCLR smoke. See [Alpha acceptance](../archive/v1/ALPHA_ACCEPTANCE.md).
 
 ## Current vertical slice
 
@@ -577,7 +577,7 @@ serialized set of explicit override IDs: untouched instances adopt new C#
 defaults, compatible overrides survive field renames and Reload, and removed or
 incompatible overrides fall back safely. Invalid JSON or managed reload failure
 leaves the previous state, override set, and generation intact. See
-[Script State override migration](../../docs/STATE_OVERRIDE_MIGRATION.md).
+[Script State override migration](../archive/v1/STATE_OVERRIDE_MIGRATION.md).
 Phase B.14 adds the first native Slate authoring workspace. The Tools menu opens
 an Authoring Surface browser that can load the checked-in demo, a file, or
 the `AuthoringSurfacePath` of the selected Script Asset. It preserves semantic
@@ -604,24 +604,24 @@ when no editable block is active, retains function-level Event Entries, and
 derives API/event availability from the active function plus the generated
 reflection catalog. Preferences live in per-project editor user config; they
 never enter C#, `.usids`, `.usgraph`, or the Authoring Surface. See
-[`docs/NODE_PALETTE.md`](../../docs/NODE_PALETTE.md).
+[`docs/NODE_PALETTE.md`](../archive/v1/NODE_PALETTE.md).
 
 The next M8.2 tranche adds source-backed Pin Authoring in native Details:
 type-checked C# literals, bounded typed Reset, and safe Promote to Local all
 flow through exact edge preconditions and the transactional Workbench. See
-[`docs/PIN_AUTHORING.md`](../../docs/PIN_AUTHORING.md).
+[`docs/PIN_AUTHORING.md`](../archive/v1/PIN_AUTHORING.md).
 
 The Canvas Authoring tranche then adds native Comment Boxes, typed wire
 Reroutes, per-function viewport restoration, a clickable/draggable minimap,
 Focus Selection/All, and Blueprint-style `C`, `F`, and `Home` gestures. Shared
 canvas structure is persisted in `.usgraph`; personal navigation state remains
 in per-project editor user settings. See
-[`docs/CANVAS_AUTHORING.md`](../../docs/CANVAS_AUTHORING.md).
+[`docs/CANVAS_AUTHORING.md`](../archive/v1/CANVAS_AUTHORING.md).
 
 The next experience tranche makes node cards compact by default and moves raw
 types, effects, source, semantic identity, ports, edit capabilities, and
 generated API metadata behind exact hover contracts and a collapsed **Advanced
-Node Details** section. See [`docs/NODE_DETAILS.md`](../../docs/NODE_DETAILS.md).
+Node Details** section. See [`docs/NODE_DETAILS.md`](../archive/v1/NODE_DETAILS.md).
 
 The final M8.2 tranche adds server-owned transaction preflight. Slate displays
 the exact C# before/after candidate prepared by the real compiler path, and an
@@ -629,7 +629,7 @@ accepted Apply carries a SHA-256 token binding that candidate to the commit.
 Rejected transactions expose locatable compiler/contract diagnostics, bounded
 Open Source/Refresh actions, and an explicit `unchanged`, `restored`, or
 `failed` rollback receipt instead of inferring safety from a red status line.
-See [`docs/AUTHORING_DIAGNOSTICS.md`](../../docs/AUTHORING_DIAGNOSTICS.md).
+See [`docs/AUTHORING_DIAGNOSTICS.md`](../AUTHORING_DIAGNOSTICS.md).
 
 The current runtime performance tranche activates ABI v3 for fixed scalars,
 enums, generation-safe object/class handles, vector/rotator, transform, UTF-8
@@ -717,7 +717,7 @@ powershell -ExecutionPolicy Bypass -File tools/run-unreal-benchmark.ps1 `
 See `docs/UNREAL_PERFORMANCE.md` for the fixed scenario and competitive gate.
 M10's representative nine-workload contract, strict matched-environment rules,
 and alternating trial schedule are documented in
-[`docs/PERFORMANCE_WORKLOAD_SUITE.md`](../../docs/PERFORMANCE_WORKLOAD_SUITE.md).
+[`docs/PERFORMANCE_WORKLOAD_SUITE.md`](../PERFORMANCE_WORKLOAD_SUITE.md).
 The current UE 5.8.1 run completed all 54 scheduled captures. Finare's
 complete BlockBreaker p50/p95/p99 frame ratios are 0.898835/0.955283/0.959456
 and its bridge-time ratio is 0.336019, while direct scalar, container, delegate,
@@ -922,7 +922,7 @@ points.
 Target exceptions are emitted as structured faults and use exit status `3`;
 profile or compilation failures emit no program image. The host uses a
 collectible reload context, not a security sandbox. See
-[EXECUTION_RUNTIME.md](../../docs/EXECUTION_RUNTIME.md).
+[EXECUTION_RUNTIME.md](../archive/v1/EXECUTION_RUNTIME.md).
 
 ### Emit executable and source-map artifacts
 
@@ -940,8 +940,8 @@ IDs to CLR MethodDef tokens and executable node IDs to portable-PDB-backed IL
 offsets; the declaration artifact travels with the same executable program
 image and compilation identities. When identity inputs are present, their reconciled `.usids` files are
 written in the same transaction. `emit-files` handles a multi-source
-compilation. See [SOURCE_MAP.md](../../docs/SOURCE_MAP.md) and
-[BREAKPOINT_RELOAD.md](../../docs/BREAKPOINT_RELOAD.md).
+compilation. See [SOURCE_MAP.md](../archive/v1/SOURCE_MAP.md) and
+[BREAKPOINT_RELOAD.md](../archive/v1/BREAKPOINT_RELOAD.md).
 
 ### Build and verify the Unreal adapter
 
@@ -979,8 +979,8 @@ Game modules can own their generated ABI v3 table by also setting
 function table with `FFinareGeneratedThunkRegistry` during module
 startup. The BlockBreaker comparison project is the executable example.
 
-See [UNREAL_API_CONTRACT.md](../../docs/UNREAL_API_CONTRACT.md) and
-[UNREAL_ADAPTER.md](../../docs/UNREAL_ADAPTER.md) for the contract, module
+See [UNREAL_API_CONTRACT.md](../UNREAL_API_CONTRACT.md) and
+[UNREAL_ADAPTER.md](../archive/v1/UNREAL_ADAPTER.md) for the contract, module
 boundaries, exFAT considerations, and remaining runtime phases.
 
 ## Requirements
@@ -1012,7 +1012,7 @@ dotnet run --project src/Finare.Cli -- \
   --out artifacts/project-loading
 ```
 
-Project restore/build run by default. See [PROJECT_LOADING.md](../../docs/PROJECT_LOADING.md)
+Project restore/build run by default. See [PROJECT_LOADING.md](../archive/v1/PROJECT_LOADING.md)
 for configuration, target-framework, no-restore/no-build, and source-generator
 boundaries.
 
@@ -1035,8 +1035,8 @@ dotnet run --project src/Finare.Cli -- \
   --out artifacts/authoring
 ```
 
-See [DECLARATION_IR.md](../../docs/DECLARATION_IR.md) and
-[VISUAL_AUTHORING_MODEL.md](../../docs/VISUAL_AUTHORING_MODEL.md).
+See [DECLARATION_IR.md](../archive/v1/DECLARATION_IR.md) and
+[VISUAL_AUTHORING_MODEL.md](../VISUAL_AUTHORING_MODEL.md).
 
 Apply the checked-in state-exposure edit and emit a revalidated source/artifact
 pair:
@@ -1069,13 +1069,13 @@ The projected hierarchy is `function → body block → if → then/else`. The
 `return true` nodes belong to `then`; because the source omits an explicit
 `else`, the empty false-path region is marked `isImplicit`. The outer
 `return false` remains in the body block. See
-[Graph Regions](../../docs/GRAPH_REGIONS.md) for the schema and invariants.
+[Graph Regions](../archive/v1/GRAPH_REGIONS.md) for the schema and invariants.
 
 The projector also derives a non-persisted CFG index and rejects irreducible
 control flow before returning the Graph. The index exposes synthetic function
 exit arcs, predecessors/successors, reachable nodes, dominance,
 post-dominance, branch merges, per-branch function exits, and cyclic SCC entry
-facts. See [Control Flow Analysis](../../docs/CONTROL_FLOW_ANALYSIS.md).
+facts. See [Control Flow Analysis](../archive/v1/CONTROL_FLOW_ANALYSIS.md).
 
 ### Analyze structured loops
 
@@ -1096,7 +1096,7 @@ effective condition header, body entry, exit successor, back-edge arcs, and
 break/continue nodes owned by the nearest loop. Effectful conditions route all
 continues and normal fallthrough back through their first effect so the
 condition is reevaluated each iteration. See
-[Structured Loop Foundation](../../docs/LOOP_FOUNDATION.md).
+[Structured Loop Foundation](../archive/v1/LOOP_FOUNDATION.md).
 
 ### Analyze lossless for loops
 
@@ -1123,7 +1123,7 @@ The sample covers a declaration initializer with postfix increment and an
 effectful initializer/incrementor loop with `break` and `continue`. M4.17 also
 provides a dedicated bounded visual constructor; it does not overload the
 lossier `while` payload. See
-[Lossless and Graph-Authored For Loops](../../docs/FOR_LOOPS.md).
+[Lossless and Graph-Authored For Loops](../archive/v1/FOR_LOOPS.md).
 
 ## Analyze multiple source files
 
@@ -1285,7 +1285,7 @@ every local used by the value must be in lexical scope and dominate every CFG
 anchor reaching that gap. This permits assignments at a reachable branch end,
 but rejects sibling-branch locals and paths terminated by returns. The emitted
 assignment is ordinary C#, HIR, and Graph—not an editor-only node. See
-[LOCAL_ASSIGNMENT_PATCHING.md](../../docs/LOCAL_ASSIGNMENT_PATCHING.md).
+[LOCAL_ASSIGNMENT_PATCHING.md](../archive/v1/LOCAL_ASSIGNMENT_PATCHING.md).
 
 ### Insert a typed branch skeleton
 
@@ -1396,7 +1396,7 @@ that nested `if` is still its final statement. The validator rejects a plan
 that would retroactively make already appended parent statements unreachable.
 Every stage reanalyzes CFG and reconciles identity; ancestor `if` and Block IDs
 remain pinned, while newly authored nodes remain unplaced. See
-[NESTED_BRANCH_PATCHING.md](../../docs/NESTED_BRANCH_PATCHING.md).
+[NESTED_BRANCH_PATCHING.md](../archive/v1/NESTED_BRANCH_PATCHING.md).
 
 ### Insert a typed early return
 
@@ -1664,7 +1664,7 @@ The editor supplies only the original method-body anchor and backward symbolic
 producer references. The coordinator resolves the generated while/body/branch
 IDs after each reanalysis. The final ordinary C# loop reprojects into the same
 HIR v0.7, Graph v0.12 regions, and nearest-loop CFG facts as a text-authored
-loop. See [LOOP_PATCHING.md](../../docs/LOOP_PATCHING.md).
+loop. See [LOOP_PATCHING.md](../archive/v1/LOOP_PATCHING.md).
 
 ### Build a for loop from a visual plan
 
@@ -1687,7 +1687,7 @@ initialization, optional condition, and ordered mutation incrementors. Its
 clause-local `forLocalReference` never escapes the payload; after reanalysis,
 the plan coordinator publishes the real declarator through an ordinary
 `producedLocalReference` handle for body steps. See
-[FOR_LOOPS.md](../../docs/FOR_LOOPS.md).
+[FOR_LOOPS.md](../archive/v1/FOR_LOOPS.md).
 
 ### Edit an existing for header
 
@@ -1715,7 +1715,7 @@ dotnet run --project src/Finare.Cli -- \
 
 The transaction is still bounded: it cannot add/remove/reorder clauses or
 switch between declaration and expression initializer forms. See
-[FOR_LOOPS.md](../../docs/FOR_LOOPS.md).
+[FOR_LOOPS.md](../archive/v1/FOR_LOOPS.md).
 
 ### Build and edit a do-while loop from a visual plan
 
@@ -1738,7 +1738,7 @@ dotnet run --project src/Finare.Cli -- \
 The result contains `do { result = result - 1; } while (enabled &&
 (result > 0));`. Existing loops use `replaceDoWhileCondition`; generated loops
 use `replaceProducedDoWhileCondition` without predicting the new HIR IDs. See
-[DO_WHILE_LOOPS.md](../../docs/DO_WHILE_LOOPS.md).
+[DO_WHILE_LOOPS.md](../archive/v1/DO_WHILE_LOOPS.md).
 
 ### Build and edit indexed or enumerable foreach loops
 
@@ -1770,7 +1770,7 @@ borrowed `Span<T>`/`ReadOnlySpan<T>` with `ref readonly` iteration, distinguishi
 no cleanup, required cleanup, and runtime-conditional cleanup in Semantics and
 Graph. Ambiguous element contracts, mutable `ref foreach`, and `await foreach`
 remain rejected until the shared VM models their distinct alias/async rules. See
-[FOREACH_LOOPS.md](../../docs/FOREACH_LOOPS.md).
+[FOREACH_LOOPS.md](../archive/v1/FOREACH_LOOPS.md).
 
 ### Edit assignment values and loop conditions
 
@@ -1800,7 +1800,7 @@ while-producing step by `sourceStepId`. The coordinator resolves the generated
 loop and its current condition after every stage, so repeated edits and later
 body population require no predicted intermediate ID. Comments or directives
 inside a discarded old expression reject the edit rather than being lost. See
-[STRUCTURED_EXPRESSION_EDITING.md](../../docs/STRUCTURED_EXPRESSION_EDITING.md).
+[STRUCTURED_EXPRESSION_EDITING.md](../archive/v1/STRUCTURED_EXPRESSION_EDITING.md).
 
 ### Edit local initializers, branch conditions, and return values
 
@@ -1831,7 +1831,7 @@ an earlier insertion's `stepId`, resolve the actual current endpoint after each
 reanalysis, and may edit one generated endpoint repeatedly without predicting
 IDs. A generated return remains terminal for appends but its value can still be
 edited in place. See
-[GENERAL_EXPRESSION_EDITING.md](../../docs/GENERAL_EXPRESSION_EDITING.md).
+[GENERAL_EXPRESSION_EDITING.md](../archive/v1/GENERAL_EXPRESSION_EDITING.md).
 
 ### Connect expressions to locals generated earlier in a plan
 
@@ -1861,7 +1861,7 @@ dotnet run --project src/Finare.Cli -- \
 
 Standalone patch documents reject this leaf because they have no step
 namespace. See
-[PRODUCED_VALUE_REFERENCES.md](../../docs/PRODUCED_VALUE_REFERENCES.md).
+[PRODUCED_VALUE_REFERENCES.md](../archive/v1/PRODUCED_VALUE_REFERENCES.md).
 
 ### Replace one exact nested expression input
 
@@ -1895,7 +1895,7 @@ It changes `return (value + 1) * 3;` into ordinary C# containing
 `int offset = 2;` and `return (value + offset) * 3;`. The generated local is
 resolved at stage time and then enters the normal standalone input-replacement
 path; there is no Graph-only evaluator. See
-[EXPRESSION_INPUT_PATCHING.md](../../docs/EXPRESSION_INPUT_PATCHING.md).
+[EXPRESSION_INPUT_PATCHING.md](../archive/v1/EXPRESSION_INPUT_PATCHING.md).
 
 ### Edit an expression created by an earlier plan stage
 
@@ -1924,7 +1924,7 @@ The result is `return value + (value * 3);`, and the sidecar advances from
 generation 1 to 4. The symbolic step becomes an ordinary patch v0.23
 `replaceExpressionInput` at execution time, so type, purity, dominance, trivia,
 identity, tombstone, and Graph-edge behavior stay on one code path. See
-[PRODUCED_EXPRESSION_HANDLES.md](../../docs/PRODUCED_EXPRESSION_HANDLES.md).
+[PRODUCED_EXPRESSION_HANDLES.md](../archive/v1/PRODUCED_EXPRESSION_HANDLES.md).
 
 ### Author and edit a conditional expression
 
@@ -1958,7 +1958,7 @@ The result is `return enabled ? value : (value + 2);`. Exact edits of an
 existing conditional use the same canonical ports, endpoint/type preconditions,
 stable-pure removal checks, identity pins, and tombstones as every other M4.10
 input edit. See
-[CONDITIONAL_EXPRESSIONS.md](../../docs/CONDITIONAL_EXPRESSIONS.md).
+[CONDITIONAL_EXPRESSIONS.md](../archive/v1/CONDITIONAL_EXPRESSIONS.md).
 
 ### Analyze short-circuit logical expressions
 
@@ -1983,7 +1983,7 @@ dotnet run --project src/Finare.Cli -- \
   --out artifacts/short-circuit
 ```
 
-See [SHORT_CIRCUIT_EXPRESSIONS.md](../../docs/SHORT_CIRCUIT_EXPRESSIONS.md) for the
+See [SHORT_CIRCUIT_EXPRESSIONS.md](../archive/v1/SHORT_CIRCUIT_EXPRESSIONS.md) for the
 Graph and effect-safety contract.
 
 ### Analyze and edit null-coalescing expressions
@@ -2012,7 +2012,7 @@ dotnet run --project src/Finare.Cli -- \
 
 Existing `left`/`right` input edits and produced-expression handles operate on
 the same coalescing tree. See
-[NULL_COALESCING_EXPRESSIONS.md](../../docs/NULL_COALESCING_EXPRESSIONS.md).
+[NULL_COALESCING_EXPRESSIONS.md](../archive/v1/NULL_COALESCING_EXPRESSIONS.md).
 
 ### Analyze and edit null-conditional access
 
@@ -2047,7 +2047,7 @@ dotnet run --project src/Finare.Cli -- \
   --out artifacts/null-conditional
 ```
 
-See [NULL_CONDITIONAL_ACCESS.md](../../docs/NULL_CONDITIONAL_ACCESS.md) for the HIR,
+See [NULL_CONDITIONAL_ACCESS.md](../archive/v1/NULL_CONDITIONAL_ACCESS.md) for the HIR,
 Graph, type, effect, and visual-editing contract.
 
 ## Persist and synchronize graph layout
@@ -2080,7 +2080,7 @@ orphan is restored if its semantic ID reappears. Comment membership and routing
 hints are pruned only when their nodes or edges no longer exist. Layout syncing
 cannot mutate semantic Graph JSON, HIR, source, or `.usids` because those
 artifacts are not writable inputs to the synchronizer. See
-[GRAPH_LAYOUT.md](../../docs/GRAPH_LAYOUT.md) and the checked-in
+[GRAPH_LAYOUT.md](../archive/v1/GRAPH_LAYOUT.md) and the checked-in
 `samples/Layout/DamageRules.usgraph` example.
 
 ## Repository layout
@@ -2128,28 +2128,28 @@ This milestone does not include:
 - moving/deleting loops, arbitrary loop restructuring, transfer retargeting, or
   whole-`for` clause replacement.
 
-See [ARCHITECTURE.md](../../docs/ARCHITECTURE.md),
-[IDENTITY_SIDECAR.md](../../docs/IDENTITY_SIDECAR.md),
-[GRAPH_LAYOUT.md](../../docs/GRAPH_LAYOUT.md),
-[CONTROL_FLOW_ANALYSIS.md](../../docs/CONTROL_FLOW_ANALYSIS.md),
-[LOCAL_ASSIGNMENT_PATCHING.md](../../docs/LOCAL_ASSIGNMENT_PATCHING.md),
-[NESTED_BRANCH_PATCHING.md](../../docs/NESTED_BRANCH_PATCHING.md),
-[LOOP_FOUNDATION.md](../../docs/LOOP_FOUNDATION.md),
-[FOR_LOOPS.md](../../docs/FOR_LOOPS.md),
-[FOREACH_LOOPS.md](../../docs/FOREACH_LOOPS.md),
-[SWITCH_PATTERNS.md](../../docs/SWITCH_PATTERNS.md),
-[LOOP_PATCHING.md](../../docs/LOOP_PATCHING.md),
-[CONDITIONAL_EXPRESSIONS.md](../../docs/CONDITIONAL_EXPRESSIONS.md),
-[PATCH_PLAN.md](../../docs/PATCH_PLAN.md),
-[EXECUTION_RUNTIME.md](../../docs/EXECUTION_RUNTIME.md),
-[SOURCE_MAP.md](../../docs/SOURCE_MAP.md),
-[BREAKPOINT_RELOAD.md](../../docs/BREAKPOINT_RELOAD.md),
-[DEBUG_ADAPTER.md](../../docs/DEBUG_ADAPTER.md),
-[NATIVE_DEBUG_WORKBENCH.md](../../docs/NATIVE_DEBUG_WORKBENCH.md),
-[RUNTIME_DIAGNOSTICS.md](../../docs/RUNTIME_DIAGNOSTICS.md),
-[VISUAL_AUTHORING_MODEL.md](../../docs/VISUAL_AUTHORING_MODEL.md),
-[M1_ROSLYN_GRAPH_FOUNDATION.md](../../docs/milestones/M1_ROSLYN_GRAPH_FOUNDATION.md),
-[M2_SEMANTIC_BINDING.md](../../docs/milestones/M2_SEMANTIC_BINDING.md),
-[M3_BIDIRECTIONAL_PATCHING.md](../../docs/milestones/M3_BIDIRECTIONAL_PATCHING.md), and
-[M5_CORECLR_EXECUTION.md](../../docs/milestones/M5_CORECLR_EXECUTION.md)
+See [ARCHITECTURE.md](../ARCHITECTURE.md),
+[IDENTITY_SIDECAR.md](../archive/v1/IDENTITY_SIDECAR.md),
+[GRAPH_LAYOUT.md](../archive/v1/GRAPH_LAYOUT.md),
+[CONTROL_FLOW_ANALYSIS.md](../archive/v1/CONTROL_FLOW_ANALYSIS.md),
+[LOCAL_ASSIGNMENT_PATCHING.md](../archive/v1/LOCAL_ASSIGNMENT_PATCHING.md),
+[NESTED_BRANCH_PATCHING.md](../archive/v1/NESTED_BRANCH_PATCHING.md),
+[LOOP_FOUNDATION.md](../archive/v1/LOOP_FOUNDATION.md),
+[FOR_LOOPS.md](../archive/v1/FOR_LOOPS.md),
+[FOREACH_LOOPS.md](../archive/v1/FOREACH_LOOPS.md),
+[SWITCH_PATTERNS.md](../archive/v1/SWITCH_PATTERNS.md),
+[LOOP_PATCHING.md](../archive/v1/LOOP_PATCHING.md),
+[CONDITIONAL_EXPRESSIONS.md](../archive/v1/CONDITIONAL_EXPRESSIONS.md),
+[PATCH_PLAN.md](../archive/v1/PATCH_PLAN.md),
+[EXECUTION_RUNTIME.md](../archive/v1/EXECUTION_RUNTIME.md),
+[SOURCE_MAP.md](../archive/v1/SOURCE_MAP.md),
+[BREAKPOINT_RELOAD.md](../archive/v1/BREAKPOINT_RELOAD.md),
+[DEBUG_ADAPTER.md](../archive/v1/DEBUG_ADAPTER.md),
+[NATIVE_DEBUG_WORKBENCH.md](../NATIVE_DEBUG_WORKBENCH.md),
+[RUNTIME_DIAGNOSTICS.md](../RUNTIME_DIAGNOSTICS.md),
+[VISUAL_AUTHORING_MODEL.md](../VISUAL_AUTHORING_MODEL.md),
+[M1_ROSLYN_GRAPH_FOUNDATION.md](../milestones/M1_ROSLYN_GRAPH_FOUNDATION.md),
+[M2_SEMANTIC_BINDING.md](../milestones/M2_SEMANTIC_BINDING.md),
+[M3_BIDIRECTIONAL_PATCHING.md](../milestones/M3_BIDIRECTIONAL_PATCHING.md), and
+[M5_CORECLR_EXECUTION.md](../milestones/M5_CORECLR_EXECUTION.md)
 for the planned sequence.

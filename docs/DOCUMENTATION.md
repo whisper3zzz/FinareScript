@@ -55,7 +55,7 @@ are documented in the repository README and contributing guide.
 
 ## Support boundary
 
-The current release declaration is UE 5.8.1, Win64, and .NET 10. A document
+The current release declaration is UE 5.8.4, Win64, and .NET 10. A document
 describing a mechanism does not widen that declaration. Comparative performance
 claims require the matched workload artifacts described in the performance
 suite.

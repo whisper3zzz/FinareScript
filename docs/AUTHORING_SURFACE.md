@@ -163,7 +163,7 @@ transfers, recompiles the result, and validates the regenerated CFG. A
 cross-region move is deliberately limited to variable declarations and
 expression statements. Entire branches/loops/switches and return/break/continue
 remain dedicated structured operations rather than arbitrary edges. See
-[CONTROL_FLOW_RECONNECTION.md](CONTROL_FLOW_RECONNECTION.md).
+[CONTROL_FLOW_RECONNECTION.md](archive/v1/CONTROL_FLOW_RECONNECTION.md).
 
 Semantic Patch v0.23 completes the first switch-authoring transaction set. The
 palette inserts a typed switch over an existing `int` parameter with `case 0`
@@ -183,7 +183,7 @@ gap. The original statement and all of its nested nodes keep their `.usids`;
 the copied subtree deliberately receives fresh IDs. A copied local declaration
 gets a generated conflict-free name. Terminal transfers, directive-bearing
 syntax, stale gaps, and cross-block copies are rejected. See
-[SEMANTIC_COPY_PASTE.md](SEMANTIC_COPY_PASTE.md).
+[SEMANTIC_COPY_PASTE.md](archive/v1/SEMANTIC_COPY_PASTE.md).
 
 Semantic Patch v0.25 adds bounded Collapse Scope / Expand Scope transforms.
 Collapse accepts two or more consecutive statement actions from one explicit
@@ -192,7 +192,7 @@ fresh ID while every member keeps its identity. Selecting that nested BLOCK in
 My Script exposes Expand Scope, which removes only the wrapper and returns the
 members to the exact parent position. Scope/dataflow errors, stale ranges,
 directives, and brace-owned comments fail before commit. See
-[LEXICAL_SCOPE_TRANSFORMS.md](LEXICAL_SCOPE_TRANSFORMS.md).
+[LEXICAL_SCOPE_TRANSFORMS.md](archive/v1/LEXICAL_SCOPE_TRANSFORMS.md).
 
 Semantic Patch v0.26 extends clipboard authoring to a consecutive statement
 range that can cross structured regions within the same method. The Surface
@@ -200,7 +200,7 @@ publishes the ordered source block and exact destination gap; the applier keeps
 all original identities, assigns fresh identities to every copy, renames direct
 copied locals and their bound references, and rejects external value references
 that do not dominate the target gap. See
-[SEMANTIC_COPY_PASTE.md](SEMANTIC_COPY_PASTE.md).
+[SEMANTIC_COPY_PASTE.md](archive/v1/SEMANTIC_COPY_PASTE.md).
 
 Semantic Patch v0.27 adds **Extract Function** for one consecutive selection in
 an explicit block. The Slate client supplies only the selected semantic IDs,
@@ -208,7 +208,7 @@ exact block/sibling preconditions, containing method ID, and requested method
 name. Roslyn derives graph-safe inputs and zero or one live result, emits a
 private `[Visual]` method, migrates persistent identities, and rejects unsafe
 control transfer, async boundaries, name conflicts, or multiple outputs. See
-[CALLABLE_EXTRACTION.md](CALLABLE_EXTRACTION.md).
+[CALLABLE_EXTRACTION.md](archive/v1/CALLABLE_EXTRACTION.md).
 
 ## HTTP and CLI delivery
 
@@ -222,7 +222,7 @@ or Redo. History restores exact stabilized source/identity snapshots and
 republishes every artifact under a new revision/generation. Its versioned
 journal retains both stacks and operation replay IDs across editor/host restarts
 and exposes stale-journal rejection to both clients. See
-[AUTHORING_TRANSACTIONS.md](AUTHORING_TRANSACTIONS.md).
+[AUTHORING_TRANSACTIONS.md](archive/v1/AUTHORING_TRANSACTIONS.md).
 
 Workspace v0.4 also carries optional grouped-draft state. Browser and Slate can
 begin one named group, stage declaration/semantic/plan edits against successive
@@ -287,17 +287,17 @@ available semantic types, reflected receiver/arguments, and selected editable
 block. Function-level Event Entries remain discoverable without a block, while
 statement actions do not. `Ctrl+Space` focuses search and Enter submits the top
 match. Favorites/Recents are per-user editor preferences and are deliberately
-absent from Surface and `.usgraph` schemas. See [NODE_PALETTE.md](NODE_PALETTE.md).
+absent from Surface and `.usgraph` schemas. See [NODE_PALETTE.md](archive/v1/NODE_PALETTE.md).
 
 Source-backed Pin Authoring appears in Details for every connected data input.
 Typed Set/Reset operations replace the exact semantic edge with a validated C#
 value, while Promote to Local reuses the bounded temporary-extraction contract.
-See [PIN_AUTHORING.md](PIN_AUTHORING.md).
+See [PIN_AUTHORING.md](archive/v1/PIN_AUTHORING.md).
 
 The native canvas also materializes shareable `.usgraph` Comment Boxes and
 typed wire Reroutes. Per-function pan/zoom and the clickable minimap remain
 per-user editor state; `C`, `F`, and `Home` expose common Blueprint comment and
-framing gestures. See [CANVAS_AUTHORING.md](CANVAS_AUTHORING.md).
+framing gestures. See [CANVAS_AUTHORING.md](archive/v1/CANVAS_AUTHORING.md).
 
 Reflection v0.4 delegates appear under their generated Blueprint categories.
 Selecting one is a
@@ -328,7 +328,7 @@ changes IDs, source spans, edit targets, ports, edges, or patch payloads.
 M8.2 now renders short card subtitles and keeps the complete raw contract in
 hover text plus an initially collapsed **Advanced Node Details** area, so
 Pin Authoring stays visible without discarding compiler or generated API facts.
-See [NODE_DETAILS.md](NODE_DETAILS.md).
+See [NODE_DETAILS.md](archive/v1/NODE_DETAILS.md).
 
 The final M8.2 safety layer preflights every source-publishing transaction (and
 each grouped draft stage) through a server-owned preview endpoint. The same

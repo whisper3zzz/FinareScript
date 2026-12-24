@@ -157,7 +157,7 @@ content root, and exposes the generation identities that the workbench checks
 against its loaded artifacts. It is loopback development plumbing, not the
 later remote or UE process transport. The native Slate client now consumes
 this exact loopback contract; see
-[NATIVE_DEBUG_WORKBENCH.md](NATIVE_DEBUG_WORKBENCH.md).
+[NATIVE_DEBUG_WORKBENCH.md](../../NATIVE_DEBUG_WORKBENCH.md).
 
 ## Process transport
 

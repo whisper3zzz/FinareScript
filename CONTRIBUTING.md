@@ -16,7 +16,9 @@ Start with [architecture](docs/ARCHITECTURE.md) for module boundaries and the
 4. New HIR nodes require graph projection and serialization tests.
 5. Core and graph projects stay independent of Unreal Engine.
 6. UE integration must arrive through adapters after the core model stabilizes.
-7. `Finare.Semantics` must not expose Roslyn, CLR-hosting, or UE types.
+7. `Finare.Core`, `Finare.Runtime`, and `Finare.Unreal` must remain free of
+   `Finare.Visual.Core`, `Finare.Unreal.Codegen`, Roslyn, and graph/authoring
+   dependencies (enforced by `tools/repository_checks/architecture.py`).
 8. Unknown calls are effectful by default; purity must be established explicitly.
 9. `.usgraph` layout is non-semantic: layout reconciliation must never mutate
    source, HIR, bound semantics, or `.usids`.
