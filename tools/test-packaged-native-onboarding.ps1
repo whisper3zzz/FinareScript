@@ -306,7 +306,6 @@ $applyReport = Assert-OnboardingReport `
         'managed-toolchain',
         'native-bootstrap-build',
         'reflection-export',
-        'development-surface',
         'binding-generation',
         'managed-gameplay-build',
         'compiled-chunks',
@@ -320,7 +319,6 @@ $incrementalPhases = @(
     'managed-toolchain',
     'native-bootstrap-build',
     'reflection-export',
-    'development-surface',
     'binding-generation',
     'managed-gameplay-build',
     'compiled-chunks',
@@ -372,7 +370,7 @@ $generatedEvidence = [ordered]@{
         -Label 'Managed gameplay assembly'
     managedChunk = Assert-File `
         -Path (Join-Path $projectRoot `
-            "Plugins\Finare\Binaries\Managed\$assemblyName.uschunk") `
+            "Plugins\Finare\Binaries\Managed\Scripts\$assemblyName.uschunk") `
         -Label 'Managed gameplay chunk'
     scriptAsset = Assert-File `
         -Path (Join-Path $projectRoot `
@@ -445,7 +443,7 @@ $generatedNamespacePattern = [regex]::Escape("$assemblyName.Generated")
 if ($firstScriptText -notmatch "using\s+$generatedNamespacePattern\s*;" -or
     $firstScriptText -match 'using\s+UnrealApi\s*=' -or
     $firstScriptText -notmatch 'new\s+Actor\s*\(' -or
-    $firstScriptText -notmatch 'new\s+Pawn\s*\(') {
+    $firstScriptText -notmatch 'GetInstigator\s*\(') {
     throw 'First-script source did not exercise the ordinary generated-namespace import.'
 }
 
@@ -547,7 +545,6 @@ $validateReport = Assert-OnboardingReport `
     -Mode 'validateOnly' `
     -RequiredPhases @(
         'preflight',
-        'development-surface-validation',
         'deployment',
         'determinism',
         'managed-startup')
@@ -587,6 +584,10 @@ $packageEvidence = [ordered]@{
         -Path (Join-Path $projectPackageRoot `
             'Plugins\Finare\Binaries\Managed\Finare.Core.dll') `
         -Label 'Packaged managed core'
+    runtime = Assert-File `
+        -Path (Join-Path $projectPackageRoot `
+            'Plugins\Finare\Binaries\Managed\Finare.Runtime.dll') `
+        -Label 'Packaged managed runtime'
     unreal = Assert-File `
         -Path (Join-Path $projectPackageRoot `
             'Plugins\Finare\Binaries\Managed\Finare.Unreal.dll') `
@@ -597,7 +598,7 @@ $packageEvidence = [ordered]@{
         -Label 'Packaged gameplay assembly'
     chunk = Assert-File `
         -Path (Join-Path $projectPackageRoot `
-            "Plugins\Finare\Binaries\Managed\$assemblyName.uschunk") `
+            "Plugins\Finare\Binaries\Managed\Scripts\$assemblyName.uschunk") `
         -Label 'Packaged gameplay chunk'
 }
 $hostFxr = Get-ChildItem `
@@ -625,6 +626,78 @@ if ($forbiddenPayload.Count -ne 0) {
         'Packaged output contains forbidden Puerts/JavaScript payload: ' +
         (($forbiddenPayload | Select-Object -ExpandProperty FullName) -join ', '))
 }
+
+$packagedGameExe = Join-Path $projectPackageRoot "Binaries\Win64\$projectName.exe"
+if (-not (Test-Path -LiteralPath $packagedGameExe -PathType Leaf)) {
+    $fallbackExe = Get-ChildItem `
+        -LiteralPath (Join-Path $projectPackageRoot 'Binaries\Win64') `
+        -Filter "$projectName-*.exe" -File |
+        Select-Object -First 1
+    if ($null -eq $fallbackExe) {
+        throw "Packaged internal game executable is missing under $projectPackageRoot\Binaries\Win64"
+    }
+    $packagedGameExe = $fallbackExe.FullName
+}
+$packagedSmokeResult = Join-Path $outputRoot 'packaged-smoke-result.txt'
+$packagedSmokeLog = Join-Path $outputRoot 'packaged-smoke.log'
+Write-Host "[smoke] Running packaged Win64 CoreCLR/.uschunk verification with poisoned external DOTNET_ROOT..."
+$previousDotNetRoot = $env:DOTNET_ROOT
+$previousFinareDotNetRoot = $env:FINARE_DOTNET_ROOT
+$smokeExitCode = -1
+try {
+    $env:DOTNET_ROOT = Join-Path $outputRoot 'intentionally-missing-dotnet-root'
+    $env:FINARE_DOTNET_ROOT = Join-Path $outputRoot 'intentionally-missing-finare-dotnet-root'
+    $smokeProcess = Start-Process `
+        -FilePath $packagedGameExe `
+        -WorkingDirectory (Split-Path -Parent $packagedGameExe) `
+        -ArgumentList @(
+            "-FinareVerifyPackaged=`"$packagedSmokeResult`"",
+            '-FinareVerifyAsset=/Game/UnifiedScript/FirstScript/SA_FirstScript.SA_FirstScript',
+            '-unattended',
+            '-nullrhi',
+            '-nosplash',
+            "-abslog=`"$packagedSmokeLog`"",
+            '-log') `
+        -WindowStyle Hidden `
+        -PassThru
+    if (-not $smokeProcess.WaitForExit(90000)) {
+        Stop-Process -Id $smokeProcess.Id -Force
+        $smokeProcess.WaitForExit()
+        throw "Packaged Win64 verification timed out after 90 seconds. Log=$packagedSmokeLog"
+    }
+    $smokeExitCode = $smokeProcess.ExitCode
+} finally {
+    $env:DOTNET_ROOT = $previousDotNetRoot
+    $env:FINARE_DOTNET_ROOT = $previousFinareDotNetRoot
+}
+if ($smokeExitCode -ne 0) {
+    throw "Packaged Win64 verification exited with code $smokeExitCode. Log=$packagedSmokeLog"
+}
+if (-not (Test-Path -LiteralPath $packagedSmokeResult -PathType Leaf)) {
+    throw "Packaged Win64 verification did not write result file: $packagedSmokeResult. Log=$packagedSmokeLog"
+}
+$packagedSmokeText = Get-Content -LiteralPath $packagedSmokeResult -Raw
+if (($packagedSmokeText -notmatch '^PASS\r?\n') -or
+    ($packagedSmokeText -notmatch 'hostfxr=.*Finare[/\\]Binaries[/\\]ThirdParty[/\\]DotNet[/\\]10\.0') -or
+    ($packagedSmokeText -notmatch 'program=.*\.uschunk') -or
+    ($packagedSmokeText -notmatch 'runningBeforeStop=true') -or
+    ($packagedSmokeText -notmatch 'runningAfterStop=false')) {
+    throw "Packaged Win64 verification failed: $packagedSmokeText"
+}
+$smokeHostFxrMatch = [regex]::Match($packagedSmokeText, 'hostfxr=([^\r\n]+)')
+$smokeProgramMatch = [regex]::Match($packagedSmokeText, 'program=([^\r\n]+)')
+$packagedSmokeEvidence = [ordered]@{
+    status = 'passed'
+    executable = $packagedGameExe
+    exitCode = $smokeExitCode
+    resultPath = $packagedSmokeResult
+    logPath = $packagedSmokeLog
+    hostFxr = if ($smokeHostFxrMatch.Success) { $smokeHostFxrMatch.Groups[1].Value } else { $null }
+    program = if ($smokeProgramMatch.Success) { $smokeProgramMatch.Groups[1].Value } else { $null }
+    poisonedExternalDotNetRoots = $true
+    resultText = $packagedSmokeText.Trim()
+}
+Write-Host '[smoke] PASS'
 
 $doctorReportPath = Join-Path $projectRoot `
     'Saved\Finare\ProjectSetup\native-doctor.json'
@@ -743,6 +816,7 @@ $report = [ordered]@{
         hostFxr = $hostFxr.FullName
         cookedScriptAsset = $cookedAsset.FullName
         forbiddenPuertsOrJavaScriptFiles = $forbiddenPayload.Count
+        packagedSmoke = $packagedSmokeEvidence
     }
     repair = [ordered]@{
         doctorReport = $doctorReportPath

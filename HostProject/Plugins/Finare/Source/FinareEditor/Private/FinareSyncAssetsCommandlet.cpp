@@ -3,7 +3,9 @@
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "Dom/JsonObject.h"
 #include "HAL/FileManager.h"
+#include "Interfaces/IPluginManager.h"
 #include "Misc/FileHelper.h"
+#include "Misc/Guid.h"
 #include "Misc/PackageName.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
@@ -21,6 +23,7 @@ namespace UE::Finare::SyncAssets::Private
 	struct FDeploymentEntry
 	{
 		FString AssetPath;
+		FString CompiledChunkPath;
 		FString AssemblyPath;
 		FString TypeName;
 		FString RequiredTargetClassPath;
@@ -153,6 +156,7 @@ namespace UE::Finare::SyncAssets::Private
 			}
 			const TCHAR* EntryFields[] = {
 				TEXT("assetPath"),
+				TEXT("compiledChunkPath"),
 				TEXT("assemblyPath"),
 				TEXT("typeName"),
 				TEXT("requiredTargetClass"),
@@ -170,6 +174,7 @@ namespace UE::Finare::SyncAssets::Private
 
 			FDeploymentEntry& Entry = OutEntries.AddDefaulted_GetRef();
 			if (!ReadRequiredString(Object, TEXT("assetPath"), Entry.AssetPath, OutError) ||
+				!ReadOptionalString(Object, TEXT("compiledChunkPath"), Entry.CompiledChunkPath, OutError) ||
 				!ReadRequiredString(Object, TEXT("assemblyPath"), Entry.AssemblyPath, OutError) ||
 				!ReadRequiredString(Object, TEXT("typeName"), Entry.TypeName, OutError) ||
 				!ReadRequiredString(
@@ -253,6 +258,171 @@ namespace UE::Finare::SyncAssets::Private
 		return true;
 	}
 
+	FString ResolveConfiguredDeclarationPath(const FString& ConfiguredPath)
+	{
+		FString Result = ConfiguredPath;
+		Result.ReplaceInline(TEXT("{ProjectDir}"), *FPaths::ProjectDir(), ESearchCase::IgnoreCase);
+		if (const TSharedPtr<IPlugin> Plugin = IPluginManager::Get().FindPlugin(TEXT("Finare")))
+		{
+			Result.ReplaceInline(TEXT("{PluginDir}"), *Plugin->GetBaseDir(), ESearchCase::IgnoreCase);
+		}
+		Result = FPaths::ConvertRelativePathToFull(Result);
+		FPaths::NormalizeFilename(Result);
+		return Result;
+	}
+
+	bool TryParseClassKind(const FString& KindText, EFinareClassKind& OutKind)
+	{
+		if (KindText.Equals(TEXT("Actor"), ESearchCase::IgnoreCase))
+		{
+			OutKind = EFinareClassKind::Actor;
+			return true;
+		}
+		if (KindText.Equals(TEXT("ActorComponent"), ESearchCase::IgnoreCase))
+		{
+			OutKind = EFinareClassKind::ActorComponent;
+			return true;
+		}
+		if (KindText.Equals(TEXT("Object"), ESearchCase::IgnoreCase))
+		{
+			OutKind = EFinareClassKind::Object;
+			return true;
+		}
+		if (KindText.Equals(TEXT("BlueprintFunctionLibrary"), ESearchCase::IgnoreCase))
+		{
+			OutKind = EFinareClassKind::BlueprintFunctionLibrary;
+			return true;
+		}
+		return false;
+	}
+
+	bool TryHydrateClassBindingFromDeclaration(
+		const FDeploymentEntry& Entry,
+		UFinareAsset& Asset,
+		FString& OutError)
+	{
+		if (Asset.ScriptClassKind != EFinareClassKind::None || Entry.DeclarationPath.IsEmpty())
+		{
+			return true;
+		}
+
+		const FString ResolvedDeclarationPath = ResolveConfiguredDeclarationPath(Entry.DeclarationPath);
+		if (!IFileManager::Get().FileExists(*ResolvedDeclarationPath))
+		{
+			return true;
+		}
+
+		FString DeclarationJson;
+		if (!FFileHelper::LoadFileToString(DeclarationJson, *ResolvedDeclarationPath))
+		{
+			OutError = FString::Printf(
+				TEXT("Cannot read declaration file '%s'."),
+				*ResolvedDeclarationPath);
+			return false;
+		}
+
+		TSharedPtr<FJsonObject> Root;
+		const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(DeclarationJson);
+		const TArray<TSharedPtr<FJsonValue>>* Assets = nullptr;
+		if (!FJsonSerializer::Deserialize(Reader, Root) || !Root.IsValid() ||
+			!Root->TryGetArrayField(TEXT("assets"), Assets) || Assets == nullptr)
+		{
+			OutError = FString::Printf(
+				TEXT("Declaration file '%s' is missing a valid 'assets' array."),
+				*ResolvedDeclarationPath);
+			return false;
+		}
+
+		TSharedPtr<FJsonObject> MatchedAsset;
+		for (const TSharedPtr<FJsonValue>& Value : *Assets)
+		{
+			const TSharedPtr<FJsonObject> Candidate = Value.IsValid() ? Value->AsObject() : nullptr;
+			if (!Candidate.IsValid())
+			{
+				continue;
+			}
+			FString CandidateAssetPath;
+			FString CandidateQualifiedName;
+			Candidate->TryGetStringField(TEXT("assetPath"), CandidateAssetPath);
+			Candidate->TryGetStringField(TEXT("qualifiedName"), CandidateQualifiedName);
+			if ((!Entry.DeclarationAssetPath.IsEmpty() && CandidateAssetPath == Entry.DeclarationAssetPath) ||
+				CandidateQualifiedName == Entry.TypeName)
+			{
+				MatchedAsset = Candidate;
+				break;
+			}
+		}
+		if (!MatchedAsset.IsValid() && Assets->Num() == 1 && (*Assets)[0].IsValid())
+		{
+			MatchedAsset = (*Assets)[0]->AsObject();
+		}
+		if (!MatchedAsset.IsValid())
+		{
+			return true;
+		}
+
+		const TSharedPtr<FJsonObject>* ClassBinding = nullptr;
+		if (!MatchedAsset->TryGetObjectField(TEXT("classBinding"), ClassBinding) ||
+			ClassBinding == nullptr || !ClassBinding->IsValid())
+		{
+			return true;
+		}
+
+		FString KindText;
+		FString GeneratedClassPath;
+		if (!(*ClassBinding)->TryGetStringField(TEXT("kind"), KindText) ||
+			!(*ClassBinding)->TryGetStringField(TEXT("generatedClassPath"), GeneratedClassPath))
+		{
+			return true;
+		}
+		KindText.TrimStartAndEndInline();
+		GeneratedClassPath.TrimStartAndEndInline();
+		if (GeneratedClassPath.IsEmpty())
+		{
+			return true;
+		}
+
+		EFinareClassKind ParsedKind = EFinareClassKind::None;
+		if (!TryParseClassKind(KindText, ParsedKind))
+		{
+			OutError = FString::Printf(
+				TEXT("Declaration '%s' specifies unsupported classBinding.kind '%s'."),
+				*ResolvedDeclarationPath,
+				*KindText);
+			return false;
+		}
+
+		FString IdText;
+		if (!MatchedAsset->TryGetStringField(TEXT("id"), IdText))
+		{
+			OutError = FString::Printf(
+				TEXT("Declaration '%s' is missing 'id' for class-bound asset '%s'."),
+				*ResolvedDeclarationPath,
+				*Entry.TypeName);
+			return false;
+		}
+		IdText.TrimStartAndEndInline();
+		if (IdText.StartsWith(TEXT("us_"), ESearchCase::IgnoreCase))
+		{
+			IdText.RightChopInline(3, EAllowShrinking::No);
+		}
+		FGuid ParsedId;
+		if (!FGuid::ParseExact(IdText, EGuidFormats::Digits, ParsedId) || !ParsedId.IsValid())
+		{
+			OutError = FString::Printf(
+				TEXT("Declaration '%s' has invalid class id '%s' for asset '%s'."),
+				*ResolvedDeclarationPath,
+				*IdText,
+				*Entry.TypeName);
+			return false;
+		}
+
+		Asset.ScriptClassKind = ParsedKind;
+		Asset.ScriptClassId = ParsedId;
+		Asset.GeneratedClassPath = FSoftClassPath(GeneratedClassPath);
+		return true;
+	}
+
 	bool SyncEntry(const FDeploymentEntry& Entry, bool& bOutCreated, FString& OutError)
 	{
 		const FString AssetName = FPackageName::GetLongPackageAssetName(Entry.AssetPath);
@@ -282,6 +452,7 @@ namespace UE::Finare::SyncAssets::Private
 		}
 		Asset->Modify();
 		Asset->SchemaVersion = 1;
+		Asset->CompiledChunkPath = Entry.CompiledChunkPath;
 		Asset->ScriptAssemblyPath = Entry.AssemblyPath;
 		Asset->ScriptTypeName = Entry.TypeName;
 		Asset->RequiredTargetClass = TSoftClassPtr<UObject>(Entry.RequiredTargetClass);
@@ -293,6 +464,10 @@ namespace UE::Finare::SyncAssets::Private
 		Asset->AuthoringServerUrl = Entry.AuthoringServerUrl.IsEmpty()
 			                            ? TEXT("http://127.0.0.1:4173")
 			                            : Entry.AuthoringServerUrl;
+		if (!TryHydrateClassBindingFromDeclaration(Entry, *Asset, OutError))
+		{
+			return false;
+		}
 		Asset->MarkPackageDirty();
 
 		const FString Filename = FPackageName::LongPackageNameToFilename(

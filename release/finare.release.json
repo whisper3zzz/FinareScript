@@ -7,7 +7,7 @@
   "compatibility": {
     "platform": "win-x64",
     "engineFamily": "5.8",
-    "verifiedEngineVersion": "5.8.1",
+    "verifiedEngineVersion": "5.8.4",
     "managedTargetFramework": "net10.0"
   },
   "artifacts": {
@@ -228,7 +228,7 @@
     ]
   },
   "knownLimitations": [
-    "The declared packaged runtime target is Win64 on Unreal Engine 5.8.1.",
+    "The declared packaged runtime target is Win64 on Unreal Engine 5.8.4.",
     "The dedicated-server sample does not yet prove client/server replication or a packaged WindowsServer target.",
     "Puerts migration manifests do not rewrite project spawn or asset routing.",
     "Visual authoring supports the documented restricted C# profile rather than arbitrary C# syntax."

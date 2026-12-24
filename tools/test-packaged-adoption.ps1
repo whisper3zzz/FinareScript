@@ -104,7 +104,22 @@ function New-AdoptionFixture {
     if ($Native) {
         Write-Utf8 `
             -Path (Join-Path $root "Source\${Name}Editor.Target.cs") `
-            -Text "// packaged adoption fixture`n"
+            -Text (@(
+                'using UnrealBuildTool;',
+                "public class ${Name}EditorTarget : TargetRules",
+                '{',
+                "    public ${Name}EditorTarget(TargetInfo Target) : base(Target)",
+                '    { Type = TargetType.Editor; }',
+                '}') -join "`n") + "`n"
+        Write-Utf8 `
+            -Path (Join-Path $root "Source\${Name}.Target.cs") `
+            -Text (@(
+                'using UnrealBuildTool;',
+                "public class ${Name}Target : TargetRules",
+                '{',
+                "    public ${Name}Target(TargetInfo Target) : base(Target)",
+                '    { Type = TargetType.Game; }',
+                '}') -join "`n") + "`n"
     }
     return [ordered]@{ root = $root; project = $project; native = $Native }
 }

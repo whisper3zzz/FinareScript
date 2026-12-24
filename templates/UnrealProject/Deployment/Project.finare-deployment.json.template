@@ -3,6 +3,7 @@
   "scripts": [
     {
       "assetPath": "/Game/UnifiedScript/__SCRIPT_NAME__/SA___SCRIPT_NAME__",
+      "compiledChunkPath": "{PluginDir}/Binaries/Managed/Scripts/__ASSEMBLY_NAME__.uschunk",
       "assemblyPath": "{PluginDir}/Binaries/Managed/Scripts/__ASSEMBLY_NAME__.dll",
       "typeName": "__MANAGED_NAMESPACE__.__SCRIPT_NAME__",
       "requiredTargetClass": "/Script/FinareRuntime.FinareActor",

@@ -140,6 +140,7 @@ internal static partial class UnrealProjectAdoptionService
     private static readonly string[] RequiredRuntimeFiles =
     [
         "Finare.Core.dll",
+        "Finare.Runtime.dll",
         "Finare.Unreal.dll",
         "Finare.Unreal.Generators.dll",
         "Finare.Unreal.deps.json",
@@ -677,8 +678,14 @@ internal static partial class UnrealProjectAdoptionService
         foreach (UnrealProjectAdoptionTransactionEntry entry in transaction.Files)
         {
             string target = ResolveContainedPath(projectRoot, entry.Path);
+            bool allowRegeneratedSource =
+                string.Equals(entry.Kind, "generated-source", StringComparison.Ordinal) &&
+                File.Exists(target) &&
+                IsConfiguredGeneratedOutputPath(projectRoot, entry.Path) &&
+                HasGeneratedNativeMarkers(target);
             if (!File.Exists(target) ||
-                !string.Equals(Hash(File.ReadAllBytes(target)), entry.DesiredSha256, StringComparison.Ordinal))
+                (!allowRegeneratedSource &&
+                 !string.Equals(Hash(File.ReadAllBytes(target)), entry.DesiredSha256, StringComparison.Ordinal)))
             {
                 throw new InvalidDataException(
                     $"Rollback would overwrite post-adoption changes: {entry.Path}");

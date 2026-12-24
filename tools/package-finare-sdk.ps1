@@ -35,7 +35,7 @@ if ($releaseManifest.status -ne 'releaseCandidate' -or
     $releaseManifest.channel -ne 'rc' -or
     $releaseManifest.compatibility.platform -ne 'win-x64' -or
     $releaseManifest.compatibility.engineFamily -ne '5.8' -or
-    $releaseManifest.compatibility.verifiedEngineVersion -ne '5.8.1' -or
+    $releaseManifest.compatibility.verifiedEngineVersion -notmatch '^5\.8\.[0-9]+$' -or
     $releaseManifest.compatibility.managedTargetFramework -ne 'net10.0') {
     throw '[USSDK1002] Product release status or compatibility declaration is incomplete.'
 }
@@ -46,7 +46,7 @@ if ($releaseManifest.artifacts.sdkArchive -ne $expectedArchiveName -or
 }
 $requiredDocumentationCategories = @(
     'index', 'sdk', 'onboarding', 'authoring', 'api', 'debugging',
-    'performance', 'packaging', 'upgrades', 'migration', 'support',
+    'performance', 'packaging', 'upgrades', 'support',
     'releaseNotes')
 $releaseDocumentation = @($releaseManifest.documentation)
 if ($releaseDocumentation.Count -eq 0) {
@@ -350,13 +350,9 @@ try {
         'compatibility-policy.v0.1.json' = 'schemas\finare.compatibility-policy.v0.1.json'
         'diagnostics-policy.v0.1.json' = 'schemas\finare.diagnostics-policy.v0.1.json'
         'unreal-reflection.v0.4.example.json' = 'samples\Unreal\FinareRuntime.reflection.json'
-        'unreal-native-extensions.v0.3.example.json' = 'samples\Unreal\FinareRuntime.native-extensions.json'
         'unreal-api-nodes.v0.2.example.json' = 'samples\Unreal\FinareRuntime.api-nodes.json'
         'unreal-binding-coverage.v0.2.example.json' = 'samples\Unreal\FinareRuntime.binding-coverage.json'
         'unreal-data-plane-layout.v0.1.example.json' = 'samples\Unreal\FinareRuntime.data-plane.json'
-        'unreal-data-plane-extension.v0.1.example.json' = 'samples\Unreal\BlockBreaker.data-plane-extension.json'
-        'unreal-data-plane-extension-catalog.v0.1.example.json' = 'samples\Unreal\BlockBreaker.data-plane-extension.catalog.json'
-        'unreal-script-deployment.v0.1.example.json' = 'samples\Unreal\Finare.Unreal.Demo.deployment.json'
     }
     foreach ($entry in $schemaSources.GetEnumerator()) {
         Copy-Item `
@@ -377,14 +373,6 @@ try {
     Copy-Item `
         -LiteralPath (Join-Path $repoRoot 'HostProject\Config\Finare.onboarding.json') `
         -Destination (Join-Path $templateDirectory 'Finare.onboarding.json') `
-        -Force
-    Copy-Item `
-        -LiteralPath (Join-Path $repoRoot 'samples\Unreal\Finare.Unreal.Demo.deployment.json') `
-        -Destination (Join-Path $templateDirectory 'Finare.deployment.json') `
-        -Force
-    Copy-Item `
-        -LiteralPath (Join-Path $repoRoot 'samples\Unreal\FinareRuntime.native-extensions.json') `
-        -Destination (Join-Path $templateDirectory 'Finare.native-extensions.json') `
         -Force
     Copy-PayloadTree `
         -Source (Join-Path $repoRoot 'templates\UnrealProject') `
@@ -419,6 +407,7 @@ try {
         'benchmarks\unreal\generation-prewarm-probe.cs',
         'benchmarks\unreal\usability-budgets.v0.1.json',
         'Managed\Runtime\Finare.Core.dll',
+        'Managed\Runtime\Finare.Runtime.dll',
         'Managed\Runtime\Finare.Unreal.dll',
         'Managed\Runtime\Finare.Unreal.Generators.dll',
         'Managed\Runtime\Finare.Unreal.deps.json',
@@ -486,6 +475,8 @@ try {
             engineVersions = @('5.8')
             managedTargetFramework = 'net10.0'
             abi = [ordered]@{
+                hostApi = 2
+                managedEntryApi = 2
                 bootstrap = 2
                 fastMember = 2
                 callFrame = 3

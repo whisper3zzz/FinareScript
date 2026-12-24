@@ -111,6 +111,8 @@ try {
     }
     if ($script:SdkManifest.targetPlatform -ne 'win-x64' -or
         $script:SdkManifest.compatibility.managedTargetFramework -ne 'net10.0' -or
+        [int]$script:SdkManifest.compatibility.abi.hostApi -ne 2 -or
+        [int]$script:SdkManifest.compatibility.abi.managedEntryApi -ne 2 -or
         [int]$script:SdkManifest.compatibility.abi.callFrame -ne 3 -or
         [int]$script:SdkManifest.compatibility.abi.event -ne 4 -or
         [int]$script:SdkManifest.compatibility.abi.sharedData -ne 4 -or
@@ -198,6 +200,7 @@ try {
     foreach ($requiredInstalledFile in @(
         'Finare.uplugin',
         'Binaries\Managed\Finare.Core.dll',
+        'Binaries\Managed\Finare.Runtime.dll',
         'Binaries\Managed\Finare.Unreal.dll',
         'Binaries\Managed\Finare.Unreal.deps.json',
         'Resources\Managed\Finare.Unreal.runtimeconfig.json')) {

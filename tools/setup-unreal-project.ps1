@@ -1214,6 +1214,7 @@ try {
         $toolchainOutputs = @(
             $cliAssembly,
             (Join-Path $resolved.managedStage 'Finare.Core.dll'),
+            (Join-Path $resolved.managedStage 'Finare.Runtime.dll'),
             (Join-Path $resolved.managedStage 'Finare.Unreal.dll'),
             (Join-Path $resolved.managedStage 'Finare.Unreal.deps.json'))
         Invoke-DependencyAwareOnboardingPhase `

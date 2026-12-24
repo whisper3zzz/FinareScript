@@ -1,14 +1,24 @@
 #include "FinareSyncClassesCommandlet.h"
 
+#include "AssetRegistry/AssetRegistryModule.h"
 #include "Dom/JsonObject.h"
+#include "FinareActor.h"
+#include "FinareAsset.h"
+#include "FinareBlueprint.h"
+#include "FinareBlueprintClassMaterializer.h"
+#include "FinareClassBases.h"
+#include "FinareComponent.h"
+#include "HAL/FileManager.h"
+#include "Kismet2/BlueprintEditorUtils.h"
+#include "Kismet2/KismetEditorUtilities.h"
 #include "Misc/FileHelper.h"
 #include "Misc/PackageName.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
-#include "FinareAsset.h"
-#include "FinareBlueprintClassMaterializer.h"
+#include "UObject/Package.h"
+#include "UObject/SavePackage.h"
 
 namespace UE::Finare::SyncClasses::Private
 {
@@ -90,6 +100,123 @@ namespace UE::Finare::SyncClasses::Private
 		return true;
 	}
 
+	bool EnsureBlueprintShellExists(UFinareAsset& Asset, FString& OutError)
+	{
+		if (Asset.GeneratedClassPath.TryLoadClass<UObject>() != nullptr)
+		{
+			return true;
+		}
+
+		const FString PackageName = Asset.GeneratedClassPath.GetLongPackageName();
+		FString BlueprintName = Asset.GeneratedClassPath.GetAssetName();
+		if (BlueprintName.EndsWith(TEXT("_C"), ESearchCase::CaseSensitive))
+		{
+			BlueprintName.LeftChopInline(2, EAllowShrinking::No);
+		}
+		if (PackageName.IsEmpty() || BlueprintName.IsEmpty())
+		{
+			OutError = FString::Printf(
+				TEXT("Finare Asset '%s' has invalid GeneratedClassPath '%s'."),
+				*Asset.GetPathName(),
+				*Asset.GeneratedClassPath.ToString());
+			return false;
+		}
+
+		UClass* ParentClass = nullptr;
+		EBlueprintType BlueprintType = BPTYPE_Normal;
+		switch (Asset.ScriptClassKind)
+		{
+		case EFinareClassKind::Actor:
+			ParentClass = AFinareActor::StaticClass();
+			BlueprintType = BPTYPE_Normal;
+			break;
+		case EFinareClassKind::ActorComponent:
+			ParentClass = UFinareComponent::StaticClass();
+			BlueprintType = BPTYPE_Normal;
+			break;
+		case EFinareClassKind::Object:
+			ParentClass = UFinareObject::StaticClass();
+			BlueprintType = BPTYPE_Normal;
+			break;
+		case EFinareClassKind::BlueprintFunctionLibrary:
+			ParentClass = UFinareBlueprintFunctionLibrary::StaticClass();
+			BlueprintType = BPTYPE_FunctionLibrary;
+			break;
+		default:
+			OutError = FString::Printf(
+				TEXT("Finare Asset '%s' has unsupported ScriptClassKind %d."),
+				*Asset.GetPathName(),
+				static_cast<int32>(Asset.ScriptClassKind));
+			return false;
+		}
+
+		UPackage* BpPackage = CreatePackage(*PackageName);
+		if (BpPackage == nullptr)
+		{
+			OutError = FString::Printf(
+				TEXT("Cannot create package '%s' for Script Class Blueprint."),
+				*PackageName);
+			return false;
+		}
+
+		UBlueprint* Blueprint = FKismetEditorUtilities::CreateBlueprint(
+			ParentClass,
+			BpPackage,
+			*BlueprintName,
+			BlueprintType,
+			UFinareBlueprint::StaticClass(),
+			UFinareBlueprintGeneratedClass::StaticClass());
+		UFinareBlueprint* UnifiedBlueprint = Cast<UFinareBlueprint>(Blueprint);
+		if (UnifiedBlueprint == nullptr || Blueprint->GeneratedClass == nullptr)
+		{
+			OutError = FString::Printf(
+				TEXT("Cannot create UFinareBlueprint shell for '%s' (%s)."),
+				*Asset.GetPathName(),
+				*Asset.GeneratedClassPath.ToString());
+			return false;
+		}
+
+		UnifiedBlueprint->ScriptAsset = &Asset;
+		if (Asset.ScriptClassKind == EFinareClassKind::Actor)
+		{
+			if (AFinareActor* Defaults = Cast<AFinareActor>(Blueprint->GeneratedClass->GetDefaultObject()))
+			{
+				if (Defaults->ScriptComponent != nullptr)
+				{
+					Defaults->ScriptComponent->ScriptAsset = &Asset;
+				}
+			}
+		}
+		else if (Asset.ScriptClassKind == EFinareClassKind::ActorComponent)
+		{
+			if (UFinareComponent* Defaults = Cast<UFinareComponent>(Blueprint->GeneratedClass->GetDefaultObject()))
+			{
+				Defaults->ScriptAsset = &Asset;
+			}
+		}
+
+		FAssetRegistryModule::AssetCreated(Blueprint);
+		FBlueprintEditorUtils::MarkBlueprintAsModified(Blueprint);
+		Blueprint->MarkPackageDirty();
+
+		const FString Filename = FPackageName::LongPackageNameToFilename(
+			PackageName,
+			FPackageName::GetAssetPackageExtension());
+		IFileManager::Get().MakeDirectory(*FPaths::GetPath(Filename), true);
+		FSavePackageArgs SaveArgs;
+		SaveArgs.TopLevelFlags = RF_Public | RF_Standalone;
+		SaveArgs.SaveFlags = SAVE_NoError;
+		if (!UPackage::SavePackage(BpPackage, Blueprint, *Filename, SaveArgs))
+		{
+			OutError = FString::Printf(
+				TEXT("Failed to save created Script Class Blueprint '%s' to '%s'."),
+				*PackageName,
+				*Filename);
+			return false;
+		}
+		return true;
+	}
+
 	void Accumulate(
 		const FFinareBlueprintClassSyncResult& Result,
 		FFinareBlueprintClassSyncResult& Total)
@@ -144,6 +271,24 @@ int32 UFinareSyncClassesCommandlet::Main(const FString& Params)
 		return 2;
 	}
 
+	const bool bValidateOnly = FParse::Param(*Params, TEXT("ValidateOnly"));
+	if (!bValidateOnly)
+	{
+		for (UFinareAsset* Asset : Assets)
+		{
+			if (!EnsureBlueprintShellExists(*Asset, Error))
+			{
+				UE_LOG(
+					LogTemp,
+					Error,
+					TEXT("Finare class proxy shell creation failed for '%s': %s"),
+					*Asset->GetPathName(),
+					*Error);
+				return 3;
+			}
+		}
+	}
+
 	FFinareBlueprintClassSyncResult PreflightTotal;
 	for (UFinareAsset* Asset : Assets)
 	{
@@ -165,7 +310,6 @@ int32 UFinareSyncClassesCommandlet::Main(const FString& Params)
 		Accumulate(Result, PreflightTotal);
 	}
 
-	const bool bValidateOnly = FParse::Param(*Params, TEXT("ValidateOnly"));
 	if (bValidateOnly)
 	{
 		if (PreflightTotal.bChanged)

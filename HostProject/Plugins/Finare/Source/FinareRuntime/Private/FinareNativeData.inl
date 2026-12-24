@@ -176,7 +176,7 @@ bool FFinareInvocationBridge::AccessNativeData(FFinareObjectHandle Target, const
 		return Invalid();
 	}
 	else return Invalid();
-	if (bWrite) MARK_PROPERTY_DIRTY(Location.Object, Location.Root);
+	if (bWrite) { MARK_PROPERTY_DIRTY(Location.Object, Location.Root); }
 	Succeed(Result); return true;
 }
 
@@ -206,6 +206,6 @@ bool FFinareInvocationBridge::BorrowNativeData(FFinareObjectHandle Target, const
 	ON_SCOPE_EXIT { Borrowed = false; };
 	Callback(UserData, Data, Count);
 	Borrowed = false;
-	if (bWrite) MARK_PROPERTY_DIRTY(Location.Object, Location.Root);
+	if (bWrite) { MARK_PROPERTY_DIRTY(Location.Object, Location.Root); }
 	return true;
 }
