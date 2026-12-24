@@ -59,17 +59,30 @@ function pointers covering:
 
 ## 4. UE 5.8.4 Microbenchmark Results
 
+Iteration 1 adds zero-ABI-change hot-path acceleration in `FinareRuntime`:
+- `FFinareNativeBridgeContext::ExecuteOwnerThreadFast` bypasses heavyweight
+  owner-thread dispatch wrappers on the direct Game Thread path.
+- `FFinareInvocationBridge::FHotPathCache`
+  ([FinareInvocationBridgeFastPath.inl](../HostProject/Plugins/Finare/Source/FinareRuntime/Private/FinareInvocationBridgeFastPath.inl))
+  caches World-scoped UTF-8 path and reflected `ById` scalar POD metadata
+  (FNV-1a hash + exact byte check, stale-class / interface / `finare-class/` /
+  RPC exclusions, bitfield-safe `FBoolProperty` helpers, replicated authority
+  checks + `MARK_PROPERTY_DIRTY`, and 256 B stack `ProcessEvent` params).
+
 Measured via `Finare.Benchmark.AbiV2.DispatchAndManagedEntry`
 ([FinareAbiV2BenchmarkTests.cpp](../HostProject/Plugins/Finare/Source/FinareTests/Private/Runtime/FinareAbiV2BenchmarkTests.cpp))
 on **UE 5.8.4 Win64 Development Editor (NullRHI)** with 4,096 warmup calls and
 **5 samples × 100,000 iterations** (median reported, `UFinareTestObject`):
 
-| Operation | Path / Entry | Median latency |
-| --- | --- | --- |
-| `ReadPropertyByPath` (`Int32`) | `Dispatch->ReadPropertyByPath` (`FFinareCallFrameV2`) | **1,356.45 ns/call** |
-| `WritePropertyByPath` (`Int32`) | `Dispatch->WritePropertyByPath` (`FFinareCallFrameV2`) | **1,208.33 ns/call** |
-| `InvokeByPath` (`Add(int32, int32)`) | `Dispatch->InvokeByPath` (`FFinareCallFrameV2`) | **2,072.19 ns/call** |
-| `GetScriptCount` (native → CoreCLR) | `FFinareManagedEntryApiV2` (`[UnmanagedCallersOnly]`) | **33.80 ns/call** |
+| Operation | Path / Entry | Baseline (v2.0) | Fast-Path (Iter 1) | Speedup |
+| --- | --- | --- | --- | --- |
+| `ReadPropertyByPath` (`Int32`) | `Dispatch->ReadPropertyByPath` (`FFinareCallFrameV2`) | 1,356.45 ns/call | **78.47 ns/call** | **17.3×** |
+| `WritePropertyByPath` (`Int32`) | `Dispatch->WritePropertyByPath` (`FFinareCallFrameV2`) | 1,208.33 ns/call | **79.12 ns/call** | **15.3×** |
+| `InvokeByPath` (`Add(int32, int32)`) | `Dispatch->InvokeByPath` (`FFinareCallFrameV2`) | 2,072.19 ns/call | **290.20 ns/call** | **7.1×** |
+| `ReadPropertyById` (`Int32`, reflected) | `Dispatch->ReadPropertyById` (`FFinareCallFrameV2`) | — | **69.14 ns/call** | — |
+| `WritePropertyById` (`Int32`, reflected) | `Dispatch->WritePropertyById` (`FFinareCallFrameV2`) | — | **56.16 ns/call** | — |
+| `InvokeById` (`Add(int32, int32)`, reflected) | `Dispatch->InvokeById` (`FFinareCallFrameV2`) | — | **280.30 ns/call** | — |
+| `GetScriptCount` (native → CoreCLR) | `FFinareManagedEntryApiV2` (`[UnmanagedCallersOnly]`) | 33.80 ns/call | **32.57 ns/call** | ~1.0× |
 
 Note: The cross-project `comparison/` BlockBreaker/Puerts suite targets an
 external checkout (`D:\Project\UEUnifiedScriptComparison`) not present in this

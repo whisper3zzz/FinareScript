@@ -118,6 +118,20 @@ public:
 	bool Execute(TUniqueFunction<void(FFinareInvocationBridge&)>&& Operation);
 	bool ExecuteGameThreadFast(
 		TUniqueFunction<void(FFinareInvocationBridge&)>&& Operation);
+	template <typename CallbackType>
+	bool ExecuteOwnerThreadFast(CallbackType&& Callback)
+	{
+		if (IsOnOwnerThread())
+		{
+			if (FFinareInvocationBridge* ActiveBridge = FastBridge.load(std::memory_order_acquire))
+			{
+				Callback(*ActiveBridge);
+				return true;
+			}
+			return false;
+		}
+		return Execute(Forward<CallbackType>(Callback));
+	}
 	bool ExecuteCallFrame(
 		TUniqueFunction<void(
 			FFinareInvocationBridge&,

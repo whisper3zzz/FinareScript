@@ -1564,6 +1564,7 @@ bool FFinareValue::TryGetMap(
 FFinareInvocationBridge::FFinareInvocationBridge(
 	FFinareObjectRegistry& InRegistry)
 	: Registry(InRegistry)
+	, HotPathCache(MakeUnique<FHotPathCache>())
 {
 }
 
@@ -2697,3 +2698,4 @@ void FFinareInvocationBridge::ReleaseEventArguments(
 	}
 }
 #include "FinareNativeData.inl"
+#include "FinareInvocationBridgeFastPath.inl"

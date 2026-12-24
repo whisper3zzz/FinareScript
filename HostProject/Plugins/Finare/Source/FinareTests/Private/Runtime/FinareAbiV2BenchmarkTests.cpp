@@ -83,8 +83,12 @@ bool FFinareAbiV2BenchmarkTest::RunTest(const FString& Parameters)
 	constexpr int32 SampleIterations = 100000;
 	constexpr int32 SampleCount = 5;
 
-	const FTCHARToUTF8 CounterPath(TEXT("/Script/FinareTests.FinareTestObject:Counter"));
-	const FTCHARToUTF8 AddPath(TEXT("/Script/FinareTests.FinareTestObject:Add"));
+	static constexpr ANSICHAR CounterPathAnsi[] = "/Script/FinareTests.FinareTestObject:Counter";
+	static constexpr ANSICHAR AddPathAnsi[] = "/Script/FinareTests.FinareTestObject:Add";
+	const int32 CounterPathLen = static_cast<int32>(UE_ARRAY_COUNT(CounterPathAnsi) - 1);
+	const int32 AddPathLen = static_cast<int32>(UE_ARRAY_COUNT(AddPathAnsi) - 1);
+	const uint64 CounterMemberId = FinareMemberId(CounterPathAnsi);
+	const uint64 AddMemberId = FinareMemberId(AddPathAnsi);
 
 	auto RunReadProp = [&]() -> bool
 	{
@@ -96,8 +100,8 @@ bool FFinareAbiV2BenchmarkTest::RunTest(const FString& Parameters)
 		HostApi->Dispatch->ReadPropertyByPath(
 			Context,
 			Target.Value,
-			reinterpret_cast<const uint8*>(CounterPath.Get()),
-			CounterPath.Length(),
+			reinterpret_cast<const uint8*>(CounterPathAnsi),
+			CounterPathLen,
 			&Frame);
 		return Frame.Status == EFinareNativeCallStatusV3::Success && ResultCell.Kind == EFinareNativeValueKindV3::Int32;
 	};
@@ -113,8 +117,8 @@ bool FFinareAbiV2BenchmarkTest::RunTest(const FString& Parameters)
 		HostApi->Dispatch->WritePropertyByPath(
 			Context,
 			Target.Value,
-			reinterpret_cast<const uint8*>(CounterPath.Get()),
-			CounterPath.Length(),
+			reinterpret_cast<const uint8*>(CounterPathAnsi),
+			CounterPathLen,
 			&Frame);
 		return Frame.Status == EFinareNativeCallStatusV3::Success;
 	};
@@ -136,9 +140,51 @@ bool FFinareAbiV2BenchmarkTest::RunTest(const FString& Parameters)
 		HostApi->Dispatch->InvokeByPath(
 			Context,
 			Target.Value,
-			reinterpret_cast<const uint8*>(AddPath.Get()),
-			AddPath.Length(),
+			reinterpret_cast<const uint8*>(AddPathAnsi),
+			AddPathLen,
 			&Frame);
+		return Frame.Status == EFinareNativeCallStatusV3::Success &&
+			static_cast<int32>(ResultCell.Payload0) == (A + B);
+	};
+
+	auto RunReadPropById = [&]() -> bool
+	{
+		FFinareValueV2 ResultCell{};
+		FFinareCallFrameV2 Frame{};
+		Frame.Results = &ResultCell;
+		Frame.ResultCapacity = 1;
+		Frame.ResultCount = 1;
+		HostApi->Dispatch->ReadPropertyById(Context, Target.Value, CounterMemberId, &Frame);
+		return Frame.Status == EFinareNativeCallStatusV3::Success && ResultCell.Kind == EFinareNativeValueKindV3::Int32;
+	};
+
+	auto RunWritePropById = [&](int32 Value) -> bool
+	{
+		FFinareValueV2 Arg{};
+		Arg.Kind = EFinareNativeValueKindV3::Int32;
+		Arg.Payload0 = static_cast<uint64>(static_cast<int64>(Value));
+		FFinareCallFrameV2 Frame{};
+		Frame.Arguments = &Arg;
+		Frame.ArgumentCount = 1;
+		HostApi->Dispatch->WritePropertyById(Context, Target.Value, CounterMemberId, &Frame);
+		return Frame.Status == EFinareNativeCallStatusV3::Success;
+	};
+
+	auto RunInvokeAddById = [&](int32 A, int32 B) -> bool
+	{
+		FFinareValueV2 Args[2]{};
+		Args[0].Kind = EFinareNativeValueKindV3::Int32;
+		Args[0].Payload0 = static_cast<uint64>(static_cast<int64>(A));
+		Args[1].Kind = EFinareNativeValueKindV3::Int32;
+		Args[1].Payload0 = static_cast<uint64>(static_cast<int64>(B));
+		FFinareValueV2 ResultCell{};
+		FFinareCallFrameV2 Frame{};
+		Frame.Arguments = Args;
+		Frame.ArgumentCount = 2;
+		Frame.Results = &ResultCell;
+		Frame.ResultCapacity = 1;
+		Frame.ResultCount = 1;
+		HostApi->Dispatch->InvokeById(Context, Target.Value, AddMemberId, &Frame);
 		return Frame.Status == EFinareNativeCallStatusV3::Success &&
 			static_cast<int32>(ResultCell.Payload0) == (A + B);
 	};
@@ -151,7 +197,9 @@ bool FFinareAbiV2BenchmarkTest::RunTest(const FString& Parameters)
 	// Warmup
 	for (int32 i = 0; i < WarmupIterations; ++i)
 	{
-		if (!RunWriteProp(i) || !RunReadProp() || !RunInvokeAdd(i, 3) || !RunManagedEntry())
+		if (!RunWriteProp(i) || !RunReadProp() || !RunInvokeAdd(i, 3) ||
+			!RunWritePropById(i) || !RunReadPropById() || !RunInvokeAddById(i, 3) ||
+			!RunManagedEntry())
 		{
 			AddError(TEXT("Warmup iteration failed."));
 			return false;
@@ -161,6 +209,9 @@ bool FFinareAbiV2BenchmarkTest::RunTest(const FString& Parameters)
 	std::array<double, SampleCount> ReadSamples{};
 	std::array<double, SampleCount> WriteSamples{};
 	std::array<double, SampleCount> InvokeSamples{};
+	std::array<double, SampleCount> ReadByIdSamples{};
+	std::array<double, SampleCount> WriteByIdSamples{};
+	std::array<double, SampleCount> InvokeByIdSamples{};
 	std::array<double, SampleCount> ManagedEntrySamples{};
 
 	for (int32 s = 0; s < SampleCount; ++s)
@@ -193,37 +244,59 @@ bool FFinareAbiV2BenchmarkTest::RunTest(const FString& Parameters)
 			const double T0 = FPlatformTime::Seconds();
 			for (int32 i = 0; i < SampleIterations; ++i)
 			{
+				if (!RunReadPropById()) { AddError(TEXT("ReadPropertyById failed.")); return false; }
+			}
+			ReadByIdSamples[s] = (FPlatformTime::Seconds() - T0) * 1e9 / SampleIterations;
+		}
+		{
+			const double T0 = FPlatformTime::Seconds();
+			for (int32 i = 0; i < SampleIterations; ++i)
+			{
+				if (!RunWritePropById(i)) { AddError(TEXT("WritePropertyById failed.")); return false; }
+			}
+			WriteByIdSamples[s] = (FPlatformTime::Seconds() - T0) * 1e9 / SampleIterations;
+		}
+		{
+			const double T0 = FPlatformTime::Seconds();
+			for (int32 i = 0; i < SampleIterations; ++i)
+			{
+				if (!RunInvokeAddById(i, 3)) { AddError(TEXT("InvokeById(Add) failed.")); return false; }
+			}
+			InvokeByIdSamples[s] = (FPlatformTime::Seconds() - T0) * 1e9 / SampleIterations;
+		}
+		{
+			const double T0 = FPlatformTime::Seconds();
+			for (int32 i = 0; i < SampleIterations; ++i)
+			{
 				if (!RunManagedEntry()) { AddError(TEXT("GetManagedScriptCount failed.")); return false; }
 			}
 			ManagedEntrySamples[s] = (FPlatformTime::Seconds() - T0) * 1e9 / SampleIterations;
 		}
 	}
 
+	TestEqual(TEXT("Counter reflects last WritePropertyById"), TestObj->Counter, SampleIterations - 1);
+
 	const double ReadMedian = UE::Finare::Tests::Benchmark::Private::ComputeMedian(ReadSamples);
 	const double WriteMedian = UE::Finare::Tests::Benchmark::Private::ComputeMedian(WriteSamples);
 	const double InvokeMedian = UE::Finare::Tests::Benchmark::Private::ComputeMedian(InvokeSamples);
+	const double ReadByIdMedian = UE::Finare::Tests::Benchmark::Private::ComputeMedian(ReadByIdSamples);
+	const double WriteByIdMedian = UE::Finare::Tests::Benchmark::Private::ComputeMedian(WriteByIdSamples);
+	const double InvokeByIdMedian = UE::Finare::Tests::Benchmark::Private::ComputeMedian(InvokeByIdSamples);
 	const double ManagedEntryMedian = UE::Finare::Tests::Benchmark::Private::ComputeMedian(ManagedEntrySamples);
 
-	UE_LOG(
-		LogTemp,
-		Display,
-		TEXT("FINARE_ABI_V2_BENCH readPropNs=%.2f writePropNs=%.2f invokeAddNs=%.2f managedEntryNs=%.2f samples=%d iters=%d"),
+	const FString Summary = FString::Printf(
+		TEXT("FINARE_ABI_V2_BENCH readPropNs=%.2f writePropNs=%.2f invokeAddNs=%.2f readPropByIdNs=%.2f writePropByIdNs=%.2f invokeAddByIdNs=%.2f managedEntryNs=%.2f samples=%d iters=%d"),
 		ReadMedian,
 		WriteMedian,
 		InvokeMedian,
+		ReadByIdMedian,
+		WriteByIdMedian,
+		InvokeByIdMedian,
 		ManagedEntryMedian,
 		SampleCount,
 		SampleIterations);
-
-	AddInfo(FString::Printf(
-		TEXT("FINARE_ABI_V2_BENCH readPropNs=%.2f writePropNs=%.2f invokeAddNs=%.2f managedEntryNs=%.2f samples=%d iters=%d"),
-		ReadMedian,
-		WriteMedian,
-		InvokeMedian,
-		ManagedEntryMedian,
-		SampleCount,
-		SampleIterations));
-
+	UE_LOG(LogTemp, Display, TEXT("%s"), *Summary);
+	AddInfo(Summary);
 	return true;
 }
 

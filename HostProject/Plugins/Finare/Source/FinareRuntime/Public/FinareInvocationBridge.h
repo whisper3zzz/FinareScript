@@ -235,6 +235,7 @@ class FINARERUNTIME_API FFinareInvocationBridge
 {
 public:
 	explicit FFinareInvocationBridge(FFinareObjectRegistry& InRegistry);
+	~FFinareInvocationBridge();
 
 	bool ReadProperty(
 		FFinareObjectHandle Target,
@@ -315,6 +316,54 @@ public:
 		FFinareNativeValueV3* OutReturnValue,
 		FFinareInvocationResult& OutResult);
 
+	bool TryReadPropertyByPathFastV2(
+		FFinareObjectHandle Target,
+		const uint8* PathData,
+		int32 PathLength,
+		FFinareNativeValueV3& OutCell,
+		bool& bOutHandled,
+		FFinareInvocationResult& OutResult);
+	bool TryWritePropertyByPathFastV2(
+		FFinareObjectHandle Target,
+		const uint8* PathData,
+		int32 PathLength,
+		const FFinareNativeValueV3& ArgCell,
+		bool& bOutHandled,
+		FFinareInvocationResult& OutResult);
+	bool TryInvokeByPathFastV2(
+		FFinareObjectHandle Target,
+		const uint8* PathData,
+		int32 PathLength,
+		const FFinareNativeValueV3* Args,
+		uint32 ArgCount,
+		FFinareNativeValueV3* Results,
+		uint32 ResultCapacity,
+		uint32& OutResultCount,
+		bool& bOutHandled,
+		FFinareInvocationResult& OutResult);
+	bool TryReadPropertyByIdFastV2(
+		FFinareObjectHandle Target,
+		uint64 MemberId,
+		FFinareNativeValueV3& OutCell,
+		bool& bOutHandled,
+		FFinareInvocationResult& OutResult);
+	bool TryWritePropertyByIdFastV2(
+		FFinareObjectHandle Target,
+		uint64 MemberId,
+		const FFinareNativeValueV3& ArgCell,
+		bool& bOutHandled,
+		FFinareInvocationResult& OutResult);
+	bool TryInvokeByIdFastV2(
+		FFinareObjectHandle Target,
+		uint64 MemberId,
+		const FFinareNativeValueV3* Args,
+		uint32 ArgCount,
+		FFinareNativeValueV3* Results,
+		uint32 ResultCapacity,
+		uint32& OutResultCount,
+		bool& bOutHandled,
+		FFinareInvocationResult& OutResult);
+
 	uint64 GetFastInvocationCount() const;
 
 	bool ResolveMulticastDelegate(
@@ -340,6 +389,8 @@ public:
 	                          TConstArrayView<FFinareValue> Outputs, FFinareInvocationResult& OutResult);
 
 private:
+	struct FHotPathCache;
 	FFinareObjectRegistry& Registry;
+	TUniquePtr<FHotPathCache> HotPathCache;
 	std::atomic<uint64> FastInvocationCount{0};
 };

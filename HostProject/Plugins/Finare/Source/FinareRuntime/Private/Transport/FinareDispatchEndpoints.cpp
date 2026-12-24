@@ -54,23 +54,96 @@ namespace UE::Finare::NativeTransport::Private
 		}
 		EFinareValueKind ExpectedKind;
 		uint64 ExpectedTypeId = 0;
-		FFinareValue ReflectedValue;
-		bool bReflectedRead = false;
 		if (!FFinareGeneratedThunkRegistry::DescribeReadResult(
 			MemberId, ExpectedKind, ExpectedTypeId))
 		{
-			FFinareInvocationResult Result;
-			const bool bExecuted = Context && static_cast<FFinareNativeBridgeContext*>(Context)->Execute(
-				[&](FFinareInvocationBridge& Bridge) { bReflectedRead = Bridge.ReadPropertyById({Target}, MemberId, ReflectedValue, Result); });
-			if (!bExecuted || !bReflectedRead)
+			bool bFastHandled = false;
+			bool bFastSucceeded = false;
+			FFinareInvocationResult FastResult;
+			FFinareValue ReflectedValue;
+			bool bReflectedRead = false;
+			const bool bExecuted = Context != nullptr &&
+				static_cast<FFinareNativeBridgeContext*>(Context)->ExecuteOwnerThreadFast(
+					[&](FFinareInvocationBridge& Bridge)
+					{
+						if (Frame->ResultCount == 1 && Frame->ResultCapacity >= 1 && Frame->Results != nullptr)
+						{
+							bFastSucceeded = Bridge.TryReadPropertyByIdFastV2(
+								{Target}, MemberId, Frame->Results[0], bFastHandled, FastResult);
+							if (bFastHandled)
+							{
+								return;
+							}
+						}
+						bReflectedRead = Bridge.ReadPropertyById({Target}, MemberId, ReflectedValue, FastResult);
+					});
+			if (!bExecuted)
 			{
-				if (!bExecuted) Result.Error = EFinareInvocationError::InvalidMemberPath;
-				InvocationFailureV3(*Frame, EntryByteCount, Result);
+				ResetV3Output(*Frame, EntryByteCount);
+				Frame->Status = EFinareNativeCallStatusV3::TransportUnavailable;
+				return;
+			}
+			if (bFastHandled)
+			{
+				if (!bFastSucceeded)
+				{
+					InvocationFailureV3(*Frame, EntryByteCount, FastResult);
+					return;
+				}
+				Frame->RequiredResultCapacity = 0;
+				Frame->RequiredByteCapacity = 0;
+				Frame->InvocationError = 0;
+				Frame->HandleError = 0;
+				Frame->ErrorMessageOffset = 0;
+				Frame->ErrorMessageLength = 0;
+				Frame->ResultCount = 1;
+				Frame->ByteCount = EntryByteCount;
+				Frame->Status = EFinareNativeCallStatusV3::Success;
+				return;
+			}
+			if (!bReflectedRead)
+			{
+				InvocationFailureV3(*Frame, EntryByteCount, FastResult);
 				return;
 			}
 			NormalizeReflectedFrameValue(ReflectedValue);
 			ExpectedKind = ReflectedValue.Kind;
 			ExpectedTypeId = ReflectedValue.TypeIdValue;
+			EFinareNativeValueKindV3 SupportedKind;
+			if (!ToNativeKindV3(ExpectedKind, SupportedKind))
+			{
+				UnsupportedValueV3(*Frame, EntryByteCount);
+				return;
+			}
+			if (!PreflightResultV3(*Frame, EntryByteCount, ExpectedKind, ExpectedTypeId))
+			{
+				return;
+			}
+			uint32 RequiredByteCapacity = EntryByteCount;
+			if (!MeasureValueV3(ReflectedValue, RequiredByteCapacity))
+			{
+				UnsupportedValueV3(*Frame, EntryByteCount);
+				return;
+			}
+			if (RequiredByteCapacity > Frame->ByteCapacity)
+			{
+				ResetV3Output(*Frame, EntryByteCount);
+				Frame->RequiredResultCapacity = 1;
+				Frame->RequiredByteCapacity = RequiredByteCapacity;
+				Frame->Status = EFinareNativeCallStatusV3::BufferTooSmall;
+				return;
+			}
+			ResetV3Output(*Frame, EntryByteCount);
+			uint32 ByteCursor = EntryByteCount;
+			if (!EncodeValueV3(ReflectedValue, *Frame, Frame->Results[0], ByteCursor))
+			{
+				UnsupportedValueV3(*Frame, EntryByteCount);
+				return;
+			}
+			Frame->ResultCount = 1;
+			Frame->ByteCount = ByteCursor;
+			Frame->Status = EFinareNativeCallStatusV3::Success;
+			return;
 		}
 		EFinareNativeValueKindV3 SupportedKind;
 		if (!ToNativeKindV3(ExpectedKind, SupportedKind))
@@ -83,13 +156,12 @@ namespace UE::Finare::NativeTransport::Private
 			return;
 		}
 		const bool bExecuted = Context != nullptr &&
-			static_cast<FFinareNativeBridgeContext*>(Context)->Execute(
+			static_cast<FFinareNativeBridgeContext*>(Context)->ExecuteOwnerThreadFast(
 				[&](FFinareInvocationBridge& Bridge)
 				{
 					FFinareValue Value;
 					FFinareInvocationResult Result;
-					if (bReflectedRead) Value = ReflectedValue;
-					else if (!Bridge.ReadPropertyById({Target}, MemberId, Value, Result))
+					if (!Bridge.ReadPropertyById({Target}, MemberId, Value, Result))
 					{
 						InvocationFailureV3(*Frame, EntryByteCount, Result);
 						return;
@@ -137,6 +209,46 @@ namespace UE::Finare::NativeTransport::Private
 		{
 			return;
 		}
+		bool bFastHandled = false;
+		bool bFastSucceeded = false;
+		FFinareInvocationResult FastResult;
+		{
+			EFinareValueKind ThunkKind;
+			uint64 ThunkTypeId = 0;
+			if (!FFinareGeneratedThunkRegistry::DescribeReadResult(MemberId, ThunkKind, ThunkTypeId))
+			{
+				const bool bExecuted = Context != nullptr &&
+					static_cast<FFinareNativeBridgeContext*>(Context)->ExecuteOwnerThreadFast(
+						[&](FFinareInvocationBridge& Bridge)
+						{
+							bFastSucceeded = Bridge.TryWritePropertyByIdFastV2(
+								{Target}, MemberId, Frame->Arguments[0], bFastHandled, FastResult);
+						});
+				if (!bExecuted)
+				{
+					ResetV3Output(*Frame, EntryByteCount);
+					Frame->Status = EFinareNativeCallStatusV3::TransportUnavailable;
+					return;
+				}
+				if (bFastHandled)
+				{
+					if (!bFastSucceeded)
+					{
+						InvocationFailureV3(*Frame, EntryByteCount, FastResult);
+						return;
+					}
+					Frame->RequiredResultCapacity = 0;
+					Frame->RequiredByteCapacity = 0;
+					Frame->InvocationError = 0;
+					Frame->HandleError = 0;
+					Frame->ErrorMessageOffset = 0;
+					Frame->ErrorMessageLength = 0;
+					Frame->ByteCount = EntryByteCount;
+					Frame->Status = EFinareNativeCallStatusV3::Success;
+					return;
+				}
+			}
+		}
 		FFinareValue Value;
 		if (!DecodeValueV3(Frame->Arguments[0], *Frame, EntryByteCount, Value))
 		{
@@ -144,7 +256,7 @@ namespace UE::Finare::NativeTransport::Private
 			return;
 		}
 		const bool bExecuted = Context != nullptr &&
-			static_cast<FFinareNativeBridgeContext*>(Context)->Execute(
+			static_cast<FFinareNativeBridgeContext*>(Context)->ExecuteOwnerThreadFast(
 				[&](FFinareInvocationBridge& Bridge)
 				{
 					FFinareInvocationResult Result;
@@ -201,9 +313,56 @@ namespace UE::Finare::NativeTransport::Private
 		}
 		else if (!FFinareGeneratedThunkRegistry::DescribeInvokeResultCount(MemberId, ExpectedResultCount))
 		{
+			if (CorrelationId == 0 &&
+				ValidateFrameV3(Frame, Frame->ArgumentCount, Frame->ResultCount, EntryByteCount))
+			{
+				bool bFastHandled = false;
+				bool bFastSucceeded = false;
+				uint32 FastResultCount = 0;
+				FFinareInvocationResult FastResult;
+				const bool bFastExecuted = Context != nullptr &&
+					static_cast<FFinareNativeBridgeContext*>(Context)->ExecuteOwnerThreadFast(
+						[&](FFinareInvocationBridge& Bridge)
+						{
+							bFastSucceeded = Bridge.TryInvokeByIdFastV2(
+								{Target},
+								MemberId,
+								Frame->Arguments,
+								Frame->ArgumentCount,
+								Frame->Results,
+								Frame->ResultCapacity,
+								FastResultCount,
+								bFastHandled,
+								FastResult);
+						});
+				if (!bFastExecuted)
+				{
+					ResetV3Output(*Frame, EntryByteCount);
+					Frame->Status = EFinareNativeCallStatusV3::TransportUnavailable;
+					return;
+				}
+				if (bFastHandled)
+				{
+					if (!bFastSucceeded)
+					{
+						InvocationFailureV3(*Frame, EntryByteCount, FastResult);
+						return;
+					}
+					Frame->RequiredResultCapacity = 0;
+					Frame->RequiredByteCapacity = 0;
+					Frame->InvocationError = 0;
+					Frame->HandleError = 0;
+					Frame->ErrorMessageOffset = 0;
+					Frame->ErrorMessageLength = 0;
+					Frame->ResultCount = FastResultCount;
+					Frame->ByteCount = EntryByteCount;
+					Frame->Status = EFinareNativeCallStatusV3::Success;
+					return;
+				}
+			}
 			FFinareInvocationResult Result;
 			const bool bExecuted = Context != nullptr &&
-				static_cast<FFinareNativeBridgeContext*>(Context)->Execute([&](FFinareInvocationBridge& Bridge)
+				static_cast<FFinareNativeBridgeContext*>(Context)->ExecuteOwnerThreadFast([&](FFinareInvocationBridge& Bridge)
 				{
 					bReflected = Bridge.DescribeReflectedInvocation({Target}, MemberId, ReflectedDescriptors, Result);
 				});
@@ -685,19 +844,28 @@ namespace UE::Finare::NativeTransport::Private
 		{
 			return;
 		}
-		FString Path;
-		if (!TryDecodeMemberPathV2(PathData, PathLength, Path))
-		{
-			FFinareInvocationResult Result;
-			Result.Error = EFinareInvocationError::InvalidMemberPath;
-			Result.Message = TEXT("Member path must be non-empty UTF-8 within 4096 bytes.");
-			InvocationFailureV3(*Frame, EntryByteCount, Result);
-			return;
-		}
+		bool bFastHandled = false;
+		bool bFastSucceeded = false;
+		FFinareInvocationResult FastResult;
 		const bool bExecuted = Context != nullptr &&
-			static_cast<FFinareNativeBridgeContext*>(Context)->Execute(
+			static_cast<FFinareNativeBridgeContext*>(Context)->ExecuteOwnerThreadFast(
 				[&](FFinareInvocationBridge& Bridge)
 				{
+					bFastSucceeded = Bridge.TryReadPropertyByPathFastV2(
+						{Target}, PathData, PathLength, Frame->Results[0], bFastHandled, FastResult);
+					if (bFastHandled)
+					{
+						return;
+					}
+					FString Path;
+					if (!TryDecodeMemberPathV2(PathData, PathLength, Path))
+					{
+						FFinareInvocationResult Result;
+						Result.Error = EFinareInvocationError::InvalidMemberPath;
+						Result.Message = TEXT("Member path must be non-empty UTF-8 within 4096 bytes.");
+						InvocationFailureV3(*Frame, EntryByteCount, Result);
+						return;
+					}
 					FFinareValue Value;
 					FFinareInvocationResult Result;
 					if (!Bridge.ReadProperty({Target}, Path, Value, Result))
@@ -744,6 +912,24 @@ namespace UE::Finare::NativeTransport::Private
 		{
 			ResetV3Output(*Frame, EntryByteCount);
 			Frame->Status = EFinareNativeCallStatusV3::TransportUnavailable;
+			return;
+		}
+		if (bFastHandled)
+		{
+			if (!bFastSucceeded)
+			{
+				InvocationFailureV3(*Frame, EntryByteCount, FastResult);
+				return;
+			}
+			Frame->RequiredResultCapacity = 0;
+			Frame->RequiredByteCapacity = 0;
+			Frame->InvocationError = 0;
+			Frame->HandleError = 0;
+			Frame->ErrorMessageOffset = 0;
+			Frame->ErrorMessageLength = 0;
+			Frame->ResultCount = 1;
+			Frame->ByteCount = EntryByteCount;
+			Frame->Status = EFinareNativeCallStatusV3::Success;
 		}
 	}
 
@@ -759,25 +945,35 @@ namespace UE::Finare::NativeTransport::Private
 		{
 			return;
 		}
-		FString Path;
-		if (!TryDecodeMemberPathV2(PathData, PathLength, Path))
-		{
-			FFinareInvocationResult Result;
-			Result.Error = EFinareInvocationError::InvalidMemberPath;
-			Result.Message = TEXT("Member path must be non-empty UTF-8 within 4096 bytes.");
-			InvocationFailureV3(*Frame, EntryByteCount, Result);
-			return;
-		}
-		FFinareValue Value;
-		if (!DecodeValueV3(Frame->Arguments[0], *Frame, EntryByteCount, Value))
-		{
-			InvalidFrameV3(Frame, EntryByteCount);
-			return;
-		}
+		bool bFastHandled = false;
+		bool bFastSucceeded = false;
+		FFinareInvocationResult FastResult;
+		bool bInvalidFrame = false;
 		const bool bExecuted = Context != nullptr &&
-			static_cast<FFinareNativeBridgeContext*>(Context)->Execute(
+			static_cast<FFinareNativeBridgeContext*>(Context)->ExecuteOwnerThreadFast(
 				[&](FFinareInvocationBridge& Bridge)
 				{
+					bFastSucceeded = Bridge.TryWritePropertyByPathFastV2(
+						{Target}, PathData, PathLength, Frame->Arguments[0], bFastHandled, FastResult);
+					if (bFastHandled)
+					{
+						return;
+					}
+					FString Path;
+					if (!TryDecodeMemberPathV2(PathData, PathLength, Path))
+					{
+						FFinareInvocationResult Result;
+						Result.Error = EFinareInvocationError::InvalidMemberPath;
+						Result.Message = TEXT("Member path must be non-empty UTF-8 within 4096 bytes.");
+						InvocationFailureV3(*Frame, EntryByteCount, Result);
+						return;
+					}
+					FFinareValue Value;
+					if (!DecodeValueV3(Frame->Arguments[0], *Frame, EntryByteCount, Value))
+					{
+						bInvalidFrame = true;
+						return;
+					}
 					FFinareInvocationResult Result;
 					if (!Bridge.WriteProperty({Target}, Path, Value, Result))
 					{
@@ -791,6 +987,28 @@ namespace UE::Finare::NativeTransport::Private
 		{
 			ResetV3Output(*Frame, EntryByteCount);
 			Frame->Status = EFinareNativeCallStatusV3::TransportUnavailable;
+			return;
+		}
+		if (bInvalidFrame)
+		{
+			InvalidFrameV3(Frame, EntryByteCount);
+			return;
+		}
+		if (bFastHandled)
+		{
+			if (!bFastSucceeded)
+			{
+				InvocationFailureV3(*Frame, EntryByteCount, FastResult);
+				return;
+			}
+			Frame->RequiredResultCapacity = 0;
+			Frame->RequiredByteCapacity = 0;
+			Frame->InvocationError = 0;
+			Frame->HandleError = 0;
+			Frame->ErrorMessageOffset = 0;
+			Frame->ErrorMessageLength = 0;
+			Frame->ByteCount = EntryByteCount;
+			Frame->Status = EFinareNativeCallStatusV3::Success;
 		}
 	}
 
@@ -812,31 +1030,51 @@ namespace UE::Finare::NativeTransport::Private
 		{
 			return;
 		}
-		FString Path;
-		if (!TryDecodeMemberPathV2(PathData, PathLength, Path))
-		{
-			FFinareInvocationResult Result;
-			Result.Error = EFinareInvocationError::InvalidMemberPath;
-			Result.Message = TEXT("Member path must be non-empty UTF-8 within 4096 bytes.");
-			InvocationFailureV3(*Frame, EntryByteCount, Result);
-			return;
-		}
-		TArray<FFinareValue> Arguments;
-		Arguments.Reserve(static_cast<int32>(Frame->ArgumentCount));
-		for (uint32 Index = 0; Index < Frame->ArgumentCount; ++Index)
-		{
-			FFinareValue ArgValue;
-			if (!DecodeValueV3(Frame->Arguments[Index], *Frame, EntryByteCount, ArgValue))
-			{
-				InvalidFrameV3(Frame, EntryByteCount);
-				return;
-			}
-			Arguments.Add(MoveTemp(ArgValue));
-		}
+		bool bFastHandled = false;
+		bool bFastSucceeded = false;
+		uint32 FastResultCount = 0;
+		FFinareInvocationResult FastResult;
+		bool bInvalidFrame = false;
 		const bool bExecuted = Context != nullptr &&
-			static_cast<FFinareNativeBridgeContext*>(Context)->Execute(
+			static_cast<FFinareNativeBridgeContext*>(Context)->ExecuteOwnerThreadFast(
 				[&](FFinareInvocationBridge& Bridge)
 				{
+					bFastSucceeded = Bridge.TryInvokeByPathFastV2(
+						{Target},
+						PathData,
+						PathLength,
+						Frame->Arguments,
+						Frame->ArgumentCount,
+						Frame->Results,
+						Frame->ResultCapacity,
+						FastResultCount,
+						bFastHandled,
+						FastResult);
+					if (bFastHandled)
+					{
+						return;
+					}
+					FString Path;
+					if (!TryDecodeMemberPathV2(PathData, PathLength, Path))
+					{
+						FFinareInvocationResult Result;
+						Result.Error = EFinareInvocationError::InvalidMemberPath;
+						Result.Message = TEXT("Member path must be non-empty UTF-8 within 4096 bytes.");
+						InvocationFailureV3(*Frame, EntryByteCount, Result);
+						return;
+					}
+					TArray<FFinareValue> Arguments;
+					Arguments.Reserve(static_cast<int32>(Frame->ArgumentCount));
+					for (uint32 Index = 0; Index < Frame->ArgumentCount; ++Index)
+					{
+						FFinareValue ArgValue;
+						if (!DecodeValueV3(Frame->Arguments[Index], *Frame, EntryByteCount, ArgValue))
+						{
+							bInvalidFrame = true;
+							return;
+						}
+						Arguments.Add(MoveTemp(ArgValue));
+					}
 					FFinareValue ReturnValue;
 					TArray<FFinareValue> OutputValues;
 					FFinareInvocationResult Result;
@@ -903,6 +1141,29 @@ namespace UE::Finare::NativeTransport::Private
 		{
 			ResetV3Output(*Frame, EntryByteCount);
 			Frame->Status = EFinareNativeCallStatusV3::TransportUnavailable;
+			return;
+		}
+		if (bInvalidFrame)
+		{
+			InvalidFrameV3(Frame, EntryByteCount);
+			return;
+		}
+		if (bFastHandled)
+		{
+			if (!bFastSucceeded)
+			{
+				InvocationFailureV3(*Frame, EntryByteCount, FastResult);
+				return;
+			}
+			Frame->RequiredResultCapacity = 0;
+			Frame->RequiredByteCapacity = 0;
+			Frame->InvocationError = 0;
+			Frame->HandleError = 0;
+			Frame->ErrorMessageOffset = 0;
+			Frame->ErrorMessageLength = 0;
+			Frame->ResultCount = FastResultCount;
+			Frame->ByteCount = EntryByteCount;
+			Frame->Status = EFinareNativeCallStatusV3::Success;
 		}
 	}
 }
