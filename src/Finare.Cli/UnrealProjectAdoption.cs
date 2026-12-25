@@ -187,7 +187,7 @@ internal static partial class UnrealProjectAdoptionService
             "project-merge",
             MergeProductIntoProject(
                 projectPath,
-                metadata.RequiresProductNativeHost,
+                metadata.RequiresProjectModuleEntry,
                 metadata.ProjectModule));
 
         var replacements = new Dictionary<string, string>(StringComparer.Ordinal)
@@ -250,7 +250,7 @@ internal static partial class UnrealProjectAdoptionService
             Path.Combine("Managed", assemblyName, $"{options.ScriptName}.cs"),
             "managed-source",
             replacements);
-        if (metadata.RequiresProductNativeHost)
+        if (metadata.RequiresProductNativeHostFiles)
         {
             AddRenderedTemplate(
                 desired,
@@ -1662,19 +1662,23 @@ internal static partial class UnrealProjectAdoptionService
         ValidateIdentifier(projectModule, "Project module");
         string projectRoot = Path.GetDirectoryName(projectPath)!;
         string sourceRoot = Path.Combine(projectRoot, "Source");
-        bool requiresProductNativeHost = !hasNativeModule || maintainProductNativeHost;
+        bool requiresProjectModuleEntry = !hasNativeModule || maintainProductNativeHost;
         string[] targetFiles = Directory.Exists(sourceRoot)
             ? Directory.EnumerateFiles(sourceRoot, "*.Target.cs", SearchOption.AllDirectories)
                 .OrderBy(static path => path, PathComparer)
                 .ToArray()
             : [];
+        bool hasExistingNativeSource = Directory.Exists(sourceRoot) &&
+            targetFiles.Length != 0 &&
+            File.Exists(Path.Combine(sourceRoot, projectModule, $"{projectModule}.Build.cs"));
+        bool requiresProductNativeHostFiles = (!hasNativeModule && !hasExistingNativeSource) || maintainProductNativeHost;
         string? editorTarget = FindTargetNameByType(targetFiles, "Editor");
         if (editorTarget is null && targetFiles.Length != 0)
         {
             throw new InvalidDataException(
                 "The project has TargetRules files but none declares TargetType.Editor.");
         }
-        editorTarget ??= requiresProductNativeHost ? $"{projectName}Editor" : "UnrealEditor";
+        editorTarget ??= requiresProjectModuleEntry ? $"{projectName}Editor" : "UnrealEditor";
         ValidateIdentifier(editorTarget, "Editor target");
         string? gameTarget = FindTargetNameByType(targetFiles, "Game");
         if (gameTarget is null && targetFiles.Length != 0)
@@ -1682,13 +1686,14 @@ internal static partial class UnrealProjectAdoptionService
             throw new InvalidDataException(
                 "The project has TargetRules files but none declares TargetType.Game.");
         }
-        gameTarget ??= requiresProductNativeHost ? projectName : "UnrealGame";
+        gameTarget ??= requiresProjectModuleEntry ? projectName : "UnrealGame";
         ValidateIdentifier(gameTarget, "Game target");
         return new ProjectMetadata(
             projectModule,
             editorTarget,
             gameTarget,
-            requiresProductNativeHost);
+            requiresProjectModuleEntry,
+            requiresProductNativeHostFiles);
     }
 
     private static string? FindTargetNameByType(
@@ -2108,7 +2113,8 @@ internal static partial class UnrealProjectAdoptionService
         string ProjectModule,
         string EditorTarget,
         string GameTarget,
-        bool RequiresProductNativeHost);
+        bool RequiresProjectModuleEntry,
+        bool RequiresProductNativeHostFiles);
 
     private sealed record DesiredFileBuilder(
         string RelativePath,

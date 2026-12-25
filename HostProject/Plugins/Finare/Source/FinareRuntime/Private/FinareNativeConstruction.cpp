@@ -6,6 +6,7 @@
 #include "FinareInvocationBridge.h"
 #include "FinareNativeTransport.h"
 #include "Components/SceneComponent.h"
+#include "GameFramework/Actor.h"
 #include "Containers/StringConv.h"
 #include "HAL/CriticalSection.h"
 #include "HAL/FileManager.h"
@@ -105,6 +106,15 @@ namespace UE::Finare::Construction
 			if (!Child || !Parent || Child == Parent || Child->IsRegistered() || Parent->IsAttachedTo(Child))
 				return Fail(Error, Capacity, TEXT("SetupAttachment requires unregistered SceneComponents in this constructor and no attachment cycle."));
 			Child->SetupAttachment(Parent, FName(*Name));
+			return 0;
+		}
+		else if (Operation == 4)
+		{
+			AActor* Actor = Cast<AActor>(Scope->Initializer.GetObj());
+			USceneComponent* Root = Cast<USceneComponent>(Object);
+			if (!Actor || !Root || Root->GetOuter() != Actor || Root->IsRegistered())
+				return Fail(Error, Capacity, TEXT("SetRootComponent requires an Actor constructor and an unregistered SceneComponent owned by that Actor."));
+			Actor->SetRootComponent(Root);
 			return 0;
 		}
 		else return Fail(Error, Capacity, TEXT("Unknown native construction operation."));

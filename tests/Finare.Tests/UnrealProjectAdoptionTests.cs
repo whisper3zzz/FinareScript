@@ -852,6 +852,65 @@ public sealed class UnrealProjectAdoptionTests
         }
     }
 
+    [Fact]
+    public void AdoptsExistingSourceWithoutModulesEntryAndRollsBackWithoutDeletingSource()
+    {
+        using var fixture = new AdoptionFixture(nativeProject: false);
+        string buildCsPath = Path.Combine(fixture.ProjectRoot, "Source", "AdoptGame", "AdoptGame.Build.cs");
+        string cppPath = Path.Combine(fixture.ProjectRoot, "Source", "AdoptGame", "AdoptGame.cpp");
+        string gameTargetPath = Path.Combine(fixture.ProjectRoot, "Source", "AdoptGame.Target.cs");
+        string editorTargetPath = Path.Combine(fixture.ProjectRoot, "Source", "AdoptGameEditor.Target.cs");
+        Directory.CreateDirectory(Path.GetDirectoryName(buildCsPath)!);
+        const string buildCs = "using UnrealBuildTool; public class AdoptGame : ModuleRules { public AdoptGame(ReadOnlyTargetRules t) : base(t) {} }\n";
+        const string cpp = "#include \"Modules/ModuleManager.h\"\nIMPLEMENT_PRIMARY_GAME_MODULE(FDefaultGameModuleImpl, AdoptGame, \"AdoptGame\");\n";
+        const string gameTarget = "using UnrealBuildTool; public class AdoptGameTarget : TargetRules { public AdoptGameTarget(TargetInfo t) : base(t) { Type = TargetType.Game; } }\n";
+        const string editorTarget = "using UnrealBuildTool; public class AdoptGameEditorTarget : TargetRules { public AdoptGameEditorTarget(TargetInfo t) : base(t) { Type = TargetType.Editor; } }\n";
+        File.WriteAllText(buildCsPath, buildCs, new UTF8Encoding(false));
+        File.WriteAllText(cppPath, cpp, new UTF8Encoding(false));
+        File.WriteAllText(gameTargetPath, gameTarget, new UTF8Encoding(false));
+        File.WriteAllText(editorTargetPath, editorTarget, new UTF8Encoding(false));
+        byte[] originalProjectBytes = File.ReadAllBytes(fixture.ProjectPath);
+
+        string previewReport = Path.Combine(fixture.Root, "preview-source-no-modules.json");
+        Assert.Equal(0, Program.Main([
+            "adopt", fixture.ProjectPath,
+            "--sdk-root", fixture.SdkRoot,
+            "--preview",
+            "--report", previewReport,
+        ]));
+        using (JsonDocument plan = JsonDocument.Parse(File.ReadAllText(previewReport)))
+        {
+            Assert.Equal("ready", plan.RootElement.GetProperty("status").GetString());
+            Assert.Equal(0, plan.RootElement.GetProperty("summary").GetProperty("conflicts").GetInt32());
+            Assert.DoesNotContain(
+                plan.RootElement.GetProperty("files").EnumerateArray(),
+                static entry => entry.GetProperty("path").GetString()!.StartsWith("Source/", StringComparison.Ordinal));
+        }
+
+        Assert.Equal(0, Program.Main([
+            "adopt", fixture.ProjectPath,
+            "--sdk-root", fixture.SdkRoot,
+            "--apply",
+        ]));
+        JsonObject project = JsonNode.Parse(File.ReadAllText(fixture.ProjectPath))!.AsObject();
+        JsonObject module = Assert.Single(project["Modules"]!.AsArray().OfType<JsonObject>());
+        Assert.Equal("AdoptGame", module["Name"]!.GetValue<string>());
+        Assert.Equal(buildCs, File.ReadAllText(buildCsPath));
+        Assert.Equal(cpp, File.ReadAllText(cppPath));
+        Assert.Equal(gameTarget, File.ReadAllText(gameTargetPath));
+        Assert.Equal(editorTarget, File.ReadAllText(editorTargetPath));
+
+        Assert.Equal(0, Program.Main([
+            "adopt", fixture.ProjectPath,
+            "--rollback",
+        ]));
+        Assert.Equal(originalProjectBytes, File.ReadAllBytes(fixture.ProjectPath));
+        Assert.Equal(buildCs, File.ReadAllText(buildCsPath));
+        Assert.Equal(cpp, File.ReadAllText(cppPath));
+        Assert.Equal(gameTarget, File.ReadAllText(gameTargetPath));
+        Assert.Equal(editorTarget, File.ReadAllText(editorTargetPath));
+    }
+
     private sealed class AdoptionFixture : IDisposable
     {
         public AdoptionFixture(bool nativeProject)

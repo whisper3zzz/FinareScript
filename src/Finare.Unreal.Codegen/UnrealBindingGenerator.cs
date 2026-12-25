@@ -172,6 +172,14 @@ public sealed class UnrealBindingGenerator
 
         var memberNames = new HashSet<string>(StringComparer.Ordinal)
             { className, "GetType", "Equals", "GetHashCode", "ToString", "Handle", "Bridge", "Wrap", "As", "IsA" };
+        if (staticService)
+        {
+            memberNames.Add("Current");
+            source.AppendLine();
+            source.Append("    public static ").Append(className)
+                .Append(" Current => global::Finare.Unreal.UnrealScriptCallScope.CreateService<")
+                .Append(className).AppendLine(">();");
+        }
         var functionNames = new HashSet<string>(StringComparer.Ordinal);
         foreach (UnrealReflectedProperty property in type.Properties)
         {

@@ -32,6 +32,7 @@ public abstract partial class UnrealObjectScript : IUnrealManagedScript, IUnreal
     private bool _initializing;
     private bool _destroying;
     private int _generatedFunctionCallDepth;
+    private Stack<UnrealScriptCallScope.Scope>? _generatedCallScopes;
 
     public UnrealScriptContext Context { get; private set; }
 
@@ -88,7 +89,10 @@ public abstract partial class UnrealObjectScript : IUnrealManagedScript, IUnreal
         try
         {
             generationBridge?.BindScript(this);
-            OnInitialized();
+            using (UnrealScriptCallScope.Enter(context.Target, context.Bridge))
+            {
+                OnInitialized();
+            }
             _initializing = false;
         }
         catch
@@ -131,8 +135,11 @@ public abstract partial class UnrealObjectScript : IUnrealManagedScript, IUnreal
             throw new InvalidOperationException("The Unreal script instance is not running.");
         }
         // Async service V5 may complete a zero-delay request synchronously.
-        _asyncScope!.Advance(deltaSeconds);
-        OnUpdate(deltaSeconds);
+        using (UnrealScriptCallScope.Enter(Context.Target, Context.Bridge))
+        {
+            _asyncScope!.Advance(deltaSeconds);
+            OnUpdate(deltaSeconds);
+        }
     }
 
     void IUnrealManagedEventSink.OnUnrealEvent(UnrealScriptEvent scriptEvent)
@@ -146,7 +153,10 @@ public abstract partial class UnrealObjectScript : IUnrealManagedScript, IUnreal
         {
             throw new ArgumentException("A managed Unreal event contains an invalid object handle.", nameof(scriptEvent));
         }
-        OnUnrealEvent(scriptEvent);
+        using (UnrealScriptCallScope.Enter(Context.Target, Context.Bridge))
+        {
+            OnUnrealEvent(scriptEvent);
+        }
     }
 
     internal void BeginGeneratedFunctionCall()
@@ -155,6 +165,8 @@ public abstract partial class UnrealObjectScript : IUnrealManagedScript, IUnreal
         {
             throw new InvalidOperationException("The Unreal script instance is not running.");
         }
+        _generatedCallScopes ??= new Stack<UnrealScriptCallScope.Scope>();
+        _generatedCallScopes.Push(UnrealScriptCallScope.Enter(Context.Target, Context.Bridge));
         _generatedFunctionCallDepth++;
     }
 
@@ -169,6 +181,10 @@ public abstract partial class UnrealObjectScript : IUnrealManagedScript, IUnreal
             throw new InvalidOperationException("No generated function call is active.");
         }
         _generatedFunctionCallDepth--;
+        if (_generatedCallScopes is { Count: > 0 })
+        {
+            _generatedCallScopes.Pop().Dispose();
+        }
     }
 
     void IUnrealManagedScript.OnStop()
@@ -187,7 +203,10 @@ public abstract partial class UnrealObjectScript : IUnrealManagedScript, IUnreal
         {
             lifetime.Cancel();
             _asyncScope!.Dispose();
-            OnDestroyed();
+            using (UnrealScriptCallScope.Enter(Context.Target, Context.Bridge))
+            {
+                OnDestroyed();
+            }
         }
         catch (Exception exception)
         {
@@ -206,6 +225,11 @@ public abstract partial class UnrealObjectScript : IUnrealManagedScript, IUnreal
             generationBridge?.UnbindScript(this);
             _running = false;
             _generatedFunctionCallDepth = 0;
+            while (_generatedCallScopes is { Count: > 0 })
+            {
+                _generatedCallScopes.Pop().Dispose();
+            }
+            _generatedCallScopes = null;
             _asyncScope = null;
             _parentContracts = null;
             _lifetime = null;

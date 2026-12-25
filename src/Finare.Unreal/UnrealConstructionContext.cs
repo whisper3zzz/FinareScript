@@ -55,6 +55,13 @@ public sealed class UnrealConstructionContext : IDisposable
         _execute(3, child.Handle, parent.Handle, socketName, "");
     }
 
+    public void SetRootComponent(UnrealObject component)
+    {
+        ArgumentNullException.ThrowIfNull(component);
+        _bridge.ValidateAccess(_host);
+        _execute(4, component.Handle, default, "", "");
+    }
+
     public void Dispose() => _bridge.Dispose();
 
     // Deliberately exposes no World, callback, async, native ownership or lease services.
@@ -110,7 +117,10 @@ public abstract partial class UnrealObjectScript
                 null, [typeof(UnrealConstructionContext)], null);
             if (hook?.IsDefined(typeof(AsyncStateMachineAttribute), false) == true)
                 throw new InvalidOperationException("OnConstruct must be synchronous; async void construction is unsupported.");
-            OnConstruct(context);
+            using (UnrealScriptCallScope.Enter(context.HostHandle, context.Bridge))
+            {
+                OnConstruct(context);
+            }
         }
         finally { _constructionContext = null; context.Dispose(); }
     }
