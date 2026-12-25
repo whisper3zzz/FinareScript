@@ -594,9 +594,10 @@ namespace UE::Finare::BlueprintClass::Private
 		OutPath.Reset();
 		OutContent.Reset();
 		OutError.Reset();
-		const FString OnboardingPath = FPaths::Combine(
-			FPaths::ProjectConfigDir(),
-			TEXT("Finare.onboarding.json"));
+		const FString OnboardingPath = FPaths::ConvertRelativePathToFull(
+			FPaths::Combine(
+				FPaths::ProjectConfigDir(),
+				TEXT("Finare.onboarding.json")));
 		FString OnboardingJson;
 		if (!FFileHelper::LoadFileToString(OnboardingJson, *OnboardingPath))
 		{
@@ -625,6 +626,7 @@ namespace UE::Finare::BlueprintClass::Private
 			return true;
 		}
 		OutPath = FPaths::ConvertRelativePathToFull(FPaths::GetPath(OnboardingPath), Manifest);
+		FPaths::CollapseRelativeDirectories(OutPath);
 		FPaths::NormalizeFilename(OutPath);
 
 		FString DeploymentJson;

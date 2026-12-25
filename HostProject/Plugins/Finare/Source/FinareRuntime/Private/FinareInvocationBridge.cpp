@@ -265,10 +265,13 @@ namespace UE::Finare::Invocation::Private
 	{
 		if (Depth > 16 || Property->ArrayDim != 1 || Property->HasAnyPropertyFlags(
 			CPF_NativeAccessSpecifierPrivate | CPF_NativeAccessSpecifierProtected | CPF_Deprecated | CPF_EditorOnly)) return false;
+		if (CastField<FWeakObjectProperty>(Property) || CastField<FLazyObjectProperty>(Property)) return false;
 		if (const auto* Struct = CastField<FStructProperty>(Property))
 		{
-			if (Struct->Struct == TBaseStructure<FVector>::Get() || Struct->Struct == TBaseStructure<FRotator>::Get() ||
-				Struct->Struct == TBaseStructure<FTransform>::Get()) return true;
+			if (Struct->Struct != nullptr &&
+				(Struct->Struct->IsChildOf(TBaseStructure<FVector>::Get()) ||
+				 Struct->Struct->IsChildOf(TBaseStructure<FRotator>::Get()) ||
+				 Struct->Struct->IsChildOf(TBaseStructure<FTransform>::Get()))) return true;
 			if (!bAllowCustomStruct) return false;
 			for (TFieldIterator<FProperty> It(Struct->Struct, EFieldIteratorFlags::ExcludeSuper); It; ++It)
 				if (SupportsReflectedField(*It, Depth + 1)) return true;
@@ -305,7 +308,7 @@ namespace UE::Finare::Invocation::Private
 		TArray<FProperty*> Fields;
 		for (TFieldIterator<FProperty> It(Struct, EFieldIteratorFlags::ExcludeSuper); It; ++It)
 			if (!It->HasAnyPropertyFlags(CPF_Parm) && SupportsReflectedField(*It)) Fields.Add(*It);
-		Fields.Sort([](const FProperty& A, const FProperty& B) { return A.GetName() < B.GetName(); });
+		Fields.Sort([](const FProperty& A, const FProperty& B) { return FCString::Strcmp(*A.GetName(), *B.GetName()) < 0; });
 		return Fields;
 	}
 
@@ -532,19 +535,19 @@ namespace UE::Finare::Invocation::Private
 		}
 		if (const FStructProperty* TypedProperty = CastField<FStructProperty>(Property))
 		{
-			if (TypedProperty->Struct == TBaseStructure<FVector>::Get())
+			if (TypedProperty->Struct != nullptr && TypedProperty->Struct->IsChildOf(TBaseStructure<FVector>::Get()))
 			{
 				OutValue = FFinareValue::FromVector(
 					*static_cast<const FVector*>(Value));
 				return true;
 			}
-			if (TypedProperty->Struct == TBaseStructure<FRotator>::Get())
+			if (TypedProperty->Struct != nullptr && TypedProperty->Struct->IsChildOf(TBaseStructure<FRotator>::Get()))
 			{
 				OutValue = FFinareValue::FromRotator(
 					*static_cast<const FRotator*>(Value));
 				return true;
 			}
-			if (TypedProperty->Struct == TBaseStructure<FTransform>::Get())
+			if (TypedProperty->Struct != nullptr && TypedProperty->Struct->IsChildOf(TBaseStructure<FTransform>::Get()))
 			{
 				OutValue = FFinareValue::FromTransform(
 					*static_cast<const FTransform*>(Value));
@@ -1066,7 +1069,7 @@ namespace UE::Finare::Invocation::Private
 		}
 		if (FStructProperty* TypedProperty = CastField<FStructProperty>(Property))
 		{
-			if (TypedProperty->Struct == TBaseStructure<FVector>::Get())
+			if (TypedProperty->Struct != nullptr && TypedProperty->Struct->IsChildOf(TBaseStructure<FVector>::Get()))
 			{
 				FVector NativeValue;
 				if (Value.TryGetVector(NativeValue))
@@ -1075,7 +1078,7 @@ namespace UE::Finare::Invocation::Private
 					return true;
 				}
 			}
-			else if (TypedProperty->Struct == TBaseStructure<FRotator>::Get())
+			else if (TypedProperty->Struct != nullptr && TypedProperty->Struct->IsChildOf(TBaseStructure<FRotator>::Get()))
 			{
 				FRotator NativeValue;
 				if (Value.TryGetRotator(NativeValue))
@@ -1084,7 +1087,7 @@ namespace UE::Finare::Invocation::Private
 					return true;
 				}
 			}
-			else if (TypedProperty->Struct == TBaseStructure<FTransform>::Get())
+			else if (TypedProperty->Struct != nullptr && TypedProperty->Struct->IsChildOf(TBaseStructure<FTransform>::Get()))
 			{
 				FTransform NativeValue;
 				if (Value.TryGetTransform(NativeValue))
@@ -1207,10 +1210,10 @@ namespace UE::Finare::Invocation::Private
 		}
 
 		const FStructProperty* StructProperty = CastField<FStructProperty>(Property);
-		const bool bSupportedStruct = StructProperty != nullptr &&
-		(StructProperty->Struct == TBaseStructure<FVector>::Get() ||
-			StructProperty->Struct == TBaseStructure<FRotator>::Get() ||
-			StructProperty->Struct == TBaseStructure<FTransform>::Get());
+		const bool bSupportedStruct = StructProperty != nullptr && StructProperty->Struct != nullptr &&
+		(StructProperty->Struct->IsChildOf(TBaseStructure<FVector>::Get()) ||
+			StructProperty->Struct->IsChildOf(TBaseStructure<FRotator>::Get()) ||
+			StructProperty->Struct->IsChildOf(TBaseStructure<FTransform>::Get()));
 		if (CastField<FNumericProperty>(Property) != nullptr ||
 			CastField<FEnumProperty>(Property) != nullptr ||
 			CastField<FNameProperty>(Property) != nullptr ||

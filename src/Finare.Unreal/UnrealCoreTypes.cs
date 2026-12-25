@@ -191,6 +191,53 @@ public readonly record struct UnrealVector(double X, double Y, double Z)
     public static UnrealVector Zero => default;
 
     public static UnrealVector One => new(1.0, 1.0, 1.0);
+
+    public double LengthSquared => (X * X) + (Y * Y) + (Z * Z);
+
+    public double Length => Math.Sqrt(LengthSquared);
+
+    public UnrealVector Normalize(double tolerance = 1e-8)
+    {
+        double lengthSquared = LengthSquared;
+        if (lengthSquared <= tolerance * tolerance)
+        {
+            return Zero;
+        }
+        return this / Math.Sqrt(lengthSquared);
+    }
+
+    public static double Dot(UnrealVector a, UnrealVector b) =>
+        (a.X * b.X) + (a.Y * b.Y) + (a.Z * b.Z);
+
+    public static UnrealVector Cross(UnrealVector a, UnrealVector b) =>
+        new(
+            (a.Y * b.Z) - (a.Z * b.Y),
+            (a.Z * b.X) - (a.X * b.Z),
+            (a.X * b.Y) - (a.Y * b.X));
+
+    public static double DistanceSquared(UnrealVector a, UnrealVector b) =>
+        (a - b).LengthSquared;
+
+    public static double Distance(UnrealVector a, UnrealVector b) =>
+        (a - b).Length;
+
+    public static UnrealVector operator +(UnrealVector a, UnrealVector b) =>
+        new(a.X + b.X, a.Y + b.Y, a.Z + b.Z);
+
+    public static UnrealVector operator -(UnrealVector a, UnrealVector b) =>
+        new(a.X - b.X, a.Y - b.Y, a.Z - b.Z);
+
+    public static UnrealVector operator -(UnrealVector value) =>
+        new(-value.X, -value.Y, -value.Z);
+
+    public static UnrealVector operator *(UnrealVector value, double scalar) =>
+        new(value.X * scalar, value.Y * scalar, value.Z * scalar);
+
+    public static UnrealVector operator *(double scalar, UnrealVector value) =>
+        new(value.X * scalar, value.Y * scalar, value.Z * scalar);
+
+    public static UnrealVector operator /(UnrealVector value, double scalar) =>
+        new(value.X / scalar, value.Y / scalar, value.Z / scalar);
 }
 
 /// <summary>Double-precision FRotator shape in Pitch/Yaw/Roll order.</summary>
@@ -198,6 +245,21 @@ public readonly record struct UnrealVector(double X, double Y, double Z)
 public readonly record struct UnrealRotator(double Pitch, double Yaw, double Roll)
 {
     public static UnrealRotator Zero => default;
+
+    public static UnrealRotator operator +(UnrealRotator a, UnrealRotator b) =>
+        new(a.Pitch + b.Pitch, a.Yaw + b.Yaw, a.Roll + b.Roll);
+
+    public static UnrealRotator operator -(UnrealRotator a, UnrealRotator b) =>
+        new(a.Pitch - b.Pitch, a.Yaw - b.Yaw, a.Roll - b.Roll);
+
+    public static UnrealRotator operator -(UnrealRotator value) =>
+        new(-value.Pitch, -value.Yaw, -value.Roll);
+
+    public static UnrealRotator operator *(UnrealRotator value, double scalar) =>
+        new(value.Pitch * scalar, value.Yaw * scalar, value.Roll * scalar);
+
+    public static UnrealRotator operator *(double scalar, UnrealRotator value) =>
+        new(value.Pitch * scalar, value.Yaw * scalar, value.Roll * scalar);
 }
 
 /// <summary>Double-precision FQuat shape in X/Y/Z/W order.</summary>

@@ -928,7 +928,7 @@ bool WriteExternalPublicationFile(
 			{
 				return true;
 			}
-			if (GEditor == nullptr || GEditor->Trans == nullptr || GIsTransacting)
+			if (GEditor == nullptr || GIsTransacting || (!IsRunningCommandlet() && GEditor->Trans == nullptr))
 			{
 				OutError = TEXT(
 					"Cannot begin Blueprint parent transaction while another editor transaction is active.");
