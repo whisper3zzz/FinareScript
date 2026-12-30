@@ -1,8 +1,15 @@
 // Included by FinareInvocationBridge.cpp to keep World-scoped ABI v2.0 fast-path
 // caches self-contained with zero ABI changes and zero header bloat.
 
+#include <bit>
+
 namespace UE::Finare::FastPath
 {
+	static constexpr uint32 DirectMaxContainerDepth = 16;
+	static constexpr uint32 DirectTransformByteSize = 10 * sizeof(double);
+	static constexpr uint16 DirectMaxParmsBytes = 512;
+	static constexpr uint32 DirectMaxInputs = 8;
+
 	enum class EScalarKind : uint8
 	{
 		None = 0,
@@ -19,6 +26,8 @@ namespace UE::Finare::FastPath
 		Float32 = 11,
 		Float64 = 12,
 		ObjectHandle = 13,
+		Vector3 = 14,
+		Rotator3 = 15,
 	};
 
 	struct FScalarSlot
@@ -29,6 +38,71 @@ namespace UE::Finare::FastPath
 		const FObjectPropertyBase* ObjectProp = nullptr;
 	};
 
+	enum class EDirectValueKind : uint8
+	{
+		None = 0,
+		Void = 1,
+		Boolean = 2,
+		Int8 = 3,
+		UInt8 = 4,
+		Int16 = 5,
+		UInt16 = 6,
+		Int32 = 7,
+		UInt32 = 8,
+		Int64 = 9,
+		UInt64 = 10,
+		Float32 = 11,
+		Float64 = 12,
+		String = 13,
+		Name = 14,
+		Text = 15,
+		Vector3 = 16,
+		Rotator3 = 17,
+		Transform = 18,
+		Enum = 19,
+		ObjectHandle = 20,
+		ClassHandle = 21,
+		Struct = 22,
+		Array = 23,
+	};
+
+	struct FCachedStructSchema;
+
+	struct FDirectFieldSlot
+	{
+		EDirectValueKind Kind = EDirectValueKind::None;
+		int32 Offset = 0;
+		uint64 TypeId = 0;
+		FProperty* Property = nullptr;
+		const FBoolProperty* BoolProp = nullptr;
+		const FObjectPropertyBase* ObjectProp = nullptr;
+		const FEnumProperty* EnumProp = nullptr;
+		const FByteProperty* ByteEnumProp = nullptr;
+		const FStructProperty* StructProp = nullptr;
+		const FArrayProperty* ArrayProp = nullptr;
+		TSharedPtr<FCachedStructSchema> StructSchema;
+		TSharedPtr<FDirectFieldSlot> ElementSlot;
+	};
+
+	struct FCachedStructSchema
+	{
+		TWeakObjectPtr<const UScriptStruct> Struct;
+		uint64 TypeId = 0;
+		int32 StructSize = 0;
+		bool bSupported = false;
+		TArray<FDirectFieldSlot> Fields;
+	};
+
+	using FStructSchemaCache = TMap<const UScriptStruct*, TSharedPtr<FCachedStructSchema>>;
+
+	enum class EDirectEncodeStatus : uint8
+	{
+		Success = 0,
+		BufferTooSmall = 1,
+		Fallback = 2,
+		HandleError = 3,
+	};
+
 	struct FCachedPropertyEntry
 	{
 		TArray<uint8, TInlineAllocator<96>> PathBytes;
@@ -37,6 +111,7 @@ namespace UE::Finare::FastPath
 		uint64 MemberId = 0;
 		FProperty* Property = nullptr;
 		FScalarSlot Scalar;
+		FDirectFieldSlot DirectSlot;
 		bool bReadable = false;
 		bool bWritable = false;
 		bool bIsReplicated = false;
@@ -52,9 +127,15 @@ namespace UE::Finare::FastPath
 		uint64 MemberId = 0;
 		bool bStaticFunction = false;
 		bool bAllScalarPodParams = false;
+		bool bDirectCallFrameSupported = false;
 		uint16 ParmsSize = 0;
+		uint16 DirectParmsSize = 0;
 		TArray<FScalarSlot, TInlineAllocator<8>> InputSlots;
 		FScalarSlot ReturnSlot;
+		TArray<FDirectFieldSlot, TInlineAllocator<8>> DirectInputSlots;
+		FDirectFieldSlot DirectReturnSlot;
+		TArray<const FProperty*, TInlineAllocator<8>> InitProps;
+		TArray<const FProperty*, TInlineAllocator<8>> DestroyProps;
 	};
 
 	inline uint64 HashUtf8Bytes(const uint8* Data, int32 Length)
@@ -126,6 +207,21 @@ namespace UE::Finare::FastPath
 		if (CastField<FUInt64Property>(Property)) return EScalarKind::UInt64;
 		if (CastField<FFloatProperty>(Property)) return EScalarKind::Float32;
 		if (CastField<FDoubleProperty>(Property)) return EScalarKind::Float64;
+		if (const FStructProperty* StructProp = CastField<FStructProperty>(Property))
+		{
+			if (StructProp->Struct != nullptr)
+			{
+				if (StructProp->Struct->IsChildOf(TBaseStructure<FVector>::Get()))
+				{
+					return EScalarKind::Vector3;
+				}
+				if (StructProp->Struct->IsChildOf(TBaseStructure<FRotator>::Get()))
+				{
+					return EScalarKind::Rotator3;
+				}
+			}
+			return EScalarKind::None;
+		}
 		if (CastField<FObjectPropertyBase>(Property) &&
 			!CastField<FClassProperty>(Property) &&
 			!CastField<FSoftObjectProperty>(Property) &&
@@ -154,6 +250,39 @@ namespace UE::Finare::FastPath
 		case EScalarKind::Float32: return EFinareNativeValueKindV3::Float32;
 		case EScalarKind::Float64: return EFinareNativeValueKindV3::Float64;
 		case EScalarKind::ObjectHandle: return EFinareNativeValueKindV3::Object;
+		case EScalarKind::Vector3: return EFinareNativeValueKindV3::Vector3;
+		case EScalarKind::Rotator3: return EFinareNativeValueKindV3::Rotator3;
+		default: return EFinareNativeValueKindV3::Void;
+		}
+	}
+
+	inline EFinareNativeValueKindV3 DirectToWireKind(EDirectValueKind Kind)
+	{
+		switch (Kind)
+		{
+		case EDirectValueKind::Void: return EFinareNativeValueKindV3::Void;
+		case EDirectValueKind::Boolean: return EFinareNativeValueKindV3::Boolean;
+		case EDirectValueKind::Int8: return EFinareNativeValueKindV3::Int8;
+		case EDirectValueKind::UInt8: return EFinareNativeValueKindV3::UInt8;
+		case EDirectValueKind::Int16: return EFinareNativeValueKindV3::Int16;
+		case EDirectValueKind::UInt16: return EFinareNativeValueKindV3::UInt16;
+		case EDirectValueKind::Int32: return EFinareNativeValueKindV3::Int32;
+		case EDirectValueKind::UInt32: return EFinareNativeValueKindV3::UInt32;
+		case EDirectValueKind::Int64: return EFinareNativeValueKindV3::Int64;
+		case EDirectValueKind::UInt64: return EFinareNativeValueKindV3::UInt64;
+		case EDirectValueKind::Float32: return EFinareNativeValueKindV3::Float32;
+		case EDirectValueKind::Float64: return EFinareNativeValueKindV3::Float64;
+		case EDirectValueKind::String: return EFinareNativeValueKindV3::String;
+		case EDirectValueKind::Name: return EFinareNativeValueKindV3::Name;
+		case EDirectValueKind::Text: return EFinareNativeValueKindV3::Text;
+		case EDirectValueKind::Vector3: return EFinareNativeValueKindV3::Vector3;
+		case EDirectValueKind::Rotator3: return EFinareNativeValueKindV3::Rotator3;
+		case EDirectValueKind::Transform: return EFinareNativeValueKindV3::Transform;
+		case EDirectValueKind::Enum: return EFinareNativeValueKindV3::Enum;
+		case EDirectValueKind::ObjectHandle: return EFinareNativeValueKindV3::Object;
+		case EDirectValueKind::ClassHandle: return EFinareNativeValueKindV3::Class;
+		case EDirectValueKind::Struct: return EFinareNativeValueKindV3::Struct;
+		case EDirectValueKind::Array: return EFinareNativeValueKindV3::Array;
 		default: return EFinareNativeValueKindV3::Void;
 		}
 	}
@@ -173,6 +302,42 @@ namespace UE::Finare::FastPath
 			return Descriptor.TypeId == 0;
 		}
 		return Descriptor.Kind == ToWireKind(Kind) && Descriptor.TypeId == 0;
+	}
+
+	inline bool IsDirectDescriptorCompatible(const FFinareNativeValueV3& Descriptor, const FDirectFieldSlot& Slot)
+	{
+		if (Slot.Kind == EDirectValueKind::None ||
+			Descriptor.Reserved16 != 0 ||
+			Descriptor.Auxiliary != 0 ||
+			Descriptor.Kind != DirectToWireKind(Slot.Kind))
+		{
+			return false;
+		}
+		switch (Slot.Kind)
+		{
+		case EDirectValueKind::Enum:
+			return Slot.TypeId != 0 &&
+				Descriptor.TypeId == Slot.TypeId &&
+				Descriptor.Flags == EFinareNativeValueFlagsV3::None;
+		case EDirectValueKind::Transform:
+			return Descriptor.TypeId == 0 &&
+				Descriptor.Flags == EFinareNativeValueFlagsV3::ArenaBacked &&
+				(Descriptor.Payload1 == 0 || Descriptor.Payload1 == DirectTransformByteSize);
+		case EDirectValueKind::String:
+		case EDirectValueKind::Name:
+		case EDirectValueKind::Text:
+			return Descriptor.TypeId == 0 &&
+				Descriptor.Flags == EFinareNativeValueFlagsV3::ArenaBacked;
+		case EDirectValueKind::Struct:
+		case EDirectValueKind::Array:
+			return Slot.TypeId != 0 &&
+				Descriptor.TypeId == Slot.TypeId &&
+				Descriptor.Flags == EFinareNativeValueFlagsV3::ArenaBacked &&
+				(Descriptor.Payload3 == 0 || Descriptor.Payload3 == sizeof(FFinareNativeValueV3));
+		default:
+			return Descriptor.TypeId == 0 &&
+				Descriptor.Flags == EFinareNativeValueFlagsV3::None;
+		}
 	}
 
 	inline void ReadScalarIntoCell(const void* Container, const FScalarSlot& Slot, FFinareNativeValueV3& OutCell)
@@ -221,18 +386,32 @@ namespace UE::Finare::FastPath
 		{
 			OutCell.Kind = EFinareNativeValueKindV3::Float32;
 			const float Val = *reinterpret_cast<const float*>(Addr);
-			uint32 Bits = 0;
-			FMemory::Memcpy(&Bits, &Val, sizeof(Bits));
-			OutCell.Payload0 = Bits;
+			OutCell.Payload0 = std::bit_cast<uint32>(Val);
 			break;
 		}
 		case EScalarKind::Float64:
 		{
 			OutCell.Kind = EFinareNativeValueKindV3::Float64;
 			const double Val = *reinterpret_cast<const double*>(Addr);
-			uint64 Bits = 0;
-			FMemory::Memcpy(&Bits, &Val, sizeof(Bits));
-			OutCell.Payload0 = Bits;
+			OutCell.Payload0 = std::bit_cast<uint64>(Val);
+			break;
+		}
+		case EScalarKind::Vector3:
+		{
+			OutCell.Kind = EFinareNativeValueKindV3::Vector3;
+			const FVector& Vec = *reinterpret_cast<const FVector*>(Addr);
+			OutCell.Payload0 = std::bit_cast<uint64>(Vec.X);
+			OutCell.Payload1 = std::bit_cast<uint64>(Vec.Y);
+			OutCell.Payload2 = std::bit_cast<uint64>(Vec.Z);
+			break;
+		}
+		case EScalarKind::Rotator3:
+		{
+			OutCell.Kind = EFinareNativeValueKindV3::Rotator3;
+			const FRotator& Rot = *reinterpret_cast<const FRotator*>(Addr);
+			OutCell.Payload0 = std::bit_cast<uint64>(Rot.Pitch);
+			OutCell.Payload1 = std::bit_cast<uint64>(Rot.Yaw);
+			OutCell.Payload2 = std::bit_cast<uint64>(Rot.Roll);
 			break;
 		}
 		case EScalarKind::ObjectHandle:
@@ -252,11 +431,16 @@ namespace UE::Finare::FastPath
 			Cell.Reserved16 != 0 ||
 			Cell.Auxiliary != 0 ||
 			Cell.TypeId != 0 ||
-			Cell.Payload1 != 0 || Cell.Payload2 != 0 || Cell.Payload3 != 0)
+			Cell.Payload3 != 0)
 		{
 			return false;
 		}
 		if (Cell.Kind != ToWireKind(Slot.Kind))
+		{
+			return false;
+		}
+		if (Slot.Kind != EScalarKind::Vector3 && Slot.Kind != EScalarKind::Rotator3 &&
+			(Cell.Payload1 != 0 || Cell.Payload2 != 0))
 		{
 			return false;
 		}
@@ -300,17 +484,907 @@ namespace UE::Finare::FastPath
 		case EScalarKind::Float32:
 		{
 			if ((Cell.Payload0 >> 32) != 0) return false;
-			const uint32 Bits = static_cast<uint32>(Cell.Payload0);
-			float Val = 0.0f;
-			FMemory::Memcpy(&Val, &Bits, sizeof(Val));
+			const float Val = std::bit_cast<float>(static_cast<uint32>(Cell.Payload0));
 			*reinterpret_cast<float*>(Addr) = Val;
 			return true;
 		}
 		case EScalarKind::Float64:
 		{
-			double Val = 0.0;
-			FMemory::Memcpy(&Val, &Cell.Payload0, sizeof(Val));
+			const double Val = std::bit_cast<double>(Cell.Payload0);
 			*reinterpret_cast<double*>(Addr) = Val;
+			return true;
+		}
+		case EScalarKind::Vector3:
+		{
+			FVector& Vec = *reinterpret_cast<FVector*>(Addr);
+			Vec.X = std::bit_cast<double>(Cell.Payload0);
+			Vec.Y = std::bit_cast<double>(Cell.Payload1);
+			Vec.Z = std::bit_cast<double>(Cell.Payload2);
+			return true;
+		}
+		case EScalarKind::Rotator3:
+		{
+			FRotator& Rot = *reinterpret_cast<FRotator*>(Addr);
+			Rot.Pitch = std::bit_cast<double>(Cell.Payload0);
+			Rot.Yaw = std::bit_cast<double>(Cell.Payload1);
+			Rot.Roll = std::bit_cast<double>(Cell.Payload2);
+			return true;
+		}
+		default:
+			return false;
+		}
+	}
+
+	TSharedPtr<FCachedStructSchema> BuildOrGetStructSchema(
+		const UScriptStruct* Struct,
+		FStructSchemaCache& Cache,
+		uint32 Depth);
+
+	inline bool BuildDirectFieldSlot(
+		FProperty* Property,
+		bool bUsePropertyOffset,
+		FStructSchemaCache& SchemaCache,
+		uint32 Depth,
+		FDirectFieldSlot& OutSlot)
+	{
+		OutSlot = {};
+		if (Property == nullptr || Property->ArrayDim != 1 || Depth > DirectMaxContainerDepth)
+		{
+			return false;
+		}
+		OutSlot.Property = Property;
+		OutSlot.Offset = bUsePropertyOffset ? Property->GetOffset_ForInternal() : 0;
+
+		if (const FBoolProperty* BoolProp = CastField<FBoolProperty>(Property))
+		{
+			OutSlot.Kind = EDirectValueKind::Boolean;
+			OutSlot.BoolProp = BoolProp;
+			return true;
+		}
+		if (CastField<FInt8Property>(Property)) { OutSlot.Kind = EDirectValueKind::Int8; return true; }
+		if (const FByteProperty* ByteProp = CastField<FByteProperty>(Property))
+		{
+			if (ByteProp->Enum == nullptr)
+			{
+				OutSlot.Kind = EDirectValueKind::UInt8;
+				return true;
+			}
+			const uint64 TypeId = UE::Finare::PropertyValueCodec::TypeIdFromPath(ByteProp->Enum->GetPathName());
+			if (TypeId == 0) return false;
+			OutSlot.Kind = EDirectValueKind::Enum;
+			OutSlot.ByteEnumProp = ByteProp;
+			OutSlot.TypeId = TypeId;
+			return true;
+		}
+		if (CastField<FInt16Property>(Property)) { OutSlot.Kind = EDirectValueKind::Int16; return true; }
+		if (CastField<FUInt16Property>(Property)) { OutSlot.Kind = EDirectValueKind::UInt16; return true; }
+		if (CastField<FIntProperty>(Property)) { OutSlot.Kind = EDirectValueKind::Int32; return true; }
+		if (CastField<FUInt32Property>(Property)) { OutSlot.Kind = EDirectValueKind::UInt32; return true; }
+		if (CastField<FInt64Property>(Property)) { OutSlot.Kind = EDirectValueKind::Int64; return true; }
+		if (CastField<FUInt64Property>(Property)) { OutSlot.Kind = EDirectValueKind::UInt64; return true; }
+		if (CastField<FFloatProperty>(Property)) { OutSlot.Kind = EDirectValueKind::Float32; return true; }
+		if (CastField<FDoubleProperty>(Property)) { OutSlot.Kind = EDirectValueKind::Float64; return true; }
+		if (CastField<FStrProperty>(Property)) { OutSlot.Kind = EDirectValueKind::String; return true; }
+		if (CastField<FNameProperty>(Property)) { OutSlot.Kind = EDirectValueKind::Name; return true; }
+		if (CastField<FTextProperty>(Property)) { OutSlot.Kind = EDirectValueKind::Text; return true; }
+		if (const FEnumProperty* EnumProp = CastField<FEnumProperty>(Property))
+		{
+			if (EnumProp->GetEnum() == nullptr || EnumProp->GetUnderlyingProperty() == nullptr) return false;
+			const uint64 TypeId = UE::Finare::PropertyValueCodec::TypeIdFromPath(EnumProp->GetEnum()->GetPathName());
+			if (TypeId == 0) return false;
+			OutSlot.Kind = EDirectValueKind::Enum;
+			OutSlot.EnumProp = EnumProp;
+			OutSlot.TypeId = TypeId;
+			return true;
+		}
+		if (const FClassProperty* ClassProp = CastField<FClassProperty>(Property))
+		{
+			OutSlot.Kind = EDirectValueKind::ClassHandle;
+			OutSlot.ObjectProp = ClassProp;
+			return true;
+		}
+		if (const FObjectPropertyBase* ObjectProp = CastField<FObjectPropertyBase>(Property))
+		{
+			if (CastField<FSoftObjectProperty>(Property) ||
+				CastField<FWeakObjectProperty>(Property) ||
+				CastField<FLazyObjectProperty>(Property))
+			{
+				return false;
+			}
+			OutSlot.Kind = EDirectValueKind::ObjectHandle;
+			OutSlot.ObjectProp = ObjectProp;
+			return true;
+		}
+		if (const FStructProperty* StructProp = CastField<FStructProperty>(Property))
+		{
+			const UScriptStruct* Struct = StructProp->Struct;
+			if (Struct == nullptr) return false;
+			if (Struct->IsChildOf(TBaseStructure<FVector>::Get()))
+			{
+				OutSlot.Kind = EDirectValueKind::Vector3;
+				OutSlot.StructProp = StructProp;
+				return true;
+			}
+			if (Struct->IsChildOf(TBaseStructure<FRotator>::Get()))
+			{
+				OutSlot.Kind = EDirectValueKind::Rotator3;
+				OutSlot.StructProp = StructProp;
+				return true;
+			}
+			if (Struct->IsChildOf(TBaseStructure<FTransform>::Get()))
+			{
+				OutSlot.Kind = EDirectValueKind::Transform;
+				OutSlot.StructProp = StructProp;
+				return true;
+			}
+			TSharedPtr<FCachedStructSchema> Schema = BuildOrGetStructSchema(Struct, SchemaCache, Depth + 1);
+			if (!Schema.IsValid() || !Schema->bSupported)
+			{
+				return false;
+			}
+			OutSlot.Kind = EDirectValueKind::Struct;
+			OutSlot.StructProp = StructProp;
+			OutSlot.StructSchema = MoveTemp(Schema);
+			OutSlot.TypeId = OutSlot.StructSchema->TypeId;
+			return true;
+		}
+		if (const FArrayProperty* ArrayProp = CastField<FArrayProperty>(Property))
+		{
+			if (ArrayProp->Inner == nullptr) return false;
+			// Keep soft-object arrays on canonical path where they convert to string cells.
+			if (CastField<FSoftObjectProperty>(ArrayProp->Inner) != nullptr ||
+				CastField<FSoftClassProperty>(ArrayProp->Inner) != nullptr)
+			{
+				return false;
+			}
+			const FString NativeName = UE::Finare::PropertyValueCodec::ContainerValueNativeName(*Property);
+			const uint64 TypeId = UE::Finare::PropertyValueCodec::TypeIdFromPath(NativeName);
+			if (TypeId == 0) return false;
+			TSharedPtr<FDirectFieldSlot> ElementSlot = MakeShared<FDirectFieldSlot>();
+			if (!BuildDirectFieldSlot(ArrayProp->Inner, false, SchemaCache, Depth + 1, *ElementSlot))
+			{
+				return false;
+			}
+			OutSlot.Kind = EDirectValueKind::Array;
+			OutSlot.ArrayProp = ArrayProp;
+			OutSlot.ElementSlot = MoveTemp(ElementSlot);
+			OutSlot.TypeId = TypeId;
+			return true;
+		}
+		return false;
+	}
+
+	inline TSharedPtr<FCachedStructSchema> BuildOrGetStructSchema(
+		const UScriptStruct* Struct,
+		FStructSchemaCache& Cache,
+		uint32 Depth)
+	{
+		if (Struct == nullptr || Depth > DirectMaxContainerDepth)
+		{
+			return nullptr;
+		}
+		if (const TSharedPtr<FCachedStructSchema>* Found = Cache.Find(Struct))
+		{
+			if (Found->IsValid() && (*Found)->Struct.Get() == Struct)
+			{
+				return *Found;
+			}
+			Cache.Remove(Struct);
+		}
+		TSharedPtr<FCachedStructSchema> Schema = MakeShared<FCachedStructSchema>();
+		Schema->Struct = Struct;
+		Schema->StructSize = Struct->GetStructureSize();
+		Schema->TypeId = UE::Finare::PropertyValueCodec::TypeIdFromPath(Struct->GetPathName());
+		Schema->bSupported = false;
+		Cache.Add(Struct, Schema);
+
+		if (Schema->TypeId == 0)
+		{
+			return Schema;
+		}
+		const TArray<FProperty*>& Fields = UE::Finare::Invocation::Private::ReflectedStructFields(Struct);
+		if (Fields.IsEmpty())
+		{
+			return Schema;
+		}
+		Schema->Fields.Reserve(Fields.Num());
+		for (FProperty* Field : Fields)
+		{
+			FDirectFieldSlot Slot;
+			if (!BuildDirectFieldSlot(Field, true, Cache, Depth, Slot))
+			{
+				Schema->Fields.Reset();
+				return Schema;
+			}
+			Schema->Fields.Add(MoveTemp(Slot));
+		}
+		Schema->bSupported = true;
+		return Schema;
+	}
+
+	inline EDirectEncodeStatus TryEncodeDirectToArenaV3(
+		const void* BasePtr,
+		const FDirectFieldSlot& Slot,
+		FFinareObjectRegistry& Registry,
+		uint8* ByteBuffer,
+		uint32 ByteCapacity,
+		uint32& InOutByteCursor,
+		FFinareNativeValueV3& OutCell,
+		uint32 Depth,
+		FFinareInvocationResult& OutResult)
+	{
+		if (Depth > DirectMaxContainerDepth)
+		{
+			return EDirectEncodeStatus::Fallback;
+		}
+		OutCell = {};
+		const uint8* Addr = static_cast<const uint8*>(BasePtr) + Slot.Offset;
+		switch (Slot.Kind)
+		{
+		case EDirectValueKind::Boolean:
+			OutCell.Kind = EFinareNativeValueKindV3::Boolean;
+			OutCell.Payload0 = Slot.BoolProp->GetPropertyValue(Addr) ? 1ull : 0ull;
+			return EDirectEncodeStatus::Success;
+		case EDirectValueKind::Int8:
+			OutCell.Kind = EFinareNativeValueKindV3::Int8;
+			OutCell.Payload0 = static_cast<uint64>(static_cast<int64>(*reinterpret_cast<const int8*>(Addr)));
+			return EDirectEncodeStatus::Success;
+		case EDirectValueKind::UInt8:
+			OutCell.Kind = EFinareNativeValueKindV3::UInt8;
+			OutCell.Payload0 = *Addr;
+			return EDirectEncodeStatus::Success;
+		case EDirectValueKind::Int16:
+			OutCell.Kind = EFinareNativeValueKindV3::Int16;
+			OutCell.Payload0 = static_cast<uint64>(static_cast<int64>(*reinterpret_cast<const int16*>(Addr)));
+			return EDirectEncodeStatus::Success;
+		case EDirectValueKind::UInt16:
+			OutCell.Kind = EFinareNativeValueKindV3::UInt16;
+			OutCell.Payload0 = *reinterpret_cast<const uint16*>(Addr);
+			return EDirectEncodeStatus::Success;
+		case EDirectValueKind::Int32:
+			OutCell.Kind = EFinareNativeValueKindV3::Int32;
+			OutCell.Payload0 = static_cast<uint64>(static_cast<int64>(*reinterpret_cast<const int32*>(Addr)));
+			return EDirectEncodeStatus::Success;
+		case EDirectValueKind::UInt32:
+			OutCell.Kind = EFinareNativeValueKindV3::UInt32;
+			OutCell.Payload0 = *reinterpret_cast<const uint32*>(Addr);
+			return EDirectEncodeStatus::Success;
+		case EDirectValueKind::Int64:
+			OutCell.Kind = EFinareNativeValueKindV3::Int64;
+			OutCell.Payload0 = static_cast<uint64>(*reinterpret_cast<const int64*>(Addr));
+			return EDirectEncodeStatus::Success;
+		case EDirectValueKind::UInt64:
+			OutCell.Kind = EFinareNativeValueKindV3::UInt64;
+			OutCell.Payload0 = *reinterpret_cast<const uint64*>(Addr);
+			return EDirectEncodeStatus::Success;
+		case EDirectValueKind::Float32:
+			OutCell.Kind = EFinareNativeValueKindV3::Float32;
+			OutCell.Payload0 = std::bit_cast<uint32>(*reinterpret_cast<const float*>(Addr));
+			return EDirectEncodeStatus::Success;
+		case EDirectValueKind::Float64:
+			OutCell.Kind = EFinareNativeValueKindV3::Float64;
+			OutCell.Payload0 = std::bit_cast<uint64>(*reinterpret_cast<const double*>(Addr));
+			return EDirectEncodeStatus::Success;
+		case EDirectValueKind::Enum:
+			OutCell.Kind = EFinareNativeValueKindV3::Enum;
+			OutCell.TypeId = Slot.TypeId;
+			if (Slot.EnumProp != nullptr)
+			{
+				OutCell.Payload0 = static_cast<uint64>(
+					Slot.EnumProp->GetUnderlyingProperty()->GetSignedIntPropertyValue(Addr));
+			}
+			else if (Slot.ByteEnumProp != nullptr)
+			{
+				OutCell.Payload0 = static_cast<uint64>(*Addr);
+			}
+			else
+			{
+				return EDirectEncodeStatus::Fallback;
+			}
+			return EDirectEncodeStatus::Success;
+		case EDirectValueKind::ObjectHandle:
+		case EDirectValueKind::ClassHandle:
+		{
+			UObject* Object = Slot.ObjectProp->GetObjectPropertyValue(Addr);
+			const bool bIsClass = Slot.Kind == EDirectValueKind::ClassHandle;
+			OutCell.Kind = bIsClass ? EFinareNativeValueKindV3::Class : EFinareNativeValueKindV3::Object;
+			if (Object != nullptr)
+			{
+				FFinareObjectHandleResult HandleResult;
+				const FFinareObjectHandle Handle = Registry.RegisterObject(Object, HandleResult);
+				if (!HandleResult.IsSuccess())
+				{
+					OutResult.Error = EFinareInvocationError::ObjectHandleFailure;
+					OutResult.HandleError = HandleResult.Error;
+					OutResult.Message = MoveTemp(HandleResult.Message);
+					return EDirectEncodeStatus::HandleError;
+				}
+				OutCell.Payload0 = Handle.Value;
+			}
+			return EDirectEncodeStatus::Success;
+		}
+		case EDirectValueKind::Vector3:
+		{
+			const FVector& Vec = *reinterpret_cast<const FVector*>(Addr);
+			OutCell.Kind = EFinareNativeValueKindV3::Vector3;
+			OutCell.Payload0 = std::bit_cast<uint64>(Vec.X);
+			OutCell.Payload1 = std::bit_cast<uint64>(Vec.Y);
+			OutCell.Payload2 = std::bit_cast<uint64>(Vec.Z);
+			return EDirectEncodeStatus::Success;
+		}
+		case EDirectValueKind::Rotator3:
+		{
+			const FRotator& Rot = *reinterpret_cast<const FRotator*>(Addr);
+			OutCell.Kind = EFinareNativeValueKindV3::Rotator3;
+			OutCell.Payload0 = std::bit_cast<uint64>(Rot.Pitch);
+			OutCell.Payload1 = std::bit_cast<uint64>(Rot.Yaw);
+			OutCell.Payload2 = std::bit_cast<uint64>(Rot.Roll);
+			return EDirectEncodeStatus::Success;
+		}
+		case EDirectValueKind::Transform:
+		{
+			if (InOutByteCursor > ByteCapacity || DirectTransformByteSize > ByteCapacity - InOutByteCursor)
+			{
+				return EDirectEncodeStatus::BufferTooSmall;
+			}
+			const FTransform& Transform = *reinterpret_cast<const FTransform*>(Addr);
+			const FQuat Rotation = Transform.GetRotation();
+			const FVector Translation = Transform.GetTranslation();
+			const FVector Scale = Transform.GetScale3D();
+			const double Values[10] = {
+				Rotation.X, Rotation.Y, Rotation.Z, Rotation.W,
+				Translation.X, Translation.Y, Translation.Z,
+				Scale.X, Scale.Y, Scale.Z
+			};
+			if (ByteBuffer == nullptr) return EDirectEncodeStatus::BufferTooSmall;
+			FMemory::Memcpy(ByteBuffer + InOutByteCursor, Values, DirectTransformByteSize);
+			OutCell.Kind = EFinareNativeValueKindV3::Transform;
+			OutCell.Flags = EFinareNativeValueFlagsV3::ArenaBacked;
+			OutCell.Payload0 = InOutByteCursor;
+			OutCell.Payload1 = DirectTransformByteSize;
+			InOutByteCursor += DirectTransformByteSize;
+			return EDirectEncodeStatus::Success;
+		}
+		case EDirectValueKind::String:
+		{
+			const FString& Str = *reinterpret_cast<const FString*>(Addr);
+			const FTCHARToUTF8 Utf8(*Str);
+			const uint32 Utf8Len = static_cast<uint32>(Utf8.Length());
+			if (InOutByteCursor > ByteCapacity || Utf8Len > ByteCapacity - InOutByteCursor)
+			{
+				return EDirectEncodeStatus::BufferTooSmall;
+			}
+			if (Utf8Len > 0)
+			{
+				if (ByteBuffer == nullptr) return EDirectEncodeStatus::BufferTooSmall;
+				FMemory::Memcpy(ByteBuffer + InOutByteCursor, Utf8.Get(), Utf8Len);
+			}
+			OutCell.Kind = EFinareNativeValueKindV3::String;
+			OutCell.Flags = EFinareNativeValueFlagsV3::ArenaBacked;
+			OutCell.Payload0 = InOutByteCursor;
+			OutCell.Payload1 = Utf8Len;
+			InOutByteCursor += Utf8Len;
+			return EDirectEncodeStatus::Success;
+		}
+		case EDirectValueKind::Name:
+		{
+			const FString Str = reinterpret_cast<const FName*>(Addr)->ToString();
+			const FTCHARToUTF8 Utf8(*Str);
+			const uint32 Utf8Len = static_cast<uint32>(Utf8.Length());
+			if (InOutByteCursor > ByteCapacity || Utf8Len > ByteCapacity - InOutByteCursor)
+			{
+				return EDirectEncodeStatus::BufferTooSmall;
+			}
+			if (Utf8Len > 0)
+			{
+				if (ByteBuffer == nullptr) return EDirectEncodeStatus::BufferTooSmall;
+				FMemory::Memcpy(ByteBuffer + InOutByteCursor, Utf8.Get(), Utf8Len);
+			}
+			OutCell.Kind = EFinareNativeValueKindV3::Name;
+			OutCell.Flags = EFinareNativeValueFlagsV3::ArenaBacked;
+			OutCell.Payload0 = InOutByteCursor;
+			OutCell.Payload1 = Utf8Len;
+			InOutByteCursor += Utf8Len;
+			return EDirectEncodeStatus::Success;
+		}
+		case EDirectValueKind::Text:
+		{
+			const FString Str = reinterpret_cast<const FText*>(Addr)->ToString();
+			const FTCHARToUTF8 Utf8(*Str);
+			const uint32 Utf8Len = static_cast<uint32>(Utf8.Length());
+			if (InOutByteCursor > ByteCapacity || Utf8Len > ByteCapacity - InOutByteCursor)
+			{
+				return EDirectEncodeStatus::BufferTooSmall;
+			}
+			if (Utf8Len > 0)
+			{
+				if (ByteBuffer == nullptr) return EDirectEncodeStatus::BufferTooSmall;
+				FMemory::Memcpy(ByteBuffer + InOutByteCursor, Utf8.Get(), Utf8Len);
+			}
+			OutCell.Kind = EFinareNativeValueKindV3::Text;
+			OutCell.Flags = EFinareNativeValueFlagsV3::ArenaBacked;
+			OutCell.Payload0 = InOutByteCursor;
+			OutCell.Payload1 = Utf8Len;
+			InOutByteCursor += Utf8Len;
+			return EDirectEncodeStatus::Success;
+		}
+		case EDirectValueKind::Struct:
+		{
+			const FCachedStructSchema* Schema = Slot.StructSchema.Get();
+			if (Schema == nullptr || !Schema->bSupported)
+			{
+				return EDirectEncodeStatus::Fallback;
+			}
+			const int32 FieldCount = Schema->Fields.Num();
+			const uint64 DescriptorBytes = static_cast<uint64>(FieldCount) * sizeof(FFinareNativeValueV3);
+			if (InOutByteCursor > ByteCapacity || DescriptorBytes > ByteCapacity - InOutByteCursor || ByteBuffer == nullptr)
+			{
+				return EDirectEncodeStatus::BufferTooSmall;
+			}
+			const uint32 DescriptorOffset = InOutByteCursor;
+			InOutByteCursor += static_cast<uint32>(DescriptorBytes);
+			for (int32 Index = 0; Index < FieldCount; ++Index)
+			{
+				FFinareNativeValueV3 ChildCell;
+				const EDirectEncodeStatus Status = TryEncodeDirectToArenaV3(
+					Addr,
+					Schema->Fields[Index],
+					Registry,
+					ByteBuffer,
+					ByteCapacity,
+					InOutByteCursor,
+					ChildCell,
+					Depth + 1,
+					OutResult);
+				if (Status != EDirectEncodeStatus::Success)
+				{
+					return Status;
+				}
+				FMemory::Memcpy(
+					ByteBuffer + DescriptorOffset + Index * sizeof(FFinareNativeValueV3),
+					&ChildCell,
+					sizeof(ChildCell));
+			}
+			OutCell.Kind = EFinareNativeValueKindV3::Struct;
+			OutCell.Flags = EFinareNativeValueFlagsV3::ArenaBacked;
+			OutCell.TypeId = Schema->TypeId;
+			OutCell.Payload0 = DescriptorOffset;
+			OutCell.Payload1 = DescriptorBytes;
+			OutCell.Payload2 = static_cast<uint64>(FieldCount);
+			OutCell.Payload3 = sizeof(FFinareNativeValueV3);
+			return EDirectEncodeStatus::Success;
+		}
+		case EDirectValueKind::Array:
+		{
+			const FDirectFieldSlot* ElementSlot = Slot.ElementSlot.Get();
+			if (Slot.ArrayProp == nullptr || ElementSlot == nullptr)
+			{
+				return EDirectEncodeStatus::Fallback;
+			}
+			FScriptArrayHelper ArrayHelper(Slot.ArrayProp, const_cast<uint8*>(Addr));
+			const int32 Count = ArrayHelper.Num();
+			const uint64 DescriptorBytes = static_cast<uint64>(Count) * sizeof(FFinareNativeValueV3);
+			if (InOutByteCursor > ByteCapacity || DescriptorBytes > ByteCapacity - InOutByteCursor ||
+				(DescriptorBytes > 0 && ByteBuffer == nullptr))
+			{
+				return EDirectEncodeStatus::BufferTooSmall;
+			}
+			const uint32 DescriptorOffset = InOutByteCursor;
+			InOutByteCursor += static_cast<uint32>(DescriptorBytes);
+			for (int32 Index = 0; Index < Count; ++Index)
+			{
+				FFinareNativeValueV3 ChildCell;
+				const EDirectEncodeStatus Status = TryEncodeDirectToArenaV3(
+					ArrayHelper.GetRawPtr(Index),
+					*ElementSlot,
+					Registry,
+					ByteBuffer,
+					ByteCapacity,
+					InOutByteCursor,
+					ChildCell,
+					Depth + 1,
+					OutResult);
+				if (Status != EDirectEncodeStatus::Success)
+				{
+					return Status;
+				}
+				FMemory::Memcpy(
+					ByteBuffer + DescriptorOffset + Index * sizeof(FFinareNativeValueV3),
+					&ChildCell,
+					sizeof(ChildCell));
+			}
+			OutCell.Kind = EFinareNativeValueKindV3::Array;
+			OutCell.Flags = EFinareNativeValueFlagsV3::ArenaBacked;
+			OutCell.TypeId = Slot.TypeId;
+			OutCell.Payload0 = DescriptorOffset;
+			OutCell.Payload1 = DescriptorBytes;
+			OutCell.Payload2 = static_cast<uint64>(Count);
+			OutCell.Payload3 = sizeof(FFinareNativeValueV3);
+			return EDirectEncodeStatus::Success;
+		}
+		default:
+			return EDirectEncodeStatus::Fallback;
+		}
+	}
+
+	inline bool TryDecodeDirectFromArenaV3(
+		const FFinareNativeValueV3& Cell,
+		const uint8* ByteBuffer,
+		uint32 EntryByteCount,
+		const FDirectFieldSlot& Slot,
+		FFinareObjectRegistry& Registry,
+		void* BasePtr,
+		uint32 Depth,
+		bool& bOutFatalError,
+		FFinareInvocationResult& OutResult)
+	{
+		bOutFatalError = false;
+		if (Depth > DirectMaxContainerDepth || Cell.Reserved16 != 0 || Cell.Auxiliary != 0 ||
+			Cell.Kind != DirectToWireKind(Slot.Kind))
+		{
+			return false;
+		}
+		uint8* Addr = static_cast<uint8*>(BasePtr) + Slot.Offset;
+		switch (Slot.Kind)
+		{
+		case EDirectValueKind::Boolean:
+			if (Cell.Flags != EFinareNativeValueFlagsV3::None || Cell.TypeId != 0 ||
+				Cell.Payload0 > 1ull || Cell.Payload1 != 0 || Cell.Payload2 != 0 || Cell.Payload3 != 0)
+			{
+				return false;
+			}
+			Slot.BoolProp->SetPropertyValue(Addr, Cell.Payload0 != 0ull);
+			return true;
+		case EDirectValueKind::Int8:
+			if (Cell.Flags != EFinareNativeValueFlagsV3::None || Cell.TypeId != 0 ||
+				Cell.Payload1 != 0 || Cell.Payload2 != 0 || Cell.Payload3 != 0 ||
+				static_cast<int64>(Cell.Payload0) < MIN_int8 || static_cast<int64>(Cell.Payload0) > MAX_int8)
+			{
+				return false;
+			}
+			*reinterpret_cast<int8*>(Addr) = static_cast<int8>(static_cast<int64>(Cell.Payload0));
+			return true;
+		case EDirectValueKind::UInt8:
+			if (Cell.Flags != EFinareNativeValueFlagsV3::None || Cell.TypeId != 0 ||
+				Cell.Payload1 != 0 || Cell.Payload2 != 0 || Cell.Payload3 != 0 ||
+				Cell.Payload0 > MAX_uint8)
+			{
+				return false;
+			}
+			*Addr = static_cast<uint8>(Cell.Payload0);
+			return true;
+		case EDirectValueKind::Int16:
+			if (Cell.Flags != EFinareNativeValueFlagsV3::None || Cell.TypeId != 0 ||
+				Cell.Payload1 != 0 || Cell.Payload2 != 0 || Cell.Payload3 != 0 ||
+				static_cast<int64>(Cell.Payload0) < MIN_int16 || static_cast<int64>(Cell.Payload0) > MAX_int16)
+			{
+				return false;
+			}
+			*reinterpret_cast<int16*>(Addr) = static_cast<int16>(static_cast<int64>(Cell.Payload0));
+			return true;
+		case EDirectValueKind::UInt16:
+			if (Cell.Flags != EFinareNativeValueFlagsV3::None || Cell.TypeId != 0 ||
+				Cell.Payload1 != 0 || Cell.Payload2 != 0 || Cell.Payload3 != 0 ||
+				Cell.Payload0 > MAX_uint16)
+			{
+				return false;
+			}
+			*reinterpret_cast<uint16*>(Addr) = static_cast<uint16>(Cell.Payload0);
+			return true;
+		case EDirectValueKind::Int32:
+			if (Cell.Flags != EFinareNativeValueFlagsV3::None || Cell.TypeId != 0 ||
+				Cell.Payload1 != 0 || Cell.Payload2 != 0 || Cell.Payload3 != 0 ||
+				static_cast<int64>(Cell.Payload0) < MIN_int32 || static_cast<int64>(Cell.Payload0) > MAX_int32)
+			{
+				return false;
+			}
+			*reinterpret_cast<int32*>(Addr) = static_cast<int32>(static_cast<int64>(Cell.Payload0));
+			return true;
+		case EDirectValueKind::UInt32:
+			if (Cell.Flags != EFinareNativeValueFlagsV3::None || Cell.TypeId != 0 ||
+				Cell.Payload1 != 0 || Cell.Payload2 != 0 || Cell.Payload3 != 0 ||
+				Cell.Payload0 > MAX_uint32)
+			{
+				return false;
+			}
+			*reinterpret_cast<uint32*>(Addr) = static_cast<uint32>(Cell.Payload0);
+			return true;
+		case EDirectValueKind::Int64:
+			if (Cell.Flags != EFinareNativeValueFlagsV3::None || Cell.TypeId != 0 ||
+				Cell.Payload1 != 0 || Cell.Payload2 != 0 || Cell.Payload3 != 0)
+			{
+				return false;
+			}
+			*reinterpret_cast<int64*>(Addr) = static_cast<int64>(Cell.Payload0);
+			return true;
+		case EDirectValueKind::UInt64:
+			if (Cell.Flags != EFinareNativeValueFlagsV3::None || Cell.TypeId != 0 ||
+				Cell.Payload1 != 0 || Cell.Payload2 != 0 || Cell.Payload3 != 0)
+			{
+				return false;
+			}
+			*reinterpret_cast<uint64*>(Addr) = Cell.Payload0;
+			return true;
+		case EDirectValueKind::Float32:
+			if (Cell.Flags != EFinareNativeValueFlagsV3::None || Cell.TypeId != 0 ||
+				Cell.Payload1 != 0 || Cell.Payload2 != 0 || Cell.Payload3 != 0 ||
+				(Cell.Payload0 >> 32) != 0)
+			{
+				return false;
+			}
+			*reinterpret_cast<float*>(Addr) = std::bit_cast<float>(static_cast<uint32>(Cell.Payload0));
+			return true;
+		case EDirectValueKind::Float64:
+			if (Cell.Flags != EFinareNativeValueFlagsV3::None || Cell.TypeId != 0 ||
+				Cell.Payload1 != 0 || Cell.Payload2 != 0 || Cell.Payload3 != 0)
+			{
+				return false;
+			}
+			*reinterpret_cast<double*>(Addr) = std::bit_cast<double>(Cell.Payload0);
+			return true;
+		case EDirectValueKind::Enum:
+			if (Cell.Flags != EFinareNativeValueFlagsV3::None || Cell.TypeId != Slot.TypeId ||
+				Cell.Payload1 != 0 || Cell.Payload2 != 0 || Cell.Payload3 != 0)
+			{
+				return false;
+			}
+			if (Slot.EnumProp != nullptr)
+			{
+				Slot.EnumProp->GetUnderlyingProperty()->SetIntPropertyValue(Addr, static_cast<int64>(Cell.Payload0));
+				return true;
+			}
+			if (Slot.ByteEnumProp != nullptr && Cell.Payload0 <= MAX_uint8)
+			{
+				*Addr = static_cast<uint8>(Cell.Payload0);
+				return true;
+			}
+			return false;
+		case EDirectValueKind::Vector3:
+			if (Cell.Flags != EFinareNativeValueFlagsV3::None || Cell.TypeId != 0 || Cell.Payload3 != 0)
+			{
+				return false;
+			}
+			{
+				FVector& Vec = *reinterpret_cast<FVector*>(Addr);
+				Vec.X = std::bit_cast<double>(Cell.Payload0);
+				Vec.Y = std::bit_cast<double>(Cell.Payload1);
+				Vec.Z = std::bit_cast<double>(Cell.Payload2);
+			}
+			return true;
+		case EDirectValueKind::Rotator3:
+			if (Cell.Flags != EFinareNativeValueFlagsV3::None || Cell.TypeId != 0 || Cell.Payload3 != 0)
+			{
+				return false;
+			}
+			{
+				FRotator& Rot = *reinterpret_cast<FRotator*>(Addr);
+				Rot.Pitch = std::bit_cast<double>(Cell.Payload0);
+				Rot.Yaw = std::bit_cast<double>(Cell.Payload1);
+				Rot.Roll = std::bit_cast<double>(Cell.Payload2);
+			}
+			return true;
+		case EDirectValueKind::Transform:
+		{
+			if (Cell.Flags != EFinareNativeValueFlagsV3::ArenaBacked || Cell.TypeId != 0 ||
+				Cell.Payload1 != DirectTransformByteSize || Cell.Payload2 != 0 || Cell.Payload3 != 0 ||
+				Cell.Payload0 > EntryByteCount || DirectTransformByteSize > EntryByteCount - Cell.Payload0 ||
+				ByteBuffer == nullptr)
+			{
+				return false;
+			}
+			double V[10];
+			FMemory::Memcpy(V, ByteBuffer + Cell.Payload0, DirectTransformByteSize);
+			*reinterpret_cast<FTransform*>(Addr) = FTransform(
+				FQuat(V[0], V[1], V[2], V[3]),
+				FVector(V[4], V[5], V[6]),
+				FVector(V[7], V[8], V[9]));
+			return true;
+		}
+		case EDirectValueKind::String:
+		{
+			if (Cell.Flags != EFinareNativeValueFlagsV3::ArenaBacked || Cell.TypeId != 0 ||
+				Cell.Payload2 != 0 || Cell.Payload3 != 0 ||
+				Cell.Payload0 > EntryByteCount || Cell.Payload1 > EntryByteCount - Cell.Payload0 ||
+				Cell.Payload1 > static_cast<uint64>(MAX_int32))
+			{
+				return false;
+			}
+			FString& Str = *reinterpret_cast<FString*>(Addr);
+			if (Cell.Payload1 == 0)
+			{
+				Str.Reset();
+				return true;
+			}
+			if (ByteBuffer == nullptr) return false;
+			const FUTF8ToTCHAR Converted(
+				reinterpret_cast<const UTF8CHAR*>(ByteBuffer + Cell.Payload0),
+				static_cast<int32>(Cell.Payload1));
+			Str = FString(Converted.Length(), Converted.Get());
+			return true;
+		}
+		case EDirectValueKind::Name:
+		{
+			if (Cell.Flags != EFinareNativeValueFlagsV3::ArenaBacked || Cell.TypeId != 0 ||
+				Cell.Payload2 != 0 || Cell.Payload3 != 0 ||
+				Cell.Payload0 > EntryByteCount || Cell.Payload1 > EntryByteCount - Cell.Payload0 ||
+				Cell.Payload1 > static_cast<uint64>(MAX_int32))
+			{
+				return false;
+			}
+			FName& Name = *reinterpret_cast<FName*>(Addr);
+			if (Cell.Payload1 == 0)
+			{
+				Name = NAME_None;
+				return true;
+			}
+			if (ByteBuffer == nullptr) return false;
+			const FUTF8ToTCHAR Converted(
+				reinterpret_cast<const UTF8CHAR*>(ByteBuffer + Cell.Payload0),
+				static_cast<int32>(Cell.Payload1));
+			Name = FName(FStringView(Converted.Get(), Converted.Length()));
+			return true;
+		}
+		case EDirectValueKind::Text:
+		{
+			if (Cell.Flags != EFinareNativeValueFlagsV3::ArenaBacked || Cell.TypeId != 0 ||
+				Cell.Payload2 != 0 || Cell.Payload3 != 0 ||
+				Cell.Payload0 > EntryByteCount || Cell.Payload1 > EntryByteCount - Cell.Payload0 ||
+				Cell.Payload1 > static_cast<uint64>(MAX_int32))
+			{
+				return false;
+			}
+			FText& Text = *reinterpret_cast<FText*>(Addr);
+			if (Cell.Payload1 == 0)
+			{
+				Text = FText::GetEmpty();
+				return true;
+			}
+			if (ByteBuffer == nullptr) return false;
+			const FUTF8ToTCHAR Converted(
+				reinterpret_cast<const UTF8CHAR*>(ByteBuffer + Cell.Payload0),
+				static_cast<int32>(Cell.Payload1));
+			Text = FText::FromString(FString(Converted.Length(), Converted.Get()));
+			return true;
+		}
+		case EDirectValueKind::ObjectHandle:
+		case EDirectValueKind::ClassHandle:
+		{
+			if (Cell.Flags != EFinareNativeValueFlagsV3::None || Cell.TypeId != 0 ||
+				Cell.Payload1 != 0 || Cell.Payload2 != 0 || Cell.Payload3 != 0)
+			{
+				return false;
+			}
+			const FFinareObjectHandle Handle{Cell.Payload0};
+			if (Handle.IsNull())
+			{
+				Slot.ObjectProp->SetObjectPropertyValue(Addr, nullptr);
+				return true;
+			}
+			FFinareObjectHandleResult HandleResult;
+			UObject* Resolved = Registry.ResolveObject(Handle, HandleResult);
+			if (!HandleResult.IsSuccess())
+			{
+				OutResult.Error = EFinareInvocationError::ObjectHandleFailure;
+				OutResult.HandleError = HandleResult.Error;
+				OutResult.Message = MoveTemp(HandleResult.Message);
+				bOutFatalError = true;
+				return false;
+			}
+			if (Slot.Kind == EDirectValueKind::ClassHandle)
+			{
+				UClass* ClassObj = Cast<UClass>(Resolved);
+				const FClassProperty* ClassProp = CastField<FClassProperty>(Slot.ObjectProp);
+				if (ClassObj == nullptr || ClassProp == nullptr ||
+					(ClassProp->MetaClass != nullptr && !ClassObj->IsChildOf(ClassProp->MetaClass)))
+				{
+					return false;
+				}
+				Slot.ObjectProp->SetObjectPropertyValue(Addr, ClassObj);
+			}
+			else
+			{
+				if (Resolved == nullptr ||
+					(Slot.ObjectProp->PropertyClass != nullptr && !Resolved->IsA(Slot.ObjectProp->PropertyClass)))
+				{
+					return false;
+				}
+				Slot.ObjectProp->SetObjectPropertyValue(Addr, Resolved);
+			}
+			return true;
+		}
+		case EDirectValueKind::Struct:
+		{
+			const FCachedStructSchema* Schema = Slot.StructSchema.Get();
+			if (Schema == nullptr || !Schema->bSupported)
+			{
+				return false;
+			}
+			const int32 FieldCount = Schema->Fields.Num();
+			const uint64 DescriptorBytes = static_cast<uint64>(FieldCount) * sizeof(FFinareNativeValueV3);
+			if (Cell.Flags != EFinareNativeValueFlagsV3::ArenaBacked ||
+				Cell.TypeId != Schema->TypeId ||
+				Cell.Payload2 != static_cast<uint64>(FieldCount) ||
+				Cell.Payload3 != sizeof(FFinareNativeValueV3) ||
+				Cell.Payload1 != DescriptorBytes ||
+				Cell.Payload0 > EntryByteCount ||
+				DescriptorBytes > EntryByteCount - Cell.Payload0 ||
+				ByteBuffer == nullptr)
+			{
+				return false;
+			}
+			for (int32 Index = 0; Index < FieldCount; ++Index)
+			{
+				FFinareNativeValueV3 ChildCell;
+				FMemory::Memcpy(
+					&ChildCell,
+					ByteBuffer + Cell.Payload0 + Index * sizeof(FFinareNativeValueV3),
+					sizeof(ChildCell));
+				if (!TryDecodeDirectFromArenaV3(
+					ChildCell,
+					ByteBuffer,
+					EntryByteCount,
+					Schema->Fields[Index],
+					Registry,
+					Addr,
+					Depth + 1,
+					bOutFatalError,
+					OutResult))
+				{
+					return false;
+				}
+			}
+			return true;
+		}
+		case EDirectValueKind::Array:
+		{
+			const FDirectFieldSlot* ElementSlot = Slot.ElementSlot.Get();
+			if (Slot.ArrayProp == nullptr || ElementSlot == nullptr)
+			{
+				return false;
+			}
+			if (Cell.Flags != EFinareNativeValueFlagsV3::ArenaBacked ||
+				Cell.TypeId != Slot.TypeId ||
+				Cell.Payload2 > static_cast<uint64>(MAX_int32) ||
+				Cell.Payload3 != sizeof(FFinareNativeValueV3))
+			{
+				return false;
+			}
+			const uint64 Count = Cell.Payload2;
+			if (Count > static_cast<uint64>(MAX_uint32) / sizeof(FFinareNativeValueV3))
+			{
+				return false;
+			}
+			const uint64 DescriptorBytes = Count * sizeof(FFinareNativeValueV3);
+			if (Cell.Payload1 != DescriptorBytes ||
+				Cell.Payload0 > EntryByteCount ||
+				DescriptorBytes > EntryByteCount - Cell.Payload0 ||
+				(DescriptorBytes > 0 && ByteBuffer == nullptr))
+			{
+				return false;
+			}
+			FScriptArrayHelper ArrayHelper(Slot.ArrayProp, Addr);
+			ArrayHelper.Resize(static_cast<int32>(Count));
+			for (int32 Index = 0; Index < static_cast<int32>(Count); ++Index)
+			{
+				FFinareNativeValueV3 ChildCell;
+				FMemory::Memcpy(
+					&ChildCell,
+					ByteBuffer + Cell.Payload0 + Index * sizeof(FFinareNativeValueV3),
+					sizeof(ChildCell));
+				if (!TryDecodeDirectFromArenaV3(
+					ChildCell,
+					ByteBuffer,
+					EntryByteCount,
+					*ElementSlot,
+					Registry,
+					ArrayHelper.GetRawPtr(Index),
+					Depth + 1,
+					bOutFatalError,
+					OutResult))
+				{
+					return false;
+				}
+			}
 			return true;
 		}
 		default:
@@ -325,6 +1399,7 @@ namespace UE::Finare::FastPath
 		const uint8* PathData,
 		int32 PathLength,
 		uint64 MemberId,
+		FStructSchemaCache& SchemaCache,
 		FCachedPropertyEntry& OutEntry)
 	{
 		OutEntry = {};
@@ -343,6 +1418,7 @@ namespace UE::Finare::FastPath
 		OutEntry.Scalar.Kind = PropKind == EScalarKind::ObjectHandle ? EScalarKind::None : PropKind;
 		OutEntry.Scalar.BoolProp = BoolProp;
 		OutEntry.Scalar.Offset = Property->GetOffset_ForInternal();
+		BuildDirectFieldSlot(Property, true, SchemaCache, 0, OutEntry.DirectSlot);
 		OutEntry.bReadable = Property->HasAnyPropertyFlags(CPF_BlueprintVisible | CPF_NativeAccessSpecifierPublic);
 		OutEntry.bWritable = OutEntry.bReadable &&
 			!Property->HasAnyPropertyFlags(CPF_BlueprintReadOnly | CPF_EditConst);
@@ -381,6 +1457,7 @@ namespace UE::Finare::FastPath
 		const uint8* PathData,
 		int32 PathLength,
 		uint64 MemberId,
+		FStructSchemaCache& SchemaCache,
 		FCachedFunctionEntry& OutEntry)
 	{
 		OutEntry = {};
@@ -394,53 +1471,112 @@ namespace UE::Finare::FastPath
 		OutEntry.MemberId = MemberId;
 		OutEntry.bStaticFunction = Function->HasAnyFunctionFlags(FUNC_Static);
 		OutEntry.ReturnSlot.Kind = EScalarKind::Void;
+		OutEntry.DirectReturnSlot.Kind = EDirectValueKind::Void;
 
 		if (!Function->HasAnyFunctionFlags(FUNC_BlueprintCallable | FUNC_BlueprintPure | FUNC_Public) ||
-			Function->ParmsSize > 256 ||
 			IsFinareRpcFunction(TargetClass, Function))
 		{
 			OutEntry.bAllScalarPodParams = false;
+			OutEntry.bDirectCallFrameSupported = false;
 			return;
 		}
 
-		OutEntry.ParmsSize = static_cast<uint16>(Function->ParmsSize);
-		bool bAllScalar = true;
-		for (TFieldIterator<FProperty> It(Function); It; ++It)
+		// 1. Check inline scalar/Vector3/Rotator3/ObjectHandle-return fast path (ParmsSize <= 256).
+		if (Function->ParmsSize <= 256)
 		{
-			FProperty* Param = *It;
-			if (!Param->HasAnyPropertyFlags(CPF_Parm))
+			OutEntry.ParmsSize = static_cast<uint16>(Function->ParmsSize);
+			bool bAllScalar = true;
+			for (TFieldIterator<FProperty> It(Function); It; ++It)
 			{
-				continue;
-			}
-			if (Param->HasAnyPropertyFlags(CPF_ReturnParm))
-			{
-				const FBoolProperty* BoolProp = nullptr;
-				const EScalarKind Kind = ClassifyScalarProperty(Param, BoolProp);
-				if (Kind == EScalarKind::None)
+				FProperty* Param = *It;
+				if (!Param->HasAnyPropertyFlags(CPF_Parm)) continue;
+				if (Param->HasAnyPropertyFlags(CPF_ReturnParm))
+				{
+					const FBoolProperty* BoolProp = nullptr;
+					const EScalarKind Kind = ClassifyScalarProperty(Param, BoolProp);
+					if (Kind == EScalarKind::None)
+					{
+						bAllScalar = false;
+						break;
+					}
+					const FObjectPropertyBase* ObjectProp =
+						Kind == EScalarKind::ObjectHandle ? CastField<FObjectPropertyBase>(Param) : nullptr;
+					OutEntry.ReturnSlot = {Kind, Param->GetOffset_ForInternal(), BoolProp, ObjectProp};
+					continue;
+				}
+				if (UE::Finare::Invocation::Private::IsOutputParameter(Param))
 				{
 					bAllScalar = false;
 					break;
 				}
-				const FObjectPropertyBase* ObjectProp =
-					Kind == EScalarKind::ObjectHandle ? CastField<FObjectPropertyBase>(Param) : nullptr;
-				OutEntry.ReturnSlot = {Kind, Param->GetOffset_ForInternal(), BoolProp, ObjectProp};
-				continue;
+				const FBoolProperty* BoolProp = nullptr;
+				const EScalarKind Kind = ClassifyScalarProperty(Param, BoolProp);
+				if (Kind == EScalarKind::None || Kind == EScalarKind::ObjectHandle || OutEntry.InputSlots.Num() >= 8)
+				{
+					bAllScalar = false;
+					break;
+				}
+				OutEntry.InputSlots.Add({Kind, Param->GetOffset_ForInternal(), BoolProp, nullptr});
 			}
-			if (UE::Finare::Invocation::Private::IsOutputParameter(Param))
+			OutEntry.bAllScalarPodParams = bAllScalar;
+			if (!bAllScalar)
 			{
-				bAllScalar = false;
-				break;
+				OutEntry.InputSlots.Reset();
+				OutEntry.ReturnSlot = {};
+				OutEntry.ReturnSlot.Kind = EScalarKind::Void;
 			}
-			const FBoolProperty* BoolProp = nullptr;
-			const EScalarKind Kind = ClassifyScalarProperty(Param, BoolProp);
-			if (Kind == EScalarKind::None || Kind == EScalarKind::ObjectHandle || OutEntry.InputSlots.Num() >= 8)
-			{
-				bAllScalar = false;
-				break;
-			}
-			OutEntry.InputSlots.Add({Kind, Param->GetOffset_ForInternal(), BoolProp, nullptr});
 		}
-		OutEntry.bAllScalarPodParams = bAllScalar;
+
+		// 2. Check direct-arena CallFrame fast path (ParmsSize <= 512, supports Struct/Array/String/Name/Text/Transform/Enum).
+		if (Function->ParmsSize <= DirectMaxParmsBytes)
+		{
+			OutEntry.DirectParmsSize = static_cast<uint16>(Function->ParmsSize);
+			bool bDirectOk = true;
+			for (TFieldIterator<FProperty> It(Function); It; ++It)
+			{
+				FProperty* Param = *It;
+				if (!Param->HasAnyPropertyFlags(CPF_Parm)) continue;
+				if (!Param->HasAnyPropertyFlags(CPF_ZeroConstructor))
+				{
+					OutEntry.InitProps.Add(Param);
+				}
+				if (!Param->HasAnyPropertyFlags(CPF_NoDestructor))
+				{
+					OutEntry.DestroyProps.Add(Param);
+				}
+				if (Param->HasAnyPropertyFlags(CPF_ReturnParm))
+				{
+					if (!BuildDirectFieldSlot(Param, true, SchemaCache, 0, OutEntry.DirectReturnSlot))
+					{
+						bDirectOk = false;
+						break;
+					}
+					continue;
+				}
+				if (UE::Finare::Invocation::Private::IsOutputParameter(Param) ||
+					OutEntry.DirectInputSlots.Num() >= static_cast<int32>(DirectMaxInputs))
+				{
+					bDirectOk = false;
+					break;
+				}
+				FDirectFieldSlot Slot;
+				if (!BuildDirectFieldSlot(Param, true, SchemaCache, 0, Slot))
+				{
+					bDirectOk = false;
+					break;
+				}
+				OutEntry.DirectInputSlots.Add(MoveTemp(Slot));
+			}
+			OutEntry.bDirectCallFrameSupported = bDirectOk;
+			if (!bDirectOk)
+			{
+				OutEntry.DirectInputSlots.Reset();
+				OutEntry.DirectReturnSlot = {};
+				OutEntry.DirectReturnSlot.Kind = EDirectValueKind::Void;
+				OutEntry.InitProps.Reset();
+				OutEntry.DestroyProps.Reset();
+			}
+		}
 	}
 
 	inline bool ExecuteCachedScalarFunction(
@@ -547,6 +1683,7 @@ struct FFinareInvocationBridge::FHotPathCache
 	TMap<uint64, UE::Finare::FastPath::FCachedFunctionEntry> FunctionPathCache;
 	TMap<uint64, UE::Finare::FastPath::FCachedPropertyEntry> PropertyByIdCache;
 	TMap<uint64, UE::Finare::FastPath::FCachedFunctionEntry> FunctionByIdCache;
+	UE::Finare::FastPath::FStructSchemaCache StructSchemas;
 };
 
 FFinareInvocationBridge::~FFinareInvocationBridge() = default;
@@ -596,7 +1733,6 @@ bool FFinareInvocationBridge::TryReadPropertyByPathFastV2(
 		}
 	}
 
-	// Cache miss: resolve once and cache if non-interface, non-stale class.
 	FUTF8ToTCHAR Converted(reinterpret_cast<const UTF8CHAR*>(PathData), PathLength);
 	FString PropertyPath(Converted.Length(), Converted.Get());
 	UClass* TargetClass = nullptr;
@@ -616,7 +1752,7 @@ bool FFinareInvocationBridge::TryReadPropertyByPathFastV2(
 	}
 
 	FCachedPropertyEntry NewEntry;
-	BuildPropertyEntry(TargetClass, Object->GetClass(), Property, PathData, PathLength, PathHash, NewEntry);
+	BuildPropertyEntry(TargetClass, Object->GetClass(), Property, PathData, PathLength, PathHash, HotPathCache->StructSchemas, NewEntry);
 	if (NewEntry.Scalar.Kind == EScalarKind::None || !NewEntry.bReadable)
 	{
 		return false;
@@ -711,7 +1847,7 @@ bool FFinareInvocationBridge::TryWritePropertyByPathFastV2(
 	}
 
 	FCachedPropertyEntry NewEntry;
-	BuildPropertyEntry(TargetClass, Object->GetClass(), Property, PathData, PathLength, PathHash, NewEntry);
+	BuildPropertyEntry(TargetClass, Object->GetClass(), Property, PathData, PathLength, PathHash, HotPathCache->StructSchemas, NewEntry);
 	if (NewEntry.Scalar.Kind == EScalarKind::None || !NewEntry.bWritable)
 	{
 		return false;
@@ -805,7 +1941,7 @@ bool FFinareInvocationBridge::TryInvokeByPathFastV2(
 	}
 
 	FCachedFunctionEntry NewEntry;
-	BuildFunctionEntry(TargetClass, Object->GetClass(), Function, PathData, PathLength, PathHash, NewEntry);
+	BuildFunctionEntry(TargetClass, Object->GetClass(), Function, PathData, PathLength, PathHash, HotPathCache->StructSchemas, NewEntry);
 	if (!NewEntry.bAllScalarPodParams)
 	{
 		return false;
@@ -856,13 +1992,13 @@ bool FFinareInvocationBridge::TryReadPropertyByIdFastV2(
 		return false;
 	}
 	FCachedPropertyEntry NewEntry;
-	BuildPropertyEntry(Property->GetOwnerClass(), ReceiverClass, Property, nullptr, 0, MemberId, NewEntry);
-	if (!NewEntry.bReadable || NewEntry.Scalar.Kind == EScalarKind::None)
+	BuildPropertyEntry(Property->GetOwnerClass(), ReceiverClass, Property, nullptr, 0, MemberId, HotPathCache->StructSchemas, NewEntry);
+	if (!NewEntry.bReadable || (NewEntry.Scalar.Kind == EScalarKind::None && NewEntry.DirectSlot.Kind == EDirectValueKind::None))
 	{
 		return false;
 	}
 	FCachedPropertyEntry& Stored = HotPathCache->PropertyByIdCache.Add(Key, MoveTemp(NewEntry));
-	if (!IsDescriptorCompatible(OutCell, Stored.Scalar.Kind))
+	if (Stored.Scalar.Kind == EScalarKind::None || !IsDescriptorCompatible(OutCell, Stored.Scalar.Kind))
 	{
 		return false;
 	}
@@ -870,6 +2006,98 @@ bool FFinareInvocationBridge::TryReadPropertyByIdFastV2(
 	Succeed(OutResult);
 	bOutHandled = true;
 	return true;
+}
+
+bool FFinareInvocationBridge::TryReadPropertyByIdFastV2(
+	FFinareObjectHandle Target,
+	uint64 MemberId,
+	FFinareNativeCallFrameV3& Frame,
+	uint32 EntryByteCount,
+	bool& bOutHandled,
+	FFinareInvocationResult& OutResult)
+{
+	using namespace UE::Finare::FastPath;
+	using namespace UE::Finare::Invocation::Private;
+
+	bOutHandled = false;
+	if (Frame.ResultCount != 1 || Frame.ResultCapacity < 1 || Frame.Results == nullptr)
+	{
+		return false;
+	}
+	UObject* Object = ResolveTarget(Registry, Target, OutResult);
+	if (Object == nullptr)
+	{
+		bOutHandled = true;
+		return false;
+	}
+
+	UClass* ReceiverClass = Object->GetClass();
+	const uint64 Key = MakeClassMemberKey(ReceiverClass, MemberId);
+	const FCachedPropertyEntry* Entry = HotPathCache->PropertyByIdCache.Find(Key);
+	if (Entry == nullptr || Entry->MemberId != MemberId || Entry->ReceiverClass.Get() != ReceiverClass ||
+		ReceiverClass->HasAnyClassFlags(CLASS_NewerVersionExists))
+	{
+		FProperty* Property = FindReflectedProperty(Object, MemberId);
+		if (Property == nullptr || ReceiverClass->HasAnyClassFlags(CLASS_NewerVersionExists))
+		{
+			return false;
+		}
+		FCachedPropertyEntry NewEntry;
+		BuildPropertyEntry(Property->GetOwnerClass(), ReceiverClass, Property, nullptr, 0, MemberId, HotPathCache->StructSchemas, NewEntry);
+		if (!NewEntry.bReadable || NewEntry.DirectSlot.Kind == EDirectValueKind::None)
+		{
+			return false;
+		}
+		Entry = &HotPathCache->PropertyByIdCache.Add(Key, MoveTemp(NewEntry));
+	}
+
+	if (!Entry->bReadable || Entry->DirectSlot.Kind == EDirectValueKind::None)
+	{
+		return false;
+	}
+	if (!IsDirectDescriptorCompatible(Frame.Results[0], Entry->DirectSlot))
+	{
+		return false;
+	}
+
+	// Inline scalar fast path without touching ByteBuffer.
+	if (Entry->Scalar.Kind != EScalarKind::None)
+	{
+		ReadScalarIntoCell(Object, Entry->Scalar, Frame.Results[0]);
+		Frame.ByteCount = EntryByteCount;
+		Succeed(OutResult);
+		bOutHandled = true;
+		return true;
+	}
+
+	uint32 ByteCursor = EntryByteCount;
+	FFinareNativeValueV3 EncodedCell;
+	const EDirectEncodeStatus Status = TryEncodeDirectToArenaV3(
+		Object,
+		Entry->DirectSlot,
+		Registry,
+		Frame.ByteBuffer,
+		Frame.ByteCapacity,
+		ByteCursor,
+		EncodedCell,
+		0,
+		OutResult);
+	if (Status == EDirectEncodeStatus::Success)
+	{
+		Frame.Results[0] = EncodedCell;
+		Frame.ByteCount = ByteCursor;
+		Succeed(OutResult);
+		bOutHandled = true;
+		return true;
+	}
+	if (Status == EDirectEncodeStatus::HandleError)
+	{
+		bOutHandled = true;
+		return false;
+	}
+	// BufferTooSmall or Fallback: safe to fall back for side-effect-free property read.
+	bOutHandled = false;
+	return false;
 }
 
 bool FFinareInvocationBridge::TryWritePropertyByIdFastV2(
@@ -930,12 +2158,16 @@ bool FFinareInvocationBridge::TryWritePropertyByIdFastV2(
 		return false;
 	}
 	FCachedPropertyEntry NewEntry;
-	BuildPropertyEntry(Property->GetOwnerClass(), ReceiverClass, Property, nullptr, 0, MemberId, NewEntry);
-	if (!NewEntry.bWritable || NewEntry.Scalar.Kind == EScalarKind::None)
+	BuildPropertyEntry(Property->GetOwnerClass(), ReceiverClass, Property, nullptr, 0, MemberId, HotPathCache->StructSchemas, NewEntry);
+	if (!NewEntry.bWritable || (NewEntry.Scalar.Kind == EScalarKind::None && NewEntry.DirectSlot.Kind == EDirectValueKind::None))
 	{
 		return false;
 	}
 	FCachedPropertyEntry& Stored = HotPathCache->PropertyByIdCache.Add(Key, MoveTemp(NewEntry));
+	if (Stored.Scalar.Kind == EScalarKind::None)
+	{
+		return false;
+	}
 	if (Stored.bRequiresAuthorityCheck)
 	{
 		AActor* Owner = NetworkOwner(Object);
@@ -954,6 +2186,171 @@ bool FFinareInvocationBridge::TryWritePropertyByIdFastV2(
 	if (Stored.bIsReplicated)
 	{
 		MARK_PROPERTY_DIRTY(Object, Stored.Property);
+	}
+	Succeed(OutResult);
+	bOutHandled = true;
+	return true;
+}
+
+bool FFinareInvocationBridge::TryWritePropertyByIdFastV2(
+	FFinareObjectHandle Target,
+	uint64 MemberId,
+	const FFinareNativeCallFrameV3& Frame,
+	uint32 EntryByteCount,
+	bool& bOutHandled,
+	FFinareInvocationResult& OutResult)
+{
+	using namespace UE::Finare::FastPath;
+	using namespace UE::Finare::Invocation::Private;
+
+	bOutHandled = false;
+	if (Frame.ArgumentCount != 1 || Frame.Arguments == nullptr)
+	{
+		return false;
+	}
+	UObject* Object = ResolveTarget(Registry, Target, OutResult);
+	if (Object == nullptr)
+	{
+		bOutHandled = true;
+		return false;
+	}
+
+	UClass* ReceiverClass = Object->GetClass();
+	const uint64 Key = MakeClassMemberKey(ReceiverClass, MemberId);
+	const FCachedPropertyEntry* Entry = HotPathCache->PropertyByIdCache.Find(Key);
+	if (Entry == nullptr || Entry->MemberId != MemberId || Entry->ReceiverClass.Get() != ReceiverClass ||
+		ReceiverClass->HasAnyClassFlags(CLASS_NewerVersionExists))
+	{
+		FProperty* Property = FindReflectedProperty(Object, MemberId);
+		if (Property == nullptr || ReceiverClass->HasAnyClassFlags(CLASS_NewerVersionExists))
+		{
+			return false;
+		}
+		FCachedPropertyEntry NewEntry;
+		BuildPropertyEntry(Property->GetOwnerClass(), ReceiverClass, Property, nullptr, 0, MemberId, HotPathCache->StructSchemas, NewEntry);
+		if (!NewEntry.bWritable || NewEntry.DirectSlot.Kind == EDirectValueKind::None)
+		{
+			return false;
+		}
+		Entry = &HotPathCache->PropertyByIdCache.Add(Key, MoveTemp(NewEntry));
+	}
+
+	if (!Entry->bWritable || Entry->DirectSlot.Kind == EDirectValueKind::None)
+	{
+		return false;
+	}
+	if (Entry->bRequiresAuthorityCheck)
+	{
+		AActor* Owner = NetworkOwner(Object);
+		if (Owner == nullptr || !Owner->HasAuthority())
+		{
+			Fail(OutResult, EFinareInvocationError::PropertyNotWritable,
+				TEXT("Replicated Script Class state can only be written by authority; send a Server RPC instead."));
+			bOutHandled = true;
+			return false;
+		}
+	}
+
+	// Fast inline scalar path.
+	if (Entry->Scalar.Kind != EScalarKind::None)
+	{
+		if (!WriteScalarFromCell(Object, Entry->Scalar, Frame.Arguments[0]))
+		{
+			return false;
+		}
+		if (Entry->bIsReplicated)
+		{
+			MARK_PROPERTY_DIRTY(Object, Entry->Property);
+		}
+		Succeed(OutResult);
+		bOutHandled = true;
+		return true;
+	}
+
+	bool bFatalError = false;
+	if (Entry->DirectSlot.Kind == EDirectValueKind::Struct)
+	{
+		const FCachedStructSchema* Schema = Entry->DirectSlot.StructSchema.Get();
+		const UScriptStruct* Struct = Schema != nullptr ? Schema->Struct.Get() : nullptr;
+		if (Struct == nullptr || !Schema->bSupported)
+		{
+			return false;
+		}
+		void* DestAddr = reinterpret_cast<uint8*>(Object) + Entry->DirectSlot.Offset;
+		FDirectFieldSlot ZeroOffsetSlot = Entry->DirectSlot;
+		ZeroOffsetSlot.Offset = 0;
+
+		if (Schema->StructSize > 0 && Schema->StructSize <= DirectMaxParmsBytes)
+		{
+			alignas(16) uint8 TempBuf[DirectMaxParmsBytes];
+			Struct->InitializeStruct(TempBuf);
+			struct FStructTempGuard
+			{
+				const UScriptStruct* S;
+				uint8* Mem;
+				~FStructTempGuard() { S->DestroyStruct(Mem); }
+			} Guard{Struct, TempBuf};
+			Struct->CopyScriptStruct(TempBuf, DestAddr);
+			if (!TryDecodeDirectFromArenaV3(
+				Frame.Arguments[0], Frame.ByteBuffer, EntryByteCount, ZeroOffsetSlot, Registry, TempBuf, 0, bFatalError, OutResult))
+			{
+				bOutHandled = bFatalError;
+				return false;
+			}
+			Struct->CopyScriptStruct(DestAddr, TempBuf);
+		}
+		else
+		{
+			FStructOnScope Candidate(Struct);
+			Struct->CopyScriptStruct(Candidate.GetStructMemory(), DestAddr);
+			if (!TryDecodeDirectFromArenaV3(
+				Frame.Arguments[0], Frame.ByteBuffer, EntryByteCount, ZeroOffsetSlot, Registry, Candidate.GetStructMemory(), 0, bFatalError, OutResult))
+			{
+				bOutHandled = bFatalError;
+				return false;
+			}
+			Struct->CopyScriptStruct(DestAddr, Candidate.GetStructMemory());
+		}
+	}
+	else if (Entry->DirectSlot.Kind == EDirectValueKind::Array)
+	{
+		const FArrayProperty* ArrayProp = Entry->DirectSlot.ArrayProp;
+		if (ArrayProp == nullptr)
+		{
+			return false;
+		}
+		alignas(16) uint8 TempArray[sizeof(FScriptArray)];
+		ArrayProp->InitializeValue(TempArray);
+		struct FArrayTempGuard
+		{
+			const FArrayProperty* Prop;
+			uint8* Mem;
+			~FArrayTempGuard() { Prop->DestroyValue(Mem); }
+		} Guard{ArrayProp, TempArray};
+		FDirectFieldSlot ZeroOffsetSlot = Entry->DirectSlot;
+		ZeroOffsetSlot.Offset = 0;
+		if (!TryDecodeDirectFromArenaV3(
+			Frame.Arguments[0], Frame.ByteBuffer, EntryByteCount, ZeroOffsetSlot, Registry, TempArray, 0, bFatalError, OutResult))
+		{
+			bOutHandled = bFatalError;
+			return false;
+		}
+		void* DestAddr = reinterpret_cast<uint8*>(Object) + Entry->DirectSlot.Offset;
+		ArrayProp->CopyCompleteValue(DestAddr, TempArray);
+	}
+	else
+	{
+		if (!TryDecodeDirectFromArenaV3(
+			Frame.Arguments[0], Frame.ByteBuffer, EntryByteCount, Entry->DirectSlot, Registry, Object, 0, bFatalError, OutResult))
+		{
+			bOutHandled = bFatalError;
+			return false;
+		}
+	}
+
+	if (Entry->bIsReplicated)
+	{
+		MARK_PROPERTY_DIRTY(Object, Entry->Property);
 	}
 	Succeed(OutResult);
 	bOutHandled = true;
@@ -1008,12 +2405,197 @@ bool FFinareInvocationBridge::TryInvokeByIdFastV2(
 		return false;
 	}
 	FCachedFunctionEntry NewEntry;
-	BuildFunctionEntry(OwnerClass, ReceiverClass, Function, nullptr, 0, MemberId, NewEntry);
-	if (!NewEntry.bAllScalarPodParams)
+	BuildFunctionEntry(OwnerClass, ReceiverClass, Function, nullptr, 0, MemberId, HotPathCache->StructSchemas, NewEntry);
+	if (!NewEntry.bAllScalarPodParams && !NewEntry.bDirectCallFrameSupported)
 	{
 		return false;
 	}
 	FCachedFunctionEntry& Stored = HotPathCache->FunctionByIdCache.Add(Key, MoveTemp(NewEntry));
 	return ExecuteCachedScalarFunction(
 		Object, Registry, Stored, Args, ArgCount, Results, ResultCapacity, OutResultCount, bOutHandled, OutResult);
+}
+
+bool FFinareInvocationBridge::TryInvokeCallFrameByIdFastV2(
+	FFinareObjectHandle Target,
+	uint64 MemberId,
+	FFinareNativeCallFrameV3& Frame,
+	uint32 EntryByteCount,
+	bool& bOutHandled,
+	bool& bOutBufferTooSmall,
+	FFinareValue& OutOverflowReturnValue,
+	FFinareInvocationResult& OutResult)
+{
+	using namespace UE::Finare::FastPath;
+	using namespace UE::Finare::Invocation::Private;
+
+	bOutHandled = false;
+	bOutBufferTooSmall = false;
+
+	UObject* Object = ResolveTarget(Registry, Target, OutResult);
+	if (Object == nullptr)
+	{
+		bOutHandled = true;
+		return false;
+	}
+
+	UClass* ReceiverClass = Object->GetClass();
+	if (ReceiverClass->HasAnyClassFlags(CLASS_NewerVersionExists) ||
+		Cast<UFinareBlueprintGeneratedClass>(ReceiverClass) != nullptr)
+	{
+		return false;
+	}
+
+	const uint64 Key = MakeClassMemberKey(ReceiverClass, MemberId);
+	const FCachedFunctionEntry* Entry = HotPathCache->FunctionByIdCache.Find(Key);
+	if (Entry == nullptr || Entry->MemberId != MemberId || Entry->ReceiverClass.Get() != ReceiverClass ||
+		Entry->TargetClass.Get() == nullptr || Entry->Function.Get() == nullptr)
+	{
+		UFunction* Function = FindReflectedFunction(Object, MemberId);
+		if (Function == nullptr)
+		{
+			return false;
+		}
+		UClass* OwnerClass = Function->GetOuterUClass();
+		if (OwnerClass == nullptr ||
+			OwnerClass->HasAnyClassFlags(CLASS_Interface | CLASS_NewerVersionExists) ||
+			Cast<UFinareBlueprintGeneratedClass>(OwnerClass) != nullptr)
+		{
+			return false;
+		}
+		FCachedFunctionEntry NewEntry;
+		BuildFunctionEntry(OwnerClass, ReceiverClass, Function, nullptr, 0, MemberId, HotPathCache->StructSchemas, NewEntry);
+		if (!NewEntry.bAllScalarPodParams && !NewEntry.bDirectCallFrameSupported)
+		{
+			return false;
+		}
+		Entry = &HotPathCache->FunctionByIdCache.Add(Key, MoveTemp(NewEntry));
+	}
+
+	UClass* TargetClass = Entry->TargetClass.Get();
+	UFunction* Function = Entry->Function.Get();
+	if (TargetClass == nullptr || Function == nullptr ||
+		Cast<UFinareBlueprintGeneratedClass>(TargetClass) != nullptr ||
+		(!Entry->bStaticFunction && !Object->IsA(TargetClass)) ||
+		!Entry->bDirectCallFrameSupported)
+	{
+		return false;
+	}
+
+	if (Entry->DirectInputSlots.Num() != static_cast<int32>(Frame.ArgumentCount))
+	{
+		return false;
+	}
+	const uint32 ExpectedResults = Entry->DirectReturnSlot.Kind == EDirectValueKind::Void ? 0u : 1u;
+	if (Frame.ResultCount != ExpectedResults ||
+		Frame.ResultCapacity < ExpectedResults ||
+		(ExpectedResults > 0 && Frame.Results == nullptr))
+	{
+		return false;
+	}
+	if (ExpectedResults > 0 && !IsDirectDescriptorCompatible(Frame.Results[0], Entry->DirectReturnSlot))
+	{
+		return false;
+	}
+
+	UObject* ProcessTarget = Object;
+	if (Entry->bStaticFunction)
+	{
+		ProcessTarget = TargetClass->GetDefaultObject();
+		if (ProcessTarget == nullptr)
+		{
+			return false;
+		}
+	}
+
+	alignas(16) uint8 StackParams[DirectMaxParmsBytes];
+	if (Entry->DirectParmsSize > 0)
+	{
+		FMemory::Memzero(StackParams, Entry->DirectParmsSize);
+	}
+	for (const FProperty* Prop : Entry->InitProps)
+	{
+		Prop->InitializeValue_InContainer(StackParams);
+	}
+	struct FParamGuard
+	{
+		const TArray<const FProperty*, TInlineAllocator<8>>& Props;
+		uint8* Mem;
+		~FParamGuard()
+		{
+			for (const FProperty* Prop : Props)
+			{
+				Prop->DestroyValue_InContainer(Mem);
+			}
+		}
+	} Guard{Entry->DestroyProps, StackParams};
+
+	for (uint32 Index = 0; Index < Frame.ArgumentCount; ++Index)
+	{
+		bool bFatalError = false;
+		if (!TryDecodeDirectFromArenaV3(
+			Frame.Arguments[Index],
+			Frame.ByteBuffer,
+			EntryByteCount,
+			Entry->DirectInputSlots[Index],
+			Registry,
+			StackParams,
+			0,
+			bFatalError,
+			OutResult))
+		{
+			bOutHandled = bFatalError;
+			return false;
+		}
+	}
+
+	ProcessTarget->ProcessEvent(Function, StackParams);
+
+	if (ExpectedResults == 0)
+	{
+		Frame.ResultCount = 0;
+		Frame.ByteCount = EntryByteCount;
+		Succeed(OutResult);
+		bOutHandled = true;
+		return true;
+	}
+
+	uint32 ByteCursor = EntryByteCount;
+	FFinareNativeValueV3 EncodedReturn;
+	const EDirectEncodeStatus Status = TryEncodeDirectToArenaV3(
+		StackParams,
+		Entry->DirectReturnSlot,
+		Registry,
+		Frame.ByteBuffer,
+		Frame.ByteCapacity,
+		ByteCursor,
+		EncodedReturn,
+		0,
+		OutResult);
+	if (Status == EDirectEncodeStatus::Success)
+	{
+		Frame.Results[0] = EncodedReturn;
+		Frame.ResultCount = 1;
+		Frame.ByteCount = ByteCursor;
+		Succeed(OutResult);
+		bOutHandled = true;
+		return true;
+	}
+	if (Status == EDirectEncodeStatus::HandleError)
+	{
+		bOutHandled = true;
+		return false;
+	}
+
+	// CRITICAL single-execution invariant: ProcessEvent already ran. Read the
+	// return value once into OutOverflowReturnValue so InvokeByIdV3 can store it
+	// in Pending and reply BufferTooSmall without re-running ProcessEvent.
+	if (!ReadValue(Registry, Entry->DirectReturnSlot.Property, StackParams, OutOverflowReturnValue, OutResult, true))
+	{
+		bOutHandled = true;
+		return false;
+	}
+	NormalizeFrameValue(OutOverflowReturnValue);
+	bOutBufferTooSmall = true;
+	bOutHandled = true;
+	return true;
 }

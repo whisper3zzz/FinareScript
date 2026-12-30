@@ -347,10 +347,24 @@ public:
 		FFinareNativeValueV3& OutCell,
 		bool& bOutHandled,
 		FFinareInvocationResult& OutResult);
+	bool TryReadPropertyByIdFastV2(
+		FFinareObjectHandle Target,
+		uint64 MemberId,
+		FFinareNativeCallFrameV3& Frame,
+		uint32 EntryByteCount,
+		bool& bOutHandled,
+		FFinareInvocationResult& OutResult);
 	bool TryWritePropertyByIdFastV2(
 		FFinareObjectHandle Target,
 		uint64 MemberId,
 		const FFinareNativeValueV3& ArgCell,
+		bool& bOutHandled,
+		FFinareInvocationResult& OutResult);
+	bool TryWritePropertyByIdFastV2(
+		FFinareObjectHandle Target,
+		uint64 MemberId,
+		const FFinareNativeCallFrameV3& Frame,
+		uint32 EntryByteCount,
 		bool& bOutHandled,
 		FFinareInvocationResult& OutResult);
 	bool TryInvokeByIdFastV2(
@@ -362,6 +376,15 @@ public:
 		uint32 ResultCapacity,
 		uint32& OutResultCount,
 		bool& bOutHandled,
+		FFinareInvocationResult& OutResult);
+	bool TryInvokeCallFrameByIdFastV2(
+		FFinareObjectHandle Target,
+		uint64 MemberId,
+		FFinareNativeCallFrameV3& Frame,
+		uint32 EntryByteCount,
+		bool& bOutHandled,
+		bool& bOutBufferTooSmall,
+		FFinareValue& OutOverflowReturnValue,
 		FFinareInvocationResult& OutResult);
 
 	uint64 GetFastInvocationCount() const;

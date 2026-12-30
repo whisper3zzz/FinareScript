@@ -116,14 +116,23 @@ internal static class UnrealNativeFixedValueCodecV3
     }
 
     private static bool IsSupported(Type type) =>
-        type == typeof(int) ||
-        type == typeof(float) ||
         type == typeof(bool) ||
+        type == typeof(sbyte) ||
+        type == typeof(byte) ||
+        type == typeof(short) ||
+        type == typeof(ushort) ||
+        type == typeof(int) ||
+        type == typeof(uint) ||
+        type == typeof(long) ||
+        type == typeof(ulong) ||
+        type == typeof(float) ||
+        type == typeof(double) ||
         type == typeof(UnrealObjectHandle) ||
-        type == typeof(UnrealVector);
+        type == typeof(UnrealVector) ||
+        type == typeof(UnrealRotator);
 }
 
-internal static class UnrealNativeValueCodecV3
+internal static partial class UnrealNativeValueCodecV3
 {
     internal const int TransformByteSize = 10 * sizeof(double);
 
@@ -696,40 +705,27 @@ internal static class UnrealNativeValueCodecV3
             encoded.Payload1 = TransformByteSize;
             return true;
         }
-        if (TryGetEnumShape(typeof(T), out UnrealEnumShape enumShape) &&
-            value is IUnrealEnumValue typedEnum)
+        if (EnumCodecCache<T>.IsEnum && value is IUnrealEnumValue typedEnum)
         {
             requiredCapability = UnrealNativeCapabilitiesV3.Enums;
             encoded.Kind = UnrealNativeValueKindV3.Enum;
-            encoded.TypeId = UnrealTypeIdV3.FromPath(enumShape.Attribute.Path);
+            encoded.TypeId = EnumCodecCache<T>.TypeId;
             encoded.Payload0 = unchecked((ulong)typedEnum.Value);
-            return encoded.TypeId != 0;
+            return true;
         }
-        if (TryGetStructShape(typeof(T), out UnrealStructShape structShape))
+        if (StructCodecCache<T>.Instance is { } structCodec)
         {
-            return TryEncodeStruct(
-                value,
-                structShape,
+            return structCodec.TryEncode(
+                in value,
                 arena,
                 ref byteCount,
                 out encoded,
                 out requiredCapability);
         }
-        if (TryGetContainerShape(
-                typeof(T),
-                out UnrealNativeValueKindV3 containerKind,
-                out Type? elementType,
-                out Type? keyType,
-                out Type? valueType,
-                out string? nativeName))
+        if (ContainerCodecCache<T>.Instance is { } containerCodec)
         {
-            return TryEncodeContainer(
+            return containerCodec.TryEncode(
                 value,
-                containerKind,
-                elementType,
-                keyType,
-                valueType,
-                nativeName,
                 arena,
                 ref byteCount,
                 out encoded,
@@ -811,10 +807,26 @@ internal static class UnrealNativeValueCodecV3
 
     public static bool TryCreateResultDescriptor<T>(
         out UnrealNativeValueV3 descriptor,
-        out UnrealNativeCapabilitiesV3 requiredCapability) =>
-        TryCreateResultDescriptor(typeof(T), out descriptor, out requiredCapability);
+        out UnrealNativeCapabilitiesV3 requiredCapability)
+    {
+        descriptor = ResultDescriptorCache<T>.Descriptor;
+        requiredCapability = ResultDescriptorCache<T>.Capability;
+        return ResultDescriptorCache<T>.Supported;
+    }
 
     public static bool TryCreateResultDescriptor(
+        Type type,
+        out UnrealNativeValueV3 descriptor,
+        out UnrealNativeCapabilitiesV3 requiredCapability)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        CachedResultDescriptor cached = GetCachedResultDescriptor(type);
+        descriptor = cached.Descriptor;
+        requiredCapability = cached.Capability;
+        return cached.Supported;
+    }
+
+    private static bool TryCreateResultDescriptorUncached(
         Type type,
         out UnrealNativeValueV3 descriptor,
         out UnrealNativeCapabilitiesV3 requiredCapability)
@@ -932,6 +944,14 @@ internal static class UnrealNativeValueCodecV3
         in UnrealNativeValueV3 value,
         ReadOnlySpan<byte> arena,
         int byteCount,
+        out T decoded) =>
+        TryDecodeCore(in value, arena, byteCount, depth: 0, out decoded);
+
+    private static bool TryDecodeCore<T>(
+        in UnrealNativeValueV3 value,
+        ReadOnlySpan<byte> arena,
+        int byteCount,
+        int depth,
         out T decoded)
     {
         decoded = default!;
@@ -992,9 +1012,15 @@ internal static class UnrealNativeValueCodecV3
                 BitsDouble(value.Payload0),
                 BitsDouble(value.Payload1),
                 BitsDouble(value.Payload2)), out decoded);
-        if (TryDecodeEnum(typeof(T), value, out object? enumValue))
+        if (EnumCodecCache<T>.IsEnum)
         {
-            decoded = (T)enumValue!;
+            if (value.Kind != UnrealNativeValueKindV3.Enum ||
+                value.Flags != UnrealNativeValueFlagsV3.None ||
+                value.TypeId != EnumCodecCache<T>.TypeId)
+            {
+                return false;
+            }
+            decoded = EnumCodecCache<T>.Create!(unchecked((long)value.Payload0));
             return true;
         }
         if (typeof(T) == typeof(UnrealTransform) &&
@@ -1024,21 +1050,13 @@ internal static class UnrealNativeValueCodecV3
                     ReadDouble(arena, offset + 8 * sizeof(double)),
                     ReadDouble(arena, offset + 9 * sizeof(double)))), out decoded);
         }
-        if (TryDecodeStruct(typeof(T), value, arena, byteCount, 0, out object? structValue))
+        if (StructCodecCache<T>.Instance is { } structCodec)
         {
-            decoded = (T)structValue!;
-            return true;
+            return structCodec.TryDecode(in value, arena, byteCount, depth, out decoded);
         }
-        if (TryDecodeContainer(
-                typeof(T),
-                value,
-                arena,
-                byteCount,
-                0,
-                out object? container))
+        if (ContainerCodecCache<T>.Instance is { } containerCodec)
         {
-            decoded = (T)container!;
-            return true;
+            return containerCodec.TryDecode(in value, arena, byteCount, depth, out decoded);
         }
         return false;
     }
@@ -1243,6 +1261,18 @@ internal static class UnrealNativeValueCodecV3
 
     private static bool TryGetEnumShape(Type type, out UnrealEnumShape shape)
     {
+        CachedEnumMetadata cached = GetCachedEnumMetadata(type);
+        if (cached.Shape is not null)
+        {
+            shape = cached.Shape;
+            return true;
+        }
+        shape = null!;
+        return false;
+    }
+
+    private static bool TryBuildEnumShapeUncached(Type type, out UnrealEnumShape shape)
+    {
         shape = null!;
         UnrealEnumAttribute? attribute = type.GetCustomAttribute<UnrealEnumAttribute>();
         ConstructorInfo? constructor = type.GetConstructor([typeof(long)]);
@@ -1278,6 +1308,18 @@ internal static class UnrealNativeValueCodecV3
         ConstructorInfo Constructor);
 
     private static bool TryGetStructShape(Type type, out UnrealStructShape shape)
+    {
+        CachedStructMetadata cached = GetCachedStructMetadata(type);
+        if (cached.Shape is not null)
+        {
+            shape = cached.Shape;
+            return true;
+        }
+        shape = null!;
+        return false;
+    }
+
+    private static bool TryBuildStructShapeUncached(Type type, out UnrealStructShape shape)
     {
         shape = null!;
         UnrealStructAttribute? attribute = type.GetCustomAttribute<UnrealStructAttribute>();
@@ -1770,6 +1812,23 @@ internal static class UnrealNativeValueCodecV3
     }
 
     private static bool TryGetContainerShape(
+        Type type,
+        out UnrealNativeValueKindV3 kind,
+        out Type? elementType,
+        out Type? keyType,
+        out Type? valueType,
+        out string nativeName)
+    {
+        CachedContainerMetadata cached = GetCachedContainerMetadata(type);
+        kind = cached.Kind;
+        elementType = cached.ElementType;
+        keyType = cached.KeyType;
+        valueType = cached.ValueType;
+        nativeName = cached.NativeName;
+        return cached.IsContainer;
+    }
+
+    private static bool TryBuildContainerShapeUncached(
         Type type,
         out UnrealNativeValueKindV3 kind,
         out Type? elementType,

@@ -69,7 +69,7 @@ namespace UE::Finare::NativeTransport::Private
 						if (Frame->ResultCount == 1 && Frame->ResultCapacity >= 1 && Frame->Results != nullptr)
 						{
 							bFastSucceeded = Bridge.TryReadPropertyByIdFastV2(
-								{Target}, MemberId, Frame->Results[0], bFastHandled, FastResult);
+								{Target}, MemberId, *Frame, EntryByteCount, bFastHandled, FastResult);
 							if (bFastHandled)
 							{
 								return;
@@ -97,7 +97,6 @@ namespace UE::Finare::NativeTransport::Private
 				Frame->ErrorMessageOffset = 0;
 				Frame->ErrorMessageLength = 0;
 				Frame->ResultCount = 1;
-				Frame->ByteCount = EntryByteCount;
 				Frame->Status = EFinareNativeCallStatusV3::Success;
 				return;
 			}
@@ -222,7 +221,7 @@ namespace UE::Finare::NativeTransport::Private
 						[&](FFinareInvocationBridge& Bridge)
 						{
 							bFastSucceeded = Bridge.TryWritePropertyByIdFastV2(
-								{Target}, MemberId, Frame->Arguments[0], bFastHandled, FastResult);
+								{Target}, MemberId, *Frame, EntryByteCount, bFastHandled, FastResult);
 						});
 				if (!bExecuted)
 				{
@@ -319,23 +318,81 @@ namespace UE::Finare::NativeTransport::Private
 			{
 				bool bFastHandled = false;
 				bool bFastSucceeded = false;
-				uint32 FastResultCount = 0;
+				bool bFastOverflow = false;
+				FFinareValue OverflowReturnValue;
 				FFinareInvocationResult FastResult;
 				const bool bFastExecuted = Context != nullptr &&
-					static_cast<FFinareNativeBridgeContext*>(Context)->ExecuteOwnerThreadFast(
-						[&](FFinareInvocationBridge& Bridge)
+					static_cast<FFinareNativeBridgeContext*>(Context)->ExecuteCallFrame(
+						[&](FFinareInvocationBridge& Bridge,
+						    FFinareNativeBridgeContext::FPendingCallFrameResult& Pending)
 						{
-							bFastSucceeded = Bridge.TryInvokeByIdFastV2(
+							bFastSucceeded = Bridge.TryInvokeCallFrameByIdFastV2(
 								{Target},
 								MemberId,
-								Frame->Arguments,
-								Frame->ArgumentCount,
-								Frame->Results,
-								Frame->ResultCapacity,
-								FastResultCount,
+								*Frame,
+								EntryByteCount,
 								bFastHandled,
+								bFastOverflow,
+								OverflowReturnValue,
 								FastResult);
-						});
+							if (!bFastHandled)
+							{
+								return;
+							}
+							if (!bFastSucceeded)
+							{
+								InvocationFailureV3(*Frame, EntryByteCount, FastResult);
+								return;
+							}
+							if (bFastOverflow)
+							{
+								uint32 MeasuredByteCapacity = EntryByteCount;
+								if (!MeasureValueV3(OverflowReturnValue, MeasuredByteCapacity))
+								{
+									Pending.Reset();
+									UnsupportedValueV3(*Frame, EntryByteCount);
+									return;
+								}
+								if (MeasuredByteCapacity > Frame->ByteCapacity)
+								{
+									Pending.bValid = true;
+									Pending.Operation = 2;
+									Pending.Target = Target;
+									Pending.MemberId = MemberId;
+									Pending.RequestHash = HashRequestV3(*Frame, EntryByteCount);
+									Pending.EncodedByteCount = MeasuredByteCapacity;
+									Pending.ReturnValue = MoveTemp(OverflowReturnValue);
+									Pending.OutputValues.Reset();
+									ResetV3Output(*Frame, EntryByteCount);
+									Frame->RequiredResultCapacity = 1;
+									Frame->RequiredByteCapacity = MeasuredByteCapacity;
+									Frame->Status = EFinareNativeCallStatusV3::BufferTooSmall;
+									return;
+								}
+								ResetV3Output(*Frame, EntryByteCount);
+								uint32 ByteCursor = EntryByteCount;
+								if (!EncodeValueV3(OverflowReturnValue, *Frame, Frame->Results[0], ByteCursor))
+								{
+									Pending.Reset();
+									UnsupportedValueV3(*Frame, EntryByteCount);
+									return;
+								}
+								Pending.Reset();
+								Frame->ResultCount = 1;
+								Frame->ByteCount = ByteCursor;
+								Frame->Status = EFinareNativeCallStatusV3::Success;
+								return;
+							}
+							Pending.Reset();
+							Frame->RequiredResultCapacity = 0;
+							Frame->RequiredByteCapacity = 0;
+							Frame->InvocationError = 0;
+							Frame->HandleError = 0;
+							Frame->ErrorMessageOffset = 0;
+							Frame->ErrorMessageLength = 0;
+							Frame->Status = EFinareNativeCallStatusV3::Success;
+						},
+						CorrelationId);
 				if (!bFastExecuted)
 				{
 					ResetV3Output(*Frame, EntryByteCount);
@@ -344,20 +401,6 @@ namespace UE::Finare::NativeTransport::Private
 				}
 				if (bFastHandled)
 				{
-					if (!bFastSucceeded)
-					{
-						InvocationFailureV3(*Frame, EntryByteCount, FastResult);
-						return;
-					}
-					Frame->RequiredResultCapacity = 0;
-					Frame->RequiredByteCapacity = 0;
-					Frame->InvocationError = 0;
-					Frame->HandleError = 0;
-					Frame->ErrorMessageOffset = 0;
-					Frame->ErrorMessageLength = 0;
-					Frame->ResultCount = FastResultCount;
-					Frame->ByteCount = EntryByteCount;
-					Frame->Status = EFinareNativeCallStatusV3::Success;
 					return;
 				}
 			}
