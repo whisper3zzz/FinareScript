@@ -506,15 +506,15 @@ void UFinareComponent::HandleManagedInputAction(
 	}
 
 	const FInputActionValue InputValue = ActionInstance.GetValue();
-	FFinareNativeValueV3 Argument;
+	FFinareNativeValue Argument;
 	switch (ValueType)
 	{
 	case EFinareManagedInputValueType::Boolean:
-		Argument.Kind = EFinareNativeValueKindV3::Boolean;
+		Argument.Kind = EFinareNativeValueKind::Boolean;
 		Argument.Payload0 = InputValue.Get<bool>() ? 1 : 0;
 		break;
 	case EFinareManagedInputValueType::Axis1D:
-		Argument.Kind = EFinareNativeValueKindV3::Float32;
+		Argument.Kind = EFinareNativeValueKind::Float32;
 		UE::Finare::Component::Private::StoreFloat32(
 			InputValue.Get<float>(),
 			Argument.Payload0);
@@ -522,7 +522,7 @@ void UFinareComponent::HandleManagedInputAction(
 	case EFinareManagedInputValueType::Axis2D:
 		{
 			const FVector2D Axis = InputValue.Get<FVector2D>();
-			Argument.Kind = EFinareNativeValueKindV3::Vector3;
+			Argument.Kind = EFinareNativeValueKind::Vector3;
 			UE::Finare::Component::Private::StoreFloat64(
 				Axis.X,
 				Argument.Payload0);
@@ -537,7 +537,7 @@ void UFinareComponent::HandleManagedInputAction(
 	case EFinareManagedInputValueType::Axis3D:
 		{
 			const FVector Axis = InputValue.Get<FVector>();
-			Argument.Kind = EFinareNativeValueKindV3::Vector3;
+			Argument.Kind = EFinareNativeValueKind::Vector3;
 			UE::Finare::Component::Private::StoreFloat64(
 				Axis.X,
 				Argument.Payload0);
@@ -559,14 +559,14 @@ void UFinareComponent::HandleManagedInputAction(
 	}
 
 	uint8 Arena[512] = {};
-	FFinareNativeCallFrameV3 Frame;
+	FFinareNativeCallFrame Frame;
 	Frame.Arguments = &Argument;
 	Frame.ArgumentCount = 1;
 	Frame.ByteBuffer = Arena;
 	Frame.ByteCapacity = UE_ARRAY_COUNT(Arena);
 	FString Error;
-	if (!InvokeManagedScriptFunctionV2(ManagedName.ToString(), Frame, Error) ||
-		Frame.Status != EFinareNativeCallStatusV3::Success ||
+	if (!InvokeManagedScriptFunction(ManagedName.ToString(), Frame, Error) ||
+		Frame.Status != EFinareNativeCallStatus::Success ||
 		Frame.ResultCount != 0)
 	{
 		if (Error.IsEmpty())

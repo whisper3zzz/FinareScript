@@ -46,10 +46,10 @@ namespace UE::Finare::CoreClr::Private
 		uint64 InstanceId,
 		uint8* Buffer,
 		int32 BufferCapacity);
-	using FGetManagedEntryApiV2EntryPoint = int32(FINARE_ABI_CALL *)(
-		FFinareManagedEntryApiV2* OutApi);
+	using FGetManagedEntryApiEntryPoint = int32(FINARE_ABI_CALL *)(
+		FFinareManagedEntryApi* OutApi);
 
-	bool IsManagedEntryApiComplete(const FFinareManagedEntryApiV2& Api)
+	bool IsManagedEntryApiComplete(const FFinareManagedEntryApi& Api)
 	{
 		return Api.CreateWorld != nullptr &&
 			Api.DestroyWorld != nullptr &&
@@ -68,7 +68,7 @@ namespace UE::Finare::CoreClr::Private
 			Api.DisableScriptDebug != nullptr &&
 			Api.IsScriptDebugActive != nullptr &&
 			Api.DispatchEvent != nullptr &&
-			Api.InvokeScriptFunctionV2 != nullptr &&
+			Api.InvokeScriptFunction != nullptr &&
 			Api.ReloadScript != nullptr &&
 			Api.PrepareScriptReload != nullptr &&
 			Api.CommitScriptReload != nullptr &&
@@ -343,7 +343,7 @@ bool FFinareCoreClrHost::HasManagedConstruction(const FString& Program, const FS
 	return true;
 }
 
-bool FFinareCoreClrHost::ConstructManagedObject(void* Context, const FFinareHostApiV2* HostApi,
+bool FFinareCoreClrHost::ConstructManagedObject(void* Context, const FFinareHostApi* HostApi,
 	const void* Operations, uint64 Host, bool bIsCDO, const FString& Program, const FString& Type, FString& OutError)
 {
 	if (!Initialize()) { OutError = TEXT("CoreCLR is unavailable for native construction."); return false; }
@@ -405,7 +405,7 @@ void* FFinareCoreClrHost::GetLoadAssemblyAndGetFunctionPointer() const
 bool FFinareCoreClrHost::CreateManagedWorld(
 	uint64 WorldHostId,
 	FFinareNativeBridgeContext* Context,
-	const FFinareHostApiV2* HostApi,
+	const FFinareHostApi* HostApi,
 	FString& OutError)
 {
 	using namespace UE::Finare::CoreClr::Private;
@@ -1007,28 +1007,28 @@ bool FFinareCoreClrHost::DispatchManagedEvent(
 	return true;
 }
 
-bool FFinareCoreClrHost::InvokeManagedScriptFunctionV2(
+bool FFinareCoreClrHost::InvokeManagedScriptFunction(
 	uint64 WorldHostId,
 	uint64 InstanceId,
 	const FString& AssemblyPath,
 	const FString& TypeName,
 	const FString& FunctionName,
-	FFinareNativeCallFrameV3& Frame,
+	FFinareNativeCallFrame& Frame,
 	FString& OutError)
 {
 	using namespace UE::Finare::CoreClr::Private;
 	check(IsInGameThread());
-	decltype(ManagedEntryApi.InvokeScriptFunctionV2) EntryPoint = nullptr;
+	decltype(ManagedEntryApi.InvokeScriptFunction) EntryPoint = nullptr;
 	FGetLastErrorEntryPoint ErrorEntryPoint = nullptr;
 	{
 		FScopeLock Lock(&StateLock);
 		if (State != EFinareCoreClrHostState::Ready ||
-			ManagedEntryApi.InvokeScriptFunctionV2 == nullptr)
+			ManagedEntryApi.InvokeScriptFunction == nullptr)
 		{
 			OutError = TEXT("The Finare managed function ABI v2 entry point is unavailable.");
 			return false;
 		}
-		EntryPoint = ManagedEntryApi.InvokeScriptFunctionV2;
+		EntryPoint = ManagedEntryApi.InvokeScriptFunction;
 		ErrorEntryPoint = ManagedEntryApi.GetLastError;
 	}
 
@@ -1756,31 +1756,31 @@ bool FFinareCoreClrHost::InitializeLocked()
 	};
 #endif
 
-	void* RawGetManagedEntryApiV2 = nullptr;
+	void* RawGetManagedEntryApi = nullptr;
 #if PLATFORM_WINDOWS
 	const int32 BootstrapResult = LoadEntryPoint(
-		TEXT("GetManagedEntryApiV2"),
-		&RawGetManagedEntryApiV2);
+		TEXT("GetManagedEntryApi"),
+		&RawGetManagedEntryApi);
 #else
 	const int32 BootstrapResult = LoadEntryPoint(
-		"GetManagedEntryApiV2",
-		&RawGetManagedEntryApiV2);
+		"GetManagedEntryApi",
+		&RawGetManagedEntryApi);
 #endif
-	if (BootstrapResult != 0 || RawGetManagedEntryApiV2 == nullptr)
+	if (BootstrapResult != 0 || RawGetManagedEntryApi == nullptr)
 	{
 		return FailLocked(FString::Printf(
-			TEXT("Managed entry-point GetManagedEntryApiV2 failed with 0x%08X."),
+			TEXT("Managed entry-point GetManagedEntryApi failed with 0x%08X."),
 			static_cast<uint32>(BootstrapResult)));
 	}
 
-	FFinareManagedEntryApiV2 LoadedApi{};
-	const int32 PopulateResult = reinterpret_cast<FGetManagedEntryApiV2EntryPoint>(
-		RawGetManagedEntryApiV2)(&LoadedApi);
+	FFinareManagedEntryApi LoadedApi{};
+	const int32 PopulateResult = reinterpret_cast<FGetManagedEntryApiEntryPoint>(
+		RawGetManagedEntryApi)(&LoadedApi);
 	if (PopulateResult != 0 ||
-		LoadedApi.AbiVersion != UE::Finare::HostAbiV2::AbiVersion ||
-		LoadedApi.StructSize != sizeof(FFinareManagedEntryApiV2) ||
-		LoadedApi.ValueSize != sizeof(FFinareValueV2) ||
-		LoadedApi.CallFrameSize != sizeof(FFinareCallFrameV2) ||
+		LoadedApi.AbiVersion != UE::Finare::HostAbi::AbiVersion ||
+		LoadedApi.StructSize != sizeof(FFinareManagedEntryApi) ||
+		LoadedApi.ValueSize != sizeof(FFinareNativeValue) ||
+		LoadedApi.CallFrameSize != sizeof(FFinareNativeCallFrame) ||
 		!IsManagedEntryApiComplete(LoadedApi))
 	{
 		return FailLocked(FString::Printf(

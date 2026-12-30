@@ -3,7 +3,7 @@
 #include "CoreMinimal.h"
 #include "FinareNativeData.h"
 
-struct FFinareNativeValueV3;
+struct FFinareNativeValue;
 class FFinareNativeBridgeContext;
 struct FFinareCppCallbackEndpoint;
 
@@ -35,11 +35,11 @@ class FFinareNativeObjectRegistry;
 using FFinareNativeObjectDestroy = void (*)(void*);
 using FFinareNativeObjectMember = EFinareNativeObjectStatus (*)(
 	FFinareNativeObjectRegistry&, uint64 Scope, FFinareNativeObjectHandle Target,
-	TConstArrayView<FFinareNativeValueV3>, FFinareNativeValueV3&,
+	TConstArrayView<FFinareNativeValue>, FFinareNativeValue&,
 	FFinareNativeObjectHandle&);
 using FFinareNativeObjectTextMember = EFinareNativeObjectStatus (*)(
 	FFinareNativeObjectRegistry&, uint64 Scope, FFinareNativeObjectHandle Target,
-	TConstArrayView<FFinareNativeValueV3>, TConstArrayView<uint8>, FFinareNativeValueV3&,
+	TConstArrayView<FFinareNativeValue>, TConstArrayView<uint8>, FFinareNativeValue&,
 	FFinareNativeObjectHandle&, TArray<uint8>&);
 
 struct FFinareNativeObjectMemberEntry
@@ -102,14 +102,14 @@ public:
 	EFinareNativeObjectStatus InvalidateBorrowed(uint64 Scope, FFinareNativeObjectHandle Owner);
 	EFinareNativeObjectStatus RegisterMember(uint64 MemberId, FFinareNativeObjectMember Member);
 	EFinareNativeObjectStatus Invoke(uint64 Scope, FFinareNativeObjectHandle Target,
-	                                 uint64 MemberId, TConstArrayView<FFinareNativeValueV3> Arguments,
-	                                 FFinareNativeValueV3& OutValue, FFinareNativeObjectHandle& OutHandle);
+	                                 uint64 MemberId, TConstArrayView<FFinareNativeValue> Arguments,
+	                                 FFinareNativeValue& OutValue, FFinareNativeObjectHandle& OutHandle);
 	EFinareNativeObjectStatus BeginText(uint64 Scope, FFinareNativeObjectHandle Target,
-	                                    uint64 MemberId, TConstArrayView<FFinareNativeValueV3> Arguments,
+	                                    uint64 MemberId, TConstArrayView<FFinareNativeValue> Arguments,
 	                                    TConstArrayView<uint8> Input,
 	                                    uint64& OutToken, uint32& OutRequiredBytes);
 	EFinareNativeObjectStatus ReadText(uint64 Scope, uint64 Token, uint8* Output, uint32 Capacity,
-	                                   uint32& OutRequiredBytes, FFinareNativeValueV3& OutValue,
+	                                   uint32& OutRequiredBytes, FFinareNativeValue& OutValue,
 	                                   FFinareNativeObjectHandle& OutHandle);
 	EFinareNativeObjectStatus DiscardText(uint64 Scope, uint64 Token);
 	void Detach();
@@ -118,7 +118,7 @@ public:
 	int32 Num() const;
 	int32 NumScopes() const;
 	void SetCallbackContext(FFinareNativeBridgeContext* Context) { CallbackContext = Context; }
-	TWeakPtr<FFinareCppCallbackEndpoint> ResolveCppCallback(const FFinareNativeValueV3& Value, uint64 Signature) const;
+	TWeakPtr<FFinareCppCallbackEndpoint> ResolveCppCallback(const FFinareNativeValue& Value, uint64 Signature) const;
 
 private:
 	friend class FFinareNativeObjectLibrary;

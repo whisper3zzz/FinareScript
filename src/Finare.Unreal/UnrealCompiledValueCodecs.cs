@@ -4,7 +4,7 @@ using System.Runtime.CompilerServices;
 
 namespace Finare.Unreal;
 
-internal static partial class UnrealNativeValueCodecV3
+internal static partial class UnrealNativeValueCodec
 {
     private const int MaxCodecRecursionDepth = 16;
 
@@ -28,7 +28,7 @@ internal static partial class UnrealNativeValueCodecV3
 
     private sealed class CachedContainerMetadata(
         bool isContainer,
-        UnrealNativeValueKindV3 kind,
+        UnrealNativeValueKind kind,
         Type? elementType,
         Type? keyType,
         Type? valueType,
@@ -36,7 +36,7 @@ internal static partial class UnrealNativeValueCodecV3
         ulong typeId)
     {
         public bool IsContainer { get; } = isContainer;
-        public UnrealNativeValueKindV3 Kind { get; } = kind;
+        public UnrealNativeValueKind Kind { get; } = kind;
         public Type? ElementType { get; } = elementType;
         public Type? KeyType { get; } = keyType;
         public Type? ValueType { get; } = valueType;
@@ -46,12 +46,12 @@ internal static partial class UnrealNativeValueCodecV3
 
     private sealed class CachedResultDescriptor(
         bool supported,
-        UnrealNativeValueV3 descriptor,
-        UnrealNativeCapabilitiesV3 capability)
+        UnrealNativeValue descriptor,
+        UnrealNativeCapabilities capability)
     {
         public bool Supported { get; } = supported;
-        public UnrealNativeValueV3 Descriptor { get; } = descriptor;
-        public UnrealNativeCapabilitiesV3 Capability { get; } = capability;
+        public UnrealNativeValue Descriptor { get; } = descriptor;
+        public UnrealNativeCapabilities Capability { get; } = capability;
     }
 
     private static CachedEnumMetadata GetCachedEnumMetadata(Type type) =>
@@ -59,7 +59,7 @@ internal static partial class UnrealNativeValueCodecV3
         {
             if (TryBuildEnumShapeUncached(t, out UnrealEnumShape shape))
             {
-                return new CachedEnumMetadata(shape, UnrealTypeIdV3.FromPath(shape.Attribute.Path));
+                return new CachedEnumMetadata(shape, UnrealTypeId.FromPath(shape.Attribute.Path));
             }
             return new CachedEnumMetadata(null, 0);
         });
@@ -69,7 +69,7 @@ internal static partial class UnrealNativeValueCodecV3
         {
             if (TryBuildStructShapeUncached(t, out UnrealStructShape shape))
             {
-                return new CachedStructMetadata(shape, UnrealTypeIdV3.FromPath(shape.Attribute.Path));
+                return new CachedStructMetadata(shape, UnrealTypeId.FromPath(shape.Attribute.Path));
             }
             return new CachedStructMetadata(null, 0);
         });
@@ -79,7 +79,7 @@ internal static partial class UnrealNativeValueCodecV3
         {
             if (TryBuildContainerShapeUncached(
                     t,
-                    out UnrealNativeValueKindV3 kind,
+                    out UnrealNativeValueKind kind,
                     out Type? elementType,
                     out Type? keyType,
                     out Type? valueType,
@@ -92,7 +92,7 @@ internal static partial class UnrealNativeValueCodecV3
                     keyType,
                     valueType,
                     nativeName,
-                    UnrealTypeIdV3.FromPath(nativeName));
+                    UnrealTypeId.FromPath(nativeName));
             }
             return new CachedContainerMetadata(false, default, null, null, null, string.Empty, 0);
         });
@@ -102,8 +102,8 @@ internal static partial class UnrealNativeValueCodecV3
         {
             bool supported = TryCreateResultDescriptorUncached(
                 t,
-                out UnrealNativeValueV3 descriptor,
-                out UnrealNativeCapabilitiesV3 capability);
+                out UnrealNativeValue descriptor,
+                out UnrealNativeCapabilities capability);
             return new CachedResultDescriptor(supported, descriptor, capability);
         });
 
@@ -112,8 +112,8 @@ internal static partial class UnrealNativeValueCodecV3
     private static class ResultDescriptorCache<T>
     {
         public static readonly bool Supported;
-        public static readonly UnrealNativeValueV3 Descriptor;
-        public static readonly UnrealNativeCapabilitiesV3 Capability;
+        public static readonly UnrealNativeValue Descriptor;
+        public static readonly UnrealNativeCapabilities Capability;
 
         static ResultDescriptorCache()
         {
@@ -136,7 +136,7 @@ internal static partial class UnrealNativeValueCodecV3
             {
                 return;
             }
-            ulong typeId = UnrealTypeIdV3.FromPath(shape.Attribute.Path);
+            ulong typeId = UnrealTypeId.FromPath(shape.Attribute.Path);
             if (typeId == 0)
             {
                 return;
@@ -156,11 +156,11 @@ internal static partial class UnrealNativeValueCodecV3
             in TStruct value,
             Span<byte> arena,
             ref int byteCount,
-            out UnrealNativeValueV3 encoded,
-            out UnrealNativeCapabilitiesV3 requiredCapability);
+            out UnrealNativeValue encoded,
+            out UnrealNativeCapabilities requiredCapability);
 
         public abstract bool TryDecode(
-            in UnrealNativeValueV3 value,
+            in UnrealNativeValue value,
             ReadOnlySpan<byte> arena,
             int byteCount,
             int depth,
@@ -177,7 +177,7 @@ internal static partial class UnrealNativeValueCodecV3
             {
                 return null;
             }
-            ulong typeId = UnrealTypeIdV3.FromPath(shape.Attribute.Path);
+            ulong typeId = UnrealTypeId.FromPath(shape.Attribute.Path);
             if (typeId == 0)
             {
                 return null;
@@ -225,13 +225,13 @@ internal static partial class UnrealNativeValueCodecV3
         TField value,
         Span<byte> arena,
         ref int byteCount,
-        out UnrealNativeValueV3 cell,
-        out UnrealNativeCapabilitiesV3 capability)
+        out UnrealNativeValue cell,
+        out UnrealNativeCapabilities capability)
     {
         if (!typeof(TField).IsValueType && value is null)
         {
             cell = default;
-            capability = UnrealNativeCapabilitiesV3.None;
+            capability = UnrealNativeCapabilities.None;
             return false;
         }
         return TryEncode(value, arena, ref byteCount, out cell, out capability);
@@ -239,7 +239,7 @@ internal static partial class UnrealNativeValueCodecV3
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static bool ValidateStructHeader(
-        in UnrealNativeValueV3 value,
+        in UnrealNativeValue value,
         ulong expectedTypeId,
         int fieldCount,
         int descriptorBytes,
@@ -250,11 +250,11 @@ internal static partial class UnrealNativeValueCodecV3
     {
         descriptorOffset = 0;
         if (depth > MaxCodecRecursionDepth ||
-            value.Kind != UnrealNativeValueKindV3.Struct ||
-            value.Flags != UnrealNativeValueFlagsV3.ArenaBacked ||
+            value.Kind != UnrealNativeValueKind.Struct ||
+            value.Flags != UnrealNativeValueFlags.ArenaBacked ||
             value.TypeId != expectedTypeId ||
             value.Payload2 != (ulong)fieldCount ||
-            value.Payload3 != UnrealNativeAbiV3.ValueSize ||
+            value.Payload3 != UnrealNativeAbi.ValueSize ||
             byteCount < 0 || byteCount > arenaLength ||
             value.Payload0 > (ulong)byteCount ||
             value.Payload1 != (ulong)descriptorBytes ||
@@ -272,16 +272,16 @@ internal static partial class UnrealNativeValueCodecV3
         int descriptorOffset,
         int descriptorBytes,
         int fieldCount,
-        out UnrealNativeValueV3 encoded)
+        out UnrealNativeValue encoded)
     {
         encoded = default;
-        encoded.Kind = UnrealNativeValueKindV3.Struct;
-        encoded.Flags = UnrealNativeValueFlagsV3.ArenaBacked;
+        encoded.Kind = UnrealNativeValueKind.Struct;
+        encoded.Flags = UnrealNativeValueFlags.ArenaBacked;
         encoded.TypeId = typeId;
         encoded.Payload0 = (ulong)descriptorOffset;
         encoded.Payload1 = (ulong)descriptorBytes;
         encoded.Payload2 = (ulong)fieldCount;
-        encoded.Payload3 = UnrealNativeAbiV3.ValueSize;
+        encoded.Payload3 = UnrealNativeAbi.ValueSize;
     }
 
     private sealed class StructCodec1<TStruct, T0> : TypedStructCodec<TStruct>
@@ -289,7 +289,7 @@ internal static partial class UnrealNativeValueCodecV3
         private readonly ulong _typeId;
         private readonly Func<TStruct, T0> _g0;
         private readonly Func<T0, TStruct> _ctor;
-        private const int DescriptorBytes = 1 * UnrealNativeAbiV3.ValueSize;
+        private const int DescriptorBytes = 1 * UnrealNativeAbi.ValueSize;
 
         public StructCodec1(UnrealStructShape shape, ulong typeId)
         {
@@ -299,25 +299,25 @@ internal static partial class UnrealNativeValueCodecV3
             _ctor = Expression.Lambda<Func<T0, TStruct>>(Expression.New(shape.Constructor, p0), p0).Compile();
         }
 
-        public override bool TryEncode(in TStruct value, Span<byte> arena, ref int byteCount, out UnrealNativeValueV3 encoded, out UnrealNativeCapabilitiesV3 requiredCapability)
+        public override bool TryEncode(in TStruct value, Span<byte> arena, ref int byteCount, out UnrealNativeValue encoded, out UnrealNativeCapabilities requiredCapability)
         {
             encoded = default;
-            requiredCapability = UnrealNativeCapabilitiesV3.Structs;
+            requiredCapability = UnrealNativeCapabilities.Structs;
             if (byteCount < 0 || DescriptorBytes > arena.Length - byteCount) return false;
             int offset = byteCount;
             byteCount += DescriptorBytes;
-            if (!TryEncodeNestedField(_g0(value), arena, ref byteCount, out UnrealNativeValueV3 c0, out UnrealNativeCapabilitiesV3 cap0)) return false;
+            if (!TryEncodeNestedField(_g0(value), arena, ref byteCount, out UnrealNativeValue c0, out UnrealNativeCapabilities cap0)) return false;
             requiredCapability |= cap0;
             WriteCell(arena, offset, 0, c0);
             FinishStructCell(_typeId, offset, DescriptorBytes, 1, out encoded);
             return true;
         }
 
-        public override bool TryDecode(in UnrealNativeValueV3 value, ReadOnlySpan<byte> arena, int byteCount, int depth, out TStruct decoded)
+        public override bool TryDecode(in UnrealNativeValue value, ReadOnlySpan<byte> arena, int byteCount, int depth, out TStruct decoded)
         {
             decoded = default!;
             if (!ValidateStructHeader(in value, _typeId, 1, DescriptorBytes, arena.Length, byteCount, depth, out int offset)) return false;
-            UnrealNativeValueV3 c0 = ReadCell(arena, offset, 0);
+            UnrealNativeValue c0 = ReadCell(arena, offset, 0);
             if (!TryDecodeCore(in c0, arena, byteCount, depth + 1, out T0 f0)) return false;
             decoded = _ctor(f0);
             return true;
@@ -330,7 +330,7 @@ internal static partial class UnrealNativeValueCodecV3
         private readonly Func<TStruct, T0> _g0;
         private readonly Func<TStruct, T1> _g1;
         private readonly Func<T0, T1, TStruct> _ctor;
-        private const int DescriptorBytes = 2 * UnrealNativeAbiV3.ValueSize;
+        private const int DescriptorBytes = 2 * UnrealNativeAbi.ValueSize;
 
         public StructCodec2(UnrealStructShape shape, ulong typeId)
         {
@@ -342,15 +342,15 @@ internal static partial class UnrealNativeValueCodecV3
             _ctor = Expression.Lambda<Func<T0, T1, TStruct>>(Expression.New(shape.Constructor, p0, p1), p0, p1).Compile();
         }
 
-        public override bool TryEncode(in TStruct value, Span<byte> arena, ref int byteCount, out UnrealNativeValueV3 encoded, out UnrealNativeCapabilitiesV3 requiredCapability)
+        public override bool TryEncode(in TStruct value, Span<byte> arena, ref int byteCount, out UnrealNativeValue encoded, out UnrealNativeCapabilities requiredCapability)
         {
             encoded = default;
-            requiredCapability = UnrealNativeCapabilitiesV3.Structs;
+            requiredCapability = UnrealNativeCapabilities.Structs;
             if (byteCount < 0 || DescriptorBytes > arena.Length - byteCount) return false;
             int offset = byteCount;
             byteCount += DescriptorBytes;
-            if (!TryEncodeNestedField(_g0(value), arena, ref byteCount, out UnrealNativeValueV3 c0, out UnrealNativeCapabilitiesV3 cap0) ||
-                !TryEncodeNestedField(_g1(value), arena, ref byteCount, out UnrealNativeValueV3 c1, out UnrealNativeCapabilitiesV3 cap1)) return false;
+            if (!TryEncodeNestedField(_g0(value), arena, ref byteCount, out UnrealNativeValue c0, out UnrealNativeCapabilities cap0) ||
+                !TryEncodeNestedField(_g1(value), arena, ref byteCount, out UnrealNativeValue c1, out UnrealNativeCapabilities cap1)) return false;
             requiredCapability |= cap0 | cap1;
             WriteCell(arena, offset, 0, c0);
             WriteCell(arena, offset, 1, c1);
@@ -358,12 +358,12 @@ internal static partial class UnrealNativeValueCodecV3
             return true;
         }
 
-        public override bool TryDecode(in UnrealNativeValueV3 value, ReadOnlySpan<byte> arena, int byteCount, int depth, out TStruct decoded)
+        public override bool TryDecode(in UnrealNativeValue value, ReadOnlySpan<byte> arena, int byteCount, int depth, out TStruct decoded)
         {
             decoded = default!;
             if (!ValidateStructHeader(in value, _typeId, 2, DescriptorBytes, arena.Length, byteCount, depth, out int offset)) return false;
-            UnrealNativeValueV3 c0 = ReadCell(arena, offset, 0);
-            UnrealNativeValueV3 c1 = ReadCell(arena, offset, 1);
+            UnrealNativeValue c0 = ReadCell(arena, offset, 0);
+            UnrealNativeValue c1 = ReadCell(arena, offset, 1);
             if (!TryDecodeCore(in c0, arena, byteCount, depth + 1, out T0 f0) ||
                 !TryDecodeCore(in c1, arena, byteCount, depth + 1, out T1 f1)) return false;
             decoded = _ctor(f0, f1);
@@ -378,7 +378,7 @@ internal static partial class UnrealNativeValueCodecV3
         private readonly Func<TStruct, T1> _g1;
         private readonly Func<TStruct, T2> _g2;
         private readonly Func<T0, T1, T2, TStruct> _ctor;
-        private const int DescriptorBytes = 3 * UnrealNativeAbiV3.ValueSize;
+        private const int DescriptorBytes = 3 * UnrealNativeAbi.ValueSize;
 
         public StructCodec3(UnrealStructShape shape, ulong typeId)
         {
@@ -392,16 +392,16 @@ internal static partial class UnrealNativeValueCodecV3
             _ctor = Expression.Lambda<Func<T0, T1, T2, TStruct>>(Expression.New(shape.Constructor, p0, p1, p2), p0, p1, p2).Compile();
         }
 
-        public override bool TryEncode(in TStruct value, Span<byte> arena, ref int byteCount, out UnrealNativeValueV3 encoded, out UnrealNativeCapabilitiesV3 requiredCapability)
+        public override bool TryEncode(in TStruct value, Span<byte> arena, ref int byteCount, out UnrealNativeValue encoded, out UnrealNativeCapabilities requiredCapability)
         {
             encoded = default;
-            requiredCapability = UnrealNativeCapabilitiesV3.Structs;
+            requiredCapability = UnrealNativeCapabilities.Structs;
             if (byteCount < 0 || DescriptorBytes > arena.Length - byteCount) return false;
             int offset = byteCount;
             byteCount += DescriptorBytes;
-            if (!TryEncodeNestedField(_g0(value), arena, ref byteCount, out UnrealNativeValueV3 c0, out UnrealNativeCapabilitiesV3 cap0) ||
-                !TryEncodeNestedField(_g1(value), arena, ref byteCount, out UnrealNativeValueV3 c1, out UnrealNativeCapabilitiesV3 cap1) ||
-                !TryEncodeNestedField(_g2(value), arena, ref byteCount, out UnrealNativeValueV3 c2, out UnrealNativeCapabilitiesV3 cap2)) return false;
+            if (!TryEncodeNestedField(_g0(value), arena, ref byteCount, out UnrealNativeValue c0, out UnrealNativeCapabilities cap0) ||
+                !TryEncodeNestedField(_g1(value), arena, ref byteCount, out UnrealNativeValue c1, out UnrealNativeCapabilities cap1) ||
+                !TryEncodeNestedField(_g2(value), arena, ref byteCount, out UnrealNativeValue c2, out UnrealNativeCapabilities cap2)) return false;
             requiredCapability |= cap0 | cap1 | cap2;
             WriteCell(arena, offset, 0, c0);
             WriteCell(arena, offset, 1, c1);
@@ -410,13 +410,13 @@ internal static partial class UnrealNativeValueCodecV3
             return true;
         }
 
-        public override bool TryDecode(in UnrealNativeValueV3 value, ReadOnlySpan<byte> arena, int byteCount, int depth, out TStruct decoded)
+        public override bool TryDecode(in UnrealNativeValue value, ReadOnlySpan<byte> arena, int byteCount, int depth, out TStruct decoded)
         {
             decoded = default!;
             if (!ValidateStructHeader(in value, _typeId, 3, DescriptorBytes, arena.Length, byteCount, depth, out int offset)) return false;
-            UnrealNativeValueV3 c0 = ReadCell(arena, offset, 0);
-            UnrealNativeValueV3 c1 = ReadCell(arena, offset, 1);
-            UnrealNativeValueV3 c2 = ReadCell(arena, offset, 2);
+            UnrealNativeValue c0 = ReadCell(arena, offset, 0);
+            UnrealNativeValue c1 = ReadCell(arena, offset, 1);
+            UnrealNativeValue c2 = ReadCell(arena, offset, 2);
             if (!TryDecodeCore(in c0, arena, byteCount, depth + 1, out T0 f0) ||
                 !TryDecodeCore(in c1, arena, byteCount, depth + 1, out T1 f1) ||
                 !TryDecodeCore(in c2, arena, byteCount, depth + 1, out T2 f2)) return false;
@@ -433,7 +433,7 @@ internal static partial class UnrealNativeValueCodecV3
         private readonly Func<TStruct, T2> _g2;
         private readonly Func<TStruct, T3> _g3;
         private readonly Func<T0, T1, T2, T3, TStruct> _ctor;
-        private const int DescriptorBytes = 4 * UnrealNativeAbiV3.ValueSize;
+        private const int DescriptorBytes = 4 * UnrealNativeAbi.ValueSize;
 
         public StructCodec4(UnrealStructShape shape, ulong typeId)
         {
@@ -449,17 +449,17 @@ internal static partial class UnrealNativeValueCodecV3
             _ctor = Expression.Lambda<Func<T0, T1, T2, T3, TStruct>>(Expression.New(shape.Constructor, p0, p1, p2, p3), p0, p1, p2, p3).Compile();
         }
 
-        public override bool TryEncode(in TStruct value, Span<byte> arena, ref int byteCount, out UnrealNativeValueV3 encoded, out UnrealNativeCapabilitiesV3 requiredCapability)
+        public override bool TryEncode(in TStruct value, Span<byte> arena, ref int byteCount, out UnrealNativeValue encoded, out UnrealNativeCapabilities requiredCapability)
         {
             encoded = default;
-            requiredCapability = UnrealNativeCapabilitiesV3.Structs;
+            requiredCapability = UnrealNativeCapabilities.Structs;
             if (byteCount < 0 || DescriptorBytes > arena.Length - byteCount) return false;
             int offset = byteCount;
             byteCount += DescriptorBytes;
-            if (!TryEncodeNestedField(_g0(value), arena, ref byteCount, out UnrealNativeValueV3 c0, out UnrealNativeCapabilitiesV3 cap0) ||
-                !TryEncodeNestedField(_g1(value), arena, ref byteCount, out UnrealNativeValueV3 c1, out UnrealNativeCapabilitiesV3 cap1) ||
-                !TryEncodeNestedField(_g2(value), arena, ref byteCount, out UnrealNativeValueV3 c2, out UnrealNativeCapabilitiesV3 cap2) ||
-                !TryEncodeNestedField(_g3(value), arena, ref byteCount, out UnrealNativeValueV3 c3, out UnrealNativeCapabilitiesV3 cap3)) return false;
+            if (!TryEncodeNestedField(_g0(value), arena, ref byteCount, out UnrealNativeValue c0, out UnrealNativeCapabilities cap0) ||
+                !TryEncodeNestedField(_g1(value), arena, ref byteCount, out UnrealNativeValue c1, out UnrealNativeCapabilities cap1) ||
+                !TryEncodeNestedField(_g2(value), arena, ref byteCount, out UnrealNativeValue c2, out UnrealNativeCapabilities cap2) ||
+                !TryEncodeNestedField(_g3(value), arena, ref byteCount, out UnrealNativeValue c3, out UnrealNativeCapabilities cap3)) return false;
             requiredCapability |= cap0 | cap1 | cap2 | cap3;
             WriteCell(arena, offset, 0, c0);
             WriteCell(arena, offset, 1, c1);
@@ -469,14 +469,14 @@ internal static partial class UnrealNativeValueCodecV3
             return true;
         }
 
-        public override bool TryDecode(in UnrealNativeValueV3 value, ReadOnlySpan<byte> arena, int byteCount, int depth, out TStruct decoded)
+        public override bool TryDecode(in UnrealNativeValue value, ReadOnlySpan<byte> arena, int byteCount, int depth, out TStruct decoded)
         {
             decoded = default!;
             if (!ValidateStructHeader(in value, _typeId, 4, DescriptorBytes, arena.Length, byteCount, depth, out int offset)) return false;
-            UnrealNativeValueV3 c0 = ReadCell(arena, offset, 0);
-            UnrealNativeValueV3 c1 = ReadCell(arena, offset, 1);
-            UnrealNativeValueV3 c2 = ReadCell(arena, offset, 2);
-            UnrealNativeValueV3 c3 = ReadCell(arena, offset, 3);
+            UnrealNativeValue c0 = ReadCell(arena, offset, 0);
+            UnrealNativeValue c1 = ReadCell(arena, offset, 1);
+            UnrealNativeValue c2 = ReadCell(arena, offset, 2);
+            UnrealNativeValue c3 = ReadCell(arena, offset, 3);
             if (!TryDecodeCore(in c0, arena, byteCount, depth + 1, out T0 f0) ||
                 !TryDecodeCore(in c1, arena, byteCount, depth + 1, out T1 f1) ||
                 !TryDecodeCore(in c2, arena, byteCount, depth + 1, out T2 f2) ||
@@ -495,7 +495,7 @@ internal static partial class UnrealNativeValueCodecV3
         private readonly Func<TStruct, T3> _g3;
         private readonly Func<TStruct, T4> _g4;
         private readonly Func<T0, T1, T2, T3, T4, TStruct> _ctor;
-        private const int DescriptorBytes = 5 * UnrealNativeAbiV3.ValueSize;
+        private const int DescriptorBytes = 5 * UnrealNativeAbi.ValueSize;
 
         public StructCodec5(UnrealStructShape shape, ulong typeId)
         {
@@ -514,18 +514,18 @@ internal static partial class UnrealNativeValueCodecV3
                 Expression.New(shape.Constructor, p0, p1, p2, p3, p4), p0, p1, p2, p3, p4).Compile();
         }
 
-        public override bool TryEncode(in TStruct value, Span<byte> arena, ref int byteCount, out UnrealNativeValueV3 encoded, out UnrealNativeCapabilitiesV3 requiredCapability)
+        public override bool TryEncode(in TStruct value, Span<byte> arena, ref int byteCount, out UnrealNativeValue encoded, out UnrealNativeCapabilities requiredCapability)
         {
             encoded = default;
-            requiredCapability = UnrealNativeCapabilitiesV3.Structs;
+            requiredCapability = UnrealNativeCapabilities.Structs;
             if (byteCount < 0 || DescriptorBytes > arena.Length - byteCount) return false;
             int offset = byteCount;
             byteCount += DescriptorBytes;
-            if (!TryEncodeNestedField(_g0(value), arena, ref byteCount, out UnrealNativeValueV3 c0, out UnrealNativeCapabilitiesV3 cap0) ||
-                !TryEncodeNestedField(_g1(value), arena, ref byteCount, out UnrealNativeValueV3 c1, out UnrealNativeCapabilitiesV3 cap1) ||
-                !TryEncodeNestedField(_g2(value), arena, ref byteCount, out UnrealNativeValueV3 c2, out UnrealNativeCapabilitiesV3 cap2) ||
-                !TryEncodeNestedField(_g3(value), arena, ref byteCount, out UnrealNativeValueV3 c3, out UnrealNativeCapabilitiesV3 cap3) ||
-                !TryEncodeNestedField(_g4(value), arena, ref byteCount, out UnrealNativeValueV3 c4, out UnrealNativeCapabilitiesV3 cap4)) return false;
+            if (!TryEncodeNestedField(_g0(value), arena, ref byteCount, out UnrealNativeValue c0, out UnrealNativeCapabilities cap0) ||
+                !TryEncodeNestedField(_g1(value), arena, ref byteCount, out UnrealNativeValue c1, out UnrealNativeCapabilities cap1) ||
+                !TryEncodeNestedField(_g2(value), arena, ref byteCount, out UnrealNativeValue c2, out UnrealNativeCapabilities cap2) ||
+                !TryEncodeNestedField(_g3(value), arena, ref byteCount, out UnrealNativeValue c3, out UnrealNativeCapabilities cap3) ||
+                !TryEncodeNestedField(_g4(value), arena, ref byteCount, out UnrealNativeValue c4, out UnrealNativeCapabilities cap4)) return false;
             requiredCapability |= cap0 | cap1 | cap2 | cap3 | cap4;
             WriteCell(arena, offset, 0, c0);
             WriteCell(arena, offset, 1, c1);
@@ -536,15 +536,15 @@ internal static partial class UnrealNativeValueCodecV3
             return true;
         }
 
-        public override bool TryDecode(in UnrealNativeValueV3 value, ReadOnlySpan<byte> arena, int byteCount, int depth, out TStruct decoded)
+        public override bool TryDecode(in UnrealNativeValue value, ReadOnlySpan<byte> arena, int byteCount, int depth, out TStruct decoded)
         {
             decoded = default!;
             if (!ValidateStructHeader(in value, _typeId, 5, DescriptorBytes, arena.Length, byteCount, depth, out int offset)) return false;
-            UnrealNativeValueV3 c0 = ReadCell(arena, offset, 0);
-            UnrealNativeValueV3 c1 = ReadCell(arena, offset, 1);
-            UnrealNativeValueV3 c2 = ReadCell(arena, offset, 2);
-            UnrealNativeValueV3 c3 = ReadCell(arena, offset, 3);
-            UnrealNativeValueV3 c4 = ReadCell(arena, offset, 4);
+            UnrealNativeValue c0 = ReadCell(arena, offset, 0);
+            UnrealNativeValue c1 = ReadCell(arena, offset, 1);
+            UnrealNativeValue c2 = ReadCell(arena, offset, 2);
+            UnrealNativeValue c3 = ReadCell(arena, offset, 3);
+            UnrealNativeValue c4 = ReadCell(arena, offset, 4);
             if (!TryDecodeCore(in c0, arena, byteCount, depth + 1, out T0 f0) ||
                 !TryDecodeCore(in c1, arena, byteCount, depth + 1, out T1 f1) ||
                 !TryDecodeCore(in c2, arena, byteCount, depth + 1, out T2 f2) ||
@@ -565,7 +565,7 @@ internal static partial class UnrealNativeValueCodecV3
         private readonly Func<TStruct, T4> _g4;
         private readonly Func<TStruct, T5> _g5;
         private readonly Func<T0, T1, T2, T3, T4, T5, TStruct> _ctor;
-        private const int DescriptorBytes = 6 * UnrealNativeAbiV3.ValueSize;
+        private const int DescriptorBytes = 6 * UnrealNativeAbi.ValueSize;
 
         public StructCodec6(UnrealStructShape shape, ulong typeId)
         {
@@ -586,19 +586,19 @@ internal static partial class UnrealNativeValueCodecV3
                 Expression.New(shape.Constructor, p0, p1, p2, p3, p4, p5), p0, p1, p2, p3, p4, p5).Compile();
         }
 
-        public override bool TryEncode(in TStruct value, Span<byte> arena, ref int byteCount, out UnrealNativeValueV3 encoded, out UnrealNativeCapabilitiesV3 requiredCapability)
+        public override bool TryEncode(in TStruct value, Span<byte> arena, ref int byteCount, out UnrealNativeValue encoded, out UnrealNativeCapabilities requiredCapability)
         {
             encoded = default;
-            requiredCapability = UnrealNativeCapabilitiesV3.Structs;
+            requiredCapability = UnrealNativeCapabilities.Structs;
             if (byteCount < 0 || DescriptorBytes > arena.Length - byteCount) return false;
             int offset = byteCount;
             byteCount += DescriptorBytes;
-            if (!TryEncodeNestedField(_g0(value), arena, ref byteCount, out UnrealNativeValueV3 c0, out UnrealNativeCapabilitiesV3 cap0) ||
-                !TryEncodeNestedField(_g1(value), arena, ref byteCount, out UnrealNativeValueV3 c1, out UnrealNativeCapabilitiesV3 cap1) ||
-                !TryEncodeNestedField(_g2(value), arena, ref byteCount, out UnrealNativeValueV3 c2, out UnrealNativeCapabilitiesV3 cap2) ||
-                !TryEncodeNestedField(_g3(value), arena, ref byteCount, out UnrealNativeValueV3 c3, out UnrealNativeCapabilitiesV3 cap3) ||
-                !TryEncodeNestedField(_g4(value), arena, ref byteCount, out UnrealNativeValueV3 c4, out UnrealNativeCapabilitiesV3 cap4) ||
-                !TryEncodeNestedField(_g5(value), arena, ref byteCount, out UnrealNativeValueV3 c5, out UnrealNativeCapabilitiesV3 cap5)) return false;
+            if (!TryEncodeNestedField(_g0(value), arena, ref byteCount, out UnrealNativeValue c0, out UnrealNativeCapabilities cap0) ||
+                !TryEncodeNestedField(_g1(value), arena, ref byteCount, out UnrealNativeValue c1, out UnrealNativeCapabilities cap1) ||
+                !TryEncodeNestedField(_g2(value), arena, ref byteCount, out UnrealNativeValue c2, out UnrealNativeCapabilities cap2) ||
+                !TryEncodeNestedField(_g3(value), arena, ref byteCount, out UnrealNativeValue c3, out UnrealNativeCapabilities cap3) ||
+                !TryEncodeNestedField(_g4(value), arena, ref byteCount, out UnrealNativeValue c4, out UnrealNativeCapabilities cap4) ||
+                !TryEncodeNestedField(_g5(value), arena, ref byteCount, out UnrealNativeValue c5, out UnrealNativeCapabilities cap5)) return false;
             requiredCapability |= cap0 | cap1 | cap2 | cap3 | cap4 | cap5;
             WriteCell(arena, offset, 0, c0);
             WriteCell(arena, offset, 1, c1);
@@ -610,16 +610,16 @@ internal static partial class UnrealNativeValueCodecV3
             return true;
         }
 
-        public override bool TryDecode(in UnrealNativeValueV3 value, ReadOnlySpan<byte> arena, int byteCount, int depth, out TStruct decoded)
+        public override bool TryDecode(in UnrealNativeValue value, ReadOnlySpan<byte> arena, int byteCount, int depth, out TStruct decoded)
         {
             decoded = default!;
             if (!ValidateStructHeader(in value, _typeId, 6, DescriptorBytes, arena.Length, byteCount, depth, out int offset)) return false;
-            UnrealNativeValueV3 c0 = ReadCell(arena, offset, 0);
-            UnrealNativeValueV3 c1 = ReadCell(arena, offset, 1);
-            UnrealNativeValueV3 c2 = ReadCell(arena, offset, 2);
-            UnrealNativeValueV3 c3 = ReadCell(arena, offset, 3);
-            UnrealNativeValueV3 c4 = ReadCell(arena, offset, 4);
-            UnrealNativeValueV3 c5 = ReadCell(arena, offset, 5);
+            UnrealNativeValue c0 = ReadCell(arena, offset, 0);
+            UnrealNativeValue c1 = ReadCell(arena, offset, 1);
+            UnrealNativeValue c2 = ReadCell(arena, offset, 2);
+            UnrealNativeValue c3 = ReadCell(arena, offset, 3);
+            UnrealNativeValue c4 = ReadCell(arena, offset, 4);
+            UnrealNativeValue c5 = ReadCell(arena, offset, 5);
             if (!TryDecodeCore(in c0, arena, byteCount, depth + 1, out T0 f0) ||
                 !TryDecodeCore(in c1, arena, byteCount, depth + 1, out T1 f1) ||
                 !TryDecodeCore(in c2, arena, byteCount, depth + 1, out T2 f2) ||
@@ -642,7 +642,7 @@ internal static partial class UnrealNativeValueCodecV3
         private readonly Func<TStruct, T5> _g5;
         private readonly Func<TStruct, T6> _g6;
         private readonly Func<T0, T1, T2, T3, T4, T5, T6, TStruct> _ctor;
-        private const int DescriptorBytes = 7 * UnrealNativeAbiV3.ValueSize;
+        private const int DescriptorBytes = 7 * UnrealNativeAbi.ValueSize;
 
         public StructCodec7(UnrealStructShape shape, ulong typeId)
         {
@@ -665,20 +665,20 @@ internal static partial class UnrealNativeValueCodecV3
                 Expression.New(shape.Constructor, p0, p1, p2, p3, p4, p5, p6), p0, p1, p2, p3, p4, p5, p6).Compile();
         }
 
-        public override bool TryEncode(in TStruct value, Span<byte> arena, ref int byteCount, out UnrealNativeValueV3 encoded, out UnrealNativeCapabilitiesV3 requiredCapability)
+        public override bool TryEncode(in TStruct value, Span<byte> arena, ref int byteCount, out UnrealNativeValue encoded, out UnrealNativeCapabilities requiredCapability)
         {
             encoded = default;
-            requiredCapability = UnrealNativeCapabilitiesV3.Structs;
+            requiredCapability = UnrealNativeCapabilities.Structs;
             if (byteCount < 0 || DescriptorBytes > arena.Length - byteCount) return false;
             int offset = byteCount;
             byteCount += DescriptorBytes;
-            if (!TryEncodeNestedField(_g0(value), arena, ref byteCount, out UnrealNativeValueV3 c0, out UnrealNativeCapabilitiesV3 cap0) ||
-                !TryEncodeNestedField(_g1(value), arena, ref byteCount, out UnrealNativeValueV3 c1, out UnrealNativeCapabilitiesV3 cap1) ||
-                !TryEncodeNestedField(_g2(value), arena, ref byteCount, out UnrealNativeValueV3 c2, out UnrealNativeCapabilitiesV3 cap2) ||
-                !TryEncodeNestedField(_g3(value), arena, ref byteCount, out UnrealNativeValueV3 c3, out UnrealNativeCapabilitiesV3 cap3) ||
-                !TryEncodeNestedField(_g4(value), arena, ref byteCount, out UnrealNativeValueV3 c4, out UnrealNativeCapabilitiesV3 cap4) ||
-                !TryEncodeNestedField(_g5(value), arena, ref byteCount, out UnrealNativeValueV3 c5, out UnrealNativeCapabilitiesV3 cap5) ||
-                !TryEncodeNestedField(_g6(value), arena, ref byteCount, out UnrealNativeValueV3 c6, out UnrealNativeCapabilitiesV3 cap6)) return false;
+            if (!TryEncodeNestedField(_g0(value), arena, ref byteCount, out UnrealNativeValue c0, out UnrealNativeCapabilities cap0) ||
+                !TryEncodeNestedField(_g1(value), arena, ref byteCount, out UnrealNativeValue c1, out UnrealNativeCapabilities cap1) ||
+                !TryEncodeNestedField(_g2(value), arena, ref byteCount, out UnrealNativeValue c2, out UnrealNativeCapabilities cap2) ||
+                !TryEncodeNestedField(_g3(value), arena, ref byteCount, out UnrealNativeValue c3, out UnrealNativeCapabilities cap3) ||
+                !TryEncodeNestedField(_g4(value), arena, ref byteCount, out UnrealNativeValue c4, out UnrealNativeCapabilities cap4) ||
+                !TryEncodeNestedField(_g5(value), arena, ref byteCount, out UnrealNativeValue c5, out UnrealNativeCapabilities cap5) ||
+                !TryEncodeNestedField(_g6(value), arena, ref byteCount, out UnrealNativeValue c6, out UnrealNativeCapabilities cap6)) return false;
             requiredCapability |= cap0 | cap1 | cap2 | cap3 | cap4 | cap5 | cap6;
             WriteCell(arena, offset, 0, c0);
             WriteCell(arena, offset, 1, c1);
@@ -691,17 +691,17 @@ internal static partial class UnrealNativeValueCodecV3
             return true;
         }
 
-        public override bool TryDecode(in UnrealNativeValueV3 value, ReadOnlySpan<byte> arena, int byteCount, int depth, out TStruct decoded)
+        public override bool TryDecode(in UnrealNativeValue value, ReadOnlySpan<byte> arena, int byteCount, int depth, out TStruct decoded)
         {
             decoded = default!;
             if (!ValidateStructHeader(in value, _typeId, 7, DescriptorBytes, arena.Length, byteCount, depth, out int offset)) return false;
-            UnrealNativeValueV3 c0 = ReadCell(arena, offset, 0);
-            UnrealNativeValueV3 c1 = ReadCell(arena, offset, 1);
-            UnrealNativeValueV3 c2 = ReadCell(arena, offset, 2);
-            UnrealNativeValueV3 c3 = ReadCell(arena, offset, 3);
-            UnrealNativeValueV3 c4 = ReadCell(arena, offset, 4);
-            UnrealNativeValueV3 c5 = ReadCell(arena, offset, 5);
-            UnrealNativeValueV3 c6 = ReadCell(arena, offset, 6);
+            UnrealNativeValue c0 = ReadCell(arena, offset, 0);
+            UnrealNativeValue c1 = ReadCell(arena, offset, 1);
+            UnrealNativeValue c2 = ReadCell(arena, offset, 2);
+            UnrealNativeValue c3 = ReadCell(arena, offset, 3);
+            UnrealNativeValue c4 = ReadCell(arena, offset, 4);
+            UnrealNativeValue c5 = ReadCell(arena, offset, 5);
+            UnrealNativeValue c6 = ReadCell(arena, offset, 6);
             if (!TryDecodeCore(in c0, arena, byteCount, depth + 1, out T0 f0) ||
                 !TryDecodeCore(in c1, arena, byteCount, depth + 1, out T1 f1) ||
                 !TryDecodeCore(in c2, arena, byteCount, depth + 1, out T2 f2) ||
@@ -726,7 +726,7 @@ internal static partial class UnrealNativeValueCodecV3
         private readonly Func<TStruct, T6> _g6;
         private readonly Func<TStruct, T7> _g7;
         private readonly Func<T0, T1, T2, T3, T4, T5, T6, T7, TStruct> _ctor;
-        private const int DescriptorBytes = 8 * UnrealNativeAbiV3.ValueSize;
+        private const int DescriptorBytes = 8 * UnrealNativeAbi.ValueSize;
 
         public StructCodec8(UnrealStructShape shape, ulong typeId)
         {
@@ -751,21 +751,21 @@ internal static partial class UnrealNativeValueCodecV3
                 Expression.New(shape.Constructor, p0, p1, p2, p3, p4, p5, p6, p7), p0, p1, p2, p3, p4, p5, p6, p7).Compile();
         }
 
-        public override bool TryEncode(in TStruct value, Span<byte> arena, ref int byteCount, out UnrealNativeValueV3 encoded, out UnrealNativeCapabilitiesV3 requiredCapability)
+        public override bool TryEncode(in TStruct value, Span<byte> arena, ref int byteCount, out UnrealNativeValue encoded, out UnrealNativeCapabilities requiredCapability)
         {
             encoded = default;
-            requiredCapability = UnrealNativeCapabilitiesV3.Structs;
+            requiredCapability = UnrealNativeCapabilities.Structs;
             if (byteCount < 0 || DescriptorBytes > arena.Length - byteCount) return false;
             int offset = byteCount;
             byteCount += DescriptorBytes;
-            if (!TryEncodeNestedField(_g0(value), arena, ref byteCount, out UnrealNativeValueV3 c0, out UnrealNativeCapabilitiesV3 cap0) ||
-                !TryEncodeNestedField(_g1(value), arena, ref byteCount, out UnrealNativeValueV3 c1, out UnrealNativeCapabilitiesV3 cap1) ||
-                !TryEncodeNestedField(_g2(value), arena, ref byteCount, out UnrealNativeValueV3 c2, out UnrealNativeCapabilitiesV3 cap2) ||
-                !TryEncodeNestedField(_g3(value), arena, ref byteCount, out UnrealNativeValueV3 c3, out UnrealNativeCapabilitiesV3 cap3) ||
-                !TryEncodeNestedField(_g4(value), arena, ref byteCount, out UnrealNativeValueV3 c4, out UnrealNativeCapabilitiesV3 cap4) ||
-                !TryEncodeNestedField(_g5(value), arena, ref byteCount, out UnrealNativeValueV3 c5, out UnrealNativeCapabilitiesV3 cap5) ||
-                !TryEncodeNestedField(_g6(value), arena, ref byteCount, out UnrealNativeValueV3 c6, out UnrealNativeCapabilitiesV3 cap6) ||
-                !TryEncodeNestedField(_g7(value), arena, ref byteCount, out UnrealNativeValueV3 c7, out UnrealNativeCapabilitiesV3 cap7)) return false;
+            if (!TryEncodeNestedField(_g0(value), arena, ref byteCount, out UnrealNativeValue c0, out UnrealNativeCapabilities cap0) ||
+                !TryEncodeNestedField(_g1(value), arena, ref byteCount, out UnrealNativeValue c1, out UnrealNativeCapabilities cap1) ||
+                !TryEncodeNestedField(_g2(value), arena, ref byteCount, out UnrealNativeValue c2, out UnrealNativeCapabilities cap2) ||
+                !TryEncodeNestedField(_g3(value), arena, ref byteCount, out UnrealNativeValue c3, out UnrealNativeCapabilities cap3) ||
+                !TryEncodeNestedField(_g4(value), arena, ref byteCount, out UnrealNativeValue c4, out UnrealNativeCapabilities cap4) ||
+                !TryEncodeNestedField(_g5(value), arena, ref byteCount, out UnrealNativeValue c5, out UnrealNativeCapabilities cap5) ||
+                !TryEncodeNestedField(_g6(value), arena, ref byteCount, out UnrealNativeValue c6, out UnrealNativeCapabilities cap6) ||
+                !TryEncodeNestedField(_g7(value), arena, ref byteCount, out UnrealNativeValue c7, out UnrealNativeCapabilities cap7)) return false;
             requiredCapability |= cap0 | cap1 | cap2 | cap3 | cap4 | cap5 | cap6 | cap7;
             WriteCell(arena, offset, 0, c0);
             WriteCell(arena, offset, 1, c1);
@@ -779,18 +779,18 @@ internal static partial class UnrealNativeValueCodecV3
             return true;
         }
 
-        public override bool TryDecode(in UnrealNativeValueV3 value, ReadOnlySpan<byte> arena, int byteCount, int depth, out TStruct decoded)
+        public override bool TryDecode(in UnrealNativeValue value, ReadOnlySpan<byte> arena, int byteCount, int depth, out TStruct decoded)
         {
             decoded = default!;
             if (!ValidateStructHeader(in value, _typeId, 8, DescriptorBytes, arena.Length, byteCount, depth, out int offset)) return false;
-            UnrealNativeValueV3 c0 = ReadCell(arena, offset, 0);
-            UnrealNativeValueV3 c1 = ReadCell(arena, offset, 1);
-            UnrealNativeValueV3 c2 = ReadCell(arena, offset, 2);
-            UnrealNativeValueV3 c3 = ReadCell(arena, offset, 3);
-            UnrealNativeValueV3 c4 = ReadCell(arena, offset, 4);
-            UnrealNativeValueV3 c5 = ReadCell(arena, offset, 5);
-            UnrealNativeValueV3 c6 = ReadCell(arena, offset, 6);
-            UnrealNativeValueV3 c7 = ReadCell(arena, offset, 7);
+            UnrealNativeValue c0 = ReadCell(arena, offset, 0);
+            UnrealNativeValue c1 = ReadCell(arena, offset, 1);
+            UnrealNativeValue c2 = ReadCell(arena, offset, 2);
+            UnrealNativeValue c3 = ReadCell(arena, offset, 3);
+            UnrealNativeValue c4 = ReadCell(arena, offset, 4);
+            UnrealNativeValue c5 = ReadCell(arena, offset, 5);
+            UnrealNativeValue c6 = ReadCell(arena, offset, 6);
+            UnrealNativeValue c7 = ReadCell(arena, offset, 7);
             if (!TryDecodeCore(in c0, arena, byteCount, depth + 1, out T0 f0) ||
                 !TryDecodeCore(in c1, arena, byteCount, depth + 1, out T1 f1) ||
                 !TryDecodeCore(in c2, arena, byteCount, depth + 1, out T2 f2) ||
@@ -817,7 +817,7 @@ internal static partial class UnrealNativeValueCodecV3
         {
             _typeId = typeId;
             _fieldCount = shape.Fields.Length;
-            _descriptorBytes = checked(_fieldCount * UnrealNativeAbiV3.ValueSize);
+            _descriptorBytes = checked(_fieldCount * UnrealNativeAbi.ValueSize);
             _fieldTypes = new Type[_fieldCount];
             _getters = new Func<TStruct, object?>[_fieldCount];
             ParameterExpression structParam = Expression.Parameter(typeof(TStruct), "s");
@@ -839,16 +839,16 @@ internal static partial class UnrealNativeValueCodecV3
                 argsParam).Compile();
         }
 
-        public override bool TryEncode(in TStruct value, Span<byte> arena, ref int byteCount, out UnrealNativeValueV3 encoded, out UnrealNativeCapabilitiesV3 requiredCapability)
+        public override bool TryEncode(in TStruct value, Span<byte> arena, ref int byteCount, out UnrealNativeValue encoded, out UnrealNativeCapabilities requiredCapability)
         {
             encoded = default;
-            requiredCapability = UnrealNativeCapabilitiesV3.Structs;
+            requiredCapability = UnrealNativeCapabilities.Structs;
             if (byteCount < 0 || _descriptorBytes > arena.Length - byteCount) return false;
             int offset = byteCount;
             byteCount += _descriptorBytes;
             for (int i = 0; i < _fieldCount; i++)
             {
-                if (!TryEncodeDynamic(_getters[i](value), _fieldTypes[i], arena, ref byteCount, out UnrealNativeValueV3 cell, out UnrealNativeCapabilitiesV3 fieldCap))
+                if (!TryEncodeDynamic(_getters[i](value), _fieldTypes[i], arena, ref byteCount, out UnrealNativeValue cell, out UnrealNativeCapabilities fieldCap))
                 {
                     return false;
                 }
@@ -859,14 +859,14 @@ internal static partial class UnrealNativeValueCodecV3
             return true;
         }
 
-        public override bool TryDecode(in UnrealNativeValueV3 value, ReadOnlySpan<byte> arena, int byteCount, int depth, out TStruct decoded)
+        public override bool TryDecode(in UnrealNativeValue value, ReadOnlySpan<byte> arena, int byteCount, int depth, out TStruct decoded)
         {
             decoded = default!;
             if (!ValidateStructHeader(in value, _typeId, _fieldCount, _descriptorBytes, arena.Length, byteCount, depth, out int offset)) return false;
             var args = new object?[_fieldCount];
             for (int i = 0; i < _fieldCount; i++)
             {
-                UnrealNativeValueV3 cell = ReadCell(arena, offset, i);
+                UnrealNativeValue cell = ReadCell(arena, offset, i);
                 if (!TryDecodeNested(_fieldTypes[i], cell, arena, byteCount, depth + 1, out args[i])) return false;
             }
             decoded = _ctor(args);
@@ -880,11 +880,11 @@ internal static partial class UnrealNativeValueCodecV3
             TContainer value,
             Span<byte> arena,
             ref int byteCount,
-            out UnrealNativeValueV3 encoded,
-            out UnrealNativeCapabilitiesV3 requiredCapability);
+            out UnrealNativeValue encoded,
+            out UnrealNativeCapabilities requiredCapability);
 
         public abstract bool TryDecode(
-            in UnrealNativeValueV3 container,
+            in UnrealNativeValue container,
             ReadOnlySpan<byte> arena,
             int byteCount,
             int depth,
@@ -900,7 +900,7 @@ internal static partial class UnrealNativeValueCodecV3
             Type t = typeof(TContainer);
             if (!TryBuildContainerShapeUncached(
                     t,
-                    out UnrealNativeValueKindV3 kind,
+                    out UnrealNativeValueKind kind,
                     out Type? elementType,
                     out Type? keyType,
                     out Type? valueType,
@@ -908,24 +908,24 @@ internal static partial class UnrealNativeValueCodecV3
             {
                 return null;
             }
-            ulong typeId = UnrealTypeIdV3.FromPath(nativeName);
+            ulong typeId = UnrealTypeId.FromPath(nativeName);
             if (typeId == 0)
             {
                 return null;
             }
-            if (kind == UnrealNativeValueKindV3.Array && elementType is not null)
+            if (kind == UnrealNativeValueKind.Array && elementType is not null)
             {
                 return (TypedContainerCodec<TContainer>)Activator.CreateInstance(
                     typeof(ArrayContainerCodec<>).MakeGenericType(elementType),
                     typeId)!;
             }
-            if (kind == UnrealNativeValueKindV3.Set && elementType is not null)
+            if (kind == UnrealNativeValueKind.Set && elementType is not null)
             {
                 return (TypedContainerCodec<TContainer>)Activator.CreateInstance(
                     typeof(SetContainerCodec<>).MakeGenericType(elementType),
                     typeId)!;
             }
-            if (kind == UnrealNativeValueKindV3.Map && keyType is not null && valueType is not null)
+            if (kind == UnrealNativeValueKind.Map && keyType is not null && valueType is not null)
             {
                 return (TypedContainerCodec<TContainer>)Activator.CreateInstance(
                     typeof(MapContainerCodec<,>).MakeGenericType(keyType, valueType),
@@ -954,18 +954,18 @@ internal static partial class UnrealNativeValueCodecV3
             IReadOnlyList<TElement> value,
             Span<byte> arena,
             ref int byteCount,
-            out UnrealNativeValueV3 encoded,
-            out UnrealNativeCapabilitiesV3 requiredCapability)
+            out UnrealNativeValue encoded,
+            out UnrealNativeCapabilities requiredCapability)
         {
             encoded = default;
-            requiredCapability = UnrealNativeCapabilitiesV3.Containers;
+            requiredCapability = UnrealNativeCapabilities.Containers;
             if (value is null) return false;
             int count = value.Count;
             if (count < 0) return false;
             int descriptorBytes;
             try
             {
-                descriptorBytes = checked(count * UnrealNativeAbiV3.ValueSize);
+                descriptorBytes = checked(count * UnrealNativeAbi.ValueSize);
             }
             catch (OverflowException)
             {
@@ -979,7 +979,7 @@ internal static partial class UnrealNativeValueCodecV3
             {
                 for (int i = 0; i < array.Length; i++)
                 {
-                    if (!TryEncodeNestedField(array[i], arena, ref byteCount, out UnrealNativeValueV3 cell, out UnrealNativeCapabilitiesV3 elemCap))
+                    if (!TryEncodeNestedField(array[i], arena, ref byteCount, out UnrealNativeValue cell, out UnrealNativeCapabilities elemCap))
                         return false;
                     requiredCapability |= elemCap;
                     WriteCell(arena, descriptorOffset, i, cell);
@@ -989,7 +989,7 @@ internal static partial class UnrealNativeValueCodecV3
             {
                 for (int i = 0; i < count; i++)
                 {
-                    if (!TryEncodeNestedField(list[i], arena, ref byteCount, out UnrealNativeValueV3 cell, out UnrealNativeCapabilitiesV3 elemCap))
+                    if (!TryEncodeNestedField(list[i], arena, ref byteCount, out UnrealNativeValue cell, out UnrealNativeCapabilities elemCap))
                         return false;
                     requiredCapability |= elemCap;
                     WriteCell(arena, descriptorOffset, i, cell);
@@ -999,25 +999,25 @@ internal static partial class UnrealNativeValueCodecV3
             {
                 for (int i = 0; i < count; i++)
                 {
-                    if (!TryEncodeNestedField(value[i], arena, ref byteCount, out UnrealNativeValueV3 cell, out UnrealNativeCapabilitiesV3 elemCap))
+                    if (!TryEncodeNestedField(value[i], arena, ref byteCount, out UnrealNativeValue cell, out UnrealNativeCapabilities elemCap))
                         return false;
                     requiredCapability |= elemCap;
                     WriteCell(arena, descriptorOffset, i, cell);
                 }
             }
 
-            encoded.Kind = UnrealNativeValueKindV3.Array;
-            encoded.Flags = UnrealNativeValueFlagsV3.ArenaBacked;
+            encoded.Kind = UnrealNativeValueKind.Array;
+            encoded.Flags = UnrealNativeValueFlags.ArenaBacked;
             encoded.TypeId = _typeId;
             encoded.Payload0 = (ulong)descriptorOffset;
             encoded.Payload1 = (ulong)descriptorBytes;
             encoded.Payload2 = (ulong)count;
-            encoded.Payload3 = UnrealNativeAbiV3.ValueSize;
+            encoded.Payload3 = UnrealNativeAbi.ValueSize;
             return true;
         }
 
         public override bool TryDecode(
-            in UnrealNativeValueV3 container,
+            in UnrealNativeValue container,
             ReadOnlySpan<byte> arena,
             int byteCount,
             int depth,
@@ -1025,11 +1025,11 @@ internal static partial class UnrealNativeValueCodecV3
         {
             decoded = null!;
             if (depth > MaxCodecRecursionDepth ||
-                container.Kind != UnrealNativeValueKindV3.Array ||
-                container.Flags != UnrealNativeValueFlagsV3.ArenaBacked ||
+                container.Kind != UnrealNativeValueKind.Array ||
+                container.Flags != UnrealNativeValueFlags.ArenaBacked ||
                 container.TypeId != _typeId ||
                 container.Payload2 > int.MaxValue ||
-                container.Payload3 != UnrealNativeAbiV3.ValueSize ||
+                container.Payload3 != UnrealNativeAbi.ValueSize ||
                 byteCount < 0 || byteCount > arena.Length)
             {
                 return false;
@@ -1038,7 +1038,7 @@ internal static partial class UnrealNativeValueCodecV3
             int descriptorBytes;
             try
             {
-                descriptorBytes = checked(entries * UnrealNativeAbiV3.ValueSize);
+                descriptorBytes = checked(entries * UnrealNativeAbi.ValueSize);
             }
             catch (OverflowException)
             {
@@ -1054,7 +1054,7 @@ internal static partial class UnrealNativeValueCodecV3
             var list = new List<TElement>(entries);
             for (int i = 0; i < entries; i++)
             {
-                UnrealNativeValueV3 cell = ReadCell(arena, descriptorOffset, i);
+                UnrealNativeValue cell = ReadCell(arena, descriptorOffset, i);
                 if (!TryDecodeCore(in cell, arena, byteCount, depth + 1, out TElement item))
                 {
                     return false;
@@ -1075,18 +1075,18 @@ internal static partial class UnrealNativeValueCodecV3
             IReadOnlySet<TElement> value,
             Span<byte> arena,
             ref int byteCount,
-            out UnrealNativeValueV3 encoded,
-            out UnrealNativeCapabilitiesV3 requiredCapability)
+            out UnrealNativeValue encoded,
+            out UnrealNativeCapabilities requiredCapability)
         {
             encoded = default;
-            requiredCapability = UnrealNativeCapabilitiesV3.Containers;
+            requiredCapability = UnrealNativeCapabilities.Containers;
             if (value is null) return false;
             int count = value.Count;
             if (count < 0) return false;
             int descriptorBytes;
             try
             {
-                descriptorBytes = checked(count * UnrealNativeAbiV3.ValueSize);
+                descriptorBytes = checked(count * UnrealNativeAbi.ValueSize);
             }
             catch (OverflowException)
             {
@@ -1103,24 +1103,24 @@ internal static partial class UnrealNativeValueCodecV3
             {
                 if ((!typeof(TElement).IsValueType && item is null) || !seen.Add(item) || index >= count)
                     return false;
-                if (!TryEncodeNestedField(item, arena, ref byteCount, out UnrealNativeValueV3 cell, out UnrealNativeCapabilitiesV3 elemCap))
+                if (!TryEncodeNestedField(item, arena, ref byteCount, out UnrealNativeValue cell, out UnrealNativeCapabilities elemCap))
                     return false;
                 requiredCapability |= elemCap;
                 WriteCell(arena, descriptorOffset, index++, cell);
             }
             if (index != count) return false;
-            encoded.Kind = UnrealNativeValueKindV3.Set;
-            encoded.Flags = UnrealNativeValueFlagsV3.ArenaBacked;
+            encoded.Kind = UnrealNativeValueKind.Set;
+            encoded.Flags = UnrealNativeValueFlags.ArenaBacked;
             encoded.TypeId = _typeId;
             encoded.Payload0 = (ulong)descriptorOffset;
             encoded.Payload1 = (ulong)descriptorBytes;
             encoded.Payload2 = (ulong)count;
-            encoded.Payload3 = UnrealNativeAbiV3.ValueSize;
+            encoded.Payload3 = UnrealNativeAbi.ValueSize;
             return true;
         }
 
         public override bool TryDecode(
-            in UnrealNativeValueV3 container,
+            in UnrealNativeValue container,
             ReadOnlySpan<byte> arena,
             int byteCount,
             int depth,
@@ -1128,11 +1128,11 @@ internal static partial class UnrealNativeValueCodecV3
         {
             decoded = null!;
             if (depth > MaxCodecRecursionDepth ||
-                container.Kind != UnrealNativeValueKindV3.Set ||
-                container.Flags != UnrealNativeValueFlagsV3.ArenaBacked ||
+                container.Kind != UnrealNativeValueKind.Set ||
+                container.Flags != UnrealNativeValueFlags.ArenaBacked ||
                 container.TypeId != _typeId ||
                 container.Payload2 > int.MaxValue ||
-                container.Payload3 != UnrealNativeAbiV3.ValueSize ||
+                container.Payload3 != UnrealNativeAbi.ValueSize ||
                 byteCount < 0 || byteCount > arena.Length)
             {
                 return false;
@@ -1141,7 +1141,7 @@ internal static partial class UnrealNativeValueCodecV3
             int descriptorBytes;
             try
             {
-                descriptorBytes = checked(entries * UnrealNativeAbiV3.ValueSize);
+                descriptorBytes = checked(entries * UnrealNativeAbi.ValueSize);
             }
             catch (OverflowException)
             {
@@ -1159,7 +1159,7 @@ internal static partial class UnrealNativeValueCodecV3
                 : new HashSet<TElement>(entries, _comparer);
             for (int i = 0; i < entries; i++)
             {
-                UnrealNativeValueV3 cell = ReadCell(arena, descriptorOffset, i);
+                UnrealNativeValue cell = ReadCell(arena, descriptorOffset, i);
                 if (!TryDecodeCore(in cell, arena, byteCount, depth + 1, out TElement item) ||
                     !set.Add(item))
                 {
@@ -1181,11 +1181,11 @@ internal static partial class UnrealNativeValueCodecV3
             IReadOnlyDictionary<TKey, TValue> value,
             Span<byte> arena,
             ref int byteCount,
-            out UnrealNativeValueV3 encoded,
-            out UnrealNativeCapabilitiesV3 requiredCapability)
+            out UnrealNativeValue encoded,
+            out UnrealNativeCapabilities requiredCapability)
         {
             encoded = default;
-            requiredCapability = UnrealNativeCapabilitiesV3.Containers;
+            requiredCapability = UnrealNativeCapabilities.Containers;
             if (value is null) return false;
             int count = value.Count;
             if (count < 0) return false;
@@ -1194,7 +1194,7 @@ internal static partial class UnrealNativeValueCodecV3
             try
             {
                 cellCount = checked(count * 2);
-                descriptorBytes = checked(cellCount * UnrealNativeAbiV3.ValueSize);
+                descriptorBytes = checked(cellCount * UnrealNativeAbi.ValueSize);
             }
             catch (OverflowException)
             {
@@ -1211,26 +1211,26 @@ internal static partial class UnrealNativeValueCodecV3
             {
                 if ((!typeof(TKey).IsValueType && pair.Key is null) || !seenKeys.Add(pair.Key) || cellIndex + 2 > cellCount)
                     return false;
-                if (!TryEncodeNestedField(pair.Key, arena, ref byteCount, out UnrealNativeValueV3 keyCell, out UnrealNativeCapabilitiesV3 keyCap) ||
-                    !TryEncodeNestedField(pair.Value, arena, ref byteCount, out UnrealNativeValueV3 valCell, out UnrealNativeCapabilitiesV3 valCap))
+                if (!TryEncodeNestedField(pair.Key, arena, ref byteCount, out UnrealNativeValue keyCell, out UnrealNativeCapabilities keyCap) ||
+                    !TryEncodeNestedField(pair.Value, arena, ref byteCount, out UnrealNativeValue valCell, out UnrealNativeCapabilities valCap))
                     return false;
                 requiredCapability |= keyCap | valCap;
                 WriteCell(arena, descriptorOffset, cellIndex++, keyCell);
                 WriteCell(arena, descriptorOffset, cellIndex++, valCell);
             }
             if (cellIndex != cellCount) return false;
-            encoded.Kind = UnrealNativeValueKindV3.Map;
-            encoded.Flags = UnrealNativeValueFlagsV3.ArenaBacked;
+            encoded.Kind = UnrealNativeValueKind.Map;
+            encoded.Flags = UnrealNativeValueFlags.ArenaBacked;
             encoded.TypeId = _typeId;
             encoded.Payload0 = (ulong)descriptorOffset;
             encoded.Payload1 = (ulong)descriptorBytes;
             encoded.Payload2 = (ulong)count;
-            encoded.Payload3 = UnrealNativeAbiV3.ValueSize;
+            encoded.Payload3 = UnrealNativeAbi.ValueSize;
             return true;
         }
 
         public override bool TryDecode(
-            in UnrealNativeValueV3 container,
+            in UnrealNativeValue container,
             ReadOnlySpan<byte> arena,
             int byteCount,
             int depth,
@@ -1238,11 +1238,11 @@ internal static partial class UnrealNativeValueCodecV3
         {
             decoded = null!;
             if (depth > MaxCodecRecursionDepth ||
-                container.Kind != UnrealNativeValueKindV3.Map ||
-                container.Flags != UnrealNativeValueFlagsV3.ArenaBacked ||
+                container.Kind != UnrealNativeValueKind.Map ||
+                container.Flags != UnrealNativeValueFlags.ArenaBacked ||
                 container.TypeId != _typeId ||
                 container.Payload2 > int.MaxValue ||
-                container.Payload3 != UnrealNativeAbiV3.ValueSize ||
+                container.Payload3 != UnrealNativeAbi.ValueSize ||
                 byteCount < 0 || byteCount > arena.Length)
             {
                 return false;
@@ -1252,7 +1252,7 @@ internal static partial class UnrealNativeValueCodecV3
             try
             {
                 int cellCount = checked(entries * 2);
-                descriptorBytes = checked(cellCount * UnrealNativeAbiV3.ValueSize);
+                descriptorBytes = checked(cellCount * UnrealNativeAbi.ValueSize);
             }
             catch (OverflowException)
             {
@@ -1270,8 +1270,8 @@ internal static partial class UnrealNativeValueCodecV3
                 : new Dictionary<TKey, TValue>(entries, _keyComparer);
             for (int i = 0; i < entries; i++)
             {
-                UnrealNativeValueV3 keyCell = ReadCell(arena, descriptorOffset, i * 2);
-                UnrealNativeValueV3 valCell = ReadCell(arena, descriptorOffset, i * 2 + 1);
+                UnrealNativeValue keyCell = ReadCell(arena, descriptorOffset, i * 2);
+                UnrealNativeValue valCell = ReadCell(arena, descriptorOffset, i * 2 + 1);
                 if (!TryDecodeCore(in keyCell, arena, byteCount, depth + 1, out TKey key) ||
                     !TryDecodeCore(in valCell, arena, byteCount, depth + 1, out TValue val) ||
                     (!typeof(TKey).IsValueType && key is null) ||

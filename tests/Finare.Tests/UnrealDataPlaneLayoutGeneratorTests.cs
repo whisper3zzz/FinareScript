@@ -20,7 +20,7 @@ public sealed class UnrealDataPlaneLayoutGeneratorTests
         UnrealDataPlaneLayoutGenerationResult first = generator.Generate(schema);
         UnrealDataPlaneLayoutGenerationResult second = generator.Generate(schema);
 
-        Assert.Equal(0xADC8F8D40068A6C4UL, first.SchemaFingerprint);
+        Assert.Equal(0xEDA2B849997A530BUL, first.SchemaFingerprint);
         Assert.Equal(first, second);
         Assert.Equal(
             File.ReadAllText(Path.Combine(
@@ -35,11 +35,11 @@ public sealed class UnrealDataPlaneLayoutGeneratorTests
                 .ReplaceLineEndings("\n"),
             first.NativeSource);
         Assert.Contains(
-            "public partial struct UnrealCommandV4",
+            "public partial struct UnrealCommand",
             first.ManagedSource,
             StringComparison.Ordinal);
         Assert.Contains(
-            "static_assert(sizeof(FFinareTraceResultV4) == 168);",
+            "static_assert(sizeof(FFinareTraceResult) == 168);",
             first.NativeSource,
             StringComparison.Ordinal);
         Assert.Contains(
@@ -59,19 +59,19 @@ public sealed class UnrealDataPlaneLayoutGeneratorTests
             first.NativeSource,
             StringComparison.Ordinal);
         Assert.Contains(
-            "static_assert(sizeof(FFinareGeneratedDataViewV1) == 64);",
+            "static_assert(sizeof(FFinareGeneratedDataView) == 64);",
             first.NativeSource,
             StringComparison.Ordinal);
         Assert.Contains(
-            "static_assert(sizeof(FFinareFixedValueCollectionSnapshotV1) == 104);",
+            "static_assert(sizeof(FFinareFixedValueCollectionSnapshot) == 104);",
             first.NativeSource,
             StringComparison.Ordinal);
         Assert.Contains(
-            "static_assert(sizeof(FFinareBufferedGameplayEventV1) == 48);",
+            "static_assert(sizeof(FFinareBufferedGameplayEvent) == 48);",
             first.NativeSource,
             StringComparison.Ordinal);
         Assert.Contains(
-            "static_assert(sizeof(FFinareGameplayDataTelemetryV1) == 192);",
+            "static_assert(sizeof(FFinareGameplayDataTelemetry) == 192);",
             first.NativeSource,
             StringComparison.Ordinal);
     }
@@ -89,7 +89,7 @@ public sealed class UnrealDataPlaneLayoutGeneratorTests
         JsonArray structs = drifted["structs"]!.AsArray();
         JsonObject command = structs
             .Select(static item => item!.AsObject())
-            .Single(static item => item["name"]!.GetValue<string>() == "CommandV4");
+            .Single(static item => item["name"]!.GetValue<string>() == "Command");
         command["expectedSize"] = 216;
         UnrealDataPlaneLayoutSchema driftedSchema =
             UnrealDataPlaneLayoutJson.Deserialize(drifted.ToJsonString());

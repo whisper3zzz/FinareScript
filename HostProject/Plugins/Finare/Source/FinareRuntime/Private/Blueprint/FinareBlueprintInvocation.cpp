@@ -145,7 +145,7 @@ DEFINE_FUNCTION(UFinareBlueprintGeneratedClass::execDispatchManagedFunction)
 			: TEXT("<null>"));
 		return;
 	}
-	if (Binding->AbiVersion >= ManagedFunctionAbiV2)
+	if (Binding->AbiVersion >= ManagedFunctionAbiVersion)
 	{
 		UFinareComponent* Component = nullptr;
 		UFinareWorldSubsystem* Host = nullptr;
@@ -245,7 +245,7 @@ DEFINE_FUNCTION(UFinareBlueprintGeneratedClass::execDispatchManagedFunction)
 			}
 		}
 
-		TArray<FFinareNativeValueV3, TInlineAllocator<4>> ArgumentsV2;
+		TArray<FFinareNativeValue, TInlineAllocator<4>> Arguments;
 		TArray<const FProperty*, TInlineAllocator<4>> ManagedParameters;
 		if (Binding->ParameterNames.Num() == Binding->ParameterTypes.Num())
 		{
@@ -308,13 +308,13 @@ DEFINE_FUNCTION(UFinareBlueprintGeneratedClass::execDispatchManagedFunction)
 		     ++ManagedParameterIndex)
 		{
 			const FProperty* Parameter = ManagedParameters[ManagedParameterIndex];
-			FFinareNativeValueV3& Value = ArgumentsV2.AddDefaulted_GetRef();
+			FFinareNativeValue& Value = Arguments.AddDefaulted_GetRef();
 			const FFinareManagedValueTypeBinding* ParameterType =
 				Binding->ParameterTypes.IsValidIndex(ManagedParameterIndex)
 					? &Binding->ParameterTypes[ManagedParameterIndex]
 					: nullptr;
-			if (ArgumentsV2.Num() > 4 ||
-				!PackValueV2(
+			if (Arguments.Num() > 4 ||
+				!PackValue(
 					*Parameter,
 					ParameterContainer,
 					*Host,
@@ -345,13 +345,13 @@ DEFINE_FUNCTION(UFinareBlueprintGeneratedClass::execDispatchManagedFunction)
 				++ExpectedResultCount;
 			}
 		}
-		TArray<FFinareNativeValueV3, TInlineAllocator<5>> ResultsV2;
-		ResultsV2.SetNumZeroed(ExpectedResultCount);
-		FFinareNativeCallFrameV3 Frame;
-		Frame.Arguments = ArgumentsV2.GetData();
-		Frame.ArgumentCount = ArgumentsV2.Num();
-		Frame.Results = ResultsV2.GetData();
-		Frame.ResultCapacity = ResultsV2.Num();
+		TArray<FFinareNativeValue, TInlineAllocator<5>> Results;
+		Results.SetNumZeroed(ExpectedResultCount);
+		FFinareNativeCallFrame Frame;
+		Frame.Arguments = Arguments.GetData();
+		Frame.ArgumentCount = Arguments.Num();
+		Frame.Results = Results.GetData();
+		Frame.ResultCapacity = Results.Num();
 		Frame.ByteBuffer = Arena.GetData();
 		Frame.ByteCapacity = Arena.Num();
 		Frame.ByteCount = InputByteCount;
@@ -412,7 +412,7 @@ DEFINE_FUNCTION(UFinareBlueprintGeneratedClass::execDispatchManagedFunction)
 				Component->StopScript();
 			}
 			bInvoked = true;
-			Frame.Status = EFinareNativeCallStatusV3::Success;
+			Frame.Status = EFinareNativeCallStatus::Success;
 			Frame.ResultCount = 0;
 		}
 		else if (Binding->bStatic)
@@ -435,7 +435,7 @@ DEFINE_FUNCTION(UFinareBlueprintGeneratedClass::execDispatchManagedFunction)
 					Error.IsEmpty() ? TEXT("missing generated-class sidecar") : *Error);
 				return;
 			}
-			bInvoked = Host->InvokeManagedScriptFunctionV2(
+			bInvoked = Host->InvokeManagedScriptFunction(
 				0,
 				AssemblyPath,
 				TypeName,
@@ -445,17 +445,17 @@ DEFINE_FUNCTION(UFinareBlueprintGeneratedClass::execDispatchManagedFunction)
 		}
 		else
 		{
-			bInvoked = Component->InvokeManagedScriptFunctionV2(
+			bInvoked = Component->InvokeManagedScriptFunction(
 				Binding->ManagedName,
 				Frame,
 				Error);
 		}
 		if (bRuntimeLifecycleBinding && bInvoked)
 		{
-			Frame.Status = EFinareNativeCallStatusV3::Success;
+			Frame.Status = EFinareNativeCallStatus::Success;
 			Frame.ResultCount = 0;
 		}
-		if (!bInvoked || Frame.Status != EFinareNativeCallStatusV3::Success)
+		if (!bInvoked || Frame.Status != EFinareNativeCallStatus::Success)
 		{
 			UE_LOG(
 				LogTemp,
@@ -486,9 +486,9 @@ DEFINE_FUNCTION(UFinareBlueprintGeneratedClass::execDispatchManagedFunction)
 		int32 ResultIndex = 0;
 		if (ReturnProperty != nullptr &&
 			(RESULT_PARAM == nullptr ||
-				!UnpackReturnValueV2(
+				!UnpackReturnValue(
 					*ReturnProperty,
-					ResultsV2[ResultIndex++],
+					Results[ResultIndex++],
 					Arena,
 					Frame.ByteCount,
 					*Host,
@@ -523,10 +523,10 @@ DEFINE_FUNCTION(UFinareBlueprintGeneratedClass::execDispatchManagedFunction)
 					Binding->ParameterTypes.IsValidIndex(OutputParameterIndex)
 						? &Binding->ParameterTypes[OutputParameterIndex]
 						: nullptr;
-				if (!ResultsV2.IsValidIndex(ResultIndex) ||
-					!UnpackReturnValueV2(
+				if (!Results.IsValidIndex(ResultIndex) ||
+					!UnpackReturnValue(
 						*Parameter,
-						ResultsV2[ResultIndex++],
+						Results[ResultIndex++],
 						Arena,
 						Frame.ByteCount,
 						*Host,
@@ -595,5 +595,5 @@ DEFINE_FUNCTION(UFinareBlueprintGeneratedClass::execDispatchManagedFunction)
 		TEXT("Finare Blueprint override '%s' uses unsupported legacy ABI version %d (ABI v%d+ required)."),
 		*Function->GetPathName(),
 		Binding->AbiVersion,
-		ManagedFunctionAbiV2);
+		ManagedFunctionAbiVersion);
 }

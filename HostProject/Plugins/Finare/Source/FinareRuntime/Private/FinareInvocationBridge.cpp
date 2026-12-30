@@ -2353,7 +2353,7 @@ bool FFinareInvocationBridge::InvokeById(
 bool FFinareInvocationBridge::InvokeParentById(
 	FFinareObjectHandle Host,
 	uint64 MemberIdValue,
-	const FFinareNativeCallFrameV3& InputFrame,
+	const FFinareNativeCallFrame& InputFrame,
 	uint32 EntryByteCount,
 	FFinareParentCallResult& OutParentResult,
 	FFinareInvocationResult& OutResult)
@@ -2638,7 +2638,7 @@ bool FFinareInvocationBridge::InvokeParentById(
 			continue;
 		}
 		FString CodecError;
-		if (!UnpackReturnValueV2(
+		if (!UnpackReturnValue(
 			*Parameters[Index],
 			InputFrame.Arguments[InputIndex++],
 			InputArena,
@@ -2671,12 +2671,12 @@ bool FFinareInvocationBridge::InvokeParentById(
 	auto ValidateResultDescriptor = [&](
 		const FProperty& Property,
 		const FFinareManagedValueTypeBinding* TypeBinding,
-		const FFinareNativeValueV3& Actual,
+		const FFinareNativeValue& Actual,
 		const TCHAR* Label) -> bool
 	{
-		FFinareNativeValueV3 Expected;
+		FFinareNativeValue Expected;
 		FString DescriptorError;
-		if (!PackValueV2(
+		if (!PackValue(
 			Property,
 			ParameterMemory,
 			*HostSubsystem,
@@ -2696,23 +2696,23 @@ bool FFinareInvocationBridge::InvokeParentById(
 			return false;
 		}
 		const bool bObjectDefault =
-			(Expected.Kind == EFinareNativeValueKindV3::Object ||
-				Expected.Kind == EFinareNativeValueKindV3::Class) &&
-			Expected.Flags == EFinareNativeValueFlagsV3::Null &&
-			Actual.Flags == EFinareNativeValueFlagsV3::None;
+			(Expected.Kind == EFinareNativeValueKind::Object ||
+				Expected.Kind == EFinareNativeValueKind::Class) &&
+			Expected.Flags == EFinareNativeValueFlags::Null &&
+			Actual.Flags == EFinareNativeValueFlags::None;
 		const bool bShapeMatches =
 			Expected.Kind == Actual.Kind &&
 			Expected.TypeId == Actual.TypeId &&
 			(Expected.Flags == Actual.Flags || bObjectDefault) &&
-			(Expected.Kind != EFinareNativeValueKindV3::Struct ||
+			(Expected.Kind != EFinareNativeValueKind::Struct ||
 				(Expected.Payload2 == Actual.Payload2 &&
 					Expected.Payload3 == Actual.Payload3)) &&
-			((Expected.Kind != EFinareNativeValueKindV3::Array &&
-					Expected.Kind != EFinareNativeValueKindV3::Set &&
-					Expected.Kind != EFinareNativeValueKindV3::Map) ||
+			((Expected.Kind != EFinareNativeValueKind::Array &&
+					Expected.Kind != EFinareNativeValueKind::Set &&
+					Expected.Kind != EFinareNativeValueKind::Map) ||
 				(Actual.Payload2 == 0 &&
 					Expected.Payload3 == Actual.Payload3)) &&
-			(Expected.Kind != EFinareNativeValueKindV3::Transform ||
+			(Expected.Kind != EFinareNativeValueKind::Transform ||
 				Expected.Payload1 == Actual.Payload1);
 		if (!bShapeMatches)
 		{
@@ -2763,13 +2763,13 @@ bool FFinareInvocationBridge::InvokeParentById(
 	{
 		FMemory::Memcpy(Arena.GetData(), InputFrame.ByteBuffer, EntryByteCount);
 	}
-	TArray<FFinareNativeValueV3, TInlineAllocator<8>> ResultCells;
+	TArray<FFinareNativeValue, TInlineAllocator<8>> ResultCells;
 	ResultCells.SetNumZeroed(ExpectedResultCount);
 	uint32 ResultIndex = 0;
 	FString CodecError;
 	if (const FProperty* ReturnProperty = ParentFunction->GetReturnProperty();
 		ReturnProperty != nullptr &&
-		!PackValueV2(
+		!PackValue(
 			*ReturnProperty,
 			ParameterMemory,
 			*HostSubsystem,
@@ -2795,7 +2795,7 @@ bool FFinareInvocationBridge::InvokeParentById(
 			continue;
 		}
 		CodecError.Reset();
-		if (!PackValueV2(
+		if (!PackValue(
 			*Parameters[Index],
 			ParameterMemory,
 			*HostSubsystem,
@@ -2816,7 +2816,7 @@ bool FFinareInvocationBridge::InvokeParentById(
 		}
 	}
 	OutParentResult.ResultCells.SetNumUninitialized(
-		ResultCells.Num() * sizeof(FFinareNativeValueV3));
+		ResultCells.Num() * sizeof(FFinareNativeValue));
 	if (!ResultCells.IsEmpty())
 	{
 		FMemory::Memcpy(
@@ -2858,8 +2858,8 @@ bool FFinareInvocationBridge::InvokeInt32x2ById(
 bool FFinareInvocationBridge::InvokeFixedById(
 	FFinareObjectHandle Target,
 	uint64 MemberIdValue,
-	TConstArrayView<FFinareNativeValueV3> Arguments,
-	FFinareNativeValueV3* OutReturnValue,
+	TConstArrayView<FFinareNativeValue> Arguments,
+	FFinareNativeValue* OutReturnValue,
 	FFinareInvocationResult& OutResult)
 {
 	using namespace UE::Finare::Invocation::Private;
@@ -2878,7 +2878,7 @@ bool FFinareInvocationBridge::InvokeFixedById(
 			uint32 FastResultCount = 0;
 			bool bFastHandled = false;
 			const uint32 ResultCap = OutReturnValue != nullptr ? 1u : 0u;
-			const bool bFastSucceeded = TryInvokeByIdFastV2(
+			const bool bFastSucceeded = TryInvokeByIdFast(
 				Target,
 				MemberIdValue,
 				Arguments.GetData(),

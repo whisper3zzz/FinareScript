@@ -203,15 +203,15 @@ public sealed class UnrealManagedStaticLibraryReloadTests
     private static unsafe int InvokeValue(
         UnrealWorldManagedEntryPoint.ManagedStaticLibrary library)
     {
-        UnrealNativeValueV3 result = default;
-        var frame = new UnrealNativeCallFrameV3
+        UnrealNativeValue result = default;
+        var frame = new UnrealNativeCallFrame
         {
             Results = (nint)(&result),
             ResultCapacity = 1,
         };
         library.Invoke("Value", (nint)(&frame));
-        Assert.Equal(UnrealNativeCallStatusV3.Success, frame.Status);
-        Assert.True(UnrealNativeValueCodecV3.TryDecode(
+        Assert.Equal(UnrealNativeCallStatus.Success, frame.Status);
+        Assert.True(UnrealNativeValueCodec.TryDecode(
             in result,
             ReadOnlySpan<byte>.Empty,
             0,
@@ -223,22 +223,22 @@ public sealed class UnrealManagedStaticLibraryReloadTests
         UnrealWorldManagedEntryPoint.ManagedStaticLibrary library,
         IReadOnlyList<int> values)
     {
-        Span<UnrealNativeValueV3> arguments = stackalloc UnrealNativeValueV3[1];
-        Span<UnrealNativeValueV3> results = stackalloc UnrealNativeValueV3[1];
+        Span<UnrealNativeValue> arguments = stackalloc UnrealNativeValue[1];
+        Span<UnrealNativeValue> results = stackalloc UnrealNativeValue[1];
         Span<byte> arena = stackalloc byte[1024];
         int byteCount = 0;
-        Assert.True(UnrealNativeValueCodecV3.TryEncode(
+        Assert.True(UnrealNativeValueCodec.TryEncode(
             values,
             arena,
             ref byteCount,
             out arguments[0],
             out _));
 
-        fixed (UnrealNativeValueV3* argumentPointer = arguments)
-        fixed (UnrealNativeValueV3* resultPointer = results)
+        fixed (UnrealNativeValue* argumentPointer = arguments)
+        fixed (UnrealNativeValue* resultPointer = results)
         fixed (byte* arenaPointer = arena)
         {
-            var frame = new UnrealNativeCallFrameV3
+            var frame = new UnrealNativeCallFrame
             {
                 Arguments = (nint)argumentPointer,
                 ArgumentCount = 1,
@@ -249,8 +249,8 @@ public sealed class UnrealManagedStaticLibraryReloadTests
                 ByteCount = (uint)byteCount,
             };
             library.Invoke("Echo", (nint)(&frame));
-            Assert.Equal(UnrealNativeCallStatusV3.Success, frame.Status);
-            Assert.True(UnrealNativeValueCodecV3.TryDecode(
+            Assert.Equal(UnrealNativeCallStatus.Success, frame.Status);
+            Assert.True(UnrealNativeValueCodec.TryDecode(
                 in results[0],
                 arena,
                 checked((int)frame.ByteCount),

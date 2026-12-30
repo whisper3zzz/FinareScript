@@ -239,8 +239,8 @@ public static partial class UnrealWorldManagedEntryPoint
                 loadContext.ValidateEntryType(assembly, typeName);
                 Type type = assembly.GetType(typeName, throwOnError: true)!;
                 ValidateStaticLibraryType(type, typeName);
-                UnrealManagedFunctionDispatcherV2 functions =
-                    UnrealManagedFunctionDispatcherV2.Create(type, staticOnly: true);
+                UnrealManagedFunctionDispatcher functions =
+                    UnrealManagedFunctionDispatcher.Create(type, staticOnly: true);
                 return new StaticLibraryGeneration(generation, loadContext, functions,
                     bridge is null ? null : new UnrealGenerationInvocationBridge(bridge));
             }
@@ -268,12 +268,12 @@ public static partial class UnrealWorldManagedEntryPoint
             StaticLibraryGeneration previous,
             StaticLibraryGeneration candidate)
         {
-            foreach ((string functionName, UnrealManagedFunctionDispatcherV2.UnrealManagedFunctionSignature signature) in
+            foreach ((string functionName, UnrealManagedFunctionDispatcher.UnrealManagedFunctionSignature signature) in
                      previous.Functions.Signatures)
             {
                 if (!candidate.Functions.Signatures.TryGetValue(
                         functionName,
-                        out UnrealManagedFunctionDispatcherV2.UnrealManagedFunctionSignature? candidateSignature))
+                        out UnrealManagedFunctionDispatcher.UnrealManagedFunctionSignature? candidateSignature))
                 {
                     throw new InvalidOperationException(
                         $"Static library reload removes callable function '{functionName}'.");
@@ -301,7 +301,7 @@ public static partial class UnrealWorldManagedEntryPoint
         private sealed class StaticLibraryGeneration(
             int generation,
             ScriptAssemblyLoadContext loadContext,
-            UnrealManagedFunctionDispatcherV2 functions,
+            UnrealManagedFunctionDispatcher functions,
             UnrealGenerationInvocationBridge? bridge) : IDisposable
         {
             private bool _disposed;
@@ -310,7 +310,7 @@ public static partial class UnrealWorldManagedEntryPoint
 
             public ScriptAssemblyLoadContext LoadContext { get; } = loadContext;
 
-            public UnrealManagedFunctionDispatcherV2 Functions { get; } = functions;
+            public UnrealManagedFunctionDispatcher Functions { get; } = functions;
             public UnrealGenerationInvocationBridge? Bridge { get; } = bridge;
 
             public void Dispose()
@@ -331,7 +331,7 @@ public static partial class UnrealWorldManagedEntryPoint
         ScriptAssemblyLoadContext LoadContext,
         IUnrealManagedScript Script,
         UnrealGenerationInvocationBridge Bridge,
-        UnrealManagedFunctionDispatcherV2 FunctionsV2,
+        UnrealManagedFunctionDispatcher Functions,
         IReadOnlyDictionary<string, UnrealBlueprintOverrideRoute> BlueprintOverrides,
         CoreClrGenerationPrewarmOperation Prewarm) : IDisposable
     {

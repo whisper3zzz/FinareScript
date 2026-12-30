@@ -3,9 +3,9 @@
 #include "CoreMinimal.h"
 #include "FinareNativeObjectRegistry.h"
 
-struct FFinareObjectApiV2;
+struct FFinareObjectApi;
 
-namespace UE::Finare::HostAbiV2::Internal
+namespace UE::Finare::HostAbi::Internal
 {
-	void PopulateNativeObjectApiV2(FFinareObjectApiV2& OutApi);
+	void PopulateNativeObjectApi(FFinareObjectApi& OutApi);
 }

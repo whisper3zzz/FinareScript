@@ -515,7 +515,7 @@ void FFinareNativeBridgeContext::SuspendWorkerDispatch()
 }
 
 bool FFinareNativeBridgeContext::AcquireTransformSnapshot(
-	FFinareSharedSnapshotViewV4& OutView)
+	FFinareSharedSnapshotView& OutView)
 {
 	if (!IsInGameThread())
 	{
@@ -530,7 +530,7 @@ bool FFinareNativeBridgeContext::AcquireTransformSnapshot(
 bool FFinareNativeBridgeContext::AcquireGeneratedSnapshot(
 	uint64 SchemaId,
 	uint32 EntrySize,
-	FFinareGeneratedDataViewV1& OutView)
+	FFinareGeneratedDataView& OutView)
 {
 	if (!IsInGameThread())
 	{
@@ -543,7 +543,7 @@ bool FFinareNativeBridgeContext::AcquireGeneratedSnapshot(
 }
 
 bool FFinareNativeBridgeContext::GetSharedDataTelemetry(
-	FFinareSharedDataTelemetryV1& OutTelemetry)
+	FFinareSharedDataTelemetry& OutTelemetry)
 {
 	if (!IsInGameThread())
 	{
@@ -632,7 +632,7 @@ bool UFinareDelegateProxy::Bind(
 	uint64 InEventId,
 	UObject* InSource,
 	const FMulticastDelegateProperty* InProperty,
-	FFinareNativeEventCallbackV4 InCallback,
+	FFinareNativeEventCallback InCallback,
 	void* InUserData)
 {
 	check(IsInGameThread());
@@ -700,7 +700,7 @@ void UFinareDelegateProxy::Dispatch(
 	using namespace UE::Finare::NativeTransport::Private;
 	check(IsInGameThread());
 	FFinareNativeBridgeContext* EventContext = Context;
-	FFinareNativeEventCallbackV4 EventCallback = Callback;
+	FFinareNativeEventCallback EventCallback = Callback;
 	void* EventUserData = UserData;
 	const uint64 LocalSubscriptionId = SubscriptionId;
 	const FFinareObjectHandle LocalSourceHandle = SourceHandle;
@@ -747,7 +747,7 @@ void UFinareDelegateProxy::Dispatch(
 			});
 	};
 
-	TArray<FFinareNativeValueV3> NativeArguments;
+	TArray<FFinareNativeValue> NativeArguments;
 	NativeArguments.SetNum(Arguments.Num());
 	TArray<uint8> ByteBuffer;
 	bool bEncoded = false;
@@ -756,14 +756,14 @@ void UFinareDelegateProxy::Dispatch(
 	for (uint32 Capacity = 4096; Capacity <= MaximumByteCapacity; Capacity *= 2)
 	{
 		ByteBuffer.SetNumUninitialized(static_cast<int32>(Capacity));
-		FFinareNativeCallFrameV3 EncodingFrame;
+		FFinareNativeCallFrame EncodingFrame;
 		EncodingFrame.ByteBuffer = ByteBuffer.GetData();
 		EncodingFrame.ByteCapacity = Capacity;
 		ByteCount = 0;
 		bEncoded = true;
 		for (int32 Index = 0; Index < Arguments.Num(); ++Index)
 		{
-			if (!EncodeValueV3(
+			if (!EncodeNativeValue(
 				Arguments[Index],
 				EncodingFrame,
 				NativeArguments[Index],
@@ -784,7 +784,7 @@ void UFinareDelegateProxy::Dispatch(
 		return;
 	}
 
-	FFinareNativeEventFrameV4 Frame;
+	FFinareNativeEventFrame Frame;
 	Frame.FrameSize = sizeof(Frame);
 	Frame.SubscriptionId = LocalSubscriptionId;
 	Frame.Source = LocalSourceHandle.Value;
@@ -800,7 +800,7 @@ bool FFinareNativeBridgeContext::SubscribeEvent(
 	FFinareObjectHandle Source,
 	uint64 EventId,
 	const FString& EventPath,
-	FFinareNativeEventCallbackV4 Callback,
+	FFinareNativeEventCallback Callback,
 	void* UserData,
 	uint64& OutSubscriptionId)
 {

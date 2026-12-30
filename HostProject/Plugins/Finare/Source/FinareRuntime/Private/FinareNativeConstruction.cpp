@@ -2,7 +2,7 @@
 #include "FinareAsset.h"
 #include "FinareCoreClrHost.h"
 #include "FinareComponent.h"
-#include "FinareHostApiV2.h"
+#include "FinareHostApi.h"
 #include "FinareInvocationBridge.h"
 #include "FinareNativeTransport.h"
 #include "Components/SceneComponent.h"
@@ -338,7 +338,7 @@ void UFinareBlueprintGeneratedClass::ConstructFinareObject(const FObjectInitiali
 	FFinareObjectHandleResult HandleResult;
 	const FFinareObjectHandle Handle = Registry.RegisterObject(Object, HandleResult);
 	if (!HandleResult.IsSuccess() || !FFinareCoreClrHost::Get().ConstructManagedObject(Context,
-		Finare_GetHostApiV2(), &Operations, Handle.Value, bIsCDO, Program, Type, Error))
+		Finare_GetHostApi(), &Operations, Handle.Value, bIsCDO, Program, Type, Error))
 	{ Report(Error.IsEmpty() ? HandleResult.Message : Error); return; }
 	if (bIsCDO)
 	{

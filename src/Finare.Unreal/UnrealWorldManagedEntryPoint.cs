@@ -87,18 +87,18 @@ public static partial class UnrealWorldManagedEntryPoint
         StringComparison.Ordinal);
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-    public static unsafe int GetManagedEntryApiV2(UnrealManagedEntryApiV2* outApi)
+    public static unsafe int GetManagedEntryApi(UnrealManagedEntryApi* outApi)
     {
         if (outApi == null)
         {
             return (int)UnrealWorldManagedEntryStatus.InvalidArgument;
         }
-        *outApi = new UnrealManagedEntryApiV2
+        *outApi = new UnrealManagedEntryApi
         {
-            AbiVersion = UnrealHostAbiV2.Version,
-            StructSize = UnrealHostAbiV2.ManagedEntryApiSize,
-            ValueSize = UnrealHostAbiV2.ValueSize,
-            CallFrameSize = UnrealHostAbiV2.CallFrameSize,
+            AbiVersion = UnrealHostAbi.Version,
+            StructSize = UnrealHostAbi.ManagedEntryApiSize,
+            ValueSize = UnrealHostAbi.ValueSize,
+            CallFrameSize = UnrealHostAbi.CallFrameSize,
             CreateWorld = (nint)(delegate* unmanaged[Cdecl]<ulong, nint, nint, int>)&CreateWorld,
             DestroyWorld = (nint)(delegate* unmanaged[Cdecl]<ulong, int>)&DestroyWorld,
             GetWorldCount = (nint)(delegate* unmanaged[Cdecl]<int>)&GetWorldCount,
@@ -116,7 +116,7 @@ public static partial class UnrealWorldManagedEntryPoint
             DisableScriptDebug = (nint)(delegate* unmanaged[Cdecl]<ulong, ulong, int>)&DisableScriptDebug,
             IsScriptDebugActive = (nint)(delegate* unmanaged[Cdecl]<ulong, ulong, int>)&IsScriptDebugActive,
             DispatchEvent = (nint)(delegate* unmanaged[Cdecl]<ulong, ulong, int, ulong, ulong, int>)&DispatchEvent,
-            InvokeScriptFunctionV2 = (nint)(delegate* unmanaged[Cdecl]<ulong, ulong, nint, int, nint, int, nint, int, nint, int>)&InvokeScriptFunctionV2,
+            InvokeScriptFunction = (nint)(delegate* unmanaged[Cdecl]<ulong, ulong, nint, int, nint, int, nint, int, nint, int>)&InvokeScriptFunction,
             ReloadScript = (nint)(delegate* unmanaged[Cdecl]<ulong, ulong, nint, int, nint, int, int>)&ReloadScript,
             PrepareScriptReload = (nint)(delegate* unmanaged[Cdecl]<ulong, ulong, nint, int, nint, int, int>)&PrepareScriptReload,
             CommitScriptReload = (nint)(delegate* unmanaged[Cdecl]<ulong, ulong, int, int>)&CommitScriptReload,
@@ -634,7 +634,7 @@ public static partial class UnrealWorldManagedEntryPoint
     }
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-    public static int InvokeScriptFunctionV2(
+    public static int InvokeScriptFunction(
         ulong worldId,
         ulong instanceId,
         nint assemblyPathData,
@@ -662,19 +662,19 @@ public static partial class UnrealWorldManagedEntryPoint
         {
             string functionName = ReadUtf8(functionNameData, functionNameLength);
             return (int)(staticCall
-                ? entry.InvokeStaticFunctionV2(
+                ? entry.InvokeStaticFunction(
                     ReadUtf8(assemblyPathData, assemblyPathLength),
                     ReadUtf8(typeNameData, typeNameLength),
                     functionName,
                     frameAddress)
-                : entry.InvokeFunctionV2(
+                : entry.InvokeManagedFunction(
                     instanceId,
                     functionName,
                     frameAddress));
         }
         catch (Exception exception)
         {
-            ReportBoundaryFailure(worldId, instanceId, nameof(InvokeScriptFunctionV2), exception);
+            ReportBoundaryFailure(worldId, instanceId, nameof(InvokeScriptFunction), exception);
             return (int)UnrealWorldManagedEntryStatus.InternalFailure;
         }
     }

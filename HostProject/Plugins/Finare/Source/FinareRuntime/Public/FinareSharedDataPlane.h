@@ -11,7 +11,7 @@ class AActor;
 class UWorld;
 
 /** A generation-safe UObject handle scoped to one World host. */
-struct alignas(8) FFinareSharedObjectHandleV4
+struct alignas(8) FFinareSharedObjectHandle
 {
 	uint64 WorldHostId = 0;
 	uint64 ObjectHandle = 0;
@@ -19,23 +19,23 @@ struct alignas(8) FFinareSharedObjectHandleV4
 
 #include "FinareDataPlaneLayouts.gen.h"
 
-using FFinareSharedRetainContextV4 = uint8 (*)(void* Context);
-using FFinareSharedReleaseContextV4 = void (*)(void* Context);
-using FFinareAcquireTransformSnapshotV4 = uint8 (*)(
+using FFinareSharedRetainContext = uint8 (*)(void* Context);
+using FFinareSharedReleaseContext = void (*)(void* Context);
+using FFinareAcquireTransformSnapshot = uint8 (*)(
 	void* Context,
-	FFinareSharedSnapshotViewV4* OutView);
-using FFinareGetSharedDataTelemetryV1 = uint8 (*)(
+	FFinareSharedSnapshotView* OutView);
+using FFinareGetSharedDataTelemetry = uint8 (*)(
 	void* Context,
-	FFinareSharedDataTelemetryV1* OutTelemetry,
+	FFinareSharedDataTelemetry* OutTelemetry,
 	uint32 OutTelemetrySize);
-using FFinareAcquireGeneratedSnapshotV1 = uint8 (*)(
+using FFinareAcquireGeneratedSnapshot = uint8 (*)(
 	void* Context,
 	uint64 SchemaId,
 	uint32 EntrySize,
-	FFinareGeneratedDataViewV1* OutView);
+	FFinareGeneratedDataView* OutView);
 
 /** Independent shared-data ABI. It is discovered through the ABI v2 suffix. */
-struct alignas(8) FFinareSharedDataTransportV4
+struct alignas(8) FFinareSharedDataTransport
 {
 	uint32 AbiVersion = UE::Finare::SharedData::AbiVersion;
 	uint32 TableSize = 0;
@@ -43,17 +43,17 @@ struct alignas(8) FFinareSharedDataTransportV4
 	uint32 TransformEntrySize = 0;
 	uint64 TransformSchemaId = 0;
 	uint64 Capabilities = 0;
-	FFinareSharedRetainContextV4 RetainContext = nullptr;
-	FFinareSharedReleaseContextV4 ReleaseContext = nullptr;
-	FFinareAcquireTransformSnapshotV4 AcquireTransformSnapshot = nullptr;
+	FFinareSharedRetainContext RetainContext = nullptr;
+	FFinareSharedReleaseContext ReleaseContext = nullptr;
+	FFinareAcquireTransformSnapshot AcquireTransformSnapshot = nullptr;
 	uint64 LayoutCompatibilityId = 0;
 	uint32 LayoutRevision = 0;
 	uint32 MaximumTransformSnapshotCount = 0;
-	FFinareGetSharedDataTelemetryV1 GetTelemetry = nullptr;
+	FFinareGetSharedDataTelemetry GetTelemetry = nullptr;
 	uint32 GeneratedChannelViewSize = 0;
 	uint32 MaximumGeneratedSnapshotCount = 0;
 	uint64 MaximumGeneratedChannelBytes = 0;
-	FFinareAcquireGeneratedSnapshotV1 AcquireGeneratedSnapshot = nullptr;
+	FFinareAcquireGeneratedSnapshot AcquireGeneratedSnapshot = nullptr;
 };
 
 /** Native-owned, per-World double buffer backing the shared Transform view. */
@@ -73,10 +73,10 @@ public:
 	void PublishTransformSnapshot();
 
 	/** Returns a view borrowed until the next PublishTransformSnapshot call. */
-	bool AcquireTransformSnapshot(FFinareSharedSnapshotViewV4& OutView) const;
+	bool AcquireTransformSnapshot(FFinareSharedSnapshotView& OutView) const;
 
 	/** Returns bounded-capacity and publication diagnostics for this World. */
-	bool GetTelemetry(FFinareSharedDataTelemetryV1& OutTelemetry) const;
+	bool GetTelemetry(FFinareSharedDataTelemetry& OutTelemetry) const;
 
 	/** Copies a generated row set into its World-owned inactive snapshot buffer. */
 	bool PublishGeneratedSnapshot(
@@ -89,13 +89,13 @@ public:
 	bool AcquireGeneratedSnapshot(
 		uint64 SchemaId,
 		uint32 EntrySize,
-		FFinareGeneratedDataViewV1& OutView) const;
+		FFinareGeneratedDataView& OutView) const;
 
 	/** Releases snapshot-owned handle references before the World registry is invalidated. */
 	void Shutdown();
 
 private:
-	using FSnapshotBuffer = TArray<FFinareTransformSnapshotEntryV4>;
+	using FSnapshotBuffer = TArray<FFinareTransformSnapshotEntry>;
 
 	struct FGeneratedSnapshotChannel
 	{
@@ -122,14 +122,14 @@ private:
 	bool bShutdown = false;
 };
 
-static_assert(std::is_standard_layout_v<FFinareSharedObjectHandleV4>);
-static_assert(std::is_trivially_copyable_v<FFinareSharedObjectHandleV4>);
-static_assert(sizeof(FFinareSharedObjectHandleV4) == 16);
-static_assert(std::is_standard_layout_v<FFinareSharedDataTransportV4>);
-static_assert(std::is_trivially_copyable_v<FFinareSharedDataTransportV4>);
-static_assert(sizeof(FFinareSharedDataTransportV4) == 104);
+static_assert(std::is_standard_layout_v<FFinareSharedObjectHandle>);
+static_assert(std::is_trivially_copyable_v<FFinareSharedObjectHandle>);
+static_assert(sizeof(FFinareSharedObjectHandle) == 16);
+static_assert(std::is_standard_layout_v<FFinareSharedDataTransport>);
+static_assert(std::is_trivially_copyable_v<FFinareSharedDataTransport>);
+static_assert(sizeof(FFinareSharedDataTransport) == 104);
 
-namespace UE::Finare::HostAbiV2::Internal
+namespace UE::Finare::HostAbi::Internal
 {
-	const FFinareSharedDataTransportV4* GetSharedDataTransport();
+	const FFinareSharedDataTransport* GetSharedDataTransport();
 }

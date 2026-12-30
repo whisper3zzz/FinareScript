@@ -7,7 +7,7 @@ using System.Text;
 
 namespace Finare.Unreal;
 
-public enum UnrealNativeOperationV3 : byte
+public enum UnrealCallFrameOperation : byte
 {
     ReadProperty,
     WriteProperty,
@@ -15,8 +15,8 @@ public enum UnrealNativeOperationV3 : byte
     InvokeParent,
 }
 
-public readonly record struct UnrealNativeCallOutcomeV3(
-    UnrealNativeCallStatusV3 Status,
+public readonly record struct UnrealNativeCallOutcome(
+    UnrealNativeCallStatus Status,
     UnrealInvocationError InvocationError,
     UnrealObjectHandleError HandleError,
     int ResultCount,
@@ -25,9 +25,9 @@ public readonly record struct UnrealNativeCallOutcomeV3(
     int RequiredByteCapacity,
     string Message)
 {
-    public static UnrealNativeCallOutcomeV3 Succeeded(int resultCount, int byteCount) =>
+    public static UnrealNativeCallOutcome Succeeded(int resultCount, int byteCount) =>
         new(
-            UnrealNativeCallStatusV3.Success,
+            UnrealNativeCallStatus.Success,
             UnrealInvocationError.None,
             UnrealObjectHandleError.None,
             resultCount,
@@ -41,25 +41,25 @@ public readonly record struct UnrealNativeCallOutcomeV3(
 /// Span-based ABI v3 transport boundary. Implementations borrow every span for
 /// one synchronous call and must not retain managed references.
 /// </summary>
-public interface IUnrealNativeCallFrameTransportV3
+public interface IUnrealNativeCallFrameTransport
 {
-    UnrealNativeCapabilitiesV3 Capabilities { get; }
+    UnrealNativeCapabilities Capabilities { get; }
 
-    UnrealNativeCallOutcomeV3 ExecuteById(
-        UnrealNativeOperationV3 operation,
+    UnrealNativeCallOutcome ExecuteById(
+        UnrealCallFrameOperation operation,
         UnrealObjectHandle target,
         ulong memberId,
-        ReadOnlySpan<UnrealNativeValueV3> arguments,
-        Span<UnrealNativeValueV3> results,
+        ReadOnlySpan<UnrealNativeValue> arguments,
+        Span<UnrealNativeValue> results,
         Span<byte> byteBuffer,
         int inputByteCount);
 }
 
-internal interface IUnrealNativeScalarInvocationTransportV3
+internal interface IUnrealNativeScalarInvocationTransport
 {
     bool SupportsInt32x2Invocation { get; }
 
-    UnrealNativeCallOutcomeV3 ExecuteInt32x2ById(
+    UnrealNativeCallOutcome ExecuteInt32x2ById(
         UnrealObjectHandle target,
         ulong memberId,
         int argument0,
@@ -67,20 +67,20 @@ internal interface IUnrealNativeScalarInvocationTransportV3
         out int result);
 }
 
-internal interface IUnrealNativeFixedInvocationTransportV3
+internal interface IUnrealNativeFixedInvocationTransport
 {
     bool SupportsFixedInvocation { get; }
 
-    UnrealNativeCallOutcomeV3 ExecuteFixedById(
+    UnrealNativeCallOutcome ExecuteFixedById(
         UnrealObjectHandle target,
         ulong memberId,
-        ReadOnlySpan<UnrealNativeValueV3> arguments,
-        Span<UnrealNativeValueV3> results);
+        ReadOnlySpan<UnrealNativeValue> arguments,
+        Span<UnrealNativeValue> results);
 }
 
-internal static class UnrealNativeFixedValueCodecV3
+internal static class UnrealNativeFixedValueCodec
 {
-    public static bool TryEncode<T>(T value, out UnrealNativeValueV3 encoded)
+    public static bool TryEncode<T>(T value, out UnrealNativeValue encoded)
     {
         encoded = default;
         if (!IsSupported(typeof(T)))
@@ -88,7 +88,7 @@ internal static class UnrealNativeFixedValueCodecV3
             return false;
         }
         int byteCount = 0;
-        return UnrealNativeValueCodecV3.TryEncode(
+        return UnrealNativeValueCodec.TryEncode(
             value,
             Span<byte>.Empty,
             ref byteCount,
@@ -97,18 +97,18 @@ internal static class UnrealNativeFixedValueCodecV3
             byteCount == 0;
     }
 
-    public static bool TryCreateResultDescriptor<T>(out UnrealNativeValueV3 descriptor)
+    public static bool TryCreateResultDescriptor<T>(out UnrealNativeValue descriptor)
     {
         descriptor = default;
         return IsSupported(typeof(T)) &&
-            UnrealNativeValueCodecV3.TryCreateResultDescriptor<T>(out descriptor, out _);
+            UnrealNativeValueCodec.TryCreateResultDescriptor<T>(out descriptor, out _);
     }
 
-    public static bool TryDecode<T>(in UnrealNativeValueV3 value, out T decoded)
+    public static bool TryDecode<T>(in UnrealNativeValue value, out T decoded)
     {
         decoded = default!;
         return IsSupported(typeof(T)) &&
-            UnrealNativeValueCodecV3.TryDecode(
+            UnrealNativeValueCodec.TryDecode(
                 in value,
                 ReadOnlySpan<byte>.Empty,
                 0,
@@ -132,7 +132,7 @@ internal static class UnrealNativeFixedValueCodecV3
         type == typeof(UnrealRotator);
 }
 
-internal static partial class UnrealNativeValueCodecV3
+internal static partial class UnrealNativeValueCodec
 {
     internal const int TransformByteSize = 10 * sizeof(double);
 
@@ -248,7 +248,7 @@ internal static partial class UnrealNativeValueCodecV3
             }
             if (TryGetContainerShape(
                     type,
-                    out UnrealNativeValueKindV3 kind,
+                    out UnrealNativeValueKind kind,
                     out Type? elementType,
                     out Type? keyType,
                     out Type? valueType,
@@ -256,9 +256,9 @@ internal static partial class UnrealNativeValueCodecV3
             {
                 string kindName = kind switch
                 {
-                    UnrealNativeValueKindV3.Array => "array",
-                    UnrealNativeValueKindV3.Set => "set",
-                    UnrealNativeValueKindV3.Map => "map",
+                    UnrealNativeValueKind.Array => "array",
+                    UnrealNativeValueKind.Set => "set",
+                    UnrealNativeValueKind.Map => "map",
                     _ => string.Empty,
                 };
                 if (kindName.Length == 0)
@@ -266,7 +266,7 @@ internal static partial class UnrealNativeValueCodecV3
                     error = $"container '{type.FullName ?? type.Name}' has an unsupported ABI kind";
                     return false;
                 }
-                if (kind == UnrealNativeValueKindV3.Map)
+                if (kind == UnrealNativeValueKind.Map)
                 {
                     if (keyType is null || valueType is null ||
                         !TryCreateBlueprintOverrideShape(
@@ -341,7 +341,7 @@ internal static partial class UnrealNativeValueCodecV3
     {
         identity = string.Empty;
         if (depth > 16 || !visiting.Add(type) ||
-            !TryCreateResultDescriptor(type, out UnrealNativeValueV3 descriptor, out _))
+            !TryCreateResultDescriptor(type, out UnrealNativeValue descriptor, out _))
         {
             visiting.Remove(type);
             return false;
@@ -396,7 +396,7 @@ internal static partial class UnrealNativeValueCodecV3
             }
             else if (TryGetContainerShape(
                          type,
-                         out UnrealNativeValueKindV3 kind,
+                         out UnrealNativeValueKind kind,
                          out Type? elementType,
                          out Type? keyType,
                          out Type? valueType,
@@ -405,7 +405,7 @@ internal static partial class UnrealNativeValueCodecV3
                 AppendContractPart(builder, "container");
                 AppendContractPart(builder, ((byte)kind).ToString());
                 AppendContractPart(builder, nativeName);
-                if (kind == UnrealNativeValueKindV3.Map)
+                if (kind == UnrealNativeValueKind.Map)
                 {
                     if (keyType is null || valueType is null ||
                         !TryCreateContractIdentity(
@@ -466,24 +466,24 @@ internal static partial class UnrealNativeValueCodecV3
     }
 
     private static bool TryEncodeBuffer(UnrealByteBuffer buffer, Span<byte> arena,
-        ref int byteCount, out UnrealNativeValueV3 value)
+        ref int byteCount, out UnrealNativeValue value)
     {
         value = default;
         if (byteCount < 0 || byteCount > arena.Length || buffer.Length > arena.Length - byteCount) return false;
         buffer.Span.CopyTo(arena[byteCount..]);
-        value.Kind = UnrealNativeValueKindV3.ByteBuffer;
-        value.Flags = UnrealNativeValueFlagsV3.ArenaBacked;
+        value.Kind = UnrealNativeValueKind.ByteBuffer;
+        value.Flags = UnrealNativeValueFlags.ArenaBacked;
         value.Payload0 = (ulong)byteCount;
         value.Payload1 = (ulong)buffer.Length;
         byteCount += buffer.Length;
         return true;
     }
 
-    private static bool TryDecodeBuffer(in UnrealNativeValueV3 value, ReadOnlySpan<byte> arena,
+    private static bool TryDecodeBuffer(in UnrealNativeValue value, ReadOnlySpan<byte> arena,
         int byteCount, out UnrealByteBuffer buffer)
     {
         buffer = default;
-        if (value.Kind != UnrealNativeValueKindV3.ByteBuffer || value.Flags != UnrealNativeValueFlagsV3.ArenaBacked ||
+        if (value.Kind != UnrealNativeValueKind.ByteBuffer || value.Flags != UnrealNativeValueFlags.ArenaBacked ||
             value.TypeId != 0 || value.Reserved16 != 0 || value.Auxiliary != 0 || value.Payload2 != 0 || value.Payload3 != 0 ||
             byteCount < 0 || byteCount > arena.Length || value.Payload0 > (ulong)byteCount ||
             value.Payload1 > (ulong)byteCount - value.Payload0 || value.Payload1 > UnrealByteBuffer.MaximumLength) return false;
@@ -495,152 +495,152 @@ internal static partial class UnrealNativeValueCodecV3
         T value,
         Span<byte> arena,
         ref int byteCount,
-        out UnrealNativeValueV3 encoded,
-        out UnrealNativeCapabilitiesV3 requiredCapability)
+        out UnrealNativeValue encoded,
+        out UnrealNativeCapabilities requiredCapability)
     {
         encoded = default;
-        requiredCapability = UnrealNativeCapabilitiesV3.FixedScalars;
+        requiredCapability = UnrealNativeCapabilities.FixedScalars;
         if (typeof(T) == typeof(UnrealCallbackArgument))
         {
             var callback = Reinterpret<T, UnrealCallbackArgument>(ref value);
-            requiredCapability = UnrealNativeCapabilitiesV3.CallbackArguments;
-            encoded = new() { Kind = UnrealNativeValueKindV3.Callback, TypeId = callback.SignatureId,
+            requiredCapability = UnrealNativeCapabilities.CallbackArguments;
+            encoded = new() { Kind = UnrealNativeValueKind.Callback, TypeId = callback.SignatureId,
                 Payload0 = callback.Token, Payload1 = callback.Scope };
             return callback.Token != 0 && callback.Scope != 0 && callback.SignatureId != 0;
         }
         if (typeof(T) == typeof(UnrealByteBuffer))
         {
-            requiredCapability = UnrealNativeCapabilitiesV3.ByteBuffers;
+            requiredCapability = UnrealNativeCapabilities.ByteBuffers;
             return TryEncodeBuffer(Reinterpret<T, UnrealByteBuffer>(ref value), arena, ref byteCount, out encoded);
         }
         if (typeof(T) == typeof(bool))
         {
-            encoded.Kind = UnrealNativeValueKindV3.Boolean;
+            encoded.Kind = UnrealNativeValueKind.Boolean;
             encoded.Payload0 = Reinterpret<T, bool>(ref value) ? 1UL : 0UL;
             return true;
         }
         if (typeof(T) == typeof(sbyte))
         {
-            encoded.Kind = UnrealNativeValueKindV3.Int8;
+            encoded.Kind = UnrealNativeValueKind.Int8;
             encoded.Payload0 = unchecked((ulong)Reinterpret<T, sbyte>(ref value));
             return true;
         }
         if (typeof(T) == typeof(byte))
         {
-            encoded.Kind = UnrealNativeValueKindV3.UInt8;
+            encoded.Kind = UnrealNativeValueKind.UInt8;
             encoded.Payload0 = Reinterpret<T, byte>(ref value);
             return true;
         }
         if (typeof(T) == typeof(short))
         {
-            encoded.Kind = UnrealNativeValueKindV3.Int16;
+            encoded.Kind = UnrealNativeValueKind.Int16;
             encoded.Payload0 = unchecked((ulong)Reinterpret<T, short>(ref value));
             return true;
         }
         if (typeof(T) == typeof(ushort))
         {
-            encoded.Kind = UnrealNativeValueKindV3.UInt16;
+            encoded.Kind = UnrealNativeValueKind.UInt16;
             encoded.Payload0 = Reinterpret<T, ushort>(ref value);
             return true;
         }
         if (typeof(T) == typeof(int))
         {
-            encoded.Kind = UnrealNativeValueKindV3.Int32;
+            encoded.Kind = UnrealNativeValueKind.Int32;
             encoded.Payload0 = unchecked((ulong)Reinterpret<T, int>(ref value));
             return true;
         }
         if (typeof(T) == typeof(uint))
         {
-            encoded.Kind = UnrealNativeValueKindV3.UInt32;
+            encoded.Kind = UnrealNativeValueKind.UInt32;
             encoded.Payload0 = Reinterpret<T, uint>(ref value);
             return true;
         }
         if (typeof(T) == typeof(long))
         {
-            encoded.Kind = UnrealNativeValueKindV3.Int64;
+            encoded.Kind = UnrealNativeValueKind.Int64;
             encoded.Payload0 = unchecked((ulong)Reinterpret<T, long>(ref value));
             return true;
         }
         if (typeof(T) == typeof(ulong))
         {
-            encoded.Kind = UnrealNativeValueKindV3.UInt64;
+            encoded.Kind = UnrealNativeValueKind.UInt64;
             encoded.Payload0 = Reinterpret<T, ulong>(ref value);
             return true;
         }
         if (typeof(T) == typeof(float))
         {
-            encoded.Kind = UnrealNativeValueKindV3.Float32;
+            encoded.Kind = UnrealNativeValueKind.Float32;
             encoded.Payload0 = unchecked((uint)BitConverter.SingleToInt32Bits(
                 Reinterpret<T, float>(ref value)));
             return true;
         }
         if (typeof(T) == typeof(double))
         {
-            encoded.Kind = UnrealNativeValueKindV3.Float64;
+            encoded.Kind = UnrealNativeValueKind.Float64;
             encoded.Payload0 = unchecked((ulong)BitConverter.DoubleToInt64Bits(
                 Reinterpret<T, double>(ref value)));
             return true;
         }
         if (typeof(T) == typeof(UnrealObjectHandle))
         {
-            requiredCapability = UnrealNativeCapabilitiesV3.ObjectHandles;
-            encoded.Kind = UnrealNativeValueKindV3.Object;
+            requiredCapability = UnrealNativeCapabilities.ObjectHandles;
+            encoded.Kind = UnrealNativeValueKind.Object;
             encoded.Payload0 = Reinterpret<T, UnrealObjectHandle>(ref value).Value;
             return true;
         }
         if (typeof(T) == typeof(UnrealClassHandle))
         {
-            requiredCapability = UnrealNativeCapabilitiesV3.ObjectHandles;
-            encoded.Kind = UnrealNativeValueKindV3.Class;
+            requiredCapability = UnrealNativeCapabilities.ObjectHandles;
+            encoded.Kind = UnrealNativeValueKind.Class;
             encoded.Payload0 = Reinterpret<T, UnrealClassHandle>(ref value).Value;
             return true;
         }
         if (typeof(T) == typeof(string))
         {
-            requiredCapability = UnrealNativeCapabilitiesV3.Utf8Text;
+            requiredCapability = UnrealNativeCapabilities.Utf8Text;
             return TryEncodeUtf8(
                 Reinterpret<T, string>(ref value) ?? string.Empty,
-                UnrealNativeValueKindV3.String,
+                UnrealNativeValueKind.String,
                 arena,
                 ref byteCount,
                 out encoded);
         }
         if (typeof(T) == typeof(UnrealSoftObjectHandle))
         {
-            requiredCapability = UnrealNativeCapabilitiesV3.Utf8Text;
+            requiredCapability = UnrealNativeCapabilities.Utf8Text;
             return TryEncodeUtf8(
                 Reinterpret<T, UnrealSoftObjectHandle>(ref value).AssetPath ?? string.Empty,
-                UnrealNativeValueKindV3.String,
+                UnrealNativeValueKind.String,
                 arena,
                 ref byteCount,
                 out encoded);
         }
         if (typeof(T) == typeof(UnrealSoftClassHandle))
         {
-            requiredCapability = UnrealNativeCapabilitiesV3.Utf8Text;
+            requiredCapability = UnrealNativeCapabilities.Utf8Text;
             return TryEncodeUtf8(
                 Reinterpret<T, UnrealSoftClassHandle>(ref value).AssetPath ?? string.Empty,
-                UnrealNativeValueKindV3.String,
+                UnrealNativeValueKind.String,
                 arena,
                 ref byteCount,
                 out encoded);
         }
         if (typeof(T) == typeof(UnrealName))
         {
-            requiredCapability = UnrealNativeCapabilitiesV3.Utf8Text;
+            requiredCapability = UnrealNativeCapabilities.Utf8Text;
             return TryEncodeUtf8(
                 Reinterpret<T, UnrealName>(ref value).Value,
-                UnrealNativeValueKindV3.Name,
+                UnrealNativeValueKind.Name,
                 arena,
                 ref byteCount,
                 out encoded);
         }
         if (typeof(T) == typeof(UnrealText))
         {
-            requiredCapability = UnrealNativeCapabilitiesV3.Utf8Text;
+            requiredCapability = UnrealNativeCapabilities.Utf8Text;
             return TryEncodeUtf8(
                 Reinterpret<T, UnrealText>(ref value).Value,
-                UnrealNativeValueKindV3.Text,
+                UnrealNativeValueKind.Text,
                 arena,
                 ref byteCount,
                 out encoded);
@@ -648,22 +648,22 @@ internal static partial class UnrealNativeValueCodecV3
         if (typeof(T) == typeof(UnrealEnumValue))
         {
             UnrealEnumValue enumValue = Reinterpret<T, UnrealEnumValue>(ref value);
-            ulong typeId = UnrealTypeIdV3.FromPath(enumValue.TypePath);
+            ulong typeId = UnrealTypeId.FromPath(enumValue.TypePath);
             if (typeId == 0)
             {
                 return false;
             }
-            requiredCapability = UnrealNativeCapabilitiesV3.Enums;
-            encoded.Kind = UnrealNativeValueKindV3.Enum;
+            requiredCapability = UnrealNativeCapabilities.Enums;
+            encoded.Kind = UnrealNativeValueKind.Enum;
             encoded.TypeId = typeId;
             encoded.Payload0 = unchecked((ulong)enumValue.Value);
             return true;
         }
         if (typeof(T) == typeof(UnrealVector))
         {
-            requiredCapability = UnrealNativeCapabilitiesV3.VectorAndRotator;
+            requiredCapability = UnrealNativeCapabilities.VectorAndRotator;
             UnrealVector vector = Reinterpret<T, UnrealVector>(ref value);
-            encoded.Kind = UnrealNativeValueKindV3.Vector3;
+            encoded.Kind = UnrealNativeValueKind.Vector3;
             encoded.Payload0 = DoubleBits(vector.X);
             encoded.Payload1 = DoubleBits(vector.Y);
             encoded.Payload2 = DoubleBits(vector.Z);
@@ -671,9 +671,9 @@ internal static partial class UnrealNativeValueCodecV3
         }
         if (typeof(T) == typeof(UnrealRotator))
         {
-            requiredCapability = UnrealNativeCapabilitiesV3.VectorAndRotator;
+            requiredCapability = UnrealNativeCapabilities.VectorAndRotator;
             UnrealRotator rotator = Reinterpret<T, UnrealRotator>(ref value);
-            encoded.Kind = UnrealNativeValueKindV3.Rotator3;
+            encoded.Kind = UnrealNativeValueKind.Rotator3;
             encoded.Payload0 = DoubleBits(rotator.Pitch);
             encoded.Payload1 = DoubleBits(rotator.Yaw);
             encoded.Payload2 = DoubleBits(rotator.Roll);
@@ -681,7 +681,7 @@ internal static partial class UnrealNativeValueCodecV3
         }
         if (typeof(T) == typeof(UnrealTransform))
         {
-            requiredCapability = UnrealNativeCapabilitiesV3.Transform;
+            requiredCapability = UnrealNativeCapabilities.Transform;
             if (byteCount < 0 || arena.Length - byteCount < TransformByteSize)
             {
                 return false;
@@ -699,16 +699,16 @@ internal static partial class UnrealNativeValueCodecV3
             WriteDouble(arena, offset + 8 * sizeof(double), transform.Scale3D.Y);
             WriteDouble(arena, offset + 9 * sizeof(double), transform.Scale3D.Z);
             byteCount += TransformByteSize;
-            encoded.Kind = UnrealNativeValueKindV3.Transform;
-            encoded.Flags = UnrealNativeValueFlagsV3.ArenaBacked;
+            encoded.Kind = UnrealNativeValueKind.Transform;
+            encoded.Flags = UnrealNativeValueFlags.ArenaBacked;
             encoded.Payload0 = (ulong)offset;
             encoded.Payload1 = TransformByteSize;
             return true;
         }
         if (EnumCodecCache<T>.IsEnum && value is IUnrealEnumValue typedEnum)
         {
-            requiredCapability = UnrealNativeCapabilitiesV3.Enums;
-            encoded.Kind = UnrealNativeValueKindV3.Enum;
+            requiredCapability = UnrealNativeCapabilities.Enums;
+            encoded.Kind = UnrealNativeValueKind.Enum;
             encoded.TypeId = EnumCodecCache<T>.TypeId;
             encoded.Payload0 = unchecked((ulong)typedEnum.Value);
             return true;
@@ -739,8 +739,8 @@ internal static partial class UnrealNativeValueCodecV3
         Type type,
         Span<byte> arena,
         ref int byteCount,
-        out UnrealNativeValueV3 encoded,
-        out UnrealNativeCapabilitiesV3 requiredCapability)
+        out UnrealNativeValue encoded,
+        out UnrealNativeCapabilities requiredCapability)
     {
         ArgumentNullException.ThrowIfNull(type);
         return TryEncodeDynamic(
@@ -757,7 +757,7 @@ internal static partial class UnrealNativeValueCodecV3
         if (value is null ||
             !TryGetContainerShape(
                 type,
-                out UnrealNativeValueKindV3 kind,
+                out UnrealNativeValueKind kind,
                 out _,
                 out _,
                 out _,
@@ -771,7 +771,7 @@ internal static partial class UnrealNativeValueCodecV3
 
         HashSet<object?>? nativeIdentities = kind switch
         {
-            UnrealNativeValueKindV3.Set or UnrealNativeValueKindV3.Map =>
+            UnrealNativeValueKind.Set or UnrealNativeValueKind.Map =>
                 new HashSet<object?>(NativeIdentityComparer.Instance),
             _ => null,
         };
@@ -782,7 +782,7 @@ internal static partial class UnrealNativeValueCodecV3
             {
                 return false;
             }
-            if (kind == UnrealNativeValueKindV3.Map)
+            if (kind == UnrealNativeValueKind.Map)
             {
                 if (item is null)
                 {
@@ -806,8 +806,8 @@ internal static partial class UnrealNativeValueCodecV3
     }
 
     public static bool TryCreateResultDescriptor<T>(
-        out UnrealNativeValueV3 descriptor,
-        out UnrealNativeCapabilitiesV3 requiredCapability)
+        out UnrealNativeValue descriptor,
+        out UnrealNativeCapabilities requiredCapability)
     {
         descriptor = ResultDescriptorCache<T>.Descriptor;
         requiredCapability = ResultDescriptorCache<T>.Capability;
@@ -816,8 +816,8 @@ internal static partial class UnrealNativeValueCodecV3
 
     public static bool TryCreateResultDescriptor(
         Type type,
-        out UnrealNativeValueV3 descriptor,
-        out UnrealNativeCapabilitiesV3 requiredCapability)
+        out UnrealNativeValue descriptor,
+        out UnrealNativeCapabilities requiredCapability)
     {
         ArgumentNullException.ThrowIfNull(type);
         CachedResultDescriptor cached = GetCachedResultDescriptor(type);
@@ -828,110 +828,110 @@ internal static partial class UnrealNativeValueCodecV3
 
     private static bool TryCreateResultDescriptorUncached(
         Type type,
-        out UnrealNativeValueV3 descriptor,
-        out UnrealNativeCapabilitiesV3 requiredCapability)
+        out UnrealNativeValue descriptor,
+        out UnrealNativeCapabilities requiredCapability)
     {
         ArgumentNullException.ThrowIfNull(type);
         descriptor = default;
-        requiredCapability = UnrealNativeCapabilitiesV3.FixedScalars;
+        requiredCapability = UnrealNativeCapabilities.FixedScalars;
         if (type == typeof(UnrealByteBuffer))
         {
-            descriptor.Kind = UnrealNativeValueKindV3.ByteBuffer;
-            descriptor.Flags = UnrealNativeValueFlagsV3.ArenaBacked;
-            requiredCapability = UnrealNativeCapabilitiesV3.ByteBuffers;
+            descriptor.Kind = UnrealNativeValueKind.ByteBuffer;
+            descriptor.Flags = UnrealNativeValueFlags.ArenaBacked;
+            requiredCapability = UnrealNativeCapabilities.ByteBuffers;
             return true;
         }
-        if (type == typeof(bool)) descriptor.Kind = UnrealNativeValueKindV3.Boolean;
-        else if (type == typeof(sbyte)) descriptor.Kind = UnrealNativeValueKindV3.Int8;
-        else if (type == typeof(byte)) descriptor.Kind = UnrealNativeValueKindV3.UInt8;
-        else if (type == typeof(short)) descriptor.Kind = UnrealNativeValueKindV3.Int16;
-        else if (type == typeof(ushort)) descriptor.Kind = UnrealNativeValueKindV3.UInt16;
-        else if (type == typeof(int)) descriptor.Kind = UnrealNativeValueKindV3.Int32;
-        else if (type == typeof(uint)) descriptor.Kind = UnrealNativeValueKindV3.UInt32;
-        else if (type == typeof(long)) descriptor.Kind = UnrealNativeValueKindV3.Int64;
-        else if (type == typeof(ulong)) descriptor.Kind = UnrealNativeValueKindV3.UInt64;
-        else if (type == typeof(float)) descriptor.Kind = UnrealNativeValueKindV3.Float32;
-        else if (type == typeof(double)) descriptor.Kind = UnrealNativeValueKindV3.Float64;
+        if (type == typeof(bool)) descriptor.Kind = UnrealNativeValueKind.Boolean;
+        else if (type == typeof(sbyte)) descriptor.Kind = UnrealNativeValueKind.Int8;
+        else if (type == typeof(byte)) descriptor.Kind = UnrealNativeValueKind.UInt8;
+        else if (type == typeof(short)) descriptor.Kind = UnrealNativeValueKind.Int16;
+        else if (type == typeof(ushort)) descriptor.Kind = UnrealNativeValueKind.UInt16;
+        else if (type == typeof(int)) descriptor.Kind = UnrealNativeValueKind.Int32;
+        else if (type == typeof(uint)) descriptor.Kind = UnrealNativeValueKind.UInt32;
+        else if (type == typeof(long)) descriptor.Kind = UnrealNativeValueKind.Int64;
+        else if (type == typeof(ulong)) descriptor.Kind = UnrealNativeValueKind.UInt64;
+        else if (type == typeof(float)) descriptor.Kind = UnrealNativeValueKind.Float32;
+        else if (type == typeof(double)) descriptor.Kind = UnrealNativeValueKind.Float64;
         else if (type == typeof(UnrealObjectHandle))
         {
-            descriptor.Kind = UnrealNativeValueKindV3.Object;
-            requiredCapability = UnrealNativeCapabilitiesV3.ObjectHandles;
+            descriptor.Kind = UnrealNativeValueKind.Object;
+            requiredCapability = UnrealNativeCapabilities.ObjectHandles;
         }
         else if (type == typeof(UnrealClassHandle))
         {
-            descriptor.Kind = UnrealNativeValueKindV3.Class;
-            requiredCapability = UnrealNativeCapabilitiesV3.ObjectHandles;
+            descriptor.Kind = UnrealNativeValueKind.Class;
+            requiredCapability = UnrealNativeCapabilities.ObjectHandles;
         }
         else if (type == typeof(string))
         {
-            descriptor.Kind = UnrealNativeValueKindV3.String;
-            descriptor.Flags = UnrealNativeValueFlagsV3.ArenaBacked;
-            requiredCapability = UnrealNativeCapabilitiesV3.Utf8Results;
+            descriptor.Kind = UnrealNativeValueKind.String;
+            descriptor.Flags = UnrealNativeValueFlags.ArenaBacked;
+            requiredCapability = UnrealNativeCapabilities.Utf8Results;
         }
         else if (type == typeof(UnrealSoftObjectHandle) ||
                  type == typeof(UnrealSoftClassHandle))
         {
-            descriptor.Kind = UnrealNativeValueKindV3.String;
-            descriptor.Flags = UnrealNativeValueFlagsV3.ArenaBacked;
-            requiredCapability = UnrealNativeCapabilitiesV3.Utf8Results;
+            descriptor.Kind = UnrealNativeValueKind.String;
+            descriptor.Flags = UnrealNativeValueFlags.ArenaBacked;
+            requiredCapability = UnrealNativeCapabilities.Utf8Results;
         }
         else if (type == typeof(UnrealName))
         {
-            descriptor.Kind = UnrealNativeValueKindV3.Name;
-            descriptor.Flags = UnrealNativeValueFlagsV3.ArenaBacked;
-            requiredCapability = UnrealNativeCapabilitiesV3.Utf8Results;
+            descriptor.Kind = UnrealNativeValueKind.Name;
+            descriptor.Flags = UnrealNativeValueFlags.ArenaBacked;
+            requiredCapability = UnrealNativeCapabilities.Utf8Results;
         }
         else if (type == typeof(UnrealText))
         {
-            descriptor.Kind = UnrealNativeValueKindV3.Text;
-            descriptor.Flags = UnrealNativeValueFlagsV3.ArenaBacked;
-            requiredCapability = UnrealNativeCapabilitiesV3.Utf8Results;
+            descriptor.Kind = UnrealNativeValueKind.Text;
+            descriptor.Flags = UnrealNativeValueFlags.ArenaBacked;
+            requiredCapability = UnrealNativeCapabilities.Utf8Results;
         }
         else if (type == typeof(UnrealVector))
         {
-            descriptor.Kind = UnrealNativeValueKindV3.Vector3;
-            requiredCapability = UnrealNativeCapabilitiesV3.VectorAndRotator;
+            descriptor.Kind = UnrealNativeValueKind.Vector3;
+            requiredCapability = UnrealNativeCapabilities.VectorAndRotator;
         }
         else if (type == typeof(UnrealRotator))
         {
-            descriptor.Kind = UnrealNativeValueKindV3.Rotator3;
-            requiredCapability = UnrealNativeCapabilitiesV3.VectorAndRotator;
+            descriptor.Kind = UnrealNativeValueKind.Rotator3;
+            requiredCapability = UnrealNativeCapabilities.VectorAndRotator;
         }
         else if (type == typeof(UnrealTransform))
         {
-            descriptor.Kind = UnrealNativeValueKindV3.Transform;
-            descriptor.Flags = UnrealNativeValueFlagsV3.ArenaBacked;
+            descriptor.Kind = UnrealNativeValueKind.Transform;
+            descriptor.Flags = UnrealNativeValueFlags.ArenaBacked;
             descriptor.Payload1 = TransformByteSize;
-            requiredCapability = UnrealNativeCapabilitiesV3.Transform;
+            requiredCapability = UnrealNativeCapabilities.Transform;
         }
         else if (TryGetEnumShape(type, out UnrealEnumShape enumShape))
         {
-            descriptor.Kind = UnrealNativeValueKindV3.Enum;
-            descriptor.TypeId = UnrealTypeIdV3.FromPath(enumShape.Attribute.Path);
-            requiredCapability = UnrealNativeCapabilitiesV3.Enums;
+            descriptor.Kind = UnrealNativeValueKind.Enum;
+            descriptor.TypeId = UnrealTypeId.FromPath(enumShape.Attribute.Path);
+            requiredCapability = UnrealNativeCapabilities.Enums;
         }
         else if (TryGetStructShape(type, out UnrealStructShape structShape))
         {
-            descriptor.Kind = UnrealNativeValueKindV3.Struct;
-            descriptor.Flags = UnrealNativeValueFlagsV3.ArenaBacked;
-            descriptor.TypeId = UnrealTypeIdV3.FromPath(structShape.Attribute.Path);
+            descriptor.Kind = UnrealNativeValueKind.Struct;
+            descriptor.Flags = UnrealNativeValueFlags.ArenaBacked;
+            descriptor.TypeId = UnrealTypeId.FromPath(structShape.Attribute.Path);
             descriptor.Payload2 = (ulong)structShape.Fields.Length;
-            descriptor.Payload3 = UnrealNativeAbiV3.ValueSize;
-            requiredCapability = UnrealNativeCapabilitiesV3.Structs;
+            descriptor.Payload3 = UnrealNativeAbi.ValueSize;
+            requiredCapability = UnrealNativeCapabilities.Structs;
         }
         else if (TryGetContainerShape(
                      type,
-                     out UnrealNativeValueKindV3 containerKind,
+                     out UnrealNativeValueKind containerKind,
                      out _,
                      out _,
                      out _,
                      out string? nativeName))
         {
             descriptor.Kind = containerKind;
-            descriptor.Flags = UnrealNativeValueFlagsV3.ArenaBacked;
-            descriptor.TypeId = UnrealTypeIdV3.FromPath(nativeName);
-            descriptor.Payload3 = UnrealNativeAbiV3.ValueSize;
-            requiredCapability = UnrealNativeCapabilitiesV3.ContainerResults;
+            descriptor.Flags = UnrealNativeValueFlags.ArenaBacked;
+            descriptor.TypeId = UnrealTypeId.FromPath(nativeName);
+            descriptor.Payload3 = UnrealNativeAbi.ValueSize;
+            requiredCapability = UnrealNativeCapabilities.ContainerResults;
         }
         else
         {
@@ -941,14 +941,14 @@ internal static partial class UnrealNativeValueCodecV3
     }
 
     public static bool TryDecode<T>(
-        in UnrealNativeValueV3 value,
+        in UnrealNativeValue value,
         ReadOnlySpan<byte> arena,
         int byteCount,
         out T decoded) =>
         TryDecodeCore(in value, arena, byteCount, depth: 0, out decoded);
 
     private static bool TryDecodeCore<T>(
-        in UnrealNativeValueV3 value,
+        in UnrealNativeValue value,
         ReadOnlySpan<byte> arena,
         int byteCount,
         int depth,
@@ -957,65 +957,65 @@ internal static partial class UnrealNativeValueCodecV3
         decoded = default!;
         if (typeof(T) == typeof(UnrealByteBuffer))
             return TryDecodeBuffer(value, arena, byteCount, out var buffer) && Set(buffer, out decoded);
-        if (typeof(T) == typeof(bool) && value.Kind == UnrealNativeValueKindV3.Boolean)
+        if (typeof(T) == typeof(bool) && value.Kind == UnrealNativeValueKind.Boolean)
             return Set(value.Payload0 != 0, out decoded);
-        if (typeof(T) == typeof(sbyte) && value.Kind == UnrealNativeValueKindV3.Int8)
+        if (typeof(T) == typeof(sbyte) && value.Kind == UnrealNativeValueKind.Int8)
             return Set(unchecked((sbyte)value.Payload0), out decoded);
-        if (typeof(T) == typeof(byte) && value.Kind == UnrealNativeValueKindV3.UInt8)
+        if (typeof(T) == typeof(byte) && value.Kind == UnrealNativeValueKind.UInt8)
             return Set((byte)value.Payload0, out decoded);
-        if (typeof(T) == typeof(short) && value.Kind == UnrealNativeValueKindV3.Int16)
+        if (typeof(T) == typeof(short) && value.Kind == UnrealNativeValueKind.Int16)
             return Set(unchecked((short)value.Payload0), out decoded);
-        if (typeof(T) == typeof(ushort) && value.Kind == UnrealNativeValueKindV3.UInt16)
+        if (typeof(T) == typeof(ushort) && value.Kind == UnrealNativeValueKind.UInt16)
             return Set((ushort)value.Payload0, out decoded);
-        if (typeof(T) == typeof(int) && value.Kind == UnrealNativeValueKindV3.Int32)
+        if (typeof(T) == typeof(int) && value.Kind == UnrealNativeValueKind.Int32)
             return Set(unchecked((int)value.Payload0), out decoded);
-        if (typeof(T) == typeof(uint) && value.Kind == UnrealNativeValueKindV3.UInt32)
+        if (typeof(T) == typeof(uint) && value.Kind == UnrealNativeValueKind.UInt32)
             return Set((uint)value.Payload0, out decoded);
-        if (typeof(T) == typeof(long) && value.Kind == UnrealNativeValueKindV3.Int64)
+        if (typeof(T) == typeof(long) && value.Kind == UnrealNativeValueKind.Int64)
             return Set(unchecked((long)value.Payload0), out decoded);
-        if (typeof(T) == typeof(ulong) && value.Kind == UnrealNativeValueKindV3.UInt64)
+        if (typeof(T) == typeof(ulong) && value.Kind == UnrealNativeValueKind.UInt64)
             return Set(value.Payload0, out decoded);
-        if (typeof(T) == typeof(float) && value.Kind == UnrealNativeValueKindV3.Float32)
+        if (typeof(T) == typeof(float) && value.Kind == UnrealNativeValueKind.Float32)
             return Set(BitConverter.Int32BitsToSingle(unchecked((int)value.Payload0)), out decoded);
-        if (typeof(T) == typeof(double) && value.Kind == UnrealNativeValueKindV3.Float64)
+        if (typeof(T) == typeof(double) && value.Kind == UnrealNativeValueKind.Float64)
             return Set(BitConverter.Int64BitsToDouble(unchecked((long)value.Payload0)), out decoded);
         if (typeof(T) == typeof(UnrealObjectHandle) &&
-            value.Kind == UnrealNativeValueKindV3.Object)
+            value.Kind == UnrealNativeValueKind.Object)
             return Set(new UnrealObjectHandle(value.Payload0), out decoded);
         if (typeof(T) == typeof(UnrealClassHandle) &&
-            value.Kind == UnrealNativeValueKindV3.Class)
+            value.Kind == UnrealNativeValueKind.Class)
             return Set(new UnrealClassHandle(value.Payload0), out decoded);
-        if (typeof(T) == typeof(string) && value.Kind == UnrealNativeValueKindV3.String &&
+        if (typeof(T) == typeof(string) && value.Kind == UnrealNativeValueKind.String &&
             TryDecodeUtf8(value, arena, byteCount, out string? stringValue))
             return Set(stringValue, out decoded);
         if (typeof(T) == typeof(UnrealSoftObjectHandle) &&
-            value.Kind == UnrealNativeValueKindV3.String &&
+            value.Kind == UnrealNativeValueKind.String &&
             TryDecodeUtf8(value, arena, byteCount, out string? softObjectPath))
             return Set(new UnrealSoftObjectHandle(softObjectPath), out decoded);
         if (typeof(T) == typeof(UnrealSoftClassHandle) &&
-            value.Kind == UnrealNativeValueKindV3.String &&
+            value.Kind == UnrealNativeValueKind.String &&
             TryDecodeUtf8(value, arena, byteCount, out string? softClassPath))
             return Set(new UnrealSoftClassHandle(softClassPath), out decoded);
-        if (typeof(T) == typeof(UnrealName) && value.Kind == UnrealNativeValueKindV3.Name &&
+        if (typeof(T) == typeof(UnrealName) && value.Kind == UnrealNativeValueKind.Name &&
             TryDecodeUtf8(value, arena, byteCount, out string? nameValue))
             return Set(new UnrealName(nameValue), out decoded);
-        if (typeof(T) == typeof(UnrealText) && value.Kind == UnrealNativeValueKindV3.Text &&
+        if (typeof(T) == typeof(UnrealText) && value.Kind == UnrealNativeValueKind.Text &&
             TryDecodeUtf8(value, arena, byteCount, out string? textValue))
             return Set(new UnrealText(textValue), out decoded);
-        if (typeof(T) == typeof(UnrealVector) && value.Kind == UnrealNativeValueKindV3.Vector3)
+        if (typeof(T) == typeof(UnrealVector) && value.Kind == UnrealNativeValueKind.Vector3)
             return Set(new UnrealVector(
                 BitsDouble(value.Payload0),
                 BitsDouble(value.Payload1),
                 BitsDouble(value.Payload2)), out decoded);
-        if (typeof(T) == typeof(UnrealRotator) && value.Kind == UnrealNativeValueKindV3.Rotator3)
+        if (typeof(T) == typeof(UnrealRotator) && value.Kind == UnrealNativeValueKind.Rotator3)
             return Set(new UnrealRotator(
                 BitsDouble(value.Payload0),
                 BitsDouble(value.Payload1),
                 BitsDouble(value.Payload2)), out decoded);
         if (EnumCodecCache<T>.IsEnum)
         {
-            if (value.Kind != UnrealNativeValueKindV3.Enum ||
-                value.Flags != UnrealNativeValueFlagsV3.None ||
+            if (value.Kind != UnrealNativeValueKind.Enum ||
+                value.Flags != UnrealNativeValueFlags.None ||
                 value.TypeId != EnumCodecCache<T>.TypeId)
             {
                 return false;
@@ -1024,8 +1024,8 @@ internal static partial class UnrealNativeValueCodecV3
             return true;
         }
         if (typeof(T) == typeof(UnrealTransform) &&
-            value.Kind == UnrealNativeValueKindV3.Transform &&
-            value.Flags == UnrealNativeValueFlagsV3.ArenaBacked &&
+            value.Kind == UnrealNativeValueKind.Transform &&
+            value.Flags == UnrealNativeValueFlags.ArenaBacked &&
             value.Payload0 <= int.MaxValue &&
             value.Payload1 == TransformByteSize)
         {
@@ -1063,7 +1063,7 @@ internal static partial class UnrealNativeValueCodecV3
 
     public static bool TryDecodeObject(
         Type type,
-        in UnrealNativeValueV3 value,
+        in UnrealNativeValue value,
         ReadOnlySpan<byte> arena,
         int byteCount,
         out object? decoded)
@@ -1076,59 +1076,59 @@ internal static partial class UnrealNativeValueCodecV3
             decoded = buffer;
             return true;
         }
-        if (type == typeof(bool) && value.Kind == UnrealNativeValueKindV3.Boolean)
+        if (type == typeof(bool) && value.Kind == UnrealNativeValueKind.Boolean)
             decoded = value.Payload0 != 0;
-        else if (type == typeof(sbyte) && value.Kind == UnrealNativeValueKindV3.Int8)
+        else if (type == typeof(sbyte) && value.Kind == UnrealNativeValueKind.Int8)
             decoded = unchecked((sbyte)value.Payload0);
-        else if (type == typeof(byte) && value.Kind == UnrealNativeValueKindV3.UInt8)
+        else if (type == typeof(byte) && value.Kind == UnrealNativeValueKind.UInt8)
             decoded = (byte)value.Payload0;
-        else if (type == typeof(short) && value.Kind == UnrealNativeValueKindV3.Int16)
+        else if (type == typeof(short) && value.Kind == UnrealNativeValueKind.Int16)
             decoded = unchecked((short)value.Payload0);
-        else if (type == typeof(ushort) && value.Kind == UnrealNativeValueKindV3.UInt16)
+        else if (type == typeof(ushort) && value.Kind == UnrealNativeValueKind.UInt16)
             decoded = (ushort)value.Payload0;
-        else if (type == typeof(int) && value.Kind == UnrealNativeValueKindV3.Int32)
+        else if (type == typeof(int) && value.Kind == UnrealNativeValueKind.Int32)
             decoded = unchecked((int)value.Payload0);
-        else if (type == typeof(uint) && value.Kind == UnrealNativeValueKindV3.UInt32)
+        else if (type == typeof(uint) && value.Kind == UnrealNativeValueKind.UInt32)
             decoded = (uint)value.Payload0;
-        else if (type == typeof(long) && value.Kind == UnrealNativeValueKindV3.Int64)
+        else if (type == typeof(long) && value.Kind == UnrealNativeValueKind.Int64)
             decoded = unchecked((long)value.Payload0);
-        else if (type == typeof(ulong) && value.Kind == UnrealNativeValueKindV3.UInt64)
+        else if (type == typeof(ulong) && value.Kind == UnrealNativeValueKind.UInt64)
             decoded = value.Payload0;
-        else if (type == typeof(float) && value.Kind == UnrealNativeValueKindV3.Float32)
+        else if (type == typeof(float) && value.Kind == UnrealNativeValueKind.Float32)
             decoded = BitConverter.Int32BitsToSingle(unchecked((int)value.Payload0));
-        else if (type == typeof(double) && value.Kind == UnrealNativeValueKindV3.Float64)
+        else if (type == typeof(double) && value.Kind == UnrealNativeValueKind.Float64)
             decoded = BitConverter.Int64BitsToDouble(unchecked((long)value.Payload0));
         else if (type == typeof(UnrealObjectHandle) &&
-                 value.Kind == UnrealNativeValueKindV3.Object)
+                 value.Kind == UnrealNativeValueKind.Object)
             decoded = new UnrealObjectHandle(value.Payload0);
         else if (type == typeof(UnrealClassHandle) &&
-                 value.Kind == UnrealNativeValueKindV3.Class)
+                 value.Kind == UnrealNativeValueKind.Class)
             decoded = new UnrealClassHandle(value.Payload0);
-        else if (type == typeof(string) && value.Kind == UnrealNativeValueKindV3.String &&
+        else if (type == typeof(string) && value.Kind == UnrealNativeValueKind.String &&
                  TryDecodeUtf8(value, arena, byteCount, out string stringValue))
             decoded = stringValue;
         else if (type == typeof(UnrealSoftObjectHandle) &&
-                 value.Kind == UnrealNativeValueKindV3.String &&
+                 value.Kind == UnrealNativeValueKind.String &&
                  TryDecodeUtf8(value, arena, byteCount, out string softObjectPath))
             decoded = new UnrealSoftObjectHandle(softObjectPath);
         else if (type == typeof(UnrealSoftClassHandle) &&
-                 value.Kind == UnrealNativeValueKindV3.String &&
+                 value.Kind == UnrealNativeValueKind.String &&
                  TryDecodeUtf8(value, arena, byteCount, out string softClassPath))
             decoded = new UnrealSoftClassHandle(softClassPath);
-        else if (type == typeof(UnrealName) && value.Kind == UnrealNativeValueKindV3.Name &&
+        else if (type == typeof(UnrealName) && value.Kind == UnrealNativeValueKind.Name &&
                  TryDecodeUtf8(value, arena, byteCount, out string nameValue))
             decoded = new UnrealName(nameValue);
-        else if (type == typeof(UnrealText) && value.Kind == UnrealNativeValueKindV3.Text &&
+        else if (type == typeof(UnrealText) && value.Kind == UnrealNativeValueKind.Text &&
                  TryDecodeUtf8(value, arena, byteCount, out string textValue))
             decoded = new UnrealText(textValue);
         else if (type == typeof(UnrealVector) &&
-                 value.Kind == UnrealNativeValueKindV3.Vector3)
+                 value.Kind == UnrealNativeValueKind.Vector3)
             decoded = new UnrealVector(
                 BitsDouble(value.Payload0),
                 BitsDouble(value.Payload1),
                 BitsDouble(value.Payload2));
         else if (type == typeof(UnrealRotator) &&
-                 value.Kind == UnrealNativeValueKindV3.Rotator3)
+                 value.Kind == UnrealNativeValueKind.Rotator3)
             decoded = new UnrealRotator(
                 BitsDouble(value.Payload0),
                 BitsDouble(value.Payload1),
@@ -1136,8 +1136,8 @@ internal static partial class UnrealNativeValueCodecV3
         else if (TryDecodeEnum(type, value, out object? enumValue))
             decoded = enumValue;
         else if (type == typeof(UnrealTransform) &&
-                 value.Kind == UnrealNativeValueKindV3.Transform &&
-                 value.Flags == UnrealNativeValueFlagsV3.ArenaBacked &&
+                 value.Kind == UnrealNativeValueKind.Transform &&
+                 value.Flags == UnrealNativeValueFlags.ArenaBacked &&
                  value.Payload0 <= int.MaxValue &&
                  value.Payload1 == TransformByteSize)
         {
@@ -1179,7 +1179,7 @@ internal static partial class UnrealNativeValueCodecV3
 
     public static string DescribeDecodeFailure(
         Type type,
-        in UnrealNativeValueV3 value,
+        in UnrealNativeValue value,
         ReadOnlySpan<byte> arena,
         int byteCount)
     {
@@ -1187,26 +1187,26 @@ internal static partial class UnrealNativeValueCodecV3
         if (TryGetEnumShape(type, out UnrealEnumShape enumShape))
         {
             return $"expected enum path '{enumShape.Attribute.Path}' " +
-                $"(typeId=0x{UnrealTypeIdV3.FromPath(enumShape.Attribute.Path):X16}), " +
+                $"(typeId=0x{UnrealTypeId.FromPath(enumShape.Attribute.Path):X16}), " +
                 $"received kind={value.Kind}, flags={value.Flags}, typeId=0x{value.TypeId:X16}.";
         }
         if (!TryGetStructShape(type, out UnrealStructShape structShape))
         {
             return $"received kind={value.Kind}, flags={value.Flags}, typeId=0x{value.TypeId:X16}.";
         }
-        ulong expectedTypeId = UnrealTypeIdV3.FromPath(structShape.Attribute.Path);
-        if (value.Kind != UnrealNativeValueKindV3.Struct ||
-            value.Flags != UnrealNativeValueFlagsV3.ArenaBacked ||
+        ulong expectedTypeId = UnrealTypeId.FromPath(structShape.Attribute.Path);
+        if (value.Kind != UnrealNativeValueKind.Struct ||
+            value.Flags != UnrealNativeValueFlags.ArenaBacked ||
             value.TypeId != expectedTypeId ||
             value.Payload2 != (ulong)structShape.Fields.Length ||
-            value.Payload3 != UnrealNativeAbiV3.ValueSize)
+            value.Payload3 != UnrealNativeAbi.ValueSize)
         {
             return $"expected struct path '{structShape.Attribute.Path}' with " +
                 $"{structShape.Fields.Length} fields (typeId=0x{expectedTypeId:X16}), " +
                 $"received kind={value.Kind}, flags={value.Flags}, typeId=0x{value.TypeId:X16}, " +
                 $"fields={value.Payload2}, stride={value.Payload3}.";
         }
-        int descriptorBytes = checked(structShape.Fields.Length * UnrealNativeAbiV3.ValueSize);
+        int descriptorBytes = checked(structShape.Fields.Length * UnrealNativeAbi.ValueSize);
         if (byteCount < 0 || byteCount > arena.Length || value.Payload0 > (ulong)byteCount ||
             value.Payload1 != (ulong)descriptorBytes ||
             value.Payload1 > (ulong)byteCount - value.Payload0)
@@ -1217,7 +1217,7 @@ internal static partial class UnrealNativeValueCodecV3
         int descriptorOffset = checked((int)value.Payload0);
         for (int index = 0; index < structShape.Fields.Length; ++index)
         {
-            UnrealNativeValueV3 cell = ReadCell(arena, descriptorOffset, index);
+            UnrealNativeValue cell = ReadCell(arena, descriptorOffset, index);
             Type fieldType = structShape.Fields[index].PropertyType;
             if (!TryDecodeNested(fieldType, cell, arena, byteCount, 1, out _))
             {
@@ -1234,10 +1234,10 @@ internal static partial class UnrealNativeValueCodecV3
 
     private static bool TryEncodeUtf8(
         string value,
-        UnrealNativeValueKindV3 kind,
+        UnrealNativeValueKind kind,
         Span<byte> arena,
         ref int byteCount,
-        out UnrealNativeValueV3 encoded)
+        out UnrealNativeValue encoded)
     {
         encoded = default;
         int length = Encoding.UTF8.GetByteCount(value);
@@ -1249,7 +1249,7 @@ internal static partial class UnrealNativeValueCodecV3
         int written = Encoding.UTF8.GetBytes(value.AsSpan(), arena[offset..]);
         byteCount += written;
         encoded.Kind = kind;
-        encoded.Flags = UnrealNativeValueFlagsV3.ArenaBacked;
+        encoded.Flags = UnrealNativeValueFlags.ArenaBacked;
         encoded.Payload0 = (ulong)offset;
         encoded.Payload1 = (ulong)written;
         return true;
@@ -1287,14 +1287,14 @@ internal static partial class UnrealNativeValueCodecV3
 
     private static bool TryDecodeEnum(
         Type type,
-        in UnrealNativeValueV3 value,
+        in UnrealNativeValue value,
         out object? decoded)
     {
         decoded = null;
         if (!TryGetEnumShape(type, out UnrealEnumShape shape) ||
-            value.Kind != UnrealNativeValueKindV3.Enum ||
-            value.Flags != UnrealNativeValueFlagsV3.None ||
-            value.TypeId != UnrealTypeIdV3.FromPath(shape.Attribute.Path))
+            value.Kind != UnrealNativeValueKind.Enum ||
+            value.Flags != UnrealNativeValueFlags.None ||
+            value.TypeId != UnrealTypeId.FromPath(shape.Attribute.Path))
         {
             return false;
         }
@@ -1357,11 +1357,11 @@ internal static partial class UnrealNativeValueCodecV3
         UnrealStructShape shape,
         Span<byte> arena,
         ref int byteCount,
-        out UnrealNativeValueV3 encoded,
-        out UnrealNativeCapabilitiesV3 requiredCapability)
+        out UnrealNativeValue encoded,
+        out UnrealNativeCapabilities requiredCapability)
     {
         encoded = default;
-        requiredCapability = UnrealNativeCapabilitiesV3.Structs;
+        requiredCapability = UnrealNativeCapabilities.Structs;
         if (value is null)
         {
             return false;
@@ -1369,7 +1369,7 @@ internal static partial class UnrealNativeValueCodecV3
         int descriptorBytes;
         try
         {
-            descriptorBytes = checked(shape.Fields.Length * UnrealNativeAbiV3.ValueSize);
+            descriptorBytes = checked(shape.Fields.Length * UnrealNativeAbi.ValueSize);
         }
         catch (OverflowException)
         {
@@ -1389,27 +1389,27 @@ internal static partial class UnrealNativeValueCodecV3
                     field.PropertyType,
                     arena,
                     ref byteCount,
-                    out UnrealNativeValueV3 cell,
-                    out UnrealNativeCapabilitiesV3 fieldCapability))
+                    out UnrealNativeValue cell,
+                    out UnrealNativeCapabilities fieldCapability))
             {
                 return false;
             }
             requiredCapability |= fieldCapability;
             WriteCell(arena, descriptorOffset, index, cell);
         }
-        encoded.Kind = UnrealNativeValueKindV3.Struct;
-        encoded.Flags = UnrealNativeValueFlagsV3.ArenaBacked;
-        encoded.TypeId = UnrealTypeIdV3.FromPath(shape.Attribute.Path);
+        encoded.Kind = UnrealNativeValueKind.Struct;
+        encoded.Flags = UnrealNativeValueFlags.ArenaBacked;
+        encoded.TypeId = UnrealTypeId.FromPath(shape.Attribute.Path);
         encoded.Payload0 = (ulong)descriptorOffset;
         encoded.Payload1 = (ulong)descriptorBytes;
         encoded.Payload2 = (ulong)shape.Fields.Length;
-        encoded.Payload3 = UnrealNativeAbiV3.ValueSize;
+        encoded.Payload3 = UnrealNativeAbi.ValueSize;
         return encoded.TypeId != 0;
     }
 
     private static bool TryDecodeStruct(
         Type type,
-        in UnrealNativeValueV3 value,
+        in UnrealNativeValue value,
         ReadOnlySpan<byte> arena,
         int byteCount,
         int depth,
@@ -1419,16 +1419,16 @@ internal static partial class UnrealNativeValueCodecV3
         decoded = null;
         if (depth > maxDepth ||
             !TryGetStructShape(type, out UnrealStructShape shape) ||
-            value.Kind != UnrealNativeValueKindV3.Struct ||
-            value.Flags != UnrealNativeValueFlagsV3.ArenaBacked ||
-            value.TypeId != UnrealTypeIdV3.FromPath(shape.Attribute.Path) ||
+            value.Kind != UnrealNativeValueKind.Struct ||
+            value.Flags != UnrealNativeValueFlags.ArenaBacked ||
+            value.TypeId != UnrealTypeId.FromPath(shape.Attribute.Path) ||
             value.Payload2 != (ulong)shape.Fields.Length ||
-            value.Payload3 != UnrealNativeAbiV3.ValueSize ||
+            value.Payload3 != UnrealNativeAbi.ValueSize ||
             byteCount < 0 || byteCount > arena.Length)
         {
             return false;
         }
-        int descriptorBytes = checked(shape.Fields.Length * UnrealNativeAbiV3.ValueSize);
+        int descriptorBytes = checked(shape.Fields.Length * UnrealNativeAbi.ValueSize);
         if (value.Payload0 > (ulong)byteCount ||
             value.Payload1 != (ulong)descriptorBytes ||
             value.Payload1 > (ulong)byteCount - value.Payload0)
@@ -1439,7 +1439,7 @@ internal static partial class UnrealNativeValueCodecV3
         object?[] arguments = new object?[shape.Fields.Length];
         for (int index = 0; index < shape.Fields.Length; index++)
         {
-            UnrealNativeValueV3 cell = ReadCell(arena, descriptorOffset, index);
+            UnrealNativeValue cell = ReadCell(arena, descriptorOffset, index);
             if (!TryDecodeNested(
                     shape.Fields[index].PropertyType,
                     cell,
@@ -1457,30 +1457,30 @@ internal static partial class UnrealNativeValueCodecV3
 
     private static bool TryEncodeContainer(
         object? value,
-        UnrealNativeValueKindV3 kind,
+        UnrealNativeValueKind kind,
         Type? elementType,
         Type? keyType,
         Type? valueType,
         string nativeName,
         Span<byte> arena,
         ref int byteCount,
-        out UnrealNativeValueV3 encoded,
-        out UnrealNativeCapabilitiesV3 requiredCapability)
+        out UnrealNativeValue encoded,
+        out UnrealNativeCapabilities requiredCapability)
     {
         encoded = default;
-        requiredCapability = UnrealNativeCapabilitiesV3.Containers;
+        requiredCapability = UnrealNativeCapabilities.Containers;
         if (value is null || value is not IEnumerable enumerable ||
             !TryGetCount(value, out int count) || count < 0)
         {
             return false;
         }
-        int cellsPerEntry = kind == UnrealNativeValueKindV3.Map ? 2 : 1;
+        int cellsPerEntry = kind == UnrealNativeValueKind.Map ? 2 : 1;
         int cellCount;
         int descriptorBytes;
         try
         {
             cellCount = checked(count * cellsPerEntry);
-            descriptorBytes = checked(cellCount * UnrealNativeAbiV3.ValueSize);
+            descriptorBytes = checked(cellCount * UnrealNativeAbi.ValueSize);
         }
         catch (OverflowException)
         {
@@ -1496,13 +1496,13 @@ internal static partial class UnrealNativeValueCodecV3
         int cellIndex = 0;
         HashSet<object?>? nativeIdentities = kind switch
         {
-            UnrealNativeValueKindV3.Set => new HashSet<object?>(NativeIdentityComparer.Instance),
-            UnrealNativeValueKindV3.Map => new HashSet<object?>(NativeIdentityComparer.Instance),
+            UnrealNativeValueKind.Set => new HashSet<object?>(NativeIdentityComparer.Instance),
+            UnrealNativeValueKind.Map => new HashSet<object?>(NativeIdentityComparer.Instance),
             _ => null,
         };
         foreach (object? item in enumerable)
         {
-            if (kind == UnrealNativeValueKindV3.Map)
+            if (kind == UnrealNativeValueKind.Map)
             {
                 if (item is null || keyType is null || valueType is null)
                 {
@@ -1520,15 +1520,15 @@ internal static partial class UnrealNativeValueCodecV3
                         keyType,
                         arena,
                         ref byteCount,
-                        out UnrealNativeValueV3 keyCell,
-                        out UnrealNativeCapabilitiesV3 keyCapability) ||
+                        out UnrealNativeValue keyCell,
+                        out UnrealNativeCapabilities keyCapability) ||
                     !TryEncodeDynamic(
                         mappedValue,
                         valueType,
                         arena,
                         ref byteCount,
-                        out UnrealNativeValueV3 valueCell,
-                        out UnrealNativeCapabilitiesV3 valueCapability))
+                        out UnrealNativeValue valueCell,
+                        out UnrealNativeCapabilities valueCapability))
                 {
                     return false;
                 }
@@ -1547,8 +1547,8 @@ internal static partial class UnrealNativeValueCodecV3
                         elementType,
                         arena,
                         ref byteCount,
-                        out UnrealNativeValueV3 cell,
-                        out UnrealNativeCapabilitiesV3 cellCapability))
+                        out UnrealNativeValue cell,
+                        out UnrealNativeCapabilities cellCapability))
                 {
                     return false;
                 }
@@ -1562,12 +1562,12 @@ internal static partial class UnrealNativeValueCodecV3
         }
 
         encoded.Kind = kind;
-        encoded.Flags = UnrealNativeValueFlagsV3.ArenaBacked;
-        encoded.TypeId = UnrealTypeIdV3.FromPath(nativeName);
+        encoded.Flags = UnrealNativeValueFlags.ArenaBacked;
+        encoded.TypeId = UnrealTypeId.FromPath(nativeName);
         encoded.Payload0 = (ulong)descriptorOffset;
         encoded.Payload1 = (ulong)descriptorBytes;
         encoded.Payload2 = (ulong)count;
-        encoded.Payload3 = UnrealNativeAbiV3.ValueSize;
+        encoded.Payload3 = UnrealNativeAbi.ValueSize;
         return encoded.TypeId != 0;
     }
 
@@ -1576,169 +1576,169 @@ internal static partial class UnrealNativeValueCodecV3
         Type type,
         Span<byte> arena,
         ref int byteCount,
-        out UnrealNativeValueV3 encoded,
-        out UnrealNativeCapabilitiesV3 requiredCapability)
+        out UnrealNativeValue encoded,
+        out UnrealNativeCapabilities requiredCapability)
     {
         encoded = default;
-        requiredCapability = UnrealNativeCapabilitiesV3.FixedScalars;
+        requiredCapability = UnrealNativeCapabilities.FixedScalars;
         if (type == typeof(UnrealCallbackArgument) && value is UnrealCallbackArgument callback)
             return TryEncode(callback, arena, ref byteCount, out encoded, out requiredCapability);
         if (type == typeof(UnrealByteBuffer) && value is UnrealByteBuffer buffer)
         {
-            requiredCapability = UnrealNativeCapabilitiesV3.ByteBuffers;
+            requiredCapability = UnrealNativeCapabilities.ByteBuffers;
             return TryEncodeBuffer(buffer, arena, ref byteCount, out encoded);
         }
         if (type == typeof(bool) && value is bool booleanValue)
         {
-            encoded.Kind = UnrealNativeValueKindV3.Boolean;
+            encoded.Kind = UnrealNativeValueKind.Boolean;
             encoded.Payload0 = booleanValue ? 1UL : 0UL;
             return true;
         }
         if (type == typeof(sbyte) && value is sbyte int8Value)
         {
-            encoded.Kind = UnrealNativeValueKindV3.Int8;
+            encoded.Kind = UnrealNativeValueKind.Int8;
             encoded.Payload0 = unchecked((ulong)int8Value);
             return true;
         }
         if (type == typeof(byte) && value is byte uint8Value)
         {
-            encoded.Kind = UnrealNativeValueKindV3.UInt8;
+            encoded.Kind = UnrealNativeValueKind.UInt8;
             encoded.Payload0 = uint8Value;
             return true;
         }
         if (type == typeof(short) && value is short int16Value)
         {
-            encoded.Kind = UnrealNativeValueKindV3.Int16;
+            encoded.Kind = UnrealNativeValueKind.Int16;
             encoded.Payload0 = unchecked((ulong)int16Value);
             return true;
         }
         if (type == typeof(ushort) && value is ushort uint16Value)
         {
-            encoded.Kind = UnrealNativeValueKindV3.UInt16;
+            encoded.Kind = UnrealNativeValueKind.UInt16;
             encoded.Payload0 = uint16Value;
             return true;
         }
         if (type == typeof(int) && value is int int32Value)
         {
-            encoded.Kind = UnrealNativeValueKindV3.Int32;
+            encoded.Kind = UnrealNativeValueKind.Int32;
             encoded.Payload0 = unchecked((ulong)int32Value);
             return true;
         }
         if (type == typeof(uint) && value is uint uint32Value)
         {
-            encoded.Kind = UnrealNativeValueKindV3.UInt32;
+            encoded.Kind = UnrealNativeValueKind.UInt32;
             encoded.Payload0 = uint32Value;
             return true;
         }
         if (type == typeof(long) && value is long int64Value)
         {
-            encoded.Kind = UnrealNativeValueKindV3.Int64;
+            encoded.Kind = UnrealNativeValueKind.Int64;
             encoded.Payload0 = unchecked((ulong)int64Value);
             return true;
         }
         if (type == typeof(ulong) && value is ulong uint64Value)
         {
-            encoded.Kind = UnrealNativeValueKindV3.UInt64;
+            encoded.Kind = UnrealNativeValueKind.UInt64;
             encoded.Payload0 = uint64Value;
             return true;
         }
         if (type == typeof(float) && value is float float32Value)
         {
-            encoded.Kind = UnrealNativeValueKindV3.Float32;
+            encoded.Kind = UnrealNativeValueKind.Float32;
             encoded.Payload0 = unchecked((uint)BitConverter.SingleToInt32Bits(float32Value));
             return true;
         }
         if (type == typeof(double) && value is double float64Value)
         {
-            encoded.Kind = UnrealNativeValueKindV3.Float64;
+            encoded.Kind = UnrealNativeValueKind.Float64;
             encoded.Payload0 = DoubleBits(float64Value);
             return true;
         }
         if (type == typeof(string) && value is string stringValue)
         {
-            requiredCapability = UnrealNativeCapabilitiesV3.Utf8Text;
+            requiredCapability = UnrealNativeCapabilities.Utf8Text;
             return TryEncodeUtf8(
                 stringValue,
-                UnrealNativeValueKindV3.String,
+                UnrealNativeValueKind.String,
                 arena,
                 ref byteCount,
                 out encoded);
         }
         if (type == typeof(UnrealSoftObjectHandle) && value is UnrealSoftObjectHandle softObject)
         {
-            requiredCapability = UnrealNativeCapabilitiesV3.Utf8Text;
+            requiredCapability = UnrealNativeCapabilities.Utf8Text;
             return TryEncodeUtf8(
                 softObject.AssetPath ?? string.Empty,
-                UnrealNativeValueKindV3.String,
+                UnrealNativeValueKind.String,
                 arena,
                 ref byteCount,
                 out encoded);
         }
         if (type == typeof(UnrealSoftClassHandle) && value is UnrealSoftClassHandle softClass)
         {
-            requiredCapability = UnrealNativeCapabilitiesV3.Utf8Text;
+            requiredCapability = UnrealNativeCapabilities.Utf8Text;
             return TryEncodeUtf8(
                 softClass.AssetPath ?? string.Empty,
-                UnrealNativeValueKindV3.String,
+                UnrealNativeValueKind.String,
                 arena,
                 ref byteCount,
                 out encoded);
         }
         if (type == typeof(UnrealName) && value is UnrealName nameValue)
         {
-            requiredCapability = UnrealNativeCapabilitiesV3.Utf8Text;
+            requiredCapability = UnrealNativeCapabilities.Utf8Text;
             return TryEncodeUtf8(
                 nameValue.Value,
-                UnrealNativeValueKindV3.Name,
+                UnrealNativeValueKind.Name,
                 arena,
                 ref byteCount,
                 out encoded);
         }
         if (type == typeof(UnrealText) && value is UnrealText textValue)
         {
-            requiredCapability = UnrealNativeCapabilitiesV3.Utf8Text;
+            requiredCapability = UnrealNativeCapabilities.Utf8Text;
             return TryEncodeUtf8(
                 textValue.Value,
-                UnrealNativeValueKindV3.Text,
+                UnrealNativeValueKind.Text,
                 arena,
                 ref byteCount,
                 out encoded);
         }
         if (type == typeof(UnrealObjectHandle) && value is UnrealObjectHandle objectHandle)
         {
-            requiredCapability = UnrealNativeCapabilitiesV3.ObjectHandles;
-            encoded.Kind = UnrealNativeValueKindV3.Object;
+            requiredCapability = UnrealNativeCapabilities.ObjectHandles;
+            encoded.Kind = UnrealNativeValueKind.Object;
             encoded.Payload0 = objectHandle.Value;
             return true;
         }
         if (type == typeof(UnrealClassHandle) && value is UnrealClassHandle classHandle)
         {
-            requiredCapability = UnrealNativeCapabilitiesV3.ObjectHandles;
-            encoded.Kind = UnrealNativeValueKindV3.Class;
+            requiredCapability = UnrealNativeCapabilities.ObjectHandles;
+            encoded.Kind = UnrealNativeValueKind.Class;
             encoded.Payload0 = classHandle.Value;
             return true;
         }
         if (type == typeof(UnrealEnumValue) && value is UnrealEnumValue enumValue)
         {
-            requiredCapability = UnrealNativeCapabilitiesV3.Enums;
-            encoded.Kind = UnrealNativeValueKindV3.Enum;
-            encoded.TypeId = UnrealTypeIdV3.FromPath(enumValue.TypePath);
+            requiredCapability = UnrealNativeCapabilities.Enums;
+            encoded.Kind = UnrealNativeValueKind.Enum;
+            encoded.TypeId = UnrealTypeId.FromPath(enumValue.TypePath);
             encoded.Payload0 = unchecked((ulong)enumValue.Value);
             return encoded.TypeId != 0;
         }
         if (TryGetEnumShape(type, out UnrealEnumShape enumShape) &&
             value is IUnrealEnumValue typedEnum)
         {
-            requiredCapability = UnrealNativeCapabilitiesV3.Enums;
-            encoded.Kind = UnrealNativeValueKindV3.Enum;
-            encoded.TypeId = UnrealTypeIdV3.FromPath(enumShape.Attribute.Path);
+            requiredCapability = UnrealNativeCapabilities.Enums;
+            encoded.Kind = UnrealNativeValueKind.Enum;
+            encoded.TypeId = UnrealTypeId.FromPath(enumShape.Attribute.Path);
             encoded.Payload0 = unchecked((ulong)typedEnum.Value);
             return encoded.TypeId != 0;
         }
         if (type == typeof(UnrealVector) && value is UnrealVector vector)
         {
-            requiredCapability = UnrealNativeCapabilitiesV3.VectorAndRotator;
-            encoded.Kind = UnrealNativeValueKindV3.Vector3;
+            requiredCapability = UnrealNativeCapabilities.VectorAndRotator;
+            encoded.Kind = UnrealNativeValueKind.Vector3;
             encoded.Payload0 = DoubleBits(vector.X);
             encoded.Payload1 = DoubleBits(vector.Y);
             encoded.Payload2 = DoubleBits(vector.Z);
@@ -1746,8 +1746,8 @@ internal static partial class UnrealNativeValueCodecV3
         }
         if (type == typeof(UnrealRotator) && value is UnrealRotator rotator)
         {
-            requiredCapability = UnrealNativeCapabilitiesV3.VectorAndRotator;
-            encoded.Kind = UnrealNativeValueKindV3.Rotator3;
+            requiredCapability = UnrealNativeCapabilities.VectorAndRotator;
+            encoded.Kind = UnrealNativeValueKind.Rotator3;
             encoded.Payload0 = DoubleBits(rotator.Pitch);
             encoded.Payload1 = DoubleBits(rotator.Yaw);
             encoded.Payload2 = DoubleBits(rotator.Roll);
@@ -1755,7 +1755,7 @@ internal static partial class UnrealNativeValueCodecV3
         }
         if (type == typeof(UnrealTransform) && value is UnrealTransform transform)
         {
-            requiredCapability = UnrealNativeCapabilitiesV3.Transform;
+            requiredCapability = UnrealNativeCapabilities.Transform;
             if (byteCount < 0 || TransformByteSize > arena.Length - byteCount)
             {
                 return false;
@@ -1772,8 +1772,8 @@ internal static partial class UnrealNativeValueCodecV3
             WriteDouble(arena, offset + 8 * sizeof(double), transform.Scale3D.Y);
             WriteDouble(arena, offset + 9 * sizeof(double), transform.Scale3D.Z);
             byteCount += TransformByteSize;
-            encoded.Kind = UnrealNativeValueKindV3.Transform;
-            encoded.Flags = UnrealNativeValueFlagsV3.ArenaBacked;
+            encoded.Kind = UnrealNativeValueKind.Transform;
+            encoded.Flags = UnrealNativeValueFlags.ArenaBacked;
             encoded.Payload0 = (ulong)offset;
             encoded.Payload1 = TransformByteSize;
             return true;
@@ -1790,7 +1790,7 @@ internal static partial class UnrealNativeValueCodecV3
         }
         if (TryGetContainerShape(
                 type,
-                out UnrealNativeValueKindV3 containerKind,
+                out UnrealNativeValueKind containerKind,
                 out Type? elementType,
                 out Type? keyType,
                 out Type? valueType,
@@ -1813,7 +1813,7 @@ internal static partial class UnrealNativeValueCodecV3
 
     private static bool TryGetContainerShape(
         Type type,
-        out UnrealNativeValueKindV3 kind,
+        out UnrealNativeValueKind kind,
         out Type? elementType,
         out Type? keyType,
         out Type? valueType,
@@ -1830,7 +1830,7 @@ internal static partial class UnrealNativeValueCodecV3
 
     private static bool TryBuildContainerShapeUncached(
         Type type,
-        out UnrealNativeValueKindV3 kind,
+        out UnrealNativeValueKind kind,
         out Type? elementType,
         out Type? keyType,
         out Type? valueType,
@@ -1849,7 +1849,7 @@ internal static partial class UnrealNativeValueCodecV3
         Type[] arguments = type.GetGenericArguments();
         if (definition == typeof(IReadOnlyList<>))
         {
-            kind = UnrealNativeValueKindV3.Array;
+            kind = UnrealNativeValueKind.Array;
             elementType = arguments[0];
             if (!TryGetNativeName(elementType, out string elementName)) return false;
             nativeName = $"TArray<{elementName}>";
@@ -1857,7 +1857,7 @@ internal static partial class UnrealNativeValueCodecV3
         }
         if (definition == typeof(IReadOnlySet<>))
         {
-            kind = UnrealNativeValueKindV3.Set;
+            kind = UnrealNativeValueKind.Set;
             elementType = arguments[0];
             if (!TryGetNativeName(elementType, out string elementName)) return false;
             nativeName = $"TSet<{elementName}>";
@@ -1865,7 +1865,7 @@ internal static partial class UnrealNativeValueCodecV3
         }
         if (definition == typeof(IReadOnlyDictionary<,>))
         {
-            kind = UnrealNativeValueKindV3.Map;
+            kind = UnrealNativeValueKind.Map;
             keyType = arguments[0];
             valueType = arguments[1];
             if (!TryGetNativeName(keyType, out string keyName) ||
@@ -1937,16 +1937,16 @@ internal static partial class UnrealNativeValueCodecV3
         Span<byte> arena,
         int descriptorOffset,
         int cellIndex,
-        in UnrealNativeValueV3 cell)
+        in UnrealNativeValue cell)
     {
-        int offset = checked(descriptorOffset + cellIndex * UnrealNativeAbiV3.ValueSize);
-        UnrealNativeValueV3 copy = cell;
-        MemoryMarshal.Write(arena.Slice(offset, UnrealNativeAbiV3.ValueSize), in copy);
+        int offset = checked(descriptorOffset + cellIndex * UnrealNativeAbi.ValueSize);
+        UnrealNativeValue copy = cell;
+        MemoryMarshal.Write(arena.Slice(offset, UnrealNativeAbi.ValueSize), in copy);
     }
 
     private static bool TryDecodeContainer(
         Type type,
-        in UnrealNativeValueV3 container,
+        in UnrealNativeValue container,
         ReadOnlySpan<byte> arena,
         int byteCount,
         int depth,
@@ -1957,28 +1957,28 @@ internal static partial class UnrealNativeValueCodecV3
         if (depth > maxDepth ||
             !TryGetContainerShape(
                 type,
-                out UnrealNativeValueKindV3 expectedKind,
+                out UnrealNativeValueKind expectedKind,
                 out Type? elementType,
                 out Type? keyType,
                 out Type? valueType,
                 out string nativeName) ||
             container.Kind != expectedKind ||
-            container.Flags != UnrealNativeValueFlagsV3.ArenaBacked ||
-            container.TypeId != UnrealTypeIdV3.FromPath(nativeName) ||
+            container.Flags != UnrealNativeValueFlags.ArenaBacked ||
+            container.TypeId != UnrealTypeId.FromPath(nativeName) ||
             container.Payload2 > int.MaxValue ||
-            container.Payload3 != UnrealNativeAbiV3.ValueSize ||
+            container.Payload3 != UnrealNativeAbi.ValueSize ||
             byteCount < 0 || byteCount > arena.Length)
         {
             return false;
         }
         int entries = (int)container.Payload2;
-        int cellsPerEntry = expectedKind == UnrealNativeValueKindV3.Map ? 2 : 1;
+        int cellsPerEntry = expectedKind == UnrealNativeValueKind.Map ? 2 : 1;
         int cellCount;
         int descriptorBytes;
         try
         {
             cellCount = checked(entries * cellsPerEntry);
-            descriptorBytes = checked(cellCount * UnrealNativeAbiV3.ValueSize);
+            descriptorBytes = checked(cellCount * UnrealNativeAbi.ValueSize);
         }
         catch (OverflowException)
         {
@@ -1992,13 +1992,13 @@ internal static partial class UnrealNativeValueCodecV3
         }
         int descriptorOffset = checked((int)container.Payload0);
 
-        if (expectedKind == UnrealNativeValueKindV3.Array)
+        if (expectedKind == UnrealNativeValueKind.Array)
         {
             Type listType = typeof(List<>).MakeGenericType(elementType!);
             var list = (IList)Activator.CreateInstance(listType, entries)!;
             for (int index = 0; index < entries; index++)
             {
-                UnrealNativeValueV3 cell = ReadCell(arena, descriptorOffset, index);
+                UnrealNativeValue cell = ReadCell(arena, descriptorOffset, index);
                 if (!TryDecodeNested(
                         elementType!, cell, arena, byteCount, depth + 1, out object? item))
                 {
@@ -2009,14 +2009,14 @@ internal static partial class UnrealNativeValueCodecV3
             decoded = list;
             return true;
         }
-        if (expectedKind == UnrealNativeValueKindV3.Set)
+        if (expectedKind == UnrealNativeValueKind.Set)
         {
             Type setType = typeof(HashSet<>).MakeGenericType(elementType!);
             object set = CreateNativeCollection(setType, elementType!);
             System.Reflection.MethodInfo add = setType.GetMethod("Add", [elementType!])!;
             for (int index = 0; index < entries; index++)
             {
-                UnrealNativeValueV3 cell = ReadCell(arena, descriptorOffset, index);
+                UnrealNativeValue cell = ReadCell(arena, descriptorOffset, index);
                 if (!TryDecodeNested(
                         elementType!, cell, arena, byteCount, depth + 1, out object? item))
                 {
@@ -2035,8 +2035,8 @@ internal static partial class UnrealNativeValueCodecV3
         var dictionary = (IDictionary)CreateNativeCollection(dictionaryType, keyType!);
         for (int index = 0; index < entries; index++)
         {
-            UnrealNativeValueV3 keyCell = ReadCell(arena, descriptorOffset, index * 2);
-            UnrealNativeValueV3 valueCell = ReadCell(arena, descriptorOffset, index * 2 + 1);
+            UnrealNativeValue keyCell = ReadCell(arena, descriptorOffset, index * 2);
+            UnrealNativeValue valueCell = ReadCell(arena, descriptorOffset, index * 2 + 1);
             if (!TryDecodeNested(
                     keyType!, keyCell, arena, byteCount, depth + 1, out object? key) ||
                 !TryDecodeNested(
@@ -2057,7 +2057,7 @@ internal static partial class UnrealNativeValueCodecV3
 
     private static bool TryDecodeNested(
         Type type,
-        in UnrealNativeValueV3 value,
+        in UnrealNativeValue value,
         ReadOnlySpan<byte> arena,
         int byteCount,
         int depth,
@@ -2074,14 +2074,14 @@ internal static partial class UnrealNativeValueCodecV3
         return TryDecodeObject(type, value, arena, byteCount, out decoded);
     }
 
-    private static UnrealNativeValueV3 ReadCell(
+    private static UnrealNativeValue ReadCell(
         ReadOnlySpan<byte> arena,
         int descriptorOffset,
         int cellIndex)
     {
-        int offset = checked(descriptorOffset + cellIndex * UnrealNativeAbiV3.ValueSize);
-        return MemoryMarshal.Read<UnrealNativeValueV3>(
-            arena.Slice(offset, UnrealNativeAbiV3.ValueSize));
+        int offset = checked(descriptorOffset + cellIndex * UnrealNativeAbi.ValueSize);
+        return MemoryMarshal.Read<UnrealNativeValue>(
+            arena.Slice(offset, UnrealNativeAbi.ValueSize));
     }
 
     private static object CreateNativeCollection(Type collectionType, Type identityType)
@@ -2193,13 +2193,13 @@ internal static partial class UnrealNativeValueCodecV3
     }
 
     private static bool TryDecodeUtf8(
-        in UnrealNativeValueV3 value,
+        in UnrealNativeValue value,
         ReadOnlySpan<byte> arena,
         int byteCount,
         out string decoded)
     {
         decoded = string.Empty;
-        if (value.Flags != UnrealNativeValueFlagsV3.ArenaBacked || value.TypeId != 0 ||
+        if (value.Flags != UnrealNativeValueFlags.ArenaBacked || value.TypeId != 0 ||
             value.Payload0 > (ulong)byteCount || value.Payload1 > (ulong)byteCount - value.Payload0)
         {
             return false;
@@ -2235,7 +2235,7 @@ internal static partial class UnrealNativeValueCodecV3
             BinaryPrimitives.ReadInt64LittleEndian(arena.Slice(offset, sizeof(double))));
 }
 
-public static class UnrealTypeIdV3
+public static class UnrealTypeId
 {
     private const ulong OffsetBasis = 14695981039346656037UL;
     private const ulong Prime = 1099511628211UL;

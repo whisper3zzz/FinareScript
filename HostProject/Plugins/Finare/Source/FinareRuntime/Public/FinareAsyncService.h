@@ -18,14 +18,14 @@ namespace UE::Finare::AsyncService
 	inline constexpr uint32 MaximumPayloadByteCount = 1024 * 1024;
 }
 
-enum class EFinareAsyncOperationV5 : uint8
+enum class EFinareAsyncOperation : uint8
 {
 	Delay = 1,
 	LoadObject = 2,
 	LoadClass = 3,
 };
 
-enum class EFinareAsyncCompletionStatusV5 : uint8
+enum class EFinareAsyncCompletionStatus : uint8
 {
 	Succeeded = 1,
 	Canceled = 2,
@@ -35,7 +35,7 @@ enum class EFinareAsyncCompletionStatusV5 : uint8
 	Failed = 6,
 };
 
-enum class EFinareAsyncCapabilitiesV5 : uint64
+enum class EFinareAsyncCapabilities : uint64
 {
 	None = 0,
 	Delay = 1ull << 0,
@@ -47,14 +47,14 @@ enum class EFinareAsyncCapabilitiesV5 : uint64
 };
 
 /** Caller-owned request borrowed only for SubmitRequest. */
-struct alignas(8) FFinareAsyncRequestV5
+struct alignas(8) FFinareAsyncRequest
 {
 	uint32 AbiVersion = UE::Finare::AsyncService::AbiVersion;
-	uint32 StructSize = sizeof(FFinareAsyncRequestV5);
+	uint32 StructSize = sizeof(FFinareAsyncRequest);
 	uint64 RequestId = 0;
 	uint64 OwnerInstanceId = 0;
 	uint32 OwnerGeneration = 0;
-	EFinareAsyncOperationV5 Operation = EFinareAsyncOperationV5::Delay;
+	EFinareAsyncOperation Operation = EFinareAsyncOperation::Delay;
 	uint8 Reserved8 = 0;
 	uint16 Flags = 0;
 	float DurationSeconds = 0.0f;
@@ -65,14 +65,14 @@ struct alignas(8) FFinareAsyncRequestV5
 };
 
 /** Fixed completion row owned by the native World service. */
-struct alignas(8) FFinareAsyncCompletionV5
+struct alignas(8) FFinareAsyncCompletion
 {
 	uint64 RequestId = 0;
 	uint64 OwnerInstanceId = 0;
 	uint32 OwnerGeneration = 0;
-	EFinareAsyncOperationV5 Operation = EFinareAsyncOperationV5::Delay;
-	EFinareAsyncCompletionStatusV5 Status =
-		EFinareAsyncCompletionStatusV5::Failed;
+	EFinareAsyncOperation Operation = EFinareAsyncOperation::Delay;
+	EFinareAsyncCompletionStatus Status =
+		EFinareAsyncCompletionStatus::Failed;
 	uint8 HandleError = 0;
 	uint8 Reserved8 = 0;
 	uint64 ResultHandle = 0;
@@ -81,57 +81,57 @@ struct alignas(8) FFinareAsyncCompletionV5
 };
 
 /** Borrowed completion view valid until the next service operation. */
-struct alignas(8) FFinareAsyncCompletionViewV5
+struct alignas(8) FFinareAsyncCompletionView
 {
 	uint32 AbiVersion = UE::Finare::AsyncService::AbiVersion;
-	uint32 StructSize = sizeof(FFinareAsyncCompletionViewV5);
+	uint32 StructSize = sizeof(FFinareAsyncCompletionView);
 	uint64 WorldHostId = 0;
-	const FFinareAsyncCompletionV5* Completions = nullptr;
+	const FFinareAsyncCompletion* Completions = nullptr;
 	uint32 Count = 0;
 	uint32 Reserved = 0;
 	uint64 Sequence = 0;
 };
 
-using FFinareAsyncSubmitV5 = uint8 (*)(
+using FFinareAsyncSubmit = uint8 (*)(
 	void* Context,
-	const FFinareAsyncRequestV5* Request);
-using FFinareAsyncPumpOwnerV5 = uint8 (*)(
+	const FFinareAsyncRequest* Request);
+using FFinareAsyncPumpOwner = uint8 (*)(
 	void* Context,
 	uint64 OwnerInstanceId,
 	uint32 OwnerGeneration,
 	float DeltaSeconds);
-using FFinareAsyncCancelV5 = uint8 (*)(
+using FFinareAsyncCancel = uint8 (*)(
 	void* Context,
 	uint64 OwnerInstanceId,
 	uint32 OwnerGeneration,
 	uint64 RequestId);
-using FFinareAsyncPollV5 = uint8 (*)(
+using FFinareAsyncPoll = uint8 (*)(
 	void* Context,
 	uint64 OwnerInstanceId,
 	uint32 OwnerGeneration,
-	FFinareAsyncCompletionViewV5* OutView);
-using FFinareAsyncCancelOwnerV5 = uint32 (*)(
+	FFinareAsyncCompletionView* OutView);
+using FFinareAsyncCancelOwner = uint32 (*)(
 	void* Context,
 	uint64 OwnerInstanceId,
 	uint32 OwnerGeneration);
 
 /** Append-only async/latent service function table. */
-struct alignas(8) FFinareAsyncTransportV5
+struct alignas(8) FFinareAsyncTransport
 {
 	uint32 AbiVersion = UE::Finare::AsyncService::AbiVersion;
-	uint32 TableSize = sizeof(FFinareAsyncTransportV5);
-	uint32 RequestSize = sizeof(FFinareAsyncRequestV5);
-	uint32 CompletionSize = sizeof(FFinareAsyncCompletionV5);
-	uint32 CompletionViewSize = sizeof(FFinareAsyncCompletionViewV5);
+	uint32 TableSize = sizeof(FFinareAsyncTransport);
+	uint32 RequestSize = sizeof(FFinareAsyncRequest);
+	uint32 CompletionSize = sizeof(FFinareAsyncCompletion);
+	uint32 CompletionViewSize = sizeof(FFinareAsyncCompletionView);
 	uint32 Reserved = 0;
 	uint64 Capabilities = 0;
 	uint8 (*RetainContext)(void* Context) = nullptr;
 	void (*ReleaseContext)(void* Context) = nullptr;
-	FFinareAsyncSubmitV5 SubmitRequest = nullptr;
-	FFinareAsyncPumpOwnerV5 PumpOwner = nullptr;
-	FFinareAsyncCancelV5 CancelRequest = nullptr;
-	FFinareAsyncPollV5 PollCompletions = nullptr;
-	FFinareAsyncCancelOwnerV5 CancelOwner = nullptr;
+	FFinareAsyncSubmit SubmitRequest = nullptr;
+	FFinareAsyncPumpOwner PumpOwner = nullptr;
+	FFinareAsyncCancel CancelRequest = nullptr;
+	FFinareAsyncPoll PollCompletions = nullptr;
+	FFinareAsyncCancelOwner CancelOwner = nullptr;
 };
 
 /** Game-thread World-owned implementation behind the ABI table. */
@@ -144,7 +144,7 @@ public:
 		uint64 InWorldHostId);
 	~FFinareAsyncService();
 
-	bool Submit(const FFinareAsyncRequestV5& Request);
+	bool Submit(const FFinareAsyncRequest& Request);
 	bool PumpOwner(uint64 OwnerInstanceId, uint32 OwnerGeneration, float DeltaSeconds);
 	bool Cancel(
 		uint64 OwnerInstanceId,
@@ -153,7 +153,7 @@ public:
 	bool Poll(
 		uint64 OwnerInstanceId,
 		uint32 OwnerGeneration,
-		FFinareAsyncCompletionViewV5& OutView);
+		FFinareAsyncCompletionView& OutView);
 	uint32 CancelOwner(uint64 OwnerInstanceId, uint32 OwnerGeneration);
 	void Shutdown();
 	int32 NumPending() const;
@@ -173,24 +173,24 @@ private:
 	TUniquePtr<FImpl> Impl;
 };
 
-static_assert(std::is_standard_layout_v<FFinareAsyncRequestV5>);
-static_assert(std::is_trivially_copyable_v<FFinareAsyncRequestV5>);
-static_assert(sizeof(FFinareAsyncRequestV5) == 56);
-static_assert(STRUCT_OFFSET(FFinareAsyncRequestV5, PayloadData) == 40);
-static_assert(std::is_standard_layout_v<FFinareAsyncCompletionV5>);
-static_assert(std::is_trivially_copyable_v<FFinareAsyncCompletionV5>);
-static_assert(sizeof(FFinareAsyncCompletionV5) == 40);
-static_assert(STRUCT_OFFSET(FFinareAsyncCompletionV5, ResultHandle) == 24);
-static_assert(std::is_standard_layout_v<FFinareAsyncCompletionViewV5>);
-static_assert(std::is_trivially_copyable_v<FFinareAsyncCompletionViewV5>);
-static_assert(sizeof(FFinareAsyncCompletionViewV5) == 40);
-static_assert(STRUCT_OFFSET(FFinareAsyncCompletionViewV5, Completions) == 16);
-static_assert(std::is_standard_layout_v<FFinareAsyncTransportV5>);
-static_assert(std::is_trivially_copyable_v<FFinareAsyncTransportV5>);
-static_assert(sizeof(FFinareAsyncTransportV5) == 88);
-static_assert(STRUCT_OFFSET(FFinareAsyncTransportV5, Capabilities) == 24);
+static_assert(std::is_standard_layout_v<FFinareAsyncRequest>);
+static_assert(std::is_trivially_copyable_v<FFinareAsyncRequest>);
+static_assert(sizeof(FFinareAsyncRequest) == 56);
+static_assert(STRUCT_OFFSET(FFinareAsyncRequest, PayloadData) == 40);
+static_assert(std::is_standard_layout_v<FFinareAsyncCompletion>);
+static_assert(std::is_trivially_copyable_v<FFinareAsyncCompletion>);
+static_assert(sizeof(FFinareAsyncCompletion) == 40);
+static_assert(STRUCT_OFFSET(FFinareAsyncCompletion, ResultHandle) == 24);
+static_assert(std::is_standard_layout_v<FFinareAsyncCompletionView>);
+static_assert(std::is_trivially_copyable_v<FFinareAsyncCompletionView>);
+static_assert(sizeof(FFinareAsyncCompletionView) == 40);
+static_assert(STRUCT_OFFSET(FFinareAsyncCompletionView, Completions) == 16);
+static_assert(std::is_standard_layout_v<FFinareAsyncTransport>);
+static_assert(std::is_trivially_copyable_v<FFinareAsyncTransport>);
+static_assert(sizeof(FFinareAsyncTransport) == 88);
+static_assert(STRUCT_OFFSET(FFinareAsyncTransport, Capabilities) == 24);
 
-namespace UE::Finare::HostAbiV2::Internal
+namespace UE::Finare::HostAbi::Internal
 {
-	const FFinareAsyncTransportV5* GetAsyncTransport();
+	const FFinareAsyncTransport* GetAsyncTransport();
 }

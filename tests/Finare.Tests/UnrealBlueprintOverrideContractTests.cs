@@ -282,23 +282,23 @@ public sealed class UnrealBlueprintOverrideContractTests
     }
 
     [Fact]
-    public unsafe void ManagedDispatcherV2ReviewsAndInvokesBlueprintOverrideMethods()
+    public unsafe void ManagedDispatcherReviewsAndInvokesBlueprintOverrideMethods()
     {
-        UnrealManagedFunctionDispatcherV2 v2 = UnrealManagedFunctionDispatcherV2.Create(
+        UnrealManagedFunctionDispatcher v2 = UnrealManagedFunctionDispatcher.Create(
             typeof(OverrideDispatcherFixture),
             staticOnly: false);
         Assert.Contains(
             nameof(OverrideDispatcherFixture.CallParent),
             v2.Signatures.Keys);
 
-        Span<UnrealNativeValueV3> arguments = stackalloc UnrealNativeValueV3[1];
-        Span<UnrealNativeValueV3> results = stackalloc UnrealNativeValueV3[1];
+        Span<UnrealNativeValue> arguments = stackalloc UnrealNativeValue[1];
+        Span<UnrealNativeValue> results = stackalloc UnrealNativeValue[1];
         int bytes = 0;
-        Assert.True(UnrealNativeValueCodecV3.TryEncode(4, Span<byte>.Empty, ref bytes, out arguments[0], out _));
-        fixed (UnrealNativeValueV3* argPtr = arguments)
-        fixed (UnrealNativeValueV3* resPtr = results)
+        Assert.True(UnrealNativeValueCodec.TryEncode(4, Span<byte>.Empty, ref bytes, out arguments[0], out _));
+        fixed (UnrealNativeValue* argPtr = arguments)
+        fixed (UnrealNativeValue* resPtr = results)
         {
-            var frame = new UnrealNativeCallFrameV3
+            var frame = new UnrealNativeCallFrame
             {
                 Arguments = (nint)argPtr,
                 ArgumentCount = 1,
@@ -309,8 +309,8 @@ public sealed class UnrealBlueprintOverrideContractTests
                 new OverrideDispatcherFixture(),
                 nameof(OverrideDispatcherFixture.CallParent),
                 (nint)(&frame));
-            Assert.Equal(UnrealNativeCallStatusV3.Success, frame.Status);
-            Assert.True(UnrealNativeValueCodecV3.TryDecode(in results[0], ReadOnlySpan<byte>.Empty, 0, out int output));
+            Assert.Equal(UnrealNativeCallStatus.Success, frame.Status);
+            Assert.True(UnrealNativeValueCodec.TryDecode(in results[0], ReadOnlySpan<byte>.Empty, 0, out int output));
             Assert.Equal(5, output);
         }
     }

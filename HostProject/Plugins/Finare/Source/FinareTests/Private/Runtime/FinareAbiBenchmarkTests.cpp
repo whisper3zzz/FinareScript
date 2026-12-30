@@ -2,7 +2,7 @@
 
 #include "Containers/StringConv.h"
 #include "FinareCoreClrHost.h"
-#include "FinareHostApiV2.h"
+#include "FinareHostApi.h"
 #include "FinareInvocationBridge.h"
 #include "FinareNativeTransport.h"
 #include "FinareObjectRegistry.h"
@@ -26,14 +26,14 @@ namespace UE::Finare::Tests::Benchmark::Private
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(
-	FFinareAbiV2BenchmarkTest,
-	"Finare.Benchmark.AbiV2.DispatchAndManagedEntry",
+	FFinareAbiBenchmarkTest,
+	"Finare.Benchmark.Abi.DispatchAndManagedEntry",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 
-bool FFinareAbiV2BenchmarkTest::RunTest(const FString& Parameters)
+bool FFinareAbiBenchmarkTest::RunTest(const FString& Parameters)
 {
-	const FFinareHostApiV2* HostApi = Finare_GetHostApiV2();
-	TestNotNull(TEXT("Finare_GetHostApiV2 non-null"), HostApi);
+	const FFinareHostApi* HostApi = Finare_GetHostApi();
+	TestNotNull(TEXT("Finare_GetHostApi non-null"), HostApi);
 	if (HostApi == nullptr || HostApi->Dispatch == nullptr)
 	{
 		return false;
@@ -92,8 +92,8 @@ bool FFinareAbiV2BenchmarkTest::RunTest(const FString& Parameters)
 
 	auto RunReadProp = [&]() -> bool
 	{
-		FFinareValueV2 ResultCell{};
-		FFinareCallFrameV2 Frame{};
+		FFinareNativeValue ResultCell{};
+		FFinareNativeCallFrame Frame{};
 		Frame.Results = &ResultCell;
 		Frame.ResultCapacity = 1;
 		Frame.ResultCount = 1;
@@ -103,15 +103,15 @@ bool FFinareAbiV2BenchmarkTest::RunTest(const FString& Parameters)
 			reinterpret_cast<const uint8*>(CounterPathAnsi),
 			CounterPathLen,
 			&Frame);
-		return Frame.Status == EFinareNativeCallStatusV3::Success && ResultCell.Kind == EFinareNativeValueKindV3::Int32;
+		return Frame.Status == EFinareNativeCallStatus::Success && ResultCell.Kind == EFinareNativeValueKind::Int32;
 	};
 
 	auto RunWriteProp = [&](int32 Value) -> bool
 	{
-		FFinareValueV2 Arg{};
-		Arg.Kind = EFinareNativeValueKindV3::Int32;
+		FFinareNativeValue Arg{};
+		Arg.Kind = EFinareNativeValueKind::Int32;
 		Arg.Payload0 = static_cast<uint64>(static_cast<int64>(Value));
-		FFinareCallFrameV2 Frame{};
+		FFinareNativeCallFrame Frame{};
 		Frame.Arguments = &Arg;
 		Frame.ArgumentCount = 1;
 		HostApi->Dispatch->WritePropertyByPath(
@@ -120,18 +120,18 @@ bool FFinareAbiV2BenchmarkTest::RunTest(const FString& Parameters)
 			reinterpret_cast<const uint8*>(CounterPathAnsi),
 			CounterPathLen,
 			&Frame);
-		return Frame.Status == EFinareNativeCallStatusV3::Success;
+		return Frame.Status == EFinareNativeCallStatus::Success;
 	};
 
 	auto RunInvokeAdd = [&](int32 A, int32 B) -> bool
 	{
-		FFinareValueV2 Args[2]{};
-		Args[0].Kind = EFinareNativeValueKindV3::Int32;
+		FFinareNativeValue Args[2]{};
+		Args[0].Kind = EFinareNativeValueKind::Int32;
 		Args[0].Payload0 = static_cast<uint64>(static_cast<int64>(A));
-		Args[1].Kind = EFinareNativeValueKindV3::Int32;
+		Args[1].Kind = EFinareNativeValueKind::Int32;
 		Args[1].Payload0 = static_cast<uint64>(static_cast<int64>(B));
-		FFinareValueV2 ResultCell{};
-		FFinareCallFrameV2 Frame{};
+		FFinareNativeValue ResultCell{};
+		FFinareNativeCallFrame Frame{};
 		Frame.Arguments = Args;
 		Frame.ArgumentCount = 2;
 		Frame.Results = &ResultCell;
@@ -143,49 +143,49 @@ bool FFinareAbiV2BenchmarkTest::RunTest(const FString& Parameters)
 			reinterpret_cast<const uint8*>(AddPathAnsi),
 			AddPathLen,
 			&Frame);
-		return Frame.Status == EFinareNativeCallStatusV3::Success &&
+		return Frame.Status == EFinareNativeCallStatus::Success &&
 			static_cast<int32>(ResultCell.Payload0) == (A + B);
 	};
 
 	auto RunReadPropById = [&]() -> bool
 	{
-		FFinareValueV2 ResultCell{};
-		FFinareCallFrameV2 Frame{};
+		FFinareNativeValue ResultCell{};
+		FFinareNativeCallFrame Frame{};
 		Frame.Results = &ResultCell;
 		Frame.ResultCapacity = 1;
 		Frame.ResultCount = 1;
 		HostApi->Dispatch->ReadPropertyById(Context, Target.Value, CounterMemberId, &Frame);
-		return Frame.Status == EFinareNativeCallStatusV3::Success && ResultCell.Kind == EFinareNativeValueKindV3::Int32;
+		return Frame.Status == EFinareNativeCallStatus::Success && ResultCell.Kind == EFinareNativeValueKind::Int32;
 	};
 
 	auto RunWritePropById = [&](int32 Value) -> bool
 	{
-		FFinareValueV2 Arg{};
-		Arg.Kind = EFinareNativeValueKindV3::Int32;
+		FFinareNativeValue Arg{};
+		Arg.Kind = EFinareNativeValueKind::Int32;
 		Arg.Payload0 = static_cast<uint64>(static_cast<int64>(Value));
-		FFinareCallFrameV2 Frame{};
+		FFinareNativeCallFrame Frame{};
 		Frame.Arguments = &Arg;
 		Frame.ArgumentCount = 1;
 		HostApi->Dispatch->WritePropertyById(Context, Target.Value, CounterMemberId, &Frame);
-		return Frame.Status == EFinareNativeCallStatusV3::Success;
+		return Frame.Status == EFinareNativeCallStatus::Success;
 	};
 
 	auto RunInvokeAddById = [&](int32 A, int32 B) -> bool
 	{
-		FFinareValueV2 Args[2]{};
-		Args[0].Kind = EFinareNativeValueKindV3::Int32;
+		FFinareNativeValue Args[2]{};
+		Args[0].Kind = EFinareNativeValueKind::Int32;
 		Args[0].Payload0 = static_cast<uint64>(static_cast<int64>(A));
-		Args[1].Kind = EFinareNativeValueKindV3::Int32;
+		Args[1].Kind = EFinareNativeValueKind::Int32;
 		Args[1].Payload0 = static_cast<uint64>(static_cast<int64>(B));
-		FFinareValueV2 ResultCell{};
-		FFinareCallFrameV2 Frame{};
+		FFinareNativeValue ResultCell{};
+		FFinareNativeCallFrame Frame{};
 		Frame.Arguments = Args;
 		Frame.ArgumentCount = 2;
 		Frame.Results = &ResultCell;
 		Frame.ResultCapacity = 1;
 		Frame.ResultCount = 1;
 		HostApi->Dispatch->InvokeById(Context, Target.Value, AddMemberId, &Frame);
-		return Frame.Status == EFinareNativeCallStatusV3::Success &&
+		return Frame.Status == EFinareNativeCallStatus::Success &&
 			static_cast<int32>(ResultCell.Payload0) == (A + B);
 	};
 
@@ -285,7 +285,7 @@ bool FFinareAbiV2BenchmarkTest::RunTest(const FString& Parameters)
 	const double ManagedEntryMedian = UE::Finare::Tests::Benchmark::Private::ComputeMedian(ManagedEntrySamples);
 
 	const FString Summary = FString::Printf(
-		TEXT("FINARE_ABI_V2_BENCH readPropNs=%.2f writePropNs=%.2f invokeAddNs=%.2f readPropByIdNs=%.2f writePropByIdNs=%.2f invokeAddByIdNs=%.2f managedEntryNs=%.2f samples=%d iters=%d"),
+		TEXT("FINARE_ABI_BENCH readPropNs=%.2f writePropNs=%.2f invokeAddNs=%.2f readPropByIdNs=%.2f writePropByIdNs=%.2f invokeAddByIdNs=%.2f managedEntryNs=%.2f samples=%d iters=%d"),
 		ReadMedian,
 		WriteMedian,
 		InvokeMedian,

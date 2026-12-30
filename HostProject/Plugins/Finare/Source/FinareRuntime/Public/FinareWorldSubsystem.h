@@ -2,7 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Subsystems/WorldSubsystem.h"
-#include "FinareHostApiV2.h"
+#include "FinareHostApi.h"
 #include "FinareNativeTransport.h"
 #include "FinareObjectRegistry.h"
 #include "FinareDataPlaneExtension.h"
@@ -89,7 +89,7 @@ public:
 	/** Closes the managed phase and executes committed commands on the Game Thread. */
 	void EndManagedFrame();
 
-	EFinareGameplayDataPhaseV4 GetGameplayDataPhase() const;
+	EFinareGameplayDataPhase GetGameplayDataPhase() const;
 	uint64 GetGameplayFrameNumber() const;
 
 	bool PublishGeneratedSnapshotRows(
@@ -305,12 +305,12 @@ public:
 		FFinareObjectHandle Argument,
 		FString& OutError);
 
-	bool InvokeManagedScriptFunctionV2(
+	bool InvokeManagedScriptFunction(
 		uint64 InstanceId,
 		const FString& AssemblyPath,
 		const FString& TypeName,
 		const FString& FunctionName,
-		FFinareNativeCallFrameV3& Frame,
+		FFinareNativeCallFrame& Frame,
 		FString& OutError);
 
 	bool ReloadManagedScript(
@@ -398,7 +398,7 @@ public:
 	/** Borrowed pointer. A consumer must retain it through the Host API table. */
 	FFinareNativeBridgeContext* GetNativeInvocationContext() const;
 
-	const FFinareHostApiV2* GetHostApi() const;
+	const FFinareHostApi* GetHostApi() const;
 
 private:
 	void HandleWorldPreActorTick(UWorld* World, ELevelTick TickType, float DeltaSeconds);

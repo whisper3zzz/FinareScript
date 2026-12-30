@@ -500,11 +500,11 @@ internal sealed class UnrealBlueprintOverrideActivationContract
                 throw new UnrealBlueprintOverrideActivationException(
                     $"{path}.parameters must be an array.");
             }
-            if (parametersElement.GetArrayLength() > UnrealManagedFunctionDispatcherV2.MaximumArgumentCount)
+            if (parametersElement.GetArrayLength() > UnrealManagedFunctionDispatcher.MaximumArgumentCount)
             {
                 throw new UnrealBlueprintOverrideActivationException(
                     $"{path}.parameters contains more than the supported " +
-                    $"{UnrealManagedFunctionDispatcherV2.MaximumArgumentCount} parameters.");
+                    $"{UnrealManagedFunctionDispatcher.MaximumArgumentCount} parameters.");
             }
             var parameters = new List<UnrealBlueprintOverrideActivationParameter>();
             int parameterIndex = 0;
@@ -660,7 +660,7 @@ internal sealed class UnrealBlueprintOverrideActivationContract
         out UnrealBlueprintOverrideActivationShape shape,
         out string? error)
     {
-        if (UnrealNativeValueCodecV3.TryCreateBlueprintOverrideShape(
+        if (UnrealNativeValueCodec.TryCreateBlueprintOverrideShape(
                 UnrealObjectInvocationAdapter.WireType(type),
                 out shape,
                 out error))

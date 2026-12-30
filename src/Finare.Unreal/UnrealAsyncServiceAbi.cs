@@ -2,14 +2,14 @@ using System.Runtime.InteropServices;
 
 namespace Finare.Unreal;
 
-public enum UnrealAsyncOperationV5 : byte
+public enum UnrealAsyncOperation : byte
 {
     Delay = 1,
     LoadObject = 2,
     LoadClass = 3,
 }
 
-public enum UnrealAsyncCompletionStatusV5 : byte
+public enum UnrealAsyncCompletionStatus : byte
 {
     Succeeded = 1,
     Canceled = 2,
@@ -20,7 +20,7 @@ public enum UnrealAsyncCompletionStatusV5 : byte
 }
 
 [Flags]
-public enum UnrealAsyncCapabilitiesV5 : ulong
+public enum UnrealAsyncCapabilities : ulong
 {
     None = 0,
     Delay = 1UL << 0,
@@ -32,14 +32,14 @@ public enum UnrealAsyncCapabilitiesV5 : ulong
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
-public struct UnrealAsyncRequestV5
+public struct UnrealAsyncRequest
 {
     public uint AbiVersion;
     public uint StructSize;
     public ulong RequestId;
     public ulong OwnerInstanceId;
     public uint OwnerGeneration;
-    public UnrealAsyncOperationV5 Operation;
+    public UnrealAsyncOperation Operation;
     public byte Reserved8;
     public ushort Flags;
     public float DurationSeconds;
@@ -50,13 +50,13 @@ public struct UnrealAsyncRequestV5
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
-public struct UnrealAsyncCompletionV5
+public struct UnrealAsyncCompletion
 {
     public ulong RequestId;
     public ulong OwnerInstanceId;
     public uint OwnerGeneration;
-    public UnrealAsyncOperationV5 Operation;
-    public UnrealAsyncCompletionStatusV5 Status;
+    public UnrealAsyncOperation Operation;
+    public UnrealAsyncCompletionStatus Status;
     public byte HandleError;
     public byte Reserved8;
     public ulong ResultHandle;
@@ -65,7 +65,7 @@ public struct UnrealAsyncCompletionV5
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
-public struct UnrealAsyncCompletionViewV5
+public struct UnrealAsyncCompletionView
 {
     public uint AbiVersion;
     public uint StructSize;
@@ -77,7 +77,7 @@ public struct UnrealAsyncCompletionViewV5
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
-public struct UnrealAsyncTransportTableV5
+public struct UnrealAsyncTransportTable
 {
     public uint AbiVersion;
     public uint TableSize;
@@ -85,7 +85,7 @@ public struct UnrealAsyncTransportTableV5
     public uint CompletionSize;
     public uint CompletionViewSize;
     public uint Reserved;
-    public UnrealAsyncCapabilitiesV5 Capabilities;
+    public UnrealAsyncCapabilities Capabilities;
     public nint RetainContext;
     public nint ReleaseContext;
     public nint SubmitRequest;
@@ -95,7 +95,7 @@ public struct UnrealAsyncTransportTableV5
     public nint CancelOwner;
 }
 
-public static class UnrealAsyncServiceAbiV5
+public static class UnrealAsyncServiceAbi
 {
     public const uint Version = 5;
     public const int RequestSize = 56;
@@ -103,24 +103,24 @@ public static class UnrealAsyncServiceAbiV5
     public const int CompletionViewSize = 40;
     public const int TransportTableSize = 88;
 
-    public const UnrealAsyncCapabilitiesV5 RequiredCapabilities =
-        UnrealAsyncCapabilitiesV5.Delay |
-        UnrealAsyncCapabilitiesV5.AsyncAssetLoad |
-        UnrealAsyncCapabilitiesV5.Cancellation |
-        UnrealAsyncCapabilitiesV5.Timeout |
-        UnrealAsyncCapabilitiesV5.GenerationOwnership |
-        UnrealAsyncCapabilitiesV5.WorldTeardown;
+    public const UnrealAsyncCapabilities RequiredCapabilities =
+        UnrealAsyncCapabilities.Delay |
+        UnrealAsyncCapabilities.AsyncAssetLoad |
+        UnrealAsyncCapabilities.Cancellation |
+        UnrealAsyncCapabilities.Timeout |
+        UnrealAsyncCapabilities.GenerationOwnership |
+        UnrealAsyncCapabilities.WorldTeardown;
 }
 
 internal interface IUnrealAsyncServiceTransport
 {
-    UnrealAsyncCapabilitiesV5 AsyncCapabilities { get; }
+    UnrealAsyncCapabilities AsyncCapabilities { get; }
 
     bool Submit(
         ulong ownerInstanceId,
         uint ownerGeneration,
         ulong requestId,
-        UnrealAsyncOperationV5 operation,
+        UnrealAsyncOperation operation,
         float durationSeconds,
         float timeoutSeconds,
         string payload);
@@ -136,7 +136,7 @@ internal interface IUnrealAsyncServiceTransport
         ulong ownerInstanceId,
         uint ownerGeneration,
         out ulong worldHostId,
-        out UnrealAsyncCompletionV5[] completions);
+        out UnrealAsyncCompletion[] completions);
 
     uint CancelOwner(ulong ownerInstanceId, uint ownerGeneration);
 }
@@ -149,7 +149,7 @@ internal interface IUnrealAsyncServiceProvider
 public sealed class UnrealAsyncServiceException : Exception
 {
     internal UnrealAsyncServiceException(
-        UnrealAsyncOperationV5 operation,
+        UnrealAsyncOperation operation,
         uint errorCode,
         UnrealObjectHandleError handleError)
         : base(
@@ -161,7 +161,7 @@ public sealed class UnrealAsyncServiceException : Exception
         HandleError = handleError;
     }
 
-    public UnrealAsyncOperationV5 Operation { get; }
+    public UnrealAsyncOperation Operation { get; }
 
     public uint ErrorCode { get; }
 
@@ -210,7 +210,7 @@ internal sealed class UnrealAsyncScope : IDisposable
         ValidateDuration(seconds, nameof(seconds));
         ValidateTimeout(timeoutSeconds);
         return Submit(
-            UnrealAsyncOperationV5.Delay,
+            UnrealAsyncOperation.Delay,
             seconds,
             timeoutSeconds,
             string.Empty,
@@ -222,7 +222,7 @@ internal sealed class UnrealAsyncScope : IDisposable
         float timeoutSeconds,
         CancellationToken cancellationToken) =>
         LoadAsync(
-            UnrealAsyncOperationV5.LoadObject,
+            UnrealAsyncOperation.LoadObject,
             objectPath,
             timeoutSeconds,
             cancellationToken);
@@ -232,7 +232,7 @@ internal sealed class UnrealAsyncScope : IDisposable
         float timeoutSeconds,
         CancellationToken cancellationToken) =>
         LoadAsync(
-            UnrealAsyncOperationV5.LoadClass,
+            UnrealAsyncOperation.LoadClass,
             classPath,
             timeoutSeconds,
             cancellationToken);
@@ -249,13 +249,13 @@ internal sealed class UnrealAsyncScope : IDisposable
                     _ownerInstanceId,
                     _ownerGeneration,
                     out _,
-                    out UnrealAsyncCompletionV5[] completions))
+                    out UnrealAsyncCompletion[] completions))
             {
                 throw new ObjectDisposedException(
                     nameof(UnrealAsyncScope),
                     "The native Unreal async World service is detached.");
             }
-            foreach (UnrealAsyncCompletionV5 completion in completions)
+            foreach (UnrealAsyncCompletion completion in completions)
             {
                 Complete(completion);
             }
@@ -268,7 +268,7 @@ internal sealed class UnrealAsyncScope : IDisposable
         {
             foreach (PendingRequest pending in _pending.Values)
             {
-                if (pending.Operation != UnrealAsyncOperationV5.Delay)
+                if (pending.Operation != UnrealAsyncOperation.Delay)
                 {
                     continue;
                 }
@@ -327,7 +327,7 @@ internal sealed class UnrealAsyncScope : IDisposable
     }
 
     private Task<UnrealObjectHandle> LoadAsync(
-        UnrealAsyncOperationV5 operation,
+        UnrealAsyncOperation operation,
         string path,
         float timeoutSeconds,
         CancellationToken cancellationToken)
@@ -335,7 +335,7 @@ internal sealed class UnrealAsyncScope : IDisposable
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         ValidateTimeout(timeoutSeconds);
         if (_transport is null ||
-            (_transport.AsyncCapabilities & UnrealAsyncCapabilitiesV5.AsyncAssetLoad) == 0)
+            (_transport.AsyncCapabilities & UnrealAsyncCapabilities.AsyncAssetLoad) == 0)
         {
             throw new NotSupportedException(
                 "The current Unreal host does not expose async asset loading.");
@@ -344,7 +344,7 @@ internal sealed class UnrealAsyncScope : IDisposable
     }
 
     private PendingRequest Submit(
-        UnrealAsyncOperationV5 operation,
+        UnrealAsyncOperation operation,
         float durationSeconds,
         float timeoutSeconds,
         string payload,
@@ -402,7 +402,7 @@ internal sealed class UnrealAsyncScope : IDisposable
         pending.Cancel(cancellationToken);
     }
 
-    private void Complete(UnrealAsyncCompletionV5 completion)
+    private void Complete(UnrealAsyncCompletion completion)
     {
         if (completion.OwnerInstanceId != _ownerInstanceId ||
             completion.OwnerGeneration != _ownerGeneration ||
@@ -430,9 +430,9 @@ internal sealed class UnrealAsyncScope : IDisposable
 
         switch (completion.Status)
         {
-            case UnrealAsyncCompletionStatusV5.Succeeded:
+            case UnrealAsyncCompletionStatus.Succeeded:
                 var handle = new UnrealObjectHandle(completion.ResultHandle);
-                if (completion.Operation != UnrealAsyncOperationV5.Delay &&
+                if (completion.Operation != UnrealAsyncOperation.Delay &&
                     !handle.IsWellFormed)
                 {
                     pending.Fail(new InvalidOperationException(
@@ -443,15 +443,15 @@ internal sealed class UnrealAsyncScope : IDisposable
                     pending.Succeed(handle);
                 }
                 break;
-            case UnrealAsyncCompletionStatusV5.Canceled:
-            case UnrealAsyncCompletionStatusV5.GenerationEnded:
-            case UnrealAsyncCompletionStatusV5.WorldTornDown:
+            case UnrealAsyncCompletionStatus.Canceled:
+            case UnrealAsyncCompletionStatus.GenerationEnded:
+            case UnrealAsyncCompletionStatus.WorldTornDown:
                 pending.Cancel(_lifetime);
                 break;
-            case UnrealAsyncCompletionStatusV5.TimedOut:
+            case UnrealAsyncCompletionStatus.TimedOut:
                 pending.Timeout();
                 break;
-            case UnrealAsyncCompletionStatusV5.Failed:
+            case UnrealAsyncCompletionStatus.Failed:
                 pending.Fail(new UnrealAsyncServiceException(
                     completion.Operation,
                     completion.ErrorCode,
@@ -492,7 +492,7 @@ internal sealed class UnrealAsyncScope : IDisposable
 
     private sealed class PendingRequest(
         ulong requestId,
-        UnrealAsyncOperationV5 operation,
+        UnrealAsyncOperation operation,
         float remainingSeconds,
         float timeoutSeconds)
     {
@@ -501,7 +501,7 @@ internal sealed class UnrealAsyncScope : IDisposable
 
         public ulong RequestId { get; } = requestId;
 
-        public UnrealAsyncOperationV5 Operation { get; } = operation;
+        public UnrealAsyncOperation Operation { get; } = operation;
 
         public float RemainingSeconds { get; set; } = remainingSeconds;
 

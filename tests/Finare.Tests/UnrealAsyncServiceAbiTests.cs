@@ -4,19 +4,19 @@ using Finare.Unreal;
 namespace Finare.Tests;
 
 [Trait("Category", "Unreal")]
-public sealed class UnrealAsyncServiceAbiV5Tests
+public sealed class UnrealAsyncServiceAbiTests
 {
     [Fact]
     public void AbiLayoutsAreStableAndAppendOnly()
     {
-        Assert.Equal(UnrealAsyncServiceAbiV5.RequestSize, Marshal.SizeOf<UnrealAsyncRequestV5>());
-        Assert.Equal(UnrealAsyncServiceAbiV5.CompletionSize, Marshal.SizeOf<UnrealAsyncCompletionV5>());
-        Assert.Equal(UnrealAsyncServiceAbiV5.CompletionViewSize, Marshal.SizeOf<UnrealAsyncCompletionViewV5>());
-        Assert.Equal(UnrealAsyncServiceAbiV5.TransportTableSize, Marshal.SizeOf<UnrealAsyncTransportTableV5>());
-        Assert.Equal(40, OffsetOf<UnrealAsyncRequestV5>(nameof(UnrealAsyncRequestV5.PayloadData)));
-        Assert.Equal(24, OffsetOf<UnrealAsyncCompletionV5>(nameof(UnrealAsyncCompletionV5.ResultHandle)));
-        Assert.Equal(16, OffsetOf<UnrealAsyncCompletionViewV5>(nameof(UnrealAsyncCompletionViewV5.Completions)));
-        Assert.Equal(24, OffsetOf<UnrealAsyncTransportTableV5>(nameof(UnrealAsyncTransportTableV5.Capabilities)));
+        Assert.Equal(UnrealAsyncServiceAbi.RequestSize, Marshal.SizeOf<UnrealAsyncRequest>());
+        Assert.Equal(UnrealAsyncServiceAbi.CompletionSize, Marshal.SizeOf<UnrealAsyncCompletion>());
+        Assert.Equal(UnrealAsyncServiceAbi.CompletionViewSize, Marshal.SizeOf<UnrealAsyncCompletionView>());
+        Assert.Equal(UnrealAsyncServiceAbi.TransportTableSize, Marshal.SizeOf<UnrealAsyncTransportTable>());
+        Assert.Equal(40, OffsetOf<UnrealAsyncRequest>(nameof(UnrealAsyncRequest.PayloadData)));
+        Assert.Equal(24, OffsetOf<UnrealAsyncCompletion>(nameof(UnrealAsyncCompletion.ResultHandle)));
+        Assert.Equal(16, OffsetOf<UnrealAsyncCompletionView>(nameof(UnrealAsyncCompletionView.Completions)));
+        Assert.Equal(24, OffsetOf<UnrealAsyncTransportTable>(nameof(UnrealAsyncTransportTable.Capabilities)));
     }
 
     [Fact]
@@ -97,12 +97,12 @@ public sealed class UnrealAsyncServiceAbiV5Tests
     private sealed class FixtureAsyncTransport(ulong worldHostId)
         : IUnrealAsyncServiceTransport
     {
-        private readonly List<UnrealAsyncCompletionV5> _completions = [];
+        private readonly List<UnrealAsyncCompletion> _completions = [];
 
         public Dictionary<ulong, PendingFixture> Pending { get; } = [];
 
-        public UnrealAsyncCapabilitiesV5 AsyncCapabilities =>
-            UnrealAsyncServiceAbiV5.RequiredCapabilities;
+        public UnrealAsyncCapabilities AsyncCapabilities =>
+            UnrealAsyncServiceAbi.RequiredCapabilities;
 
         public ulong LastCanceledOwner { get; private set; }
 
@@ -114,7 +114,7 @@ public sealed class UnrealAsyncServiceAbiV5Tests
             ulong ownerInstanceId,
             uint ownerGeneration,
             ulong requestId,
-            UnrealAsyncOperationV5 operation,
+            UnrealAsyncOperation operation,
             float durationSeconds,
             float timeoutSeconds,
             string payload)
@@ -145,12 +145,12 @@ public sealed class UnrealAsyncServiceAbiV5Tests
                 {
                     continue;
                 }
-                if (pending.Operation is UnrealAsyncOperationV5.LoadObject or
-                    UnrealAsyncOperationV5.LoadClass)
+                if (pending.Operation is UnrealAsyncOperation.LoadObject or
+                    UnrealAsyncOperation.LoadClass)
                 {
                     finished.Add(pending with
                     {
-                        Status = UnrealAsyncCompletionStatusV5.Succeeded,
+                        Status = UnrealAsyncCompletionStatus.Succeeded,
                     });
                     continue;
                 }
@@ -159,7 +159,7 @@ public sealed class UnrealAsyncServiceAbiV5Tests
                 {
                     finished.Add(pending with
                     {
-                        Status = UnrealAsyncCompletionStatusV5.Succeeded,
+                        Status = UnrealAsyncCompletionStatus.Succeeded,
                     });
                     continue;
                 }
@@ -170,7 +170,7 @@ public sealed class UnrealAsyncServiceAbiV5Tests
                     {
                         finished.Add(pending with
                         {
-                            Status = UnrealAsyncCompletionStatusV5.TimedOut,
+                            Status = UnrealAsyncCompletionStatus.TimedOut,
                         });
                     }
                 }
@@ -178,15 +178,15 @@ public sealed class UnrealAsyncServiceAbiV5Tests
             foreach (PendingFixture pending in finished)
             {
                 Pending.Remove(pending.RequestId);
-                _completions.Add(new UnrealAsyncCompletionV5
+                _completions.Add(new UnrealAsyncCompletion
                 {
                     RequestId = pending.RequestId,
                     OwnerInstanceId = pending.OwnerInstanceId,
                     OwnerGeneration = pending.OwnerGeneration,
                     Operation = pending.Operation,
                     Status = pending.Status,
-                    ResultHandle = pending.Operation is UnrealAsyncOperationV5.LoadObject or
-                        UnrealAsyncOperationV5.LoadClass
+                    ResultHandle = pending.Operation is UnrealAsyncOperation.LoadObject or
+                        UnrealAsyncOperation.LoadClass
                             ? UnrealObjectHandle.Create(7, 9).Value
                             : 0,
                 });
@@ -207,7 +207,7 @@ public sealed class UnrealAsyncServiceAbiV5Tests
             ulong ownerInstanceId,
             uint ownerGeneration,
             out ulong returnedWorldHostId,
-            out UnrealAsyncCompletionV5[] completions)
+            out UnrealAsyncCompletion[] completions)
         {
             returnedWorldHostId = worldHostId;
             completions = [.. _completions.Where(completion =>
@@ -240,7 +240,7 @@ public sealed class UnrealAsyncServiceAbiV5Tests
         ulong OwnerInstanceId,
         uint OwnerGeneration,
         ulong RequestId,
-        UnrealAsyncOperationV5 Operation,
+        UnrealAsyncOperation Operation,
         float InitialRemainingSeconds,
         float InitialTimeoutSeconds,
         string Payload)
@@ -249,6 +249,6 @@ public sealed class UnrealAsyncServiceAbiV5Tests
 
         public float TimeoutSeconds { get; set; } = InitialTimeoutSeconds;
 
-        public UnrealAsyncCompletionStatusV5 Status { get; init; }
+        public UnrealAsyncCompletionStatus Status { get; init; }
     }
 }

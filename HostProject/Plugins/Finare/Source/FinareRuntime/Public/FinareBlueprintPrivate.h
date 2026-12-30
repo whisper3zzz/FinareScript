@@ -7,20 +7,20 @@ class UFinareWorldSubsystem;
 
 namespace UE::Finare::Blueprint::Private
 {
-	FINARERUNTIME_API bool PackValueV2(
+	FINARERUNTIME_API bool PackValue(
 		const FProperty& Property,
 		const void* Container,
 		UFinareWorldSubsystem& Host,
 		TArray<uint8, TInlineAllocator<512>>& Arena,
 		const FFinareManagedValueTypeBinding* TypeBinding,
 		TConstArrayView<FName> StructPrefix,
-		FFinareNativeValueV3& OutValue,
+		FFinareNativeValue& OutValue,
 		FString& OutError,
 		bool bDirectValue = false);
 
-	FINARERUNTIME_API bool UnpackReturnValueV2(
+	FINARERUNTIME_API bool UnpackReturnValue(
 		const FProperty& Property,
-		const FFinareNativeValueV3& Value,
+		const FFinareNativeValue& Value,
 		TConstArrayView<uint8> Arena,
 		uint32 ByteCount,
 		UFinareWorldSubsystem& Host,

@@ -11,7 +11,7 @@ namespace Finare.Unreal;
 /// Every delegate is compiled once per collectible generation; no MethodInfo
 /// invocation occurs on the call path.
 /// </summary>
-internal sealed class UnrealManagedFunctionDispatcherV2
+internal sealed class UnrealManagedFunctionDispatcher
 {
     public const int MaximumArgumentCount = 4;
 
@@ -20,7 +20,7 @@ internal sealed class UnrealManagedFunctionDispatcherV2
     private readonly IReadOnlyDictionary<string, FunctionContract> _functions;
     private readonly IReadOnlyDictionary<string, UnrealManagedFunctionSignature> _signatures;
 
-    private UnrealManagedFunctionDispatcherV2(
+    private UnrealManagedFunctionDispatcher(
         Type scriptType,
         bool staticOnly,
         IReadOnlyDictionary<string, FunctionContract> functions,
@@ -38,7 +38,7 @@ internal sealed class UnrealManagedFunctionDispatcherV2
 
     internal IReadOnlyDictionary<string, UnrealBlueprintOverrideRoute> BlueprintOverrides { get; }
 
-    public static UnrealManagedFunctionDispatcherV2 Create(
+    public static UnrealManagedFunctionDispatcher Create(
         Type scriptType,
         bool staticOnly)
     {
@@ -80,7 +80,7 @@ internal sealed class UnrealManagedFunctionDispatcherV2
             }
             signatures.Add(method.Name, signature);
         }
-        return new UnrealManagedFunctionDispatcherV2(
+        return new UnrealManagedFunctionDispatcher(
             scriptType,
             staticOnly,
             functions,
@@ -354,7 +354,7 @@ internal sealed class UnrealManagedFunctionDispatcherV2
     }
 
     private static bool IsSupported(Type type) =>
-        UnrealNativeValueCodecV3.TryCreateResultDescriptor(UnrealObjectInvocationAdapter.WireType(type), out _, out _);
+        UnrealNativeValueCodec.TryCreateResultDescriptor(UnrealObjectInvocationAdapter.WireType(type), out _, out _);
 
     private static T FromWire<T, TWire>(TWire value, IUnrealInvocationBridge? bridge) =>
         (T)UnrealObjectInvocationAdapter.Convert(value, typeof(T), bridge ?? throw new InvalidOperationException("Object calls require a World bridge."), true)!;
@@ -363,10 +363,10 @@ internal sealed class UnrealManagedFunctionDispatcherV2
         (TWire)UnrealObjectInvocationAdapter.Convert(value, typeof(T), bridge ?? throw new InvalidOperationException("Object calls require a World bridge."), false)!;
 
     private static MethodInfo GetHelper(string name) =>
-        typeof(UnrealManagedFunctionDispatcherV2).GetMethod(
+        typeof(UnrealManagedFunctionDispatcher).GetMethod(
             name,
             BindingFlags.Static | BindingFlags.NonPublic) ??
-        throw new MissingMethodException(typeof(UnrealManagedFunctionDispatcherV2).FullName, name);
+        throw new MissingMethodException(typeof(UnrealManagedFunctionDispatcher).FullName, name);
 
     private static MethodInfo GetGenericHelper(string name) => GetHelper(name);
 
@@ -379,7 +379,7 @@ internal sealed class UnrealManagedFunctionDispatcherV2
         {
             throw new ArgumentNullException(nameof(frameAddress));
         }
-        UnrealNativeCallFrameV3* frame = (UnrealNativeCallFrameV3*)frameAddress;
+        UnrealNativeCallFrame* frame = (UnrealNativeCallFrame*)frameAddress;
         if (frame->Flags != 0 || frame->Reserved8 != 0 || frame->Reserved32 != 0 ||
             frame->ArgumentCount != argumentCount ||
             argumentCount is < 0 or > MaximumArgumentCount ||
@@ -389,7 +389,7 @@ internal sealed class UnrealManagedFunctionDispatcherV2
             frame->ByteCount > frame->ByteCapacity ||
             (frame->ByteCapacity > 0 && frame->ByteBuffer == 0))
         {
-            frame->Status = UnrealNativeCallStatusV3.InvalidFrame;
+            frame->Status = UnrealNativeCallStatus.InvalidFrame;
             throw new ArgumentException(
                 "The managed Blueprint function call frame is malformed: " +
                 $"arguments={frame->ArgumentCount}/{argumentCount}, " +
@@ -406,29 +406,29 @@ internal sealed class UnrealManagedFunctionDispatcherV2
         frame->RequiredByteCapacity = frame->ByteCount;
         frame->InvocationError = 0;
         frame->HandleError = 0;
-        frame->Status = UnrealNativeCallStatusV3.Uninitialized;
+        frame->Status = UnrealNativeCallStatus.Uninitialized;
         frame->ErrorMessageOffset = 0;
         frame->ErrorMessageLength = 0;
     }
 
     private static unsafe T ReadArgument<T>(nint frameAddress, int index)
     {
-        UnrealNativeCallFrameV3* frame = (UnrealNativeCallFrameV3*)frameAddress;
-        var arguments = new ReadOnlySpan<UnrealNativeValueV3>(
+        UnrealNativeCallFrame* frame = (UnrealNativeCallFrame*)frameAddress;
+        var arguments = new ReadOnlySpan<UnrealNativeValue>(
             (void*)frame->Arguments,
             checked((int)frame->ArgumentCount));
         ReadOnlySpan<byte> arena = frame->ByteCount == 0
             ? ReadOnlySpan<byte>.Empty
             : new ReadOnlySpan<byte>((void*)frame->ByteBuffer, checked((int)frame->ByteCount));
         if ((uint)index >= frame->ArgumentCount ||
-            !UnrealNativeValueCodecV3.TryDecode(
+            !UnrealNativeValueCodec.TryDecode(
                 in arguments[index],
                 arena,
                 checked((int)frame->ByteCount),
                 out T decoded))
         {
             string detail = (uint)index < frame->ArgumentCount
-                ? UnrealNativeValueCodecV3.DescribeDecodeFailure(
+                ? UnrealNativeValueCodec.DescribeDecodeFailure(
                     typeof(T),
                     in arguments[index],
                     arena,
@@ -443,11 +443,11 @@ internal sealed class UnrealManagedFunctionDispatcherV2
 
     private static unsafe void WriteResultAt<T>(T value, nint frameAddress, int resultIndex)
     {
-        UnrealNativeCallFrameV3* frame = (UnrealNativeCallFrameV3*)frameAddress;
+        UnrealNativeCallFrame* frame = (UnrealNativeCallFrame*)frameAddress;
         if (resultIndex < 0 || (uint)resultIndex >= frame->ResultCapacity ||
             frame->Results == 0)
         {
-            frame->Status = UnrealNativeCallStatusV3.InvalidFrame;
+            frame->Status = UnrealNativeCallStatus.InvalidFrame;
             throw new ArgumentOutOfRangeException(
                 nameof(resultIndex),
                 "The managed Blueprint function result index is outside the borrowed result cells.");
@@ -456,14 +456,14 @@ internal sealed class UnrealManagedFunctionDispatcherV2
             ? Span<byte>.Empty
             : new Span<byte>((void*)frame->ByteBuffer, checked((int)frame->ByteCapacity));
         int byteCount = checked((int)frame->ByteCount);
-        if (!UnrealNativeValueCodecV3.TryEncode(
+        if (!UnrealNativeValueCodec.TryEncode(
                 value,
                 arena,
                 ref byteCount,
-                out UnrealNativeValueV3 encoded,
+                out UnrealNativeValue encoded,
                 out _))
         {
-            frame->Status = UnrealNativeCallStatusV3.BufferTooSmall;
+            frame->Status = UnrealNativeCallStatus.BufferTooSmall;
             frame->RequiredByteCapacity = frame->ByteCapacity == uint.MaxValue
                 ? uint.MaxValue
                 : frame->ByteCapacity + 1;
@@ -471,22 +471,22 @@ internal sealed class UnrealManagedFunctionDispatcherV2
                 $"Managed Blueprint function result '{typeof(T).FullName}' does not fit its borrowed arena.",
                 nameof(frameAddress));
         }
-        ((UnrealNativeValueV3*)frame->Results)[resultIndex] = encoded;
+        ((UnrealNativeValue*)frame->Results)[resultIndex] = encoded;
         frame->ByteCount = checked((uint)byteCount);
         frame->RequiredByteCapacity = frame->ByteCount;
     }
 
     private static unsafe void CompleteResults(nint frameAddress, int resultCount)
     {
-        UnrealNativeCallFrameV3* frame = (UnrealNativeCallFrameV3*)frameAddress;
+        UnrealNativeCallFrame* frame = (UnrealNativeCallFrame*)frameAddress;
         if (resultCount < 0 || (uint)resultCount > frame->ResultCapacity)
         {
-            frame->Status = UnrealNativeCallStatusV3.InvalidFrame;
+            frame->Status = UnrealNativeCallStatus.InvalidFrame;
             throw new ArgumentOutOfRangeException(nameof(resultCount));
         }
         frame->ResultCount = checked((uint)resultCount);
         frame->RequiredResultCapacity = frame->ResultCount;
         frame->RequiredByteCapacity = frame->ByteCount;
-        frame->Status = UnrealNativeCallStatusV3.Success;
+        frame->Status = UnrealNativeCallStatus.Success;
     }
 }

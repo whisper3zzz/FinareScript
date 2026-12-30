@@ -272,14 +272,14 @@ public sealed class UnrealBroadReflectionSurfaceTests
         try
         {
             Task<ExpectedActorView> okTask = script.LoadTypedAsync<ExpectedActorView>("/Game/Assets/A_Ok.A_Ok");
-            transport.CompleteLast(UnrealObjectHandle.Create(1, 1), UnrealAsyncCompletionStatusV5.Succeeded);
+            transport.CompleteLast(UnrealObjectHandle.Create(1, 1), UnrealAsyncCompletionStatus.Succeeded);
             ((IUnrealManagedScript)script).OnTick(0.016f);
             ExpectedActorView loaded = await okTask;
             Assert.Equal(UnrealObjectHandle.Create(1, 1), loaded.Handle);
 
             bridge.ActiveClassPath = "/Script/Test.OtherObject";
             Task<ExpectedActorView> mismatchTask = script.LoadTypedAsync<ExpectedActorView>("/Game/Assets/A_Bad.A_Bad");
-            transport.CompleteLast(UnrealObjectHandle.Create(2, 1), UnrealAsyncCompletionStatusV5.Succeeded);
+            transport.CompleteLast(UnrealObjectHandle.Create(2, 1), UnrealAsyncCompletionStatus.Succeeded);
             ((IUnrealManagedScript)script).OnTick(0.016f);
             await Assert.ThrowsAsync<InvalidCastException>(() => mismatchTask);
         }
@@ -300,22 +300,22 @@ public sealed class UnrealBroadReflectionSurfaceTests
 
     private sealed class FakeAsyncTransport : IUnrealAsyncServiceTransport
     {
-        private readonly List<(ulong RequestId, ulong InstanceId, uint Generation, UnrealAsyncOperationV5 Op)> _pending = [];
-        private readonly List<UnrealAsyncCompletionV5> _completed = [];
-        public UnrealAsyncCapabilitiesV5 AsyncCapabilities => UnrealAsyncServiceAbiV5.RequiredCapabilities;
+        private readonly List<(ulong RequestId, ulong InstanceId, uint Generation, UnrealAsyncOperation Op)> _pending = [];
+        private readonly List<UnrealAsyncCompletion> _completed = [];
+        public UnrealAsyncCapabilities AsyncCapabilities => UnrealAsyncServiceAbi.RequiredCapabilities;
 
         public bool Submit(ulong ownerInstanceId, uint ownerGeneration, ulong requestId,
-            UnrealAsyncOperationV5 operation, float durationSeconds, float timeoutSeconds, string payload)
+            UnrealAsyncOperation operation, float durationSeconds, float timeoutSeconds, string payload)
         {
             _pending.Add((requestId, ownerInstanceId, ownerGeneration, operation));
             return true;
         }
 
-        public void CompleteLast(UnrealObjectHandle handle, UnrealAsyncCompletionStatusV5 status)
+        public void CompleteLast(UnrealObjectHandle handle, UnrealAsyncCompletionStatus status)
         {
             var item = _pending[^1];
             _pending.RemoveAt(_pending.Count - 1);
-            _completed.Add(new UnrealAsyncCompletionV5
+            _completed.Add(new UnrealAsyncCompletion
             {
                 RequestId = item.RequestId,
                 OwnerInstanceId = item.InstanceId,
@@ -331,7 +331,7 @@ public sealed class UnrealBroadReflectionSurfaceTests
         public bool Cancel(ulong ownerInstanceId, uint ownerGeneration, ulong requestId) =>
             _pending.RemoveAll(p => p.RequestId == requestId) > 0;
 
-        public bool Poll(ulong ownerInstanceId, uint ownerGeneration, out ulong worldHostId, out UnrealAsyncCompletionV5[] completions)
+        public bool Poll(ulong ownerInstanceId, uint ownerGeneration, out ulong worldHostId, out UnrealAsyncCompletion[] completions)
         {
             worldHostId = 1;
             completions = _completed.Where(c => c.OwnerInstanceId == ownerInstanceId && c.OwnerGeneration == ownerGeneration).ToArray();

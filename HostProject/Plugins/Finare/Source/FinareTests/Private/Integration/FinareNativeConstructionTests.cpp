@@ -6,7 +6,7 @@
 #include "FinareAsset.h"
 #include "FinareBlueprint.h"
 #include "FinareCoreClrHost.h"
-#include "FinareHostApiV2.h"
+#include "FinareHostApi.h"
 #include "FinareInvocationBridge.h"
 #include "FinareNativeTransport.h"
 #include "FinareObjectRegistry.h"

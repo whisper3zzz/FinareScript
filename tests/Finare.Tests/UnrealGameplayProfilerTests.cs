@@ -241,33 +241,33 @@ public sealed class UnrealGameplayProfilerTests
             UnrealInvocationResponse.Succeeded(UnrealInvocationValue.FromInt32(
                 arguments.Sum(static argument => argument.Int32Value)));
 
-        public bool TryAcquireTransformSnapshot(out UnrealSharedSnapshotViewV4 view)
+        public bool TryAcquireTransformSnapshot(out UnrealSharedSnapshotView view)
         {
             view = default;
             return false;
         }
 
-        public bool TryGetSharedDataTelemetry(out UnrealSharedDataTelemetryV1 telemetry)
+        public bool TryGetSharedDataTelemetry(out UnrealSharedDataTelemetry telemetry)
         {
             telemetry = default;
             return false;
         }
 
-        public bool TryGetGameplayDataTelemetry(out UnrealGameplayDataTelemetryV1 telemetry)
+        public bool TryGetGameplayDataTelemetry(out UnrealGameplayDataTelemetry telemetry)
         {
             ulong sample = ++telemetrySample;
-            telemetry = new UnrealGameplayDataTelemetryV1
+            telemetry = new UnrealGameplayDataTelemetry
             {
-                SchemaRevision = UnrealDataPlaneLayoutV1.Revision,
-                StructSize = UnrealGameplayDataAbiV4.TelemetrySize,
-                CompatibilityId = UnrealDataPlaneLayoutV1.CompatibilityId,
+                SchemaRevision = UnrealDataPlaneLayout.Revision,
+                StructSize = UnrealGameplayDataAbi.TelemetrySize,
+                CompatibilityId = UnrealDataPlaneLayout.CompatibilityId,
                 WorldHostId = 41,
                 FrameNumber = sample,
-                MaximumCommandCount = UnrealGameplayDataAbiV4.MaximumCommandCount,
-                MaximumEventCount = UnrealGameplayDataAbiV4.MaximumEventCount,
-                MaximumTraceCount = UnrealGameplayDataAbiV4.MaximumTraceCount,
-                MaximumOverlapCount = UnrealGameplayDataAbiV4.MaximumOverlapCount,
-                Phase = (uint)UnrealGameplayDataPhaseV4.ManagedTick,
+                MaximumCommandCount = UnrealGameplayDataAbi.MaximumCommandCount,
+                MaximumEventCount = UnrealGameplayDataAbi.MaximumEventCount,
+                MaximumTraceCount = UnrealGameplayDataAbi.MaximumTraceCount,
+                MaximumOverlapCount = UnrealGameplayDataAbi.MaximumOverlapCount,
+                Phase = (uint)UnrealGameplayDataPhase.ManagedTick,
                 NativePreActorTickCount = sample,
                 NativePreActorTickNanoseconds = sample * 100,
                 ManagedTickCount = sample,
@@ -278,7 +278,7 @@ public sealed class UnrealGameplayProfilerTests
             return true;
         }
 
-        public bool BeginCommandBatch(uint capacity, out UnrealCommandBatchViewV4 view)
+        public bool BeginCommandBatch(uint capacity, out UnrealCommandBatchView view)
         {
             view = default;
             return false;
@@ -286,13 +286,13 @@ public sealed class UnrealGameplayProfilerTests
 
         public bool CommitCommandBatch(ulong token, uint count) => false;
 
-        public bool AcquireEvents(out UnrealGameplayEventViewV4 view)
+        public bool AcquireEvents(out UnrealGameplayEventView view)
         {
             view = default;
             return false;
         }
 
-        public bool BeginTraceBatch(uint capacity, out UnrealTraceRequestViewV4 view)
+        public bool BeginTraceBatch(uint capacity, out UnrealTraceRequestView view)
         {
             view = default;
             return false;
@@ -301,7 +301,7 @@ public sealed class UnrealGameplayProfilerTests
         public bool ExecuteTraceBatch(
             ulong token,
             uint count,
-            out UnrealTraceResultViewV4 view)
+            out UnrealTraceResultView view)
         {
             view = default;
             return false;
@@ -311,9 +311,9 @@ public sealed class UnrealGameplayProfilerTests
         {
         }
 
-        public bool GetPhase(out UnrealGameplayDataPhaseV4 phase, out ulong frameNumber)
+        public bool GetPhase(out UnrealGameplayDataPhase phase, out ulong frameNumber)
         {
-            phase = UnrealGameplayDataPhaseV4.ManagedTick;
+            phase = UnrealGameplayDataPhase.ManagedTick;
             frameNumber = telemetrySample;
             return true;
         }

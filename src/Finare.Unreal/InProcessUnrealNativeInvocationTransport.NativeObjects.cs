@@ -13,15 +13,15 @@ public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealNa
     private delegate UnrealNativeObjectStatus NativeReleaseObject(nint context, ulong scope, ulong handle);
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private unsafe delegate UnrealNativeObjectStatus NativeInvokeObject(nint context, ulong scope,
-        ulong target, ulong memberId, UnrealNativeValueV3* arguments, uint count,
-        out UnrealNativeValueV3 value, out ulong handle);
+        ulong target, ulong memberId, UnrealNativeValue* arguments, uint count,
+        out UnrealNativeValue value, out ulong handle);
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private unsafe delegate UnrealNativeObjectStatus NativeBeginText(nint context, ulong scope,
-        ulong target, ulong memberId, UnrealNativeValueV3* arguments, uint count, byte* input, uint inputBytes,
+        ulong target, ulong memberId, UnrealNativeValue* arguments, uint count, byte* input, uint inputBytes,
         out ulong token, out uint requiredBytes);
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private unsafe delegate UnrealNativeObjectStatus NativeReadText(nint context, ulong scope, ulong token,
-        byte* output, uint capacity, out uint requiredBytes, out UnrealNativeValueV3 value, out ulong handle);
+        byte* output, uint capacity, out uint requiredBytes, out UnrealNativeValue value, out ulong handle);
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate UnrealNativeObjectStatus NativeDiscardText(nint context, ulong scope, ulong token);
 
@@ -37,13 +37,13 @@ public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealNa
     private nint _nativeObjectBorrow;
     private readonly HashSet<ulong> _nativeObjectScopes = [];
 
-    private void LoadNativeObjects(UnrealObjectApiV2 objects)
+    private void LoadNativeObjects(UnrealObjectApi objects)
     {
         if (objects.OpenNativeScope == 0 && objects.InvokeNativeObject == 0) return;
         if (objects.OpenNativeScope == 0 || objects.CloseNativeScope == 0 ||
             objects.ReleaseNativeObject == 0 || objects.InvokeNativeObject == 0)
             throw new InvalidOperationException("The native object ownership table is incomplete.");
-        if ((objects.NativeObjectCapabilities & UnrealNativeObjectCapabilitiesV2.MemoryBorrow) != 0)
+        if ((objects.NativeObjectCapabilities & UnrealNativeObjectCapabilities.MemoryBorrow) != 0)
         {
             _nativeObjectBorrow = objects.BorrowNativeObjectMemory != 0
                 ? objects.BorrowNativeObjectMemory
@@ -53,8 +53,8 @@ public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealNa
         _nativeCloseScope = Marshal.GetDelegateForFunctionPointer<NativeCloseScope>(objects.CloseNativeScope);
         _nativeReleaseObject = Marshal.GetDelegateForFunctionPointer<NativeReleaseObject>(objects.ReleaseNativeObject);
         _nativeInvokeObject = Marshal.GetDelegateForFunctionPointer<NativeInvokeObject>(objects.InvokeNativeObject);
-        _nativeObjectArguments = (objects.NativeObjectCapabilities & UnrealNativeObjectCapabilitiesV2.ObjectArguments) != 0;
-        if ((objects.NativeObjectCapabilities & UnrealNativeObjectCapabilitiesV2.TextLane) != 0)
+        _nativeObjectArguments = (objects.NativeObjectCapabilities & UnrealNativeObjectCapabilities.ObjectArguments) != 0;
+        if ((objects.NativeObjectCapabilities & UnrealNativeObjectCapabilities.TextLane) != 0)
         {
             if (objects.MaxTextInputBytes == 0 || objects.MaxTextOutputBytes == 0 ||
                 objects.MaxTextPendingBytes == 0 || objects.MaxTextPendingCount == 0 ||
@@ -114,7 +114,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealNa
     }
 
     public unsafe UnrealNativeObjectStatus InvokeNativeObject(ulong scope, UnrealNativeObjectHandle target,
-        ulong memberId, ReadOnlySpan<UnrealNativeValueV3> arguments, out UnrealNativeObjectCallResult result)
+        ulong memberId, ReadOnlySpan<UnrealNativeValue> arguments, out UnrealNativeObjectCallResult result)
     {
         lock (_lifetimeGate)
         {
@@ -124,8 +124,8 @@ public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealNa
             if (arguments.Length > 16) return UnrealNativeObjectStatus.InvalidArgument;
             if (!_nativeObjectArguments)
                 foreach (var argument in arguments)
-                    if (argument.Kind == UnrealNativeValueKindV3.NativeObject) return UnrealNativeObjectStatus.Unavailable;
-            fixed (UnrealNativeValueV3* pointer = arguments)
+                    if (argument.Kind == UnrealNativeValueKind.NativeObject) return UnrealNativeObjectStatus.Unavailable;
+            fixed (UnrealNativeValue* pointer = arguments)
             {
                 var status = _nativeInvokeObject(_context, scope, target.Value, memberId, pointer,
                     (uint)arguments.Length, out var value, out ulong handle);
@@ -136,7 +136,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealNa
     }
 
     public unsafe UnrealNativeObjectStatus BeginNativeObjectText(ulong scope, UnrealNativeObjectHandle target, ulong memberId,
-        ReadOnlySpan<UnrealNativeValueV3> arguments, ReadOnlySpan<byte> input, out ulong token, out uint requiredBytes)
+        ReadOnlySpan<UnrealNativeValue> arguments, ReadOnlySpan<byte> input, out ulong token, out uint requiredBytes)
     {
         lock (_lifetimeGate)
         {
@@ -146,8 +146,8 @@ public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealNa
                 return !_nativeObjectScopes.Contains(scope) ? UnrealNativeObjectStatus.InvalidScope : UnrealNativeObjectStatus.InvalidArgument;
             if (!_nativeObjectArguments)
                 foreach (var argument in arguments)
-                    if (argument.Kind == UnrealNativeValueKindV3.NativeObject) return UnrealNativeObjectStatus.TextUnavailable;
-            fixed (UnrealNativeValueV3* argumentPointer = arguments)
+                    if (argument.Kind == UnrealNativeValueKind.NativeObject) return UnrealNativeObjectStatus.TextUnavailable;
+            fixed (UnrealNativeValue* argumentPointer = arguments)
             fixed (byte* inputPointer = input)
             {
                 var status = _nativeBeginText(_context, scope, target.Value, memberId, argumentPointer,

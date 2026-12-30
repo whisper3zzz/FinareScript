@@ -1,12 +1,12 @@
 namespace UE::Finare::NativeTransport::Private
 {
 	void ExecuteNativeData(void* Context, uint64 Target, const uint8* PathData, int32 PathLength,
-		uint8 Operation, FFinareNativeCallFrameV3* Frame)
+		uint8 Operation, FFinareNativeCallFrame* Frame)
 	{
 		if (!Frame) return;
-		const bool Clean = Frame->Status == EFinareNativeCallStatusV3::Uninitialized && !Frame->InvocationError && !Frame->HandleError &&
+		const bool Clean = Frame->Status == EFinareNativeCallStatus::Uninitialized && !Frame->InvocationError && !Frame->HandleError &&
 			!Frame->RequiredResultCapacity && !Frame->RequiredByteCapacity && !Frame->ErrorMessageOffset && !Frame->ErrorMessageLength;
-		Frame->Status = EFinareNativeCallStatusV3::InvalidFrame;
+		Frame->Status = EFinareNativeCallStatus::InvalidFrame;
 		if (!Clean || Frame->ResultCount != 1 || !Context || !IsInGameThread() || Finare_IsNativeMemoryBorrowed() || !PathData || PathLength <= 0 || PathLength > 4096 ||
 			Frame->ArgumentCount > 2 || (Frame->ArgumentCount && !Frame->Arguments) || Frame->ResultCapacity < 1 || !Frame->Results ||
 			Frame->Flags || Frame->Reserved8 || Frame->Reserved32 || Frame->ByteCount > Frame->ByteCapacity ||
@@ -16,7 +16,7 @@ namespace UE::Finare::NativeTransport::Private
 		for (uint32 Index = 0; Index < Frame->ArgumentCount; ++Index)
 		{
 			FFinareValue Value;
-			if (!DecodeValueV3(Frame->Arguments[Index], *Frame, InputBytes, Value)) return;
+			if (!DecodeNativeValue(Frame->Arguments[Index], *Frame, InputBytes, Value)) return;
 			Arguments.Add(MoveTemp(Value));
 		}
 		FUTF8ToTCHAR Text(reinterpret_cast<const ANSICHAR*>(PathData), PathLength);
@@ -25,17 +25,17 @@ namespace UE::Finare::NativeTransport::Private
 		{
 			FFinareValue Value; FFinareInvocationResult Result;
 			if (!Bridge.AccessNativeData({Target}, Path, Operation, Arguments, Value, Result))
-			{ InvocationFailureV3(*Frame, InputBytes, Result); return; }
+			{ FailCallFrameInvocation(*Frame, InputBytes, Result); return; }
 			uint32 Required = 0;
-			if (!MeasureValueV3(Value, Required) || Required > FFinareByteBuffer::MaximumCallBytes) return;
+			if (!MeasureNativeValue(Value, Required) || Required > FFinareByteBuffer::MaximumCallBytes) return;
 			Frame->RequiredResultCapacity = 1; Frame->RequiredByteCapacity = Required;
 			if (Required > Frame->ByteCapacity)
-			{ Frame->Status = EFinareNativeCallStatusV3::BufferTooSmall; return; }
+			{ Frame->Status = EFinareNativeCallStatus::BufferTooSmall; return; }
 			uint32 Cursor = 0;
 			if (Value.Kind == EFinareValueKind::Void) Frame->Results[0] = {};
-			else if (!EncodeValueV3(Value, *Frame, Frame->Results[0], Cursor)) return;
-			Frame->ByteCount = Cursor; Frame->ResultCount = 1; Frame->Status = EFinareNativeCallStatusV3::Success;
-		})) Frame->Status = EFinareNativeCallStatusV3::TransportUnavailable;
+			else if (!EncodeNativeValue(Value, *Frame, Frame->Results[0], Cursor)) return;
+			Frame->ByteCount = Cursor; Frame->ResultCount = 1; Frame->Status = EFinareNativeCallStatus::Success;
+		})) Frame->Status = EFinareNativeCallStatus::TransportUnavailable;
 	}
 	uint8 BorrowNativeData(void* Context, uint64 Target, const uint8* PathData, int32 PathLength,
 		uint8 Kind, uint32 Size, uint8 Write, FFinareMemoryCallback Callback, void* UserData, uint8* Error, int32 ErrorCapacity)

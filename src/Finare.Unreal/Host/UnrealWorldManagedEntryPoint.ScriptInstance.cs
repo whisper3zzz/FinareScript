@@ -183,7 +183,7 @@ public static partial class UnrealWorldManagedEntryPoint
             }
         }
 
-        internal void InvokeFunctionV2(string functionName, nint frameAddress)
+        internal void InvokeManagedFunction(string functionName, nint frameAddress)
         {
             if (_preparedReload is not null)
             {
@@ -194,7 +194,7 @@ public static partial class UnrealWorldManagedEntryPoint
             {
                 throw new InvalidOperationException("The managed script is not started.");
             }
-            _current.FunctionsV2.Invoke(
+            _current.Functions.Invoke(
                 _current.Script,
                 functionName,
                 frameAddress);
@@ -836,8 +836,8 @@ public static partial class UnrealWorldManagedEntryPoint
                 long activationTicks = Stopwatch.GetTimestamp() - phaseStarted;
                 phaseStarted = Stopwatch.GetTimestamp();
                 var generationBridge = new UnrealGenerationInvocationBridge(_bridge);
-                UnrealManagedFunctionDispatcherV2 functionsV2 =
-                    UnrealManagedFunctionDispatcherV2.Create(type, staticOnly: false);
+                UnrealManagedFunctionDispatcher functions =
+                    UnrealManagedFunctionDispatcher.Create(type, staticOnly: false);
                 CoreClrGenerationPrewarmOperation prewarm =
                     CoreClrGenerationPrewarmOperation.Create(
                         type,
@@ -859,8 +859,8 @@ public static partial class UnrealWorldManagedEntryPoint
                     loadContext,
                     script,
                     generationBridge,
-                    functionsV2,
-                    functionsV2.BlueprintOverrides,
+                    functions,
+                    functions.BlueprintOverrides,
                     prewarm);
             }
             catch

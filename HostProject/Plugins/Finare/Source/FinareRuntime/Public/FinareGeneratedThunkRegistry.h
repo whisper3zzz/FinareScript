@@ -3,7 +3,7 @@
 #include "CoreMinimal.h"
 #include "FinareInvocationBridge.h"
 
-struct FFinareNativeValueV3;
+struct FFinareNativeValue;
 
 /** One generated member-ID dispatch table owned by an Unreal module. */
 struct FINARERUNTIME_API FFinareGeneratedThunkTable
@@ -49,8 +49,8 @@ struct FINARERUNTIME_API FFinareGeneratedThunkTable
 		UObject*,
 		FFinareObjectRegistry&,
 		uint64,
-		TConstArrayView<FFinareNativeValueV3>,
-		FFinareNativeValueV3*,
+		TConstArrayView<FFinareNativeValue>,
+		FFinareNativeValue*,
 		FFinareInvocationResult&);
 
 	FDescribeReadResult DescribeReadResult = nullptr;
@@ -129,7 +129,7 @@ public:
 		UObject* Target,
 		FFinareObjectRegistry& Registry,
 		uint64 MemberId,
-		TConstArrayView<FFinareNativeValueV3> Arguments,
-		FFinareNativeValueV3* OutReturnValue,
+		TConstArrayView<FFinareNativeValue> Arguments,
+		FFinareNativeValue* OutReturnValue,
 		FFinareInvocationResult& OutResult);
 };

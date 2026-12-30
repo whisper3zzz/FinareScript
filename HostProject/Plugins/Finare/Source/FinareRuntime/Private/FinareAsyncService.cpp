@@ -44,7 +44,7 @@ struct FFinareAsyncService::FImpl
 		uint64 RequestId = 0;
 		uint64 OwnerInstanceId = 0;
 		uint32 OwnerGeneration = 0;
-		EFinareAsyncOperationV5 Operation = EFinareAsyncOperationV5::Delay;
+		EFinareAsyncOperation Operation = EFinareAsyncOperation::Delay;
 		float RemainingSeconds = 0.0f;
 		float TimeoutSeconds = 0.0f;
 		FString Payload;
@@ -82,7 +82,7 @@ struct FFinareAsyncService::FImpl
 		check(WorldHostId != 0);
 	}
 
-	bool Submit(const FFinareAsyncRequestV5& Request)
+	bool Submit(const FFinareAsyncRequest& Request)
 	{
 		check(IsInGameThread());
 		const int32 InFlightRequestCount =
@@ -112,7 +112,7 @@ struct FFinareAsyncService::FImpl
 		}
 		if (bShutdown || World == nullptr || Registry == nullptr ||
 			Request.AbiVersion != UE::Finare::AsyncService::AbiVersion ||
-			Request.StructSize < sizeof(FFinareAsyncRequestV5) ||
+			Request.StructSize < sizeof(FFinareAsyncRequest) ||
 			Request.RequestId == 0 || Request.OwnerInstanceId == 0 ||
 			Request.OwnerGeneration == 0 || Request.Reserved8 != 0 ||
 			Request.Flags != 0 || Request.Reserved32 != 0 ||
@@ -121,7 +121,7 @@ struct FFinareAsyncService::FImpl
 			Request.DurationSeconds < 0.0f || Request.TimeoutSeconds < 0.0f ||
 			PendingRequests.Contains(Request.RequestId) ||
 			CompletedRequests.ContainsByPredicate(
-				[&Request](const FFinareAsyncCompletionV5& Completion)
+				[&Request](const FFinareAsyncCompletion& Completion)
 				{
 					return Completion.RequestId == Request.RequestId;
 				}))
@@ -140,14 +140,14 @@ struct FFinareAsyncService::FImpl
 
 		switch (Request.Operation)
 		{
-		case EFinareAsyncOperationV5::Delay:
+		case EFinareAsyncOperation::Delay:
 			if (!Payload.IsEmpty())
 			{
 				return false;
 			}
 			break;
-		case EFinareAsyncOperationV5::LoadObject:
-		case EFinareAsyncOperationV5::LoadClass:
+		case EFinareAsyncOperation::LoadObject:
+		case EFinareAsyncOperation::LoadClass:
 			if (Payload.IsEmpty() || Request.DurationSeconds != 0.0f)
 			{
 				return false;
@@ -170,7 +170,7 @@ struct FFinareAsyncService::FImpl
 			1,
 			std::memory_order_relaxed);
 
-		if (Request.Operation == EFinareAsyncOperationV5::Delay)
+		if (Request.Operation == EFinareAsyncOperation::Delay)
 		{
 			return true;
 		}
@@ -179,7 +179,7 @@ struct FFinareAsyncService::FImpl
 		const FSoftObjectPath AssetPath(Added->Payload);
 		if (!AssetPath.IsValid())
 		{
-			Complete(Request.RequestId, EFinareAsyncCompletionStatusV5::Failed, nullptr, 1);
+			Complete(Request.RequestId, EFinareAsyncCompletionStatus::Failed, nullptr, 1);
 			return true;
 		}
 		if (UObject* Existing = AssetPath.ResolveObject())
@@ -202,7 +202,7 @@ struct FFinareAsyncService::FImpl
 			{
 				Complete(
 					Request.RequestId,
-					EFinareAsyncCompletionStatusV5::Failed,
+					EFinareAsyncCompletionStatus::Failed,
 					nullptr,
 					2);
 			}
@@ -229,7 +229,7 @@ struct FFinareAsyncService::FImpl
 			{
 				continue;
 			}
-			if (Pending.Operation == EFinareAsyncOperationV5::Delay)
+			if (Pending.Operation == EFinareAsyncOperation::Delay)
 			{
 				Pending.RemainingSeconds -= DeltaSeconds;
 				if (Pending.RemainingSeconds <= 0.0f)
@@ -251,7 +251,7 @@ struct FFinareAsyncService::FImpl
 		{
 			Complete(
 				RequestId,
-				EFinareAsyncCompletionStatusV5::Succeeded,
+				EFinareAsyncCompletionStatus::Succeeded,
 				nullptr,
 				0);
 		}
@@ -265,7 +265,7 @@ struct FFinareAsyncService::FImpl
 				}
 				Complete(
 					RequestId,
-					EFinareAsyncCompletionStatusV5::TimedOut,
+					EFinareAsyncCompletionStatus::TimedOut,
 					nullptr,
 					0);
 			}
@@ -289,7 +289,7 @@ struct FFinareAsyncService::FImpl
 		}
 		Complete(
 			RequestId,
-			EFinareAsyncCompletionStatusV5::Canceled,
+			EFinareAsyncCompletionStatus::Canceled,
 			nullptr,
 			0);
 		return true;
@@ -298,7 +298,7 @@ struct FFinareAsyncService::FImpl
 	bool Poll(
 		uint64 OwnerInstanceId,
 		uint32 OwnerGeneration,
-		FFinareAsyncCompletionViewV5& OutView)
+		FFinareAsyncCompletionView& OutView)
 	{
 		check(IsInGameThread());
 		OutView = {};
@@ -308,9 +308,9 @@ struct FFinareAsyncService::FImpl
 		}
 
 		PollBuffer.Reset();
-		TArray<FFinareAsyncCompletionV5> Remaining;
+		TArray<FFinareAsyncCompletion> Remaining;
 		Remaining.Reserve(CompletedRequests.Num());
-		for (const FFinareAsyncCompletionV5& Completion : CompletedRequests)
+		for (const FFinareAsyncCompletion& Completion : CompletedRequests)
 		{
 			if (Completion.OwnerInstanceId == OwnerInstanceId &&
 				Completion.OwnerGeneration == OwnerGeneration)
@@ -327,7 +327,7 @@ struct FFinareAsyncService::FImpl
 			PollBuffer.Num(),
 			std::memory_order_relaxed);
 		OutView.AbiVersion = UE::Finare::AsyncService::AbiVersion;
-		OutView.StructSize = sizeof(FFinareAsyncCompletionViewV5);
+		OutView.StructSize = sizeof(FFinareAsyncCompletionView);
 		OutView.WorldHostId = WorldHostId;
 		OutView.Completions = PollBuffer.GetData();
 		OutView.Count = static_cast<uint32>(PollBuffer.Num());
@@ -365,7 +365,7 @@ struct FFinareAsyncService::FImpl
 			std::memory_order_relaxed);
 		const int32 RemovedCompletionCount = CompletedRequests.RemoveAll(
 			[OwnerInstanceId, OwnerGeneration](
-			const FFinareAsyncCompletionV5& Completion)
+			const FFinareAsyncCompletion& Completion)
 			{
 				return Completion.OwnerInstanceId == OwnerInstanceId &&
 					Completion.OwnerGeneration == OwnerGeneration;
@@ -424,7 +424,7 @@ struct FFinareAsyncService::FImpl
 		{
 			return;
 		}
-		if (Pending->Operation == EFinareAsyncOperationV5::LoadClass)
+		if (Pending->Operation == EFinareAsyncOperation::LoadClass)
 		{
 			Resource = Cast<UClass>(Resource);
 		}
@@ -432,7 +432,7 @@ struct FFinareAsyncService::FImpl
 		{
 			Complete(
 				RequestId,
-				EFinareAsyncCompletionStatusV5::Failed,
+				EFinareAsyncCompletionStatus::Failed,
 				nullptr,
 				3);
 			return;
@@ -449,7 +449,7 @@ struct FFinareAsyncService::FImpl
 				std::memory_order_relaxed);
 			Complete(
 				RequestId,
-				EFinareAsyncCompletionStatusV5::Failed,
+				EFinareAsyncCompletionStatus::Failed,
 				nullptr,
 				5);
 			return;
@@ -462,7 +462,7 @@ struct FFinareAsyncService::FImpl
 		{
 			Complete(
 				RequestId,
-				EFinareAsyncCompletionStatusV5::Failed,
+				EFinareAsyncCompletionStatus::Failed,
 				nullptr,
 				4,
 				static_cast<uint8>(HandleResult.Error));
@@ -478,7 +478,7 @@ struct FFinareAsyncService::FImpl
 			std::memory_order_relaxed);
 		Complete(
 			RequestId,
-			EFinareAsyncCompletionStatusV5::Succeeded,
+			EFinareAsyncCompletionStatus::Succeeded,
 			Resource,
 			0,
 			0,
@@ -487,7 +487,7 @@ struct FFinareAsyncService::FImpl
 
 	void Complete(
 		uint64 RequestId,
-		EFinareAsyncCompletionStatusV5 Status,
+		EFinareAsyncCompletionStatus Status,
 		UObject* Resource,
 		uint32 ErrorCode,
 		uint8 HandleError = 0,
@@ -502,7 +502,7 @@ struct FFinareAsyncService::FImpl
 		UE::Finare::AsyncService::Private::GPendingRequestCount.fetch_sub(
 			1,
 			std::memory_order_relaxed);
-		FFinareAsyncCompletionV5& Completion = CompletedRequests.AddDefaulted_GetRef();
+		FFinareAsyncCompletion& Completion = CompletedRequests.AddDefaulted_GetRef();
 		UE::Finare::AsyncService::Private::GQueuedCompletionCount.fetch_add(
 			1,
 			std::memory_order_relaxed);
@@ -570,8 +570,8 @@ struct FFinareAsyncService::FImpl
 	FFinareObjectRegistry* Registry = nullptr;
 	uint64 WorldHostId = 0;
 	TMap<uint64, TUniquePtr<FPendingRequest>> PendingRequests;
-	TArray<FFinareAsyncCompletionV5> CompletedRequests;
-	TArray<FFinareAsyncCompletionV5> PollBuffer;
+	TArray<FFinareAsyncCompletion> CompletedRequests;
+	TArray<FFinareAsyncCompletion> PollBuffer;
 	TArray<FOwnedResource> OwnedResources;
 	uint64 PollSequence = 0;
 	bool bShutdown = false;
@@ -599,7 +599,7 @@ FFinareAsyncService::~FFinareAsyncService()
 		std::memory_order_relaxed);
 }
 
-bool FFinareAsyncService::Submit(const FFinareAsyncRequestV5& Request)
+bool FFinareAsyncService::Submit(const FFinareAsyncRequest& Request)
 {
 	return Impl && Impl->Submit(Request);
 }
@@ -623,7 +623,7 @@ bool FFinareAsyncService::Cancel(
 bool FFinareAsyncService::Poll(
 	uint64 OwnerInstanceId,
 	uint32 OwnerGeneration,
-	FFinareAsyncCompletionViewV5& OutView)
+	FFinareAsyncCompletionView& OutView)
 {
 	return Impl && Impl->Poll(OwnerInstanceId, OwnerGeneration, OutView);
 }

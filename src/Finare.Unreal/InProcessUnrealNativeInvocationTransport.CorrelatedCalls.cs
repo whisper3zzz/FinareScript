@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace Finare.Unreal;
 
-internal interface IUnrealNativeCallFrameScope : IUnrealNativeCallFrameTransportV3, IDisposable { }
+internal interface IUnrealNativeCallFrameScope : IUnrealNativeCallFrameTransport, IDisposable { }
 internal interface IUnrealNativeCallFrameScopeFactory
 {
     IUnrealNativeCallFrameScope? BeginCallFrameInvocation();
@@ -10,21 +10,21 @@ internal interface IUnrealNativeCallFrameScopeFactory
 
 public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealNativeCallFrameScopeFactory
 {
-    private nint _invokeCorrelatedByIdV3, _releaseCorrelatedResultV3;
+    private nint _invokeCorrelatedById, _releaseCorrelatedResult;
     private static long _nextCallFrameIdentity;
 
-    private void LoadCorrelatedCalls(UnrealDispatchApiV2 dispatch)
+    private void LoadCorrelatedCalls(UnrealDispatchApi dispatch)
     {
-        if ((dispatch.Capabilities & UnrealNativeCapabilitiesV3.CorrelatedResults) == 0) return;
+        if ((dispatch.Capabilities & UnrealNativeCapabilities.CorrelatedResults) == 0) return;
         if (dispatch.InvokeCorrelatedById == 0 || dispatch.ReleaseCorrelatedResult == 0)
             throw new InvalidOperationException("Native correlated-result entrypoints are incomplete.");
-        _invokeCorrelatedByIdV3 = dispatch.InvokeCorrelatedById;
-        _releaseCorrelatedResultV3 = dispatch.ReleaseCorrelatedResult;
+        _invokeCorrelatedById = dispatch.InvokeCorrelatedById;
+        _releaseCorrelatedResult = dispatch.ReleaseCorrelatedResult;
     }
 
     IUnrealNativeCallFrameScope? IUnrealNativeCallFrameScopeFactory.BeginCallFrameInvocation()
     {
-        if (_invokeCorrelatedByIdV3 == 0) return null;
+        if (_invokeCorrelatedById == 0) return null;
         long id;
         while (true)
         {
@@ -43,22 +43,22 @@ public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealNa
     {
         private readonly int _threadId = Environment.CurrentManagedThreadId;
         private bool _pending, _disposed;
-        public UnrealNativeCapabilitiesV3 Capabilities => owner.Capabilities;
+        public UnrealNativeCapabilities Capabilities => owner.Capabilities;
 
-        public UnrealNativeCallOutcomeV3 ExecuteById(UnrealNativeOperationV3 operation, UnrealObjectHandle target,
-            ulong memberId, ReadOnlySpan<UnrealNativeValueV3> arguments, Span<UnrealNativeValueV3> results,
+        public UnrealNativeCallOutcome ExecuteById(UnrealCallFrameOperation operation, UnrealObjectHandle target,
+            ulong memberId, ReadOnlySpan<UnrealNativeValue> arguments, Span<UnrealNativeValue> results,
             Span<byte> byteBuffer, int inputByteCount)
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
             if (Environment.CurrentManagedThreadId != _threadId ||
-                operation is not (UnrealNativeOperationV3.Invoke or UnrealNativeOperationV3.InvokeParent))
+                operation is not (UnrealCallFrameOperation.Invoke or UnrealCallFrameOperation.InvokeParent))
                 throw new InvalidOperationException("A synchronous correlated invocation must stay on its originating thread and use Invoke or InvokeParent.");
             // Invalid retry frames can be rejected before the native cache is inspected.
             // Preserve cleanup after a retry or an uncertain native response.
             bool hadPending = _pending;
             _pending = true;
             var result = owner.ExecuteByIdCore(operation, target, memberId, arguments, results, byteBuffer, inputByteCount, id);
-            _pending = hadPending || result.Status == UnrealNativeCallStatusV3.BufferTooSmall;
+            _pending = hadPending || result.Status == UnrealNativeCallStatus.BufferTooSmall;
             return result;
         }
 
@@ -71,7 +71,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealNa
             try
             {
                 if (_pending)
-                    ((delegate* unmanaged[Cdecl]<nint, ulong, void>)owner._releaseCorrelatedResultV3)(owner._context, id);
+                    ((delegate* unmanaged[Cdecl]<nint, ulong, void>)owner._releaseCorrelatedResult)(owner._context, id);
             }
             finally { lifetime.Dispose(); }
         }

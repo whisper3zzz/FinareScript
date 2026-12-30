@@ -158,7 +158,7 @@ void UFinareWorldSubsystem::BeginManagedFrame()
 	NativeContext->PumpGameThreadCalls();
 	if (GameplayDataPlane != nullptr &&
 		GameplayDataPlane->GetPhase() ==
-		EFinareGameplayDataPhaseV4::ManagedTick)
+		EFinareGameplayDataPhase::ManagedTick)
 	{
 		GameplayDataPlane->EndFrame();
 	}
@@ -182,12 +182,12 @@ void UFinareWorldSubsystem::EndManagedFrame()
 	}
 }
 
-EFinareGameplayDataPhaseV4
+EFinareGameplayDataPhase
 UFinareWorldSubsystem::GetGameplayDataPhase() const
 {
 	return GameplayDataPlane != nullptr
 		       ? GameplayDataPlane->GetPhase()
-		       : EFinareGameplayDataPhaseV4::Idle;
+		       : EFinareGameplayDataPhase::Idle;
 }
 
 uint64 UFinareWorldSubsystem::GetGameplayFrameNumber() const
@@ -1078,12 +1078,12 @@ bool UFinareWorldSubsystem::DispatchManagedEvent(
 		OutError);
 }
 
-bool UFinareWorldSubsystem::InvokeManagedScriptFunctionV2(
+bool UFinareWorldSubsystem::InvokeManagedScriptFunction(
 	uint64 InstanceId,
 	const FString& AssemblyPath,
 	const FString& TypeName,
 	const FString& FunctionName,
-	FFinareNativeCallFrameV3& Frame,
+	FFinareNativeCallFrame& Frame,
 	FString& OutError)
 {
 	if (!IsManagedWorldReady())
@@ -1091,7 +1091,7 @@ bool UFinareWorldSubsystem::InvokeManagedScriptFunctionV2(
 		OutError = TEXT("The Finare managed World is not ready.");
 		return false;
 	}
-	return FFinareCoreClrHost::Get().InvokeManagedScriptFunctionV2(
+	return FFinareCoreClrHost::Get().InvokeManagedScriptFunction(
 		WorldHostId,
 		InstanceId,
 		AssemblyPath,
@@ -1405,10 +1405,10 @@ UFinareWorldSubsystem::GetNativeInvocationContext() const
 	return IsNativeRuntimeReady() ? NativeContext : nullptr;
 }
 
-const FFinareHostApiV2*
+const FFinareHostApi*
 UFinareWorldSubsystem::GetHostApi() const
 {
-	return Finare_GetHostApiV2();
+	return Finare_GetHostApi();
 }
 
 void UFinareWorldSubsystem::ShutdownNativeRuntime()

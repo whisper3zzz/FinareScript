@@ -1171,9 +1171,9 @@ bool UFinareComponent::ReloadScript()
 	return ReloadScriptWithTransaction(FString());
 }
 
-bool UFinareComponent::InvokeManagedScriptFunctionV2(
+bool UFinareComponent::InvokeManagedScriptFunction(
 	const FString& FunctionName,
-	FFinareNativeCallFrameV3& Frame,
+	FFinareNativeCallFrame& Frame,
 	FString& OutError)
 {
 	check(IsInGameThread());
@@ -1191,7 +1191,7 @@ bool UFinareComponent::InvokeManagedScriptFunctionV2(
 		OutError = TEXT("The Finare managed World host is unavailable.");
 		return false;
 	}
-	return Host->InvokeManagedScriptFunctionV2(
+	return Host->InvokeManagedScriptFunction(
 		ManagedScriptInstanceId,
 		FString(),
 		FString(),

@@ -20,7 +20,7 @@ namespace UE::Finare::NativeTransport::Private
 
 	uint8 AcquireTransformSnapshot(
 		void* Context,
-		FFinareSharedSnapshotViewV4* OutView)
+		FFinareSharedSnapshotView* OutView)
 	{
 		if (Context == nullptr || OutView == nullptr)
 		{
@@ -36,7 +36,7 @@ namespace UE::Finare::NativeTransport::Private
 		void* Context,
 		uint64 SchemaId,
 		uint32 EntrySize,
-		FFinareGeneratedDataViewV1* OutView)
+		FFinareGeneratedDataView* OutView)
 	{
 		if (Context == nullptr || OutView == nullptr)
 		{
@@ -50,7 +50,7 @@ namespace UE::Finare::NativeTransport::Private
 
 	uint8 GetSharedDataTelemetry(
 		void* Context,
-		FFinareSharedDataTelemetryV1* OutTelemetry,
+		FFinareSharedDataTelemetry* OutTelemetry,
 		uint32 OutTelemetrySize)
 	{
 		if (Context == nullptr || OutTelemetry == nullptr ||
@@ -58,7 +58,7 @@ namespace UE::Finare::NativeTransport::Private
 		{
 			return 0;
 		}
-		FFinareSharedDataTelemetryV1 Current;
+		FFinareSharedDataTelemetry Current;
 		if (!static_cast<FFinareNativeBridgeContext*>(Context)
 			->GetSharedDataTelemetry(Current))
 		{
@@ -74,7 +74,7 @@ namespace UE::Finare::NativeTransport::Private
 	uint8 BeginCommandBatch(
 		void* Context,
 		uint32 Capacity,
-		FFinareCommandBatchViewV4* OutView)
+		FFinareCommandBatchView* OutView)
 	{
 		if (Context == nullptr || OutView == nullptr)
 		{
@@ -106,7 +106,7 @@ namespace UE::Finare::NativeTransport::Private
 
 	uint8 AcquireGameplayEvents(
 		void* Context,
-		FFinareGameplayEventViewV4* OutView)
+		FFinareGameplayEventView* OutView)
 	{
 		if (Context == nullptr || OutView == nullptr)
 		{
@@ -125,7 +125,7 @@ namespace UE::Finare::NativeTransport::Private
 		void* Context,
 		uint64 SchemaId,
 		uint32 EntrySize,
-		FFinareGeneratedDataViewV1* OutView)
+		FFinareGeneratedDataView* OutView)
 	{
 		if (Context == nullptr || OutView == nullptr)
 		{
@@ -143,7 +143,7 @@ namespace UE::Finare::NativeTransport::Private
 	uint8 BeginTraceBatch(
 		void* Context,
 		uint32 Capacity,
-		FFinareTraceRequestViewV4* OutView)
+		FFinareTraceRequestView* OutView)
 	{
 		if (Context == nullptr || OutView == nullptr)
 		{
@@ -162,7 +162,7 @@ namespace UE::Finare::NativeTransport::Private
 		void* Context,
 		uint64 BatchToken,
 		uint32 RequestCount,
-		FFinareTraceResultViewV4* OutView)
+		FFinareTraceResultView* OutView)
 	{
 		if (Context == nullptr || OutView == nullptr)
 		{
@@ -194,7 +194,7 @@ namespace UE::Finare::NativeTransport::Private
 	uint8 BeginOverlapBatch(
 		void* Context,
 		uint32 Capacity,
-		FFinareOverlapRequestViewV1* OutView)
+		FFinareOverlapRequestView* OutView)
 	{
 		if (Context == nullptr || OutView == nullptr)
 		{
@@ -213,7 +213,7 @@ namespace UE::Finare::NativeTransport::Private
 		void* Context,
 		uint64 BatchToken,
 		uint32 RequestCount,
-		FFinareOverlapResultViewV1* OutView)
+		FFinareOverlapResultView* OutView)
 	{
 		if (Context == nullptr || OutView == nullptr)
 		{
@@ -264,7 +264,7 @@ namespace UE::Finare::NativeTransport::Private
 
 	uint8 GetGameplayDataTelemetry(
 		void* Context,
-		FFinareGameplayDataTelemetryV1* OutTelemetry,
+		FFinareGameplayDataTelemetry* OutTelemetry,
 		uint32 OutTelemetrySize)
 	{
 		if (Context == nullptr || OutTelemetry == nullptr ||
@@ -272,7 +272,7 @@ namespace UE::Finare::NativeTransport::Private
 		{
 			return 0;
 		}
-		FFinareGameplayDataTelemetryV1 Current;
+		FFinareGameplayDataTelemetry Current;
 		const bool bRead = static_cast<FFinareNativeBridgeContext*>(Context)
 			->ExecuteGameplayData([&](FFinareGameplayDataPlane& DataPlane)
 			{
@@ -291,7 +291,7 @@ namespace UE::Finare::NativeTransport::Private
 
 	uint8 SubmitAsyncRequest(
 		void* Context,
-		const FFinareAsyncRequestV5* Request)
+		const FFinareAsyncRequest* Request)
 	{
 		if (Context == nullptr || Request == nullptr)
 		{
@@ -351,7 +351,7 @@ namespace UE::Finare::NativeTransport::Private
 		void* Context,
 		uint64 OwnerInstanceId,
 		uint32 OwnerGeneration,
-		FFinareAsyncCompletionViewV5* OutView)
+		FFinareAsyncCompletionView* OutView)
 	{
 		if (Context == nullptr || OutView == nullptr)
 		{
@@ -393,7 +393,7 @@ namespace UE::Finare::NativeTransport::Private
 		uint64 EventId,
 		const uint8* EventPathData,
 		int32 EventPathLength,
-		FFinareNativeEventCallbackV4 Callback,
+		FFinareNativeEventCallback Callback,
 		void* UserData)
 	{
 		FString EventPath;
@@ -426,23 +426,23 @@ namespace UE::Finare::NativeTransport::Private
 	}
 }
 
-const FFinareAsyncTransportV5*
-UE::Finare::HostAbiV2::Internal::GetAsyncTransport()
+const FFinareAsyncTransport*
+UE::Finare::HostAbi::Internal::GetAsyncTransport()
 {
 	using namespace UE::Finare::NativeTransport::Private;
 	constexpr uint64 Capabilities =
-		static_cast<uint64>(EFinareAsyncCapabilitiesV5::Delay) |
-		static_cast<uint64>(EFinareAsyncCapabilitiesV5::AsyncAssetLoad) |
-		static_cast<uint64>(EFinareAsyncCapabilitiesV5::Cancellation) |
-		static_cast<uint64>(EFinareAsyncCapabilitiesV5::Timeout) |
-		static_cast<uint64>(EFinareAsyncCapabilitiesV5::GenerationOwnership) |
-		static_cast<uint64>(EFinareAsyncCapabilitiesV5::WorldTeardown);
-	static const FFinareAsyncTransportV5 Transport = {
+		static_cast<uint64>(EFinareAsyncCapabilities::Delay) |
+		static_cast<uint64>(EFinareAsyncCapabilities::AsyncAssetLoad) |
+		static_cast<uint64>(EFinareAsyncCapabilities::Cancellation) |
+		static_cast<uint64>(EFinareAsyncCapabilities::Timeout) |
+		static_cast<uint64>(EFinareAsyncCapabilities::GenerationOwnership) |
+		static_cast<uint64>(EFinareAsyncCapabilities::WorldTeardown);
+	static const FFinareAsyncTransport Transport = {
 		UE::Finare::AsyncService::AbiVersion,
-		sizeof(FFinareAsyncTransportV5),
-		sizeof(FFinareAsyncRequestV5),
-		sizeof(FFinareAsyncCompletionV5),
-		sizeof(FFinareAsyncCompletionViewV5),
+		sizeof(FFinareAsyncTransport),
+		sizeof(FFinareAsyncRequest),
+		sizeof(FFinareAsyncCompletion),
+		sizeof(FFinareAsyncCompletionView),
 		0,
 		Capabilities,
 		&RetainContext,
@@ -456,30 +456,30 @@ UE::Finare::HostAbiV2::Internal::GetAsyncTransport()
 	return &Transport;
 }
 
-const FFinareGameplayDataTransportV4*
-UE::Finare::HostAbiV2::Internal::GetGameplayDataTransport()
+const FFinareGameplayDataTransport*
+UE::Finare::HostAbi::Internal::GetGameplayDataTransport()
 {
 	using namespace UE::Finare::NativeTransport::Private;
 	constexpr uint64 Capabilities =
-		static_cast<uint64>(EFinareGameplayDataCapabilitiesV4::WorldPhaseScheduler) |
-		static_cast<uint64>(EFinareGameplayDataCapabilitiesV4::CommandBuffer) |
-		static_cast<uint64>(EFinareGameplayDataCapabilitiesV4::EventBuffer) |
-		static_cast<uint64>(EFinareGameplayDataCapabilitiesV4::BatchLineTrace) |
-		static_cast<uint64>(EFinareGameplayDataCapabilitiesV4::BatchSphereTrace) |
-		static_cast<uint64>(EFinareGameplayDataCapabilitiesV4::BatchBoxTrace) |
+		static_cast<uint64>(EFinareGameplayDataCapabilities::WorldPhaseScheduler) |
+		static_cast<uint64>(EFinareGameplayDataCapabilities::CommandBuffer) |
+		static_cast<uint64>(EFinareGameplayDataCapabilities::EventBuffer) |
+		static_cast<uint64>(EFinareGameplayDataCapabilities::BatchLineTrace) |
+		static_cast<uint64>(EFinareGameplayDataCapabilities::BatchSphereTrace) |
+		static_cast<uint64>(EFinareGameplayDataCapabilities::BatchBoxTrace) |
 		static_cast<uint64>(
-			EFinareGameplayDataCapabilitiesV4::SchemaGeneratedLayouts) |
-		static_cast<uint64>(EFinareGameplayDataCapabilitiesV4::CapacityTelemetry) |
-		static_cast<uint64>(EFinareGameplayDataCapabilitiesV4::BatchSphereOverlap) |
-		static_cast<uint64>(EFinareGameplayDataCapabilitiesV4::BatchBoxOverlap) |
-		static_cast<uint64>(EFinareGameplayDataCapabilitiesV4::GeneratedEventChannels);
-	static const FFinareGameplayDataTransportV4 Transport = {
+			EFinareGameplayDataCapabilities::SchemaGeneratedLayouts) |
+		static_cast<uint64>(EFinareGameplayDataCapabilities::CapacityTelemetry) |
+		static_cast<uint64>(EFinareGameplayDataCapabilities::BatchSphereOverlap) |
+		static_cast<uint64>(EFinareGameplayDataCapabilities::BatchBoxOverlap) |
+		static_cast<uint64>(EFinareGameplayDataCapabilities::GeneratedEventChannels);
+	static const FFinareGameplayDataTransport Transport = {
 		UE::Finare::GameplayData::AbiVersion,
-		sizeof(FFinareGameplayDataTransportV4),
-		sizeof(FFinareCommandV4),
-		sizeof(FFinareGameplayEventV4),
-		sizeof(FFinareTraceRequestV4),
-		sizeof(FFinareTraceResultV4),
+		sizeof(FFinareGameplayDataTransport),
+		sizeof(FFinareCommand),
+		sizeof(FFinareGameplayEvent),
+		sizeof(FFinareTraceRequest),
+		sizeof(FFinareTraceResult),
 		Capabilities,
 		&RetainContext,
 		&ReleaseContext,
@@ -496,14 +496,14 @@ UE::Finare::HostAbiV2::Internal::GetGameplayDataTransport()
 		UE::Finare::GameplayData::MaximumEventCount,
 		UE::Finare::GameplayData::MaximumTraceCount,
 		&GetGameplayDataTelemetry,
-		sizeof(FFinareOverlapRequestV1),
-		sizeof(FFinareOverlapResultV1),
+		sizeof(FFinareOverlapRequest),
+		sizeof(FFinareOverlapResult),
 		UE::Finare::GameplayData::MaximumOverlapCount,
 		0,
 		&BeginOverlapBatch,
 		&ExecuteOverlapBatch,
 		&CancelOverlapBatch,
-		sizeof(FFinareGeneratedDataViewV1),
+		sizeof(FFinareGeneratedDataView),
 		UE::Finare::GameplayData::MaximumGeneratedEventCount,
 		UE::Finare::GameplayData::MaximumGeneratedChannelBytes,
 		&AcquireGeneratedEvents,
@@ -511,23 +511,23 @@ UE::Finare::HostAbiV2::Internal::GetGameplayDataTransport()
 	return &Transport;
 }
 
-const FFinareSharedDataTransportV4*
-UE::Finare::HostAbiV2::Internal::GetSharedDataTransport()
+const FFinareSharedDataTransport*
+UE::Finare::HostAbi::Internal::GetSharedDataTransport()
 {
 	using namespace UE::Finare::NativeTransport::Private;
 	constexpr uint64 Capabilities =
-		static_cast<uint64>(EFinareSharedDataCapabilitiesV4::TransformSnapshot) |
-		static_cast<uint64>(EFinareSharedDataCapabilitiesV4::DoubleBuffered) |
-		static_cast<uint64>(EFinareSharedDataCapabilitiesV4::WorldScopedHandles) |
-		static_cast<uint64>(EFinareSharedDataCapabilitiesV4::SchemaGeneratedLayouts) |
-		static_cast<uint64>(EFinareSharedDataCapabilitiesV4::CapacityTelemetry) |
+		static_cast<uint64>(EFinareSharedDataCapabilities::TransformSnapshot) |
+		static_cast<uint64>(EFinareSharedDataCapabilities::DoubleBuffered) |
+		static_cast<uint64>(EFinareSharedDataCapabilities::WorldScopedHandles) |
+		static_cast<uint64>(EFinareSharedDataCapabilities::SchemaGeneratedLayouts) |
+		static_cast<uint64>(EFinareSharedDataCapabilities::CapacityTelemetry) |
 		static_cast<uint64>(
-			EFinareSharedDataCapabilitiesV4::GeneratedSnapshotChannels);
-	static const FFinareSharedDataTransportV4 Transport = {
+			EFinareSharedDataCapabilities::GeneratedSnapshotChannels);
+	static const FFinareSharedDataTransport Transport = {
 		UE::Finare::SharedData::AbiVersion,
-		sizeof(FFinareSharedDataTransportV4),
-		sizeof(FFinareSharedSnapshotViewV4),
-		sizeof(FFinareTransformSnapshotEntryV4),
+		sizeof(FFinareSharedDataTransport),
+		sizeof(FFinareSharedSnapshotView),
+		sizeof(FFinareTransformSnapshotEntry),
 		UE::Finare::SharedData::TransformSnapshotSchemaId,
 		Capabilities,
 		&RetainContext,
@@ -537,7 +537,7 @@ UE::Finare::HostAbiV2::Internal::GetSharedDataTransport()
 		UE::Finare::DataPlaneSchema::Revision,
 		UE::Finare::SharedData::MaximumTransformSnapshotCount,
 		&GetSharedDataTelemetry,
-		sizeof(FFinareGeneratedDataViewV1),
+		sizeof(FFinareGeneratedDataView),
 		UE::Finare::SharedData::MaximumGeneratedSnapshotCount,
 		UE::Finare::SharedData::MaximumGeneratedChannelBytes,
 		&AcquireGeneratedSnapshot,

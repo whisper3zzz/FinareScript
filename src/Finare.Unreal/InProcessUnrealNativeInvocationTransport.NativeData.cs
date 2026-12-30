@@ -11,7 +11,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealNa
     private (nint Execute, nint Borrow) _nativeData;
     [ThreadStatic] private static bool _nativeMemoryCallback;
 
-    private void LoadNativeData(UnrealDispatchApiV2 dispatch)
+    private void LoadNativeData(UnrealDispatchApi dispatch)
     {
         _nativeData = (dispatch.ExecuteNativeData, dispatch.BorrowNativeData);
     }
@@ -30,27 +30,27 @@ public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealNa
             try
             {
                 Span<byte> arena = buffer.AsSpan(0, capacity);
-                var inputs = new UnrealNativeValueV3[arguments.Count];
+                var inputs = new UnrealNativeValue[arguments.Count];
                 int used = 0; bool encoded = true;
                 for (int i = 0; i < arguments.Count; ++i)
-                    if (!UnrealNativeValueCodecV3.TryEncodeObject(arguments[i].Value, arguments[i].Type, arena, ref used, out inputs[i], out _)) { encoded = false; break; }
+                    if (!UnrealNativeValueCodec.TryEncodeObject(arguments[i].Value, arguments[i].Type, arena, ref used, out inputs[i], out _)) { encoded = false; break; }
                 if (!encoded) { capacity = checked(capacity * 2); continue; }
-                UnrealNativeValueV3 result = default;
-                fixed (UnrealNativeValueV3* values = inputs)
+                UnrealNativeValue result = default;
+                fixed (UnrealNativeValue* values = inputs)
                 fixed (byte* bytes = arena)
                 {
-                    var frame = new UnrealNativeCallFrameV3
+                    var frame = new UnrealNativeCallFrame
                     {
                         Arguments = (nint)values, ArgumentCount = (uint)inputs.Length,
                         Results = (nint)(&result), ResultCapacity = 1, ResultCount = 1,
                         ByteBuffer = (nint)bytes, ByteCapacity = (uint)capacity, ByteCount = (uint)used,
                     };
-                    ((delegate* unmanaged[Cdecl]<nint, ulong, nint, int, byte, UnrealNativeCallFrameV3*, void>)_nativeData.Execute)
+                    ((delegate* unmanaged[Cdecl]<nint, ulong, nint, int, byte, UnrealNativeCallFrame*, void>)_nativeData.Execute)
                         (_context, owner.Value, nativePath.Pointer, nativePath.Length, operation, &frame);
-                    if (frame.Status == UnrealNativeCallStatusV3.BufferTooSmall && operation is 0 or 6 or 8 &&
+                    if (frame.Status == UnrealNativeCallStatus.BufferTooSmall && operation is 0 or 6 or 8 &&
                         frame.RequiredByteCapacity > capacity && frame.RequiredByteCapacity <= UnrealByteBuffer.MaximumCallBytes)
                     { capacity = checked((int)frame.RequiredByteCapacity); continue; }
-                    if (frame.Status != UnrealNativeCallStatusV3.Success)
+                    if (frame.Status != UnrealNativeCallStatus.Success)
                     {
                         string message = frame.ErrorMessageLength > 0 && (ulong)frame.ErrorMessageOffset + frame.ErrorMessageLength <= (ulong)arena.Length
                             ? Encoding.UTF8.GetString(arena.Slice((int)frame.ErrorMessageOffset, (int)frame.ErrorMessageLength)) : frame.Status.ToString();
@@ -58,7 +58,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealNa
                     }
                     if (frame.ResultCount != 1 || frame.ByteCount > capacity) throw new InvalidOperationException("Invalid native data result frame.");
                     if (resultType == typeof(void)) return null;
-                    if (!UnrealNativeValueCodecV3.TryDecodeObject(resultType, result, arena, (int)frame.ByteCount, out object? decoded))
+                    if (!UnrealNativeValueCodec.TryDecodeObject(resultType, result, arena, (int)frame.ByteCount, out object? decoded))
                         throw new InvalidOperationException($"Native data result at '{path}' does not match '{resultType}'.");
                     return decoded;
                 }

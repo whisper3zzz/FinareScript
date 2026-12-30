@@ -158,11 +158,11 @@ bool DecodeObject(
 template <typename TObjectType>
 bool DecodeFixedObject(
     FFinareObjectRegistry& Registry,
-    const FFinareNativeValueV3& Value,
+    const FFinareNativeValue& Value,
     TObjectType*& OutObject,
     FFinareInvocationResult& OutResult)
 {
-    if (Value.Kind != EFinareNativeValueKindV3::Object)
+    if (Value.Kind != EFinareNativeValueKind::Object)
     {
         return Fail(OutResult, EFinareInvocationError::ValueTypeMismatch,
             TEXT("Generated fixed object argument has an incompatible value kind."));
@@ -191,11 +191,11 @@ bool DecodeFixedObject(
 bool EncodeFixedObject(
     FFinareObjectRegistry& Registry,
     UObject* Object,
-    FFinareNativeValueV3& OutValue,
+    FFinareNativeValue& OutValue,
     FFinareInvocationResult& OutResult)
 {
     OutValue = {};
-    OutValue.Kind = EFinareNativeValueKindV3::Object;
+    OutValue.Kind = EFinareNativeValueKind::Object;
     if (Object == nullptr)
     {
         return true;
@@ -1080,8 +1080,8 @@ bool UE::Finare::Generated::InvokeFixed(
     UObject* Target,
     FFinareObjectRegistry& Registry,
     uint64 MemberId,
-    TConstArrayView<FFinareNativeValueV3> Arguments,
-    FFinareNativeValueV3* OutReturnValue,
+    TConstArrayView<FFinareNativeValue> Arguments,
+    FFinareNativeValue* OutReturnValue,
     FFinareInvocationResult& OutResult)
 {
     using namespace UE::Finare::Generated::Private;
@@ -1140,7 +1140,7 @@ bool UE::Finare::Generated::InvokeFixed(
                 EFinareInvocationError::TargetTypeMismatch,
                 FString::Printf(TEXT("Object '%s' has no native interface address for '%s'."), *GetNameSafe(Target), TEXT("/Script/EnhancedInput.EnhancedInputSubsystemInterface")));
         }
-        if (OutReturnValue == nullptr || OutReturnValue->Kind != EFinareNativeValueKindV3::Object)
+        if (OutReturnValue == nullptr || OutReturnValue->Kind != EFinareNativeValueKind::Object)
         {
             return Fail(OutResult, EFinareInvocationError::ValueTypeMismatch,
                 TEXT("Generated fixed thunk result descriptor is incompatible."));
@@ -1180,7 +1180,7 @@ bool UE::Finare::Generated::InvokeFixed(
             return Fail(OutResult, EFinareInvocationError::ValueTypeMismatch,
                 TEXT("Generated fixed thunk result descriptor is incompatible."));
         }
-        if (Arguments[0].Kind != EFinareNativeValueKindV3::Object)
+        if (Arguments[0].Kind != EFinareNativeValueKind::Object)
         {
             return Fail(OutResult, EFinareInvocationError::ValueTypeMismatch,
                 TEXT("Generated fixed argument has an incompatible value kind."));

@@ -1,82 +1,82 @@
 #include "FinareNativeTransport.h"
 #include "Transport/FinareNativeTransportInternal.h"
 
-extern "C" const FFinareHostApiV2*
-Finare_GetHostApiV2()
+extern "C" const FFinareHostApi*
+Finare_GetHostApi()
 {
 	using namespace UE::Finare::NativeTransport::Private;
-	using namespace UE::Finare::HostAbiV2::Internal;
+	using namespace UE::Finare::HostAbi::Internal;
 
 	constexpr uint64 DispatchCapabilities =
-		static_cast<uint64>(EFinareNativeCapabilitiesV3::FixedScalars) |
-		static_cast<uint64>(EFinareNativeCapabilitiesV3::Enums) |
-		static_cast<uint64>(EFinareNativeCapabilitiesV3::ObjectHandles) |
-		static_cast<uint64>(EFinareNativeCapabilitiesV3::VectorAndRotator) |
-		static_cast<uint64>(EFinareNativeCapabilitiesV3::Transform) |
-		static_cast<uint64>(EFinareNativeCapabilitiesV3::Utf8Text) |
-		static_cast<uint64>(EFinareNativeCapabilitiesV3::Containers) |
-		static_cast<uint64>(EFinareNativeCapabilitiesV3::OutputAndReference) |
-		static_cast<uint64>(EFinareNativeCapabilitiesV3::Utf8Results) |
-		static_cast<uint64>(EFinareNativeCapabilitiesV3::ContainerResults) |
-		static_cast<uint64>(EFinareNativeCapabilitiesV3::Structs) |
-		static_cast<uint64>(EFinareNativeCapabilitiesV3::ByteBuffers) |
-		static_cast<uint64>(EFinareNativeCapabilitiesV3::CallbackArguments) |
-		static_cast<uint64>(EFinareNativeCapabilitiesV3::CorrelatedResults) |
-		static_cast<uint64>(EFinareNativeCapabilitiesV3::BlueprintParentCalls);
+		static_cast<uint64>(EFinareNativeCapabilities::FixedScalars) |
+		static_cast<uint64>(EFinareNativeCapabilities::Enums) |
+		static_cast<uint64>(EFinareNativeCapabilities::ObjectHandles) |
+		static_cast<uint64>(EFinareNativeCapabilities::VectorAndRotator) |
+		static_cast<uint64>(EFinareNativeCapabilities::Transform) |
+		static_cast<uint64>(EFinareNativeCapabilities::Utf8Text) |
+		static_cast<uint64>(EFinareNativeCapabilities::Containers) |
+		static_cast<uint64>(EFinareNativeCapabilities::OutputAndReference) |
+		static_cast<uint64>(EFinareNativeCapabilities::Utf8Results) |
+		static_cast<uint64>(EFinareNativeCapabilities::ContainerResults) |
+		static_cast<uint64>(EFinareNativeCapabilities::Structs) |
+		static_cast<uint64>(EFinareNativeCapabilities::ByteBuffers) |
+		static_cast<uint64>(EFinareNativeCapabilities::CallbackArguments) |
+		static_cast<uint64>(EFinareNativeCapabilities::CorrelatedResults) |
+		static_cast<uint64>(EFinareNativeCapabilities::BlueprintParentCalls);
 
-	static const FFinareDispatchApiV2 DispatchApi = {
-		sizeof(FFinareDispatchApiV2),
-		sizeof(FFinareValueV2),
-		sizeof(FFinareCallFrameV2),
+	static const FFinareDispatchApi DispatchApi = {
+		sizeof(FFinareDispatchApi),
+		sizeof(FFinareNativeValue),
+		sizeof(FFinareNativeCallFrame),
 		0,
 		DispatchCapabilities,
-		&ReadPropertyByPathV2,
-		&WritePropertyByPathV2,
-		&InvokeByPathV2,
-		&ReadPropertyByIdV3,
-		&WritePropertyByIdV3,
-		&InvokeByIdV3,
-		&InvokeInt32x2ByIdV3,
-		&InvokeFixedByIdV3,
-		&InvokeCorrelatedByIdV3,
-		&ReleaseCorrelatedResultV3,
+		&DispatchReadPropertyByPath,
+		&DispatchWritePropertyByPath,
+		&DispatchInvokeByPath,
+		&DispatchReadPropertyById,
+		&DispatchWritePropertyById,
+		&DispatchInvokeById,
+		&DispatchInvokeInt32x2ById,
+		&DispatchInvokeFixedById,
+		&DispatchInvokeCorrelatedById,
+		&DispatchReleaseCorrelatedResult,
 		&ExecuteNativeData,
 		&BorrowNativeData,
 	};
 
-	static const FFinareObjectApiV2 ObjectApi = []()
+	static const FFinareObjectApi ObjectApi = []()
 	{
-		FFinareObjectApiV2 Api;
-		PopulateUObjectApiV2(Api);
-		PopulateNativeObjectApiV2(Api);
+		FFinareObjectApi Api;
+		PopulateUObjectApi(Api);
+		PopulateNativeObjectApi(Api);
 		return Api;
 	}();
 
-	static const FFinareCallbackApiV2 CallbackApi = []()
+	static const FFinareCallbackApi CallbackApi = []()
 	{
-		FFinareCallbackApiV2 Api;
+		FFinareCallbackApi Api;
 		Api.SubscribeEvent = &SubscribeEvent;
 		Api.UnsubscribeEvent = &UnsubscribeEvent;
-		PopulateCallbackApiV2(Api);
+		PopulateCallbackApi(Api);
 		return Api;
 	}();
 
-	static const FFinareServiceApiV2 ServiceApi = {
-		sizeof(FFinareServiceApiV2),
+	static const FFinareServiceApi ServiceApi = {
+		sizeof(FFinareServiceApi),
 		0,
 		GetSharedDataTransport(),
 		GetGameplayDataTransport(),
 		GetAsyncTransport(),
 	};
 
-	static const FFinareHostApiV2 HostApi = {
-		UE::Finare::HostAbiV2::AbiVersion,
-		sizeof(FFinareHostApiV2),
+	static const FFinareHostApi HostApi = {
+		UE::Finare::HostAbi::AbiVersion,
+		sizeof(FFinareHostApi),
 		static_cast<uint64>(
-			EFinareHostCapabilitiesV2::Dispatch |
-			EFinareHostCapabilitiesV2::Objects |
-			EFinareHostCapabilitiesV2::Callbacks |
-			EFinareHostCapabilitiesV2::Services),
+			EFinareHostCapabilities::Dispatch |
+			EFinareHostCapabilities::Objects |
+			EFinareHostCapabilities::Callbacks |
+			EFinareHostCapabilities::Services),
 		&RetainContext,
 		&ReleaseContext,
 		&DispatchApi,

@@ -161,11 +161,11 @@ bool FFinareAsyncServiceSoftLoadAndCleanupTest::RunTest(const FString& Parameter
 	constexpr uint64 OwnerInstance = 77;
 	constexpr uint32 OwnerGeneration = 1;
 
-	auto MakeRequest = [&](uint64 RequestId, EFinareAsyncOperationV5 Op, const FTCHARToUTF8* PayloadUtf8, float Duration)
+	auto MakeRequest = [&](uint64 RequestId, EFinareAsyncOperation Op, const FTCHARToUTF8* PayloadUtf8, float Duration)
 	{
-		FFinareAsyncRequestV5 Req;
+		FFinareAsyncRequest Req;
 		Req.AbiVersion = UE::Finare::AsyncService::AbiVersion;
-		Req.StructSize = sizeof(FFinareAsyncRequestV5);
+		Req.StructSize = sizeof(FFinareAsyncRequest);
 		Req.RequestId = RequestId;
 		Req.OwnerInstanceId = OwnerInstance;
 		Req.OwnerGeneration = OwnerGeneration;
@@ -181,13 +181,13 @@ bool FFinareAsyncServiceSoftLoadAndCleanupTest::RunTest(const FString& Parameter
 
 	// 1. Valid already-loaded class soft path resolves immediately and retains owned resource.
 	FTCHARToUTF8 ValidClassUtf8(TEXT("/Script/Engine.Actor"));
-	TestTrue(TEXT("Submit valid LoadClass"), Service.Submit(MakeRequest(1, EFinareAsyncOperationV5::LoadClass, &ValidClassUtf8, 0.0f)));
-	FFinareAsyncCompletionViewV5 View;
+	TestTrue(TEXT("Submit valid LoadClass"), Service.Submit(MakeRequest(1, EFinareAsyncOperation::LoadClass, &ValidClassUtf8, 0.0f)));
+	FFinareAsyncCompletionView View;
 	TestTrue(TEXT("Poll LoadClass completion"), Service.Poll(OwnerInstance, OwnerGeneration, View));
 	TestEqual(TEXT("One completion for valid LoadClass"), View.Count, 1u);
 	if (View.Count == 1 && View.Completions != nullptr)
 	{
-		TestEqual(TEXT("LoadClass status is Succeeded"), View.Completions[0].Status, EFinareAsyncCompletionStatusV5::Succeeded);
+		TestEqual(TEXT("LoadClass status is Succeeded"), View.Completions[0].Status, EFinareAsyncCompletionStatus::Succeeded);
 		FFinareObjectHandleResult ResolveRes;
 		UObject* Resolved = Registry.ResolveObject({View.Completions[0].ResultHandle}, ResolveRes);
 		TestEqual(TEXT("Loaded handle resolves to AActor::StaticClass()"), Resolved, static_cast<UObject*>(AActor::StaticClass()));
@@ -196,17 +196,17 @@ bool FFinareAsyncServiceSoftLoadAndCleanupTest::RunTest(const FString& Parameter
 
 	// 2. Invalid soft object path fails cleanly with zero leaked pending requests.
 	FTCHARToUTF8 InvalidPathUtf8(TEXT("invalid/path:::"));
-	TestTrue(TEXT("Submit invalid LoadObject"), Service.Submit(MakeRequest(2, EFinareAsyncOperationV5::LoadObject, &InvalidPathUtf8, 0.0f)));
+	TestTrue(TEXT("Submit invalid LoadObject"), Service.Submit(MakeRequest(2, EFinareAsyncOperation::LoadObject, &InvalidPathUtf8, 0.0f)));
 	TestTrue(TEXT("Poll invalid LoadObject completion"), Service.Poll(OwnerInstance, OwnerGeneration, View));
 	TestEqual(TEXT("One completion for invalid LoadObject"), View.Count, 1u);
 	if (View.Count == 1 && View.Completions != nullptr)
 	{
-		TestEqual(TEXT("Invalid path status is Failed"), View.Completions[0].Status, EFinareAsyncCompletionStatusV5::Failed);
+		TestEqual(TEXT("Invalid path status is Failed"), View.Completions[0].Status, EFinareAsyncCompletionStatus::Failed);
 	}
 	TestEqual(TEXT("No pending requests after invalid load"), Service.NumPending(), 0);
 
 	// 3. Pending Delay canceled by CancelOwner releases all owned resources and pending requests.
-	TestTrue(TEXT("Submit pending Delay"), Service.Submit(MakeRequest(3, EFinareAsyncOperationV5::Delay, nullptr, 10.0f)));
+	TestTrue(TEXT("Submit pending Delay"), Service.Submit(MakeRequest(3, EFinareAsyncOperation::Delay, nullptr, 10.0f)));
 	TestEqual(TEXT("One pending request before cancel"), Service.NumPending(), 1);
 	const uint32 CanceledCount = Service.CancelOwner(OwnerInstance, OwnerGeneration);
 	TestTrue(TEXT("CancelOwner canceled at least 1 request"), CanceledCount >= 1u);

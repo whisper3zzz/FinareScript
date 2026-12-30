@@ -1,4 +1,4 @@
-#include "FinareHostApiV2.h"
+#include "FinareHostApi.h"
 #include "FinareNativeTransport.h"
 
 namespace UE::Finare::UObjectReferenceTransport::Private
@@ -48,7 +48,7 @@ namespace UE::Finare::UObjectReferenceTransport::Private
 	}
 }
 
-void UE::Finare::HostAbiV2::Internal::PopulateUObjectApiV2(FFinareObjectApiV2& OutApi)
+void UE::Finare::HostAbi::Internal::PopulateUObjectApi(FFinareObjectApi& OutApi)
 {
 	using namespace UE::Finare::UObjectReferenceTransport::Private;
 	OutApi.OpenUObjectScope = &OpenScope;

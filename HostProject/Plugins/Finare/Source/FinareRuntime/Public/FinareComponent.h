@@ -17,7 +17,7 @@ struct FPropertyChangedChainEvent;
 struct FInputActionInstance;
 struct FFinareInitialRepNotify;
 struct FFinareStateMigrationReport;
-struct FFinareNativeCallFrameV3;
+struct FFinareNativeCallFrame;
 enum class EFinareManagedInputValueType : uint8;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(
@@ -160,9 +160,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category="Finare")
 	bool ReloadScript();
 
-	bool InvokeManagedScriptFunctionV2(
+	bool InvokeManagedScriptFunction(
 		const FString& FunctionName,
-		FFinareNativeCallFrameV3& Frame,
+		FFinareNativeCallFrame& Frame,
 		FString& OutError);
 
 	/** Drives the managed generation from a native receiver lifecycle thunk. */

@@ -35,7 +35,7 @@ internal static class UnrealCallbackMarshaller
         }
         try
         {
-            var cells = new ReadOnlySpan<UnrealNativeValueV3>((void*)request.Arguments, (int)request.ArgumentCount);
+            var cells = new ReadOnlySpan<UnrealNativeValue>((void*)request.Arguments, (int)request.ArgumentCount);
             var bytes = new ReadOnlySpan<byte>((void*)request.ByteBuffer, (int)request.ByteCount);
             var arguments = new object?[descriptor.Parameters.Count];
             for (int i = 0; i < arguments.Length; i++)
@@ -46,7 +46,7 @@ internal static class UnrealCallbackMarshaller
                     arguments[i] = parameter.Type.IsValueType ? Activator.CreateInstance(parameter.Type) : null;
                     continue;
                 }
-                if (cells[i].Reserved16 != 0 || !UnrealNativeValueCodecV3.TryDecodeObject(parameter.Type, cells[i], bytes, bytes.Length, out arguments[i]))
+                if (cells[i].Reserved16 != 0 || !UnrealNativeValueCodec.TryDecodeObject(parameter.Type, cells[i], bytes, bytes.Length, out arguments[i]))
                 {
                     error = $"Native callback argument {i} does not match '{parameter.Type}'.";
                     return response;
@@ -59,14 +59,14 @@ internal static class UnrealCallbackMarshaller
             for (int i = 0; i < arguments.Length; i++)
                 if (descriptor.Parameters[i].Direction != UnrealParameterDirection.Input)
                     values.Add((descriptor.Parameters[i].Type, arguments[i]));
-            var outputs = new UnrealNativeValueV3[values.Count];
+            var outputs = new UnrealNativeValue[values.Count];
             for (int capacity = 4096; capacity <= UnrealNativeCallbackAbi.MaximumBytes; capacity *= 2)
             {
                 var arena = new byte[capacity];
                 int count = 0;
                 bool encoded = true;
                 for (int i = 0; i < values.Count; i++)
-                    if (!UnrealNativeValueCodecV3.TryEncodeObject(values[i].Value, values[i].Type, arena, ref count, out outputs[i], out _))
+                    if (!UnrealNativeValueCodec.TryEncodeObject(values[i].Value, values[i].Type, arena, ref count, out outputs[i], out _))
                     {
                         encoded = false;
                         break;
@@ -114,14 +114,14 @@ internal static class UnrealCallbackMarshaller
     {
         internal nint Cells { get; private set; }
         internal nint Bytes { get; private set; }
-        internal unsafe OwnedResponse(ReadOnlySpan<UnrealNativeValueV3> cells, ReadOnlySpan<byte> bytes)
+        internal unsafe OwnedResponse(ReadOnlySpan<UnrealNativeValue> cells, ReadOnlySpan<byte> bytes)
         {
             try
             {
                 if (!cells.IsEmpty)
                 {
-                    Cells = Marshal.AllocHGlobal(checked(cells.Length * UnrealNativeAbiV3.ValueSize));
-                    cells.CopyTo(new Span<UnrealNativeValueV3>((void*)Cells, cells.Length));
+                    Cells = Marshal.AllocHGlobal(checked(cells.Length * UnrealNativeAbi.ValueSize));
+                    cells.CopyTo(new Span<UnrealNativeValue>((void*)Cells, cells.Length));
                 }
                 if (!bytes.IsEmpty)
                 {

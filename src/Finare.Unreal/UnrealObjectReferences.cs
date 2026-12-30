@@ -3,7 +3,7 @@ namespace Finare.Unreal;
 using System.Runtime.InteropServices;
 
 [StructLayout(LayoutKind.Sequential)]
-internal struct UnrealNativeObjectReferenceTransportTableV1
+internal struct UnrealNativeObjectReferenceTransportTable
 {
     public uint AbiVersion;
     public uint TableSize;

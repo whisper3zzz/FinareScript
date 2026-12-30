@@ -55,7 +55,7 @@ namespace UE::Finare::Generated
 		UObject* Target,
 		FFinareObjectRegistry& Registry,
 		uint64 MemberId,
-		TConstArrayView<FFinareNativeValueV3> Arguments,
-		FFinareNativeValueV3* OutReturnValue,
+		TConstArrayView<FFinareNativeValue> Arguments,
+		FFinareNativeValue* OutReturnValue,
 		FFinareInvocationResult& OutResult);
 }

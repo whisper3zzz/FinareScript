@@ -4,89 +4,89 @@ using Finare.Unreal;
 namespace Finare.Tests;
 
 [Trait("Category", "Unreal")]
-public sealed class UnrealGameplayDataAbiV4Tests
+public sealed class UnrealGameplayDataAbiTests
 {
     [Fact]
     public void LayoutMatchesNativeGameplayDataContract()
     {
         Assert.Equal(
-            UnrealGameplayDataAbiV4.CommandEntrySize,
-            Marshal.SizeOf<UnrealCommandV4>());
+            UnrealGameplayDataAbi.CommandEntrySize,
+            Marshal.SizeOf<UnrealCommand>());
         Assert.Equal(
-            UnrealGameplayDataAbiV4.CommandBatchViewSize,
-            Marshal.SizeOf<UnrealCommandBatchViewV4>());
+            UnrealGameplayDataAbi.CommandBatchViewSize,
+            Marshal.SizeOf<UnrealCommandBatchView>());
         Assert.Equal(
-            UnrealGameplayDataAbiV4.EventEntrySize,
-            Marshal.SizeOf<UnrealGameplayEventV4>());
+            UnrealGameplayDataAbi.EventEntrySize,
+            Marshal.SizeOf<UnrealGameplayEvent>());
         Assert.Equal(
-            UnrealGameplayDataAbiV4.EventViewSize,
-            Marshal.SizeOf<UnrealGameplayEventViewV4>());
+            UnrealGameplayDataAbi.EventViewSize,
+            Marshal.SizeOf<UnrealGameplayEventView>());
         Assert.Equal(
-            UnrealGameplayDataAbiV4.TraceRequestEntrySize,
-            Marshal.SizeOf<UnrealTraceRequestV4>());
+            UnrealGameplayDataAbi.TraceRequestEntrySize,
+            Marshal.SizeOf<UnrealTraceRequest>());
         Assert.Equal(
-            UnrealGameplayDataAbiV4.TraceResultEntrySize,
-            Marshal.SizeOf<UnrealTraceResultV4>());
+            UnrealGameplayDataAbi.TraceResultEntrySize,
+            Marshal.SizeOf<UnrealTraceResult>());
         Assert.Equal(
-            UnrealGameplayDataAbiV4.TraceRequestViewSize,
-            Marshal.SizeOf<UnrealTraceRequestViewV4>());
+            UnrealGameplayDataAbi.TraceRequestViewSize,
+            Marshal.SizeOf<UnrealTraceRequestView>());
         Assert.Equal(
-            UnrealGameplayDataAbiV4.TraceResultViewSize,
-            Marshal.SizeOf<UnrealTraceResultViewV4>());
+            UnrealGameplayDataAbi.TraceResultViewSize,
+            Marshal.SizeOf<UnrealTraceResultView>());
         Assert.Equal(
-            UnrealGameplayDataAbiV4.OverlapRequestEntrySize,
-            Marshal.SizeOf<UnrealOverlapRequestV1>());
+            UnrealGameplayDataAbi.OverlapRequestEntrySize,
+            Marshal.SizeOf<UnrealOverlapRequest>());
         Assert.Equal(
-            UnrealGameplayDataAbiV4.OverlapResultEntrySize,
-            Marshal.SizeOf<UnrealOverlapResultV1>());
+            UnrealGameplayDataAbi.OverlapResultEntrySize,
+            Marshal.SizeOf<UnrealOverlapResult>());
         Assert.Equal(
-            UnrealGameplayDataAbiV4.OverlapRequestViewSize,
-            Marshal.SizeOf<UnrealOverlapRequestViewV1>());
+            UnrealGameplayDataAbi.OverlapRequestViewSize,
+            Marshal.SizeOf<UnrealOverlapRequestView>());
         Assert.Equal(
-            UnrealGameplayDataAbiV4.OverlapResultViewSize,
-            Marshal.SizeOf<UnrealOverlapResultViewV1>());
+            UnrealGameplayDataAbi.OverlapResultViewSize,
+            Marshal.SizeOf<UnrealOverlapResultView>());
         Assert.Equal(
-            UnrealGameplayDataAbiV4.TransportTableSize,
-            Marshal.SizeOf<UnrealGameplayDataTransportTableV4>());
+            UnrealGameplayDataAbi.TransportTableSize,
+            Marshal.SizeOf<UnrealGameplayDataTransportTable>());
         Assert.Equal(
-            UnrealGameplayDataAbiV4.ExtendedTransportTableSize,
-            Marshal.SizeOf<UnrealGameplayDataTransportTableV4Extended>());
+            UnrealGameplayDataAbi.ExtendedTransportTableSize,
+            Marshal.SizeOf<UnrealGameplayDataTransportTableExtended>());
         Assert.Equal(
-            UnrealGameplayDataAbiV4.OverlapTransportTableSize,
-            Marshal.SizeOf<UnrealGameplayDataTransportTableV4OverlapExtended>());
+            UnrealGameplayDataAbi.OverlapTransportTableSize,
+            Marshal.SizeOf<UnrealGameplayDataTransportTableOverlapExtended>());
         Assert.Equal(
-            UnrealGameplayDataAbiV4.ChannelsExtendedTransportTableSize,
-            Marshal.SizeOf<UnrealGameplayDataTransportTableV4ChannelsExtended>());
+            UnrealGameplayDataAbi.ChannelsExtendedTransportTableSize,
+            Marshal.SizeOf<UnrealGameplayDataTransportTableChannelsExtended>());
         Assert.Equal(
-            UnrealGameplayDataAbiV4.BufferedGameplayEventEntrySize,
-            Marshal.SizeOf<UnrealBufferedGameplayEventV1>());
+            UnrealGameplayDataAbi.BufferedGameplayEventEntrySize,
+            Marshal.SizeOf<UnrealBufferedGameplayEvent>());
         Assert.Equal(
-            UnrealGameplayDataAbiV4.TelemetrySize,
-            Marshal.SizeOf<UnrealGameplayDataTelemetryV1>());
+            UnrealGameplayDataAbi.TelemetrySize,
+            Marshal.SizeOf<UnrealGameplayDataTelemetry>());
         Assert.Equal(
             56,
-            Marshal.OffsetOf<UnrealGameplayDataTelemetryV1>(
-                nameof(UnrealGameplayDataTelemetryV1.TotalCommittedCommandCount))
+            Marshal.OffsetOf<UnrealGameplayDataTelemetry>(
+                nameof(UnrealGameplayDataTelemetry.TotalCommittedCommandCount))
                 .ToInt32());
         Assert.Equal(
             116,
-            Marshal.OffsetOf<UnrealGameplayDataTelemetryV1>(
-                nameof(UnrealGameplayDataTelemetryV1.Phase))
+            Marshal.OffsetOf<UnrealGameplayDataTelemetry>(
+                nameof(UnrealGameplayDataTelemetry.Phase))
                 .ToInt32());
         Assert.Equal(
             120,
-            Marshal.OffsetOf<UnrealGameplayDataTelemetryV1>(
-                nameof(UnrealGameplayDataTelemetryV1.OverlapOverflowCount))
+            Marshal.OffsetOf<UnrealGameplayDataTelemetry>(
+                nameof(UnrealGameplayDataTelemetry.OverlapOverflowCount))
                 .ToInt32());
         Assert.Equal(
             144,
-            Marshal.OffsetOf<UnrealGameplayDataTelemetryV1>(
-                nameof(UnrealGameplayDataTelemetryV1.NativePreActorTickCount))
+            Marshal.OffsetOf<UnrealGameplayDataTelemetry>(
+                nameof(UnrealGameplayDataTelemetry.NativePreActorTickCount))
                 .ToInt32());
         Assert.Equal(
             184,
-            Marshal.OffsetOf<UnrealGameplayDataTelemetryV1>(
-                nameof(UnrealGameplayDataTelemetryV1.NativePostActorTickNanoseconds))
+            Marshal.OffsetOf<UnrealGameplayDataTelemetry>(
+                nameof(UnrealGameplayDataTelemetry.NativePostActorTickNanoseconds))
                 .ToInt32());
     }
 
@@ -95,26 +95,26 @@ public sealed class UnrealGameplayDataAbiV4Tests
     {
         using var transport = new FixtureGameplayTransport(worldHostId: 41);
         var plane = new UnrealWorldDataPlane(transport, expectedWorldHostId: 41);
-        var actor = new UnrealSharedObjectHandleV4(
+        var actor = new UnrealSharedObjectHandle(
             41,
             UnrealObjectHandle.Create(3, 7).Value);
 
         using (UnrealCommandBatch batch = plane.BeginCommands(2))
         {
-            batch.Commands[0] = UnrealCommandV4.SetActorVelocity(
+            batch.Commands[0] = UnrealCommand.SetActorVelocity(
                 actor,
                 new UnrealVector(10.0, 20.0, 30.0));
-            batch.Commands[1] = UnrealCommandV4.DestroyActor(actor);
+            batch.Commands[1] = UnrealCommand.DestroyActor(actor);
             batch.Commit();
         }
 
         Assert.True(plane.SupportsGameplayData);
-        Assert.Equal(UnrealGameplayDataPhaseV4.ManagedTick, plane.GameplayPhase);
+        Assert.Equal(UnrealGameplayDataPhase.ManagedTick, plane.GameplayPhase);
         Assert.Equal(9UL, plane.GameplayFrameNumber);
         Assert.Equal(2U, transport.LastCommittedCount);
-        Assert.Equal(UnrealCommandTypeV4.SetActorVelocity, transport.Commands[0].Type);
+        Assert.Equal(UnrealCommandType.SetActorVelocity, transport.Commands[0].Type);
         Assert.Equal(30.0, transport.Commands[0].Vector0Z);
-        Assert.Equal(UnrealCommandTypeV4.DestroyActor, transport.Commands[1].Type);
+        Assert.Equal(UnrealCommandType.DestroyActor, transport.Commands[1].Type);
 
         using (UnrealCommandBatch ignored = plane.BeginCommands(1))
         {
@@ -133,30 +133,30 @@ public sealed class UnrealGameplayDataAbiV4Tests
         Assert.Equal(5UL, events.DroppedEventCount);
 
         using UnrealTraceBatch batch = plane.BeginTraceBatch(3);
-        batch.Requests[0] = UnrealTraceRequestV4.Line(
+        batch.Requests[0] = UnrealTraceRequest.Line(
             UnrealVector.Zero,
             new UnrealVector(100.0, 0.0, 0.0),
             collisionChannel: 3);
-        batch.Requests[1] = UnrealTraceRequestV4.Sphere(
+        batch.Requests[1] = UnrealTraceRequest.Sphere(
             UnrealVector.Zero,
             new UnrealVector(100.0, 0.0, 0.0),
             radius: 25.0,
             collisionChannel: 3);
-        batch.Requests[2] = UnrealTraceRequestV4.Box(
+        batch.Requests[2] = UnrealTraceRequest.Box(
             UnrealVector.Zero,
             new UnrealVector(100.0, 0.0, 0.0),
             new UnrealVector(10.0, 20.0, 30.0),
             UnrealQuaternion.Identity,
             collisionChannel: 3);
 
-        ReadOnlySpan<UnrealTraceResultV4> results = batch.Execute();
+        ReadOnlySpan<UnrealTraceResult> results = batch.Execute();
 
         Assert.Equal(3, results.Length);
         Assert.Equal(3U, transport.LastTraceCount);
-        Assert.Equal(UnrealTraceShapeV4.Line, transport.Requests[0].Shape);
-        Assert.Equal(UnrealTraceShapeV4.Sphere, transport.Requests[1].Shape);
+        Assert.Equal(UnrealTraceShape.Line, transport.Requests[0].Shape);
+        Assert.Equal(UnrealTraceShape.Sphere, transport.Requests[1].Shape);
         Assert.Equal(25.0, transport.Requests[1].ExtentX);
-        Assert.Equal(UnrealTraceShapeV4.Box, transport.Requests[2].Shape);
+        Assert.Equal(UnrealTraceShape.Box, transport.Requests[2].Shape);
         Assert.Equal(30.0, transport.Requests[2].ExtentZ);
     }
 
@@ -168,23 +168,23 @@ public sealed class UnrealGameplayDataAbiV4Tests
 
         Assert.True(plane.SupportsOverlapQueries);
         using UnrealOverlapBatch batch = plane.BeginOverlapBatch(2);
-        batch.Requests[0] = UnrealOverlapRequestV1.Sphere(
+        batch.Requests[0] = UnrealOverlapRequest.Sphere(
             new UnrealVector(10.0, 20.0, 30.0),
             radius: 50.0,
             collisionChannel: 3);
-        batch.Requests[1] = UnrealOverlapRequestV1.Box(
+        batch.Requests[1] = UnrealOverlapRequest.Box(
             new UnrealVector(40.0, 50.0, 60.0),
             new UnrealVector(7.0, 8.0, 9.0),
             UnrealQuaternion.Identity,
             collisionChannel: 3);
 
-        ReadOnlySpan<UnrealOverlapResultV1> results = batch.Execute();
+        ReadOnlySpan<UnrealOverlapResult> results = batch.Execute();
 
         Assert.Equal(2, results.Length);
         Assert.Equal(2U, transport.LastOverlapCount);
-        Assert.Equal(UnrealTraceShapeV4.Sphere, transport.OverlapRequests[0].Shape);
+        Assert.Equal(UnrealTraceShape.Sphere, transport.OverlapRequests[0].Shape);
         Assert.Equal(50.0, transport.OverlapRequests[0].ExtentX);
-        Assert.Equal(UnrealTraceShapeV4.Box, transport.OverlapRequests[1].Shape);
+        Assert.Equal(UnrealTraceShape.Box, transport.OverlapRequests[1].Shape);
         Assert.Equal(9.0, transport.OverlapRequests[1].ExtentZ);
     }
 
@@ -194,12 +194,12 @@ public sealed class UnrealGameplayDataAbiV4Tests
         using var transport = new FixtureGameplayTransport(worldHostId: 113);
         var plane = new UnrealWorldDataPlane(transport, expectedWorldHostId: 113);
 
-        UnrealSharedDataTelemetryV1 shared = plane.GetSharedDataTelemetry();
-        UnrealGameplayDataTelemetryV1 gameplay = plane.GetGameplayDataTelemetry();
+        UnrealSharedDataTelemetry shared = plane.GetSharedDataTelemetry();
+        UnrealGameplayDataTelemetry gameplay = plane.GetGameplayDataTelemetry();
 
-        Assert.Equal(UnrealDataPlaneLayoutV1.Revision, shared.SchemaRevision);
-        Assert.Equal(UnrealDataPlaneLayoutV1.CompatibilityId, shared.CompatibilityId);
-        Assert.Equal(UnrealSharedDataAbiV4.MaximumTransformSnapshotCount,
+        Assert.Equal(UnrealDataPlaneLayout.Revision, shared.SchemaRevision);
+        Assert.Equal(UnrealDataPlaneLayout.CompatibilityId, shared.CompatibilityId);
+        Assert.Equal(UnrealSharedDataAbi.MaximumTransformSnapshotCount,
             shared.MaximumEntryCount);
         Assert.Equal(2UL, gameplay.CommandOverflowCount);
         Assert.Equal(5UL, gameplay.EventOverflowCount);
@@ -215,12 +215,12 @@ public sealed class UnrealGameplayDataAbiV4Tests
         using var transport = new FixtureGameplayTransport(worldHostId: 127);
         var plane = new UnrealWorldDataPlane(transport, expectedWorldHostId: 127);
 
-        UnrealGeneratedDataSnapshot<UnrealFixedValueCollectionSnapshotV1> snapshot =
-            plane.AcquireGeneratedSnapshot<UnrealFixedValueCollectionSnapshotV1>(
-                UnrealSharedDataAbiV4.FixedValueCollectionSchemaId);
-        UnrealGeneratedDataSnapshot<UnrealBufferedGameplayEventV1> events =
-            plane.AcquireGeneratedEvents<UnrealBufferedGameplayEventV1>(
-                UnrealGameplayDataAbiV4.BufferedGameplayEventSchemaId);
+        UnrealGeneratedDataSnapshot<UnrealFixedValueCollectionSnapshot> snapshot =
+            plane.AcquireGeneratedSnapshot<UnrealFixedValueCollectionSnapshot>(
+                UnrealSharedDataAbi.FixedValueCollectionSchemaId);
+        UnrealGeneratedDataSnapshot<UnrealBufferedGameplayEvent> events =
+            plane.AcquireGeneratedEvents<UnrealBufferedGameplayEvent>(
+                UnrealGameplayDataAbi.BufferedGameplayEventSchemaId);
 
         Assert.True(plane.SupportsGeneratedSnapshots);
         Assert.True(plane.SupportsGeneratedEvents);
@@ -239,8 +239,8 @@ public sealed class UnrealGameplayDataAbiV4Tests
 
         static void AcquireWrongRow(UnrealWorldDataPlane dataPlane)
         {
-            _ = dataPlane.AcquireGeneratedSnapshot<UnrealBufferedGameplayEventV1>(
-                UnrealSharedDataAbiV4.FixedValueCollectionSchemaId).PublicationId;
+            _ = dataPlane.AcquireGeneratedSnapshot<UnrealBufferedGameplayEvent>(
+                UnrealSharedDataAbi.FixedValueCollectionSchemaId).PublicationId;
         }
     }
 
@@ -265,29 +265,29 @@ public sealed class UnrealGameplayDataAbiV4Tests
         public FixtureGameplayTransport(ulong worldHostId)
         {
             _worldHostId = worldHostId;
-            _commands = Allocate<UnrealCommandV4>(4);
-            _requests = Allocate<UnrealTraceRequestV4>(4);
-            _results = Allocate<UnrealTraceResultV4>(4);
-            _overlapRequests = Allocate<UnrealOverlapRequestV1>(4);
-            _overlapResults = Allocate<UnrealOverlapResultV1>(4);
-            _generatedSnapshots = Allocate<UnrealFixedValueCollectionSnapshotV1>(2);
-            _generatedEvents = Allocate<UnrealBufferedGameplayEventV1>(2);
-            ((UnrealFixedValueCollectionSnapshotV1*)_generatedSnapshots)[0] = new(
+            _commands = Allocate<UnrealCommand>(4);
+            _requests = Allocate<UnrealTraceRequest>(4);
+            _results = Allocate<UnrealTraceResult>(4);
+            _overlapRequests = Allocate<UnrealOverlapRequest>(4);
+            _overlapResults = Allocate<UnrealOverlapResult>(4);
+            _generatedSnapshots = Allocate<UnrealFixedValueCollectionSnapshot>(2);
+            _generatedEvents = Allocate<UnrealBufferedGameplayEvent>(2);
+            ((UnrealFixedValueCollectionSnapshot*)_generatedSnapshots)[0] = new(
                 1,
                 new UnrealVector(1.0, 2.0, 3.0),
                 new[] { 10, 20, 30, 40 },
                 new[] { new KeyValuePair<int, int>(7, 70) });
-            ((UnrealFixedValueCollectionSnapshotV1*)_generatedSnapshots)[1] = new(
+            ((UnrealFixedValueCollectionSnapshot*)_generatedSnapshots)[1] = new(
                 2,
                 new UnrealVector(4.0, 5.0, 6.0),
                 new[] { 50, 60 },
                 ReadOnlySpan<KeyValuePair<int, int>>.Empty);
-            var context = new UnrealSharedObjectHandleV4(
+            var context = new UnrealSharedObjectHandle(
                 worldHostId,
                 UnrealObjectHandle.Create(2, 3).Value);
-            ((UnrealBufferedGameplayEventV1*)_generatedEvents)[0] =
+            ((UnrealBufferedGameplayEvent*)_generatedEvents)[0] =
                 new(10, 101, 5, 1, 1.5, context);
-            ((UnrealBufferedGameplayEventV1*)_generatedEvents)[1] =
+            ((UnrealBufferedGameplayEvent*)_generatedEvents)[1] =
                 new(11, 102, 6, 0, 2.5, context);
         }
 
@@ -299,12 +299,12 @@ public sealed class UnrealGameplayDataAbiV4Tests
         public uint LastCommittedCount { get; private set; }
         public uint LastTraceCount { get; private set; }
         public uint LastOverlapCount { get; private set; }
-        public Span<UnrealCommandV4> Commands => new((void*)_commands, 4);
-        public Span<UnrealTraceRequestV4> Requests => new((void*)_requests, 4);
-        public Span<UnrealOverlapRequestV1> OverlapRequests =>
+        public Span<UnrealCommand> Commands => new((void*)_commands, 4);
+        public Span<UnrealTraceRequest> Requests => new((void*)_requests, 4);
+        public Span<UnrealOverlapRequest> OverlapRequests =>
             new((void*)_overlapRequests, 4);
 
-        public bool TryAcquireTransformSnapshot(out UnrealSharedSnapshotViewV4 view)
+        public bool TryAcquireTransformSnapshot(out UnrealSharedSnapshotView view)
         {
             view = default;
             return false;
@@ -313,12 +313,12 @@ public sealed class UnrealGameplayDataAbiV4Tests
         public bool TryAcquireGeneratedSnapshot(
             ulong schemaId,
             uint entrySize,
-            out UnrealGeneratedDataViewV1 view)
+            out UnrealGeneratedDataView view)
         {
-            view = new UnrealGeneratedDataViewV1
+            view = new UnrealGeneratedDataView
             {
-                AbiVersion = UnrealSharedDataAbiV4.Version,
-                ViewSize = UnrealSharedDataAbiV4.GeneratedChannelViewSize,
+                AbiVersion = UnrealSharedDataAbi.Version,
+                ViewSize = UnrealSharedDataAbi.GeneratedChannelViewSize,
                 SchemaId = schemaId,
                 WorldHostId = _worldHostId,
                 PublicationId = 21,
@@ -326,22 +326,22 @@ public sealed class UnrealGameplayDataAbiV4Tests
                 EntryCount = 2,
                 EntryCapacity = 2,
                 EntrySize = entrySize,
-                Flags = UnrealGeneratedDataFlagsV1.BorrowedUntilNextPublish |
-                    UnrealGeneratedDataFlagsV1.Snapshot,
+                Flags = UnrealGeneratedDataFlags.BorrowedUntilNextPublish |
+                    UnrealGeneratedDataFlags.Snapshot,
             };
-            return schemaId == UnrealSharedDataAbiV4.FixedValueCollectionSchemaId &&
-                entrySize == UnrealSharedDataAbiV4.FixedValueCollectionEntrySize;
+            return schemaId == UnrealSharedDataAbi.FixedValueCollectionSchemaId &&
+                entrySize == UnrealSharedDataAbi.FixedValueCollectionEntrySize;
         }
 
         public bool TryAcquireGeneratedEvents(
             ulong schemaId,
             uint entrySize,
-            out UnrealGeneratedDataViewV1 view)
+            out UnrealGeneratedDataView view)
         {
-            view = new UnrealGeneratedDataViewV1
+            view = new UnrealGeneratedDataView
             {
-                AbiVersion = UnrealSharedDataAbiV4.Version,
-                ViewSize = UnrealSharedDataAbiV4.GeneratedChannelViewSize,
+                AbiVersion = UnrealSharedDataAbi.Version,
+                ViewSize = UnrealSharedDataAbi.GeneratedChannelViewSize,
                 SchemaId = schemaId,
                 WorldHostId = _worldHostId,
                 PublicationId = 31,
@@ -349,11 +349,11 @@ public sealed class UnrealGameplayDataAbiV4Tests
                 EntryCount = 2,
                 EntryCapacity = 2,
                 EntrySize = entrySize,
-                Flags = UnrealGeneratedDataFlagsV1.BorrowedUntilNextPublish |
-                    UnrealGeneratedDataFlagsV1.Events,
+                Flags = UnrealGeneratedDataFlags.BorrowedUntilNextPublish |
+                    UnrealGeneratedDataFlags.Events,
             };
-            return schemaId == UnrealGameplayDataAbiV4.BufferedGameplayEventSchemaId &&
-                entrySize == UnrealGameplayDataAbiV4.BufferedGameplayEventEntrySize;
+            return schemaId == UnrealGameplayDataAbi.BufferedGameplayEventSchemaId &&
+                entrySize == UnrealGameplayDataAbi.BufferedGameplayEventEntrySize;
         }
 
         public void SetFirstSnapshotSequence(ulong sequenceId)
@@ -362,31 +362,31 @@ public sealed class UnrealGameplayDataAbiV4Tests
         }
 
         public bool TryGetSharedDataTelemetry(
-            out UnrealSharedDataTelemetryV1 telemetry)
+            out UnrealSharedDataTelemetry telemetry)
         {
-            telemetry = new UnrealSharedDataTelemetryV1
+            telemetry = new UnrealSharedDataTelemetry
             {
-                SchemaRevision = UnrealDataPlaneLayoutV1.Revision,
-                StructSize = UnrealSharedDataAbiV4.TelemetrySize,
-                CompatibilityId = UnrealDataPlaneLayoutV1.CompatibilityId,
+                SchemaRevision = UnrealDataPlaneLayout.Revision,
+                StructSize = UnrealSharedDataAbi.TelemetrySize,
+                CompatibilityId = UnrealDataPlaneLayout.CompatibilityId,
                 WorldHostId = _worldHostId,
                 PublicationGeneration = 9,
                 TotalPublishedEntryCount = 1,
                 PublishedEntryCount = 1,
                 MaximumEntryCount =
-                    UnrealSharedDataAbiV4.MaximumTransformSnapshotCount,
+                    UnrealSharedDataAbi.MaximumTransformSnapshotCount,
             };
             return true;
         }
 
         public bool TryGetGameplayDataTelemetry(
-            out UnrealGameplayDataTelemetryV1 telemetry)
+            out UnrealGameplayDataTelemetry telemetry)
         {
-            telemetry = new UnrealGameplayDataTelemetryV1
+            telemetry = new UnrealGameplayDataTelemetry
             {
-                SchemaRevision = UnrealDataPlaneLayoutV1.Revision,
-                StructSize = UnrealGameplayDataAbiV4.TelemetrySize,
-                CompatibilityId = UnrealDataPlaneLayoutV1.CompatibilityId,
+                SchemaRevision = UnrealDataPlaneLayout.Revision,
+                StructSize = UnrealGameplayDataAbi.TelemetrySize,
+                CompatibilityId = UnrealDataPlaneLayout.CompatibilityId,
                 WorldHostId = _worldHostId,
                 FrameNumber = 9,
                 CommandOverflowCount = 2,
@@ -395,30 +395,30 @@ public sealed class UnrealGameplayDataAbiV4Tests
                 OverlapOverflowCount = 4,
                 LastCommittedSequenceId = 17,
                 LastExecutedSequenceId = 16,
-                MaximumCommandCount = UnrealGameplayDataAbiV4.MaximumCommandCount,
-                MaximumEventCount = UnrealGameplayDataAbiV4.MaximumEventCount,
-                MaximumTraceCount = UnrealGameplayDataAbiV4.MaximumTraceCount,
-                MaximumOverlapCount = UnrealGameplayDataAbiV4.MaximumOverlapCount,
-                Phase = (uint)UnrealGameplayDataPhaseV4.ManagedTick,
+                MaximumCommandCount = UnrealGameplayDataAbi.MaximumCommandCount,
+                MaximumEventCount = UnrealGameplayDataAbi.MaximumEventCount,
+                MaximumTraceCount = UnrealGameplayDataAbi.MaximumTraceCount,
+                MaximumOverlapCount = UnrealGameplayDataAbi.MaximumOverlapCount,
+                Phase = (uint)UnrealGameplayDataPhase.ManagedTick,
             };
             return true;
         }
 
-        public bool BeginCommandBatch(uint capacity, out UnrealCommandBatchViewV4 view)
+        public bool BeginCommandBatch(uint capacity, out UnrealCommandBatchView view)
         {
             ulong token = _nextToken++;
-            view = new UnrealCommandBatchViewV4
+            view = new UnrealCommandBatchView
             {
-                AbiVersion = UnrealGameplayDataAbiV4.Version,
-                ViewSize = UnrealGameplayDataAbiV4.CommandBatchViewSize,
-                SchemaId = UnrealGameplayDataAbiV4.CommandSchemaId,
+                AbiVersion = UnrealGameplayDataAbi.Version,
+                ViewSize = UnrealGameplayDataAbi.CommandBatchViewSize,
+                SchemaId = UnrealGameplayDataAbi.CommandSchemaId,
                 WorldHostId = _worldHostId,
                 FrameNumber = 9,
                 BatchToken = token,
                 FirstSequenceId = token * 10,
                 Commands = _commands,
                 CommandCapacity = capacity,
-                CommandEntrySize = UnrealGameplayDataAbiV4.CommandEntrySize,
+                CommandEntrySize = UnrealGameplayDataAbi.CommandEntrySize,
             };
             return capacity <= 4;
         }
@@ -429,38 +429,38 @@ public sealed class UnrealGameplayDataAbiV4Tests
             return token != 0 && count <= 4;
         }
 
-        public bool AcquireEvents(out UnrealGameplayEventViewV4 view)
+        public bool AcquireEvents(out UnrealGameplayEventView view)
         {
-            view = new UnrealGameplayEventViewV4
+            view = new UnrealGameplayEventView
             {
-                AbiVersion = UnrealGameplayDataAbiV4.Version,
-                ViewSize = UnrealGameplayDataAbiV4.EventViewSize,
-                SchemaId = UnrealGameplayDataAbiV4.EventSchemaId,
+                AbiVersion = UnrealGameplayDataAbi.Version,
+                ViewSize = UnrealGameplayDataAbi.EventViewSize,
+                SchemaId = UnrealGameplayDataAbi.EventSchemaId,
                 WorldHostId = _worldHostId,
                 FrameNumber = 9,
                 Events = nint.Zero,
                 EventCount = 0,
                 EventCapacity = 0,
-                EventEntrySize = UnrealGameplayDataAbiV4.EventEntrySize,
+                EventEntrySize = UnrealGameplayDataAbi.EventEntrySize,
                 DroppedEventCount = 5,
             };
             return true;
         }
 
-        public bool BeginTraceBatch(uint capacity, out UnrealTraceRequestViewV4 view)
+        public bool BeginTraceBatch(uint capacity, out UnrealTraceRequestView view)
         {
             ulong token = _nextToken++;
-            view = new UnrealTraceRequestViewV4
+            view = new UnrealTraceRequestView
             {
-                AbiVersion = UnrealGameplayDataAbiV4.Version,
-                ViewSize = UnrealGameplayDataAbiV4.TraceRequestViewSize,
-                SchemaId = UnrealGameplayDataAbiV4.TraceRequestSchemaId,
+                AbiVersion = UnrealGameplayDataAbi.Version,
+                ViewSize = UnrealGameplayDataAbi.TraceRequestViewSize,
+                SchemaId = UnrealGameplayDataAbi.TraceRequestSchemaId,
                 WorldHostId = _worldHostId,
                 FrameNumber = 9,
                 BatchToken = token,
                 Requests = _requests,
                 RequestCapacity = capacity,
-                RequestEntrySize = UnrealGameplayDataAbiV4.TraceRequestEntrySize,
+                RequestEntrySize = UnrealGameplayDataAbi.TraceRequestEntrySize,
             };
             return capacity <= 4;
         }
@@ -468,21 +468,21 @@ public sealed class UnrealGameplayDataAbiV4Tests
         public bool ExecuteTraceBatch(
             ulong token,
             uint count,
-            out UnrealTraceResultViewV4 view)
+            out UnrealTraceResultView view)
         {
             LastTraceCount = count;
-            view = new UnrealTraceResultViewV4
+            view = new UnrealTraceResultView
             {
-                AbiVersion = UnrealGameplayDataAbiV4.Version,
-                ViewSize = UnrealGameplayDataAbiV4.TraceResultViewSize,
-                SchemaId = UnrealGameplayDataAbiV4.TraceResultSchemaId,
+                AbiVersion = UnrealGameplayDataAbi.Version,
+                ViewSize = UnrealGameplayDataAbi.TraceResultViewSize,
+                SchemaId = UnrealGameplayDataAbi.TraceResultSchemaId,
                 WorldHostId = _worldHostId,
                 FrameNumber = 9,
                 BatchToken = token,
                 Results = _results,
                 ResultCount = count,
                 ResultCapacity = count,
-                ResultEntrySize = UnrealGameplayDataAbiV4.TraceResultEntrySize,
+                ResultEntrySize = UnrealGameplayDataAbi.TraceResultEntrySize,
             };
             return token != 0 && count <= 4;
         }
@@ -493,20 +493,20 @@ public sealed class UnrealGameplayDataAbiV4Tests
 
         public bool BeginOverlapBatch(
             uint capacity,
-            out UnrealOverlapRequestViewV1 view)
+            out UnrealOverlapRequestView view)
         {
             ulong token = _nextToken++;
-            view = new UnrealOverlapRequestViewV1
+            view = new UnrealOverlapRequestView
             {
-                AbiVersion = UnrealGameplayDataAbiV4.Version,
-                ViewSize = UnrealGameplayDataAbiV4.OverlapRequestViewSize,
-                SchemaId = UnrealGameplayDataAbiV4.OverlapRequestSchemaId,
+                AbiVersion = UnrealGameplayDataAbi.Version,
+                ViewSize = UnrealGameplayDataAbi.OverlapRequestViewSize,
+                SchemaId = UnrealGameplayDataAbi.OverlapRequestSchemaId,
                 WorldHostId = _worldHostId,
                 FrameNumber = 9,
                 BatchToken = token,
                 Requests = _overlapRequests,
                 RequestCapacity = capacity,
-                RequestEntrySize = UnrealGameplayDataAbiV4.OverlapRequestEntrySize,
+                RequestEntrySize = UnrealGameplayDataAbi.OverlapRequestEntrySize,
             };
             return capacity <= 4;
         }
@@ -514,21 +514,21 @@ public sealed class UnrealGameplayDataAbiV4Tests
         public bool ExecuteOverlapBatch(
             ulong token,
             uint count,
-            out UnrealOverlapResultViewV1 view)
+            out UnrealOverlapResultView view)
         {
             LastOverlapCount = count;
-            view = new UnrealOverlapResultViewV1
+            view = new UnrealOverlapResultView
             {
-                AbiVersion = UnrealGameplayDataAbiV4.Version,
-                ViewSize = UnrealGameplayDataAbiV4.OverlapResultViewSize,
-                SchemaId = UnrealGameplayDataAbiV4.OverlapResultSchemaId,
+                AbiVersion = UnrealGameplayDataAbi.Version,
+                ViewSize = UnrealGameplayDataAbi.OverlapResultViewSize,
+                SchemaId = UnrealGameplayDataAbi.OverlapResultSchemaId,
                 WorldHostId = _worldHostId,
                 FrameNumber = 9,
                 BatchToken = token,
                 Results = _overlapResults,
                 ResultCount = count,
                 ResultCapacity = count,
-                ResultEntrySize = UnrealGameplayDataAbiV4.OverlapResultEntrySize,
+                ResultEntrySize = UnrealGameplayDataAbi.OverlapResultEntrySize,
             };
             return token != 0 && count <= 4;
         }
@@ -538,10 +538,10 @@ public sealed class UnrealGameplayDataAbiV4Tests
         }
 
         public bool GetPhase(
-            out UnrealGameplayDataPhaseV4 phase,
+            out UnrealGameplayDataPhase phase,
             out ulong frameNumber)
         {
-            phase = UnrealGameplayDataPhaseV4.ManagedTick;
+            phase = UnrealGameplayDataPhase.ManagedTick;
             frameNumber = 9;
             return true;
         }

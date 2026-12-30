@@ -38,14 +38,14 @@ public sealed class UnrealNativeObjectTests
     [Fact]
     public void OwnershipAbiHasIndependentFixedLayout()
     {
-        Assert.Equal(64, Marshal.SizeOf<UnrealNativeObjectTransportTableV1>());
+        Assert.Equal(64, Marshal.SizeOf<UnrealNativeObjectTransportTable>());
         Assert.Equal(72, Marshal.SizeOf<UnrealNativeObjectTransportTableWithCapabilities>());
         Assert.Equal(80, Marshal.SizeOf<UnrealNativeObjectTransportTableWithText>());
-        Assert.Equal(56, Marshal.SizeOf<UnrealNativeObjectTextTransportTableV1>());
+        Assert.Equal(56, Marshal.SizeOf<UnrealNativeObjectTextTransportTable>());
         Assert.Equal(64, Marshal.OffsetOf<UnrealNativeObjectTransportTableWithCapabilities>(nameof(UnrealNativeObjectTransportTableWithCapabilities.Capabilities)).ToInt32());
-        Assert.Equal(56, Marshal.OffsetOf<UnrealNativeObjectTransportTableV1>(nameof(UnrealNativeObjectTransportTableV1.Invoke)).ToInt32());
-        Assert.Equal(48, Marshal.SizeOf<UnrealNativeValueV3>());
-        Assert.Equal(72, Marshal.SizeOf<UnrealNativeCallFrameV3>());
+        Assert.Equal(56, Marshal.OffsetOf<UnrealNativeObjectTransportTable>(nameof(UnrealNativeObjectTransportTable.Invoke)).ToInt32());
+        Assert.Equal(48, Marshal.SizeOf<UnrealNativeValue>());
+        Assert.Equal(72, Marshal.SizeOf<UnrealNativeCallFrame>());
     }
 
     [Fact]
@@ -137,14 +137,14 @@ public sealed class UnrealNativeObjectTests
         using var otherScope = new UnrealNativeObjectScope(transport);
         using var value = new Wrapped(scope.Construct(1, []));
         var cell = scope.EncodeObject(value, 42);
-        Assert.Equal(UnrealNativeValueKindV3.NativeObject, cell.Kind);
+        Assert.Equal(UnrealNativeValueKind.NativeObject, cell.Kind);
         Assert.Equal(42UL, cell.TypeId);
         Assert.Equal(value.Handle.Value, cell.Payload0);
-        Assert.Equal(UnrealNativeValueFlagsV3.None, cell.Flags);
+        Assert.Equal(UnrealNativeValueFlags.None, cell.Flags);
         Assert.Throws<ArgumentNullException>(() => scope.EncodeObject(null, 42));
         Assert.Throws<ArgumentOutOfRangeException>(() => scope.EncodeObject(value, 0));
         var empty = scope.EncodeObject(null, 42, allowNull: true);
-        Assert.Equal(UnrealNativeValueFlagsV3.Null, empty.Flags);
+        Assert.Equal(UnrealNativeValueFlags.Null, empty.Flags);
         Assert.Equal(0UL, empty.Payload0);
         Assert.Equal(UnrealNativeObjectStatus.WrongOwner,
             Assert.Throws<UnrealNativeObjectException>(() => otherScope.EncodeObject(value, 42)).Status);
@@ -204,15 +204,15 @@ public sealed class UnrealNativeObjectTests
     [InlineData(true)]
     public void NativeObjectCellsAreNotReflectedObjectsOrFixedValues(bool isNull)
     {
-        var cell = new UnrealNativeValueV3
+        var cell = new UnrealNativeValue
         {
-            Kind = UnrealNativeValueKindV3.NativeObject, TypeId = 42,
+            Kind = UnrealNativeValueKind.NativeObject, TypeId = 42,
             Payload0 = isNull ? 0UL : 123UL,
-            Flags = isNull ? UnrealNativeValueFlagsV3.Null : UnrealNativeValueFlagsV3.None,
+            Flags = isNull ? UnrealNativeValueFlags.Null : UnrealNativeValueFlags.None,
         };
-        Assert.False(UnrealNativeValueCodecV3.TryDecode<UnrealObjectHandle>(cell, [], 0, out _));
-        Assert.False(UnrealNativeValueCodecV3.TryDecode<UnrealClassHandle>(cell, [], 0, out _));
-        Assert.False(UnrealNativeValueCodecV3.TryDecodeObject(typeof(UnrealObjectHandle), cell, [], 0, out _));
+        Assert.False(UnrealNativeValueCodec.TryDecode<UnrealObjectHandle>(cell, [], 0, out _));
+        Assert.False(UnrealNativeValueCodec.TryDecode<UnrealClassHandle>(cell, [], 0, out _));
+        Assert.False(UnrealNativeValueCodec.TryDecodeObject(typeof(UnrealObjectHandle), cell, [], 0, out _));
         Assert.Throws<InvalidOperationException>(() => UnrealNativeObjectValues.Decode<UnrealObjectHandle>(cell));
         Assert.Throws<InvalidOperationException>(() => UnrealNativeObjectValues.Decode<ulong>(cell));
     }
@@ -253,13 +253,13 @@ public sealed class UnrealNativeObjectTests
             return ReleaseStatus;
         }
         public UnrealNativeObjectStatus InvokeNativeObject(ulong scope, UnrealNativeObjectHandle target,
-            ulong memberId, ReadOnlySpan<UnrealNativeValueV3> arguments, out UnrealNativeObjectCallResult result)
+            ulong memberId, ReadOnlySpan<UnrealNativeValue> arguments, out UnrealNativeObjectCallResult result)
         {
             result = new(default, new(++_next));
             return Scopes.Contains(scope) ? UnrealNativeObjectStatus.Success : UnrealNativeObjectStatus.InvalidScope;
         }
         public UnrealNativeObjectStatus BeginNativeObjectText(ulong scope, UnrealNativeObjectHandle target, ulong memberId,
-            ReadOnlySpan<UnrealNativeValueV3> arguments, ReadOnlySpan<byte> input, out ulong token, out uint requiredBytes)
+            ReadOnlySpan<UnrealNativeValue> arguments, ReadOnlySpan<byte> input, out ulong token, out uint requiredBytes)
         {
             token = ++_next; requiredBytes = 3; _pendingText.Add(token);
             return UnrealNativeObjectStatus.Success;
@@ -272,7 +272,7 @@ public sealed class UnrealNativeObjectTests
             if (output.Length < 3) return UnrealNativeObjectStatus.TextBufferTooSmall;
             "abc"u8.CopyTo(output[..3]);
             _pendingText.Remove(token);
-            result = new(new() { Kind = UnrealNativeValueKindV3.String, Flags = UnrealNativeValueFlagsV3.ArenaBacked, Payload1 = 3 }, default);
+            result = new(new() { Kind = UnrealNativeValueKind.String, Flags = UnrealNativeValueFlags.ArenaBacked, Payload1 = 3 }, default);
             return UnrealNativeObjectStatus.Success;
         }
         public UnrealNativeObjectStatus DiscardNativeObjectText(ulong scope, ulong token) =>

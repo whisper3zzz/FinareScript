@@ -4,7 +4,7 @@
 #include "FinareObjectRegistry.h"
 #include "UObject/ScriptDelegates.h"
 
-struct FFinareNativeValueV3;
+struct FFinareNativeValue;
 struct FFinareValue;
 struct FFinareInvocationResult;
 
@@ -18,7 +18,7 @@ struct alignas(8) FFinareCallbackRequest
 {
 	uint32 AbiVersion = 1, Size = 64;
 	uint64 Token = 0, Scope = 0, SignatureId = 0;
-	const FFinareNativeValueV3* Arguments = nullptr;
+	const FFinareNativeValue* Arguments = nullptr;
 	uint32 ArgumentCount = 0, ByteCount = 0;
 	const uint8* ByteBuffer = nullptr;
 	uint64 Reserved = 0;
@@ -32,7 +32,7 @@ struct alignas(8) FFinareCallbackResponse
 	uint8 Reserved0 = 0;
 	uint16 Reserved1 = 0;
 	uint32 ResultCount = 0;
-	const FFinareNativeValueV3* Results = nullptr;
+	const FFinareNativeValue* Results = nullptr;
 	const uint8* ByteBuffer = nullptr;
 	uint32 ByteCount = 0, Reserved2 = 0;
 	void* Owner = nullptr;
@@ -41,11 +41,11 @@ struct alignas(8) FFinareCallbackResponse
 
 using FFinareCallback = void (*)(void*, const FFinareCallbackRequest*, FFinareCallbackResponse*);
 
-struct FFinareCallbackApiV2;
+struct FFinareCallbackApi;
 
-namespace UE::Finare::HostAbiV2::Internal
+namespace UE::Finare::HostAbi::Internal
 {
-	void PopulateCallbackApiV2(FFinareCallbackApiV2& OutApi);
+	void PopulateCallbackApi(FFinareCallbackApi& OutApi);
 }
 
 static_assert(sizeof(FFinareCallbackRequest) == 64);

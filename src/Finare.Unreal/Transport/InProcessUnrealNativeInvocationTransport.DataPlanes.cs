@@ -28,7 +28,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
 
     public bool SupportsGeneratedEvents => _acquireGeneratedEvents is not null;
 
-    public UnrealAsyncCapabilitiesV5 AsyncCapabilities => _asyncCapabilities;
+    public UnrealAsyncCapabilities AsyncCapabilities => _asyncCapabilities;
 
     void IUnrealGameplayTransportProfiler.SetProfilerEnabled(bool enabled) =>
         Volatile.Write(ref _profilerEnabled, enabled ? 1 : 0);
@@ -45,7 +45,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
             Interlocked.Read(ref _profileOverlapTicks));
 
     bool IUnrealSharedSnapshotTransport.TryAcquireTransformSnapshot(
-        out UnrealSharedSnapshotViewV4 view)
+        out UnrealSharedSnapshotView view)
     {
         lock (_lifetimeGate)
         {
@@ -62,7 +62,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
     bool IUnrealGeneratedDataTransport.TryAcquireGeneratedSnapshot(
         ulong schemaId,
         uint entrySize,
-        out UnrealGeneratedDataViewV1 view)
+        out UnrealGeneratedDataView view)
     {
         lock (_lifetimeGate)
         {
@@ -76,7 +76,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
     bool IUnrealGeneratedDataTransport.TryAcquireGeneratedEvents(
         ulong schemaId,
         uint entrySize,
-        out UnrealGeneratedDataViewV1 view)
+        out UnrealGeneratedDataView view)
     {
         lock (_lifetimeGate)
         {
@@ -98,7 +98,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
     }
 
     bool IUnrealDataPlaneTelemetryTransport.TryGetSharedDataTelemetry(
-        out UnrealSharedDataTelemetryV1 telemetry)
+        out UnrealSharedDataTelemetry telemetry)
     {
         lock (_lifetimeGate)
         {
@@ -108,12 +108,12 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
                 _getSharedDataTelemetry(
                     _context,
                     out telemetry,
-                    UnrealSharedDataAbiV4.TelemetrySize) != 0;
+                    UnrealSharedDataAbi.TelemetrySize) != 0;
         }
     }
 
     bool IUnrealDataPlaneTelemetryTransport.TryGetGameplayDataTelemetry(
-        out UnrealGameplayDataTelemetryV1 telemetry)
+        out UnrealGameplayDataTelemetry telemetry)
     {
         lock (_lifetimeGate)
         {
@@ -123,13 +123,13 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
                 _getGameplayDataTelemetry(
                     _context,
                     out telemetry,
-                    UnrealGameplayDataAbiV4.TelemetrySize) != 0;
+                    UnrealGameplayDataAbi.TelemetrySize) != 0;
         }
     }
 
     bool IUnrealGameplayDataTransport.BeginCommandBatch(
         uint capacity,
-        out UnrealCommandBatchViewV4 view)
+        out UnrealCommandBatchView view)
     {
         lock (_lifetimeGate)
         {
@@ -160,7 +160,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
         }
     }
 
-    bool IUnrealGameplayDataTransport.AcquireEvents(out UnrealGameplayEventViewV4 view)
+    bool IUnrealGameplayDataTransport.AcquireEvents(out UnrealGameplayEventView view)
     {
         lock (_lifetimeGate)
         {
@@ -183,7 +183,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
 
     bool IUnrealGameplayDataTransport.BeginTraceBatch(
         uint capacity,
-        out UnrealTraceRequestViewV4 view)
+        out UnrealTraceRequestView view)
     {
         lock (_lifetimeGate)
         {
@@ -197,7 +197,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
     bool IUnrealGameplayDataTransport.ExecuteTraceBatch(
         ulong token,
         uint count,
-        out UnrealTraceResultViewV4 view)
+        out UnrealTraceResultView view)
     {
         lock (_lifetimeGate)
         {
@@ -228,7 +228,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
     }
 
     bool IUnrealGameplayDataTransport.GetPhase(
-        out UnrealGameplayDataPhaseV4 phase,
+        out UnrealGameplayDataPhase phase,
         out ulong frameNumber)
     {
         lock (_lifetimeGate)
@@ -243,7 +243,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
 
     bool IUnrealOverlapDataTransport.BeginOverlapBatch(
         uint capacity,
-        out UnrealOverlapRequestViewV1 view)
+        out UnrealOverlapRequestView view)
     {
         lock (_lifetimeGate)
         {
@@ -257,7 +257,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
     bool IUnrealOverlapDataTransport.ExecuteOverlapBatch(
         ulong token,
         uint count,
-        out UnrealOverlapResultViewV1 view)
+        out UnrealOverlapResultView view)
     {
         lock (_lifetimeGate)
         {
@@ -291,7 +291,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
         ulong ownerInstanceId,
         uint ownerGeneration,
         ulong requestId,
-        UnrealAsyncOperationV5 operation,
+        UnrealAsyncOperation operation,
         float durationSeconds,
         float timeoutSeconds,
         string payload)
@@ -304,10 +304,10 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
                 return false;
             }
             using var payloadBuffer = new Utf8Buffer(payload);
-            var request = new UnrealAsyncRequestV5
+            var request = new UnrealAsyncRequest
             {
-                AbiVersion = UnrealAsyncServiceAbiV5.Version,
-                StructSize = UnrealAsyncServiceAbiV5.RequestSize,
+                AbiVersion = UnrealAsyncServiceAbi.Version,
+                StructSize = UnrealAsyncServiceAbi.RequestSize,
                 RequestId = requestId,
                 OwnerInstanceId = ownerInstanceId,
                 OwnerGeneration = ownerGeneration,
@@ -359,7 +359,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
         ulong ownerInstanceId,
         uint ownerGeneration,
         out ulong worldHostId,
-        out UnrealAsyncCompletionV5[] completions)
+        out UnrealAsyncCompletion[] completions)
     {
         lock (_lifetimeGate)
         {
@@ -371,12 +371,12 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
                     _context,
                     ownerInstanceId,
                     ownerGeneration,
-                    out UnrealAsyncCompletionViewV5 view) == 0)
+                    out UnrealAsyncCompletionView view) == 0)
             {
                 return false;
             }
-            if (view.AbiVersion != UnrealAsyncServiceAbiV5.Version ||
-                view.StructSize < UnrealAsyncServiceAbiV5.CompletionViewSize ||
+            if (view.AbiVersion != UnrealAsyncServiceAbi.Version ||
+                view.StructSize < UnrealAsyncServiceAbi.CompletionViewSize ||
                 view.WorldHostId == 0 || view.Reserved != 0 ||
                 view.Count > int.MaxValue ||
                 (view.Count > 0 && view.Completions == nint.Zero))
@@ -385,11 +385,11 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
                     "The native Unreal async service returned an invalid completion view.");
             }
             worldHostId = view.WorldHostId;
-            completions = new UnrealAsyncCompletionV5[checked((int)view.Count)];
+            completions = new UnrealAsyncCompletion[checked((int)view.Count)];
             for (int index = 0; index < completions.Length; index++)
             {
-                completions[index] = Marshal.PtrToStructure<UnrealAsyncCompletionV5>(
-                    view.Completions + index * UnrealAsyncServiceAbiV5.CompletionSize);
+                completions[index] = Marshal.PtrToStructure<UnrealAsyncCompletion>(
+                    view.Completions + index * UnrealAsyncServiceAbi.CompletionSize);
             }
             return true;
         }
@@ -582,10 +582,10 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
                 return;
             }
             profilerStart = box.Owner.BeginProfilerSample();
-            UnrealNativeEventFrameV4 frame =
-                Marshal.PtrToStructure<UnrealNativeEventFrameV4>(framePointer);
-            if (frame.AbiVersion != UnrealNativeEventAbiV4.Version ||
-                frame.FrameSize < UnrealNativeEventAbiV4.FrameSize ||
+            UnrealNativeEventFrame frame =
+                Marshal.PtrToStructure<UnrealNativeEventFrame>(framePointer);
+            if (frame.AbiVersion != UnrealNativeEventAbi.Version ||
+                frame.FrameSize < UnrealNativeEventAbi.FrameSize ||
                 frame.Reserved != 0 || frame.Reserved2 != 0 ||
                 frame.SubscriptionId == 0 || frame.Source == 0 ||
                 frame.EventId != box.Descriptor.EventId ||
@@ -598,7 +598,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
                     "The native Unreal event ABI v4 callback returned an invalid frame.");
             }
 
-            var values = new ReadOnlySpan<UnrealNativeValueV3>(
+            var values = new ReadOnlySpan<UnrealNativeValue>(
                 (void*)frame.Arguments,
                 checked((int)frame.ArgumentCount));
             var arena = new ReadOnlySpan<byte>(
@@ -607,7 +607,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
             object?[] arguments = new object?[values.Length];
             for (int index = 0; index < values.Length; index++)
             {
-                if (!UnrealNativeValueCodecV3.TryDecodeObject(
+                if (!UnrealNativeValueCodec.TryDecodeObject(
                         box.Descriptor.Parameters[index].Type,
                         values[index],
                         arena,

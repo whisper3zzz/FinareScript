@@ -6,7 +6,7 @@ using Finare.Unreal;
 namespace Finare.Tests;
 
 [Trait("Category", "Unreal")]
-public sealed unsafe class UnrealHostApiV2ContractTests
+public sealed unsafe class UnrealHostApiContractTests
 {
     private static int _retainCount;
     private static int _releaseCount;
@@ -16,54 +16,54 @@ public sealed unsafe class UnrealHostApiV2ContractTests
     private static int _lastByIdCount;
 
     [Fact]
-    public void StructLayoutsMatchNativeAbiV2Contract()
+    public void StructLayoutsMatchNativeAbiContract()
     {
-        Assert.Equal(UnrealHostAbiV2.DispatchApiSize, Marshal.SizeOf<UnrealDispatchApiV2>());
-        Assert.Equal(16, OffsetOf<UnrealDispatchApiV2>(nameof(UnrealDispatchApiV2.Capabilities)));
-        Assert.Equal(24, OffsetOf<UnrealDispatchApiV2>(nameof(UnrealDispatchApiV2.ReadPropertyByPath)));
-        Assert.Equal(48, OffsetOf<UnrealDispatchApiV2>(nameof(UnrealDispatchApiV2.ReadPropertyById)));
-        Assert.Equal(104, OffsetOf<UnrealDispatchApiV2>(nameof(UnrealDispatchApiV2.ExecuteNativeData)));
-        Assert.Equal(112, OffsetOf<UnrealDispatchApiV2>(nameof(UnrealDispatchApiV2.BorrowNativeData)));
+        Assert.Equal(UnrealHostAbi.DispatchApiSize, Marshal.SizeOf<UnrealDispatchApi>());
+        Assert.Equal(16, OffsetOf<UnrealDispatchApi>(nameof(UnrealDispatchApi.Capabilities)));
+        Assert.Equal(24, OffsetOf<UnrealDispatchApi>(nameof(UnrealDispatchApi.ReadPropertyByPath)));
+        Assert.Equal(48, OffsetOf<UnrealDispatchApi>(nameof(UnrealDispatchApi.ReadPropertyById)));
+        Assert.Equal(104, OffsetOf<UnrealDispatchApi>(nameof(UnrealDispatchApi.ExecuteNativeData)));
+        Assert.Equal(112, OffsetOf<UnrealDispatchApi>(nameof(UnrealDispatchApi.BorrowNativeData)));
 
-        Assert.Equal(UnrealHostAbiV2.ObjectApiSize, Marshal.SizeOf<UnrealObjectApiV2>());
-        Assert.Equal(8, OffsetOf<UnrealObjectApiV2>(nameof(UnrealObjectApiV2.NativeObjectCapabilities)));
-        Assert.Equal(16, OffsetOf<UnrealObjectApiV2>(nameof(UnrealObjectApiV2.OpenUObjectScope)));
-        Assert.Equal(48, OffsetOf<UnrealObjectApiV2>(nameof(UnrealObjectApiV2.OpenNativeScope)));
-        Assert.Equal(88, OffsetOf<UnrealObjectApiV2>(nameof(UnrealObjectApiV2.MaxTextInputBytes)));
-        Assert.Equal(104, OffsetOf<UnrealObjectApiV2>(nameof(UnrealObjectApiV2.BeginNativeText)));
+        Assert.Equal(UnrealHostAbi.ObjectApiSize, Marshal.SizeOf<UnrealObjectApi>());
+        Assert.Equal(8, OffsetOf<UnrealObjectApi>(nameof(UnrealObjectApi.NativeObjectCapabilities)));
+        Assert.Equal(16, OffsetOf<UnrealObjectApi>(nameof(UnrealObjectApi.OpenUObjectScope)));
+        Assert.Equal(48, OffsetOf<UnrealObjectApi>(nameof(UnrealObjectApi.OpenNativeScope)));
+        Assert.Equal(88, OffsetOf<UnrealObjectApi>(nameof(UnrealObjectApi.MaxTextInputBytes)));
+        Assert.Equal(104, OffsetOf<UnrealObjectApi>(nameof(UnrealObjectApi.BeginNativeText)));
 
-        Assert.Equal(UnrealHostAbiV2.CallbackApiSize, Marshal.SizeOf<UnrealCallbackApiV2>());
-        Assert.Equal(16, OffsetOf<UnrealCallbackApiV2>(nameof(UnrealCallbackApiV2.SubscribeEvent)));
-        Assert.Equal(32, OffsetOf<UnrealCallbackApiV2>(nameof(UnrealCallbackApiV2.OpenCallbackScope)));
+        Assert.Equal(UnrealHostAbi.CallbackApiSize, Marshal.SizeOf<UnrealCallbackApi>());
+        Assert.Equal(16, OffsetOf<UnrealCallbackApi>(nameof(UnrealCallbackApi.SubscribeEvent)));
+        Assert.Equal(32, OffsetOf<UnrealCallbackApi>(nameof(UnrealCallbackApi.OpenCallbackScope)));
 
-        Assert.Equal(UnrealHostAbiV2.ServiceApiSize, Marshal.SizeOf<UnrealServiceApiV2>());
-        Assert.Equal(8, OffsetOf<UnrealServiceApiV2>(nameof(UnrealServiceApiV2.SharedData)));
-        Assert.Equal(24, OffsetOf<UnrealServiceApiV2>(nameof(UnrealServiceApiV2.Async)));
+        Assert.Equal(UnrealHostAbi.ServiceApiSize, Marshal.SizeOf<UnrealServiceApi>());
+        Assert.Equal(8, OffsetOf<UnrealServiceApi>(nameof(UnrealServiceApi.SharedData)));
+        Assert.Equal(24, OffsetOf<UnrealServiceApi>(nameof(UnrealServiceApi.Async)));
 
-        Assert.Equal(UnrealHostAbiV2.ManagedEntryApiSize, Marshal.SizeOf<UnrealManagedEntryApiV2>());
-        Assert.Equal(16, OffsetOf<UnrealManagedEntryApiV2>(nameof(UnrealManagedEntryApiV2.CreateWorld)));
-        Assert.Equal(152, OffsetOf<UnrealManagedEntryApiV2>(nameof(UnrealManagedEntryApiV2.InvokeScriptFunctionV2)));
-        Assert.Equal(272, OffsetOf<UnrealManagedEntryApiV2>(nameof(UnrealManagedEntryApiV2.ConstructScript)));
+        Assert.Equal(UnrealHostAbi.ManagedEntryApiSize, Marshal.SizeOf<UnrealManagedEntryApi>());
+        Assert.Equal(16, OffsetOf<UnrealManagedEntryApi>(nameof(UnrealManagedEntryApi.CreateWorld)));
+        Assert.Equal(152, OffsetOf<UnrealManagedEntryApi>(nameof(UnrealManagedEntryApi.InvokeScriptFunction)));
+        Assert.Equal(272, OffsetOf<UnrealManagedEntryApi>(nameof(UnrealManagedEntryApi.ConstructScript)));
 
-        Assert.Equal(UnrealHostAbiV2.HostApiSize, Marshal.SizeOf<UnrealHostApiV2>());
-        Assert.Equal(8, OffsetOf<UnrealHostApiV2>(nameof(UnrealHostApiV2.Capabilities)));
-        Assert.Equal(16, OffsetOf<UnrealHostApiV2>(nameof(UnrealHostApiV2.RetainContext)));
-        Assert.Equal(32, OffsetOf<UnrealHostApiV2>(nameof(UnrealHostApiV2.Dispatch)));
-        Assert.Equal(64, OffsetOf<UnrealHostApiV2>(nameof(UnrealHostApiV2.ManagedEntry)));
+        Assert.Equal(UnrealHostAbi.HostApiSize, Marshal.SizeOf<UnrealHostApi>());
+        Assert.Equal(8, OffsetOf<UnrealHostApi>(nameof(UnrealHostApi.Capabilities)));
+        Assert.Equal(16, OffsetOf<UnrealHostApi>(nameof(UnrealHostApi.RetainContext)));
+        Assert.Equal(32, OffsetOf<UnrealHostApi>(nameof(UnrealHostApi.Dispatch)));
+        Assert.Equal(64, OffsetOf<UnrealHostApi>(nameof(UnrealHostApi.ManagedEntry)));
     }
 
     [Fact]
-    public void GetManagedEntryApiV2PopulatesAll33EntryPoints()
+    public void GetManagedEntryApiPopulatesAll33EntryPoints()
     {
-        UnrealManagedEntryApiV2 api = default;
-        delegate* unmanaged[Cdecl]<UnrealManagedEntryApiV2*, int> bootstrap =
-            &UnrealWorldManagedEntryPoint.GetManagedEntryApiV2;
+        UnrealManagedEntryApi api = default;
+        delegate* unmanaged[Cdecl]<UnrealManagedEntryApi*, int> bootstrap =
+            &UnrealWorldManagedEntryPoint.GetManagedEntryApi;
         int status = bootstrap(&api);
         Assert.Equal((int)UnrealWorldManagedEntryStatus.Success, status);
-        Assert.Equal(UnrealHostAbiV2.Version, api.AbiVersion);
-        Assert.Equal((uint)UnrealHostAbiV2.ManagedEntryApiSize, api.StructSize);
-        Assert.Equal((uint)UnrealHostAbiV2.ValueSize, api.ValueSize);
-        Assert.Equal((uint)UnrealHostAbiV2.CallFrameSize, api.CallFrameSize);
+        Assert.Equal(UnrealHostAbi.Version, api.AbiVersion);
+        Assert.Equal((uint)UnrealHostAbi.ManagedEntryApiSize, api.StructSize);
+        Assert.Equal((uint)UnrealHostAbi.ValueSize, api.ValueSize);
+        Assert.Equal((uint)UnrealHostAbi.CallFrameSize, api.CallFrameSize);
 
         nint[] pointers =
         [
@@ -72,7 +72,7 @@ public sealed unsafe class UnrealHostApiV2ContractTests
             api.ConfigureScriptDebug, api.BeginScriptDebugTick, api.GetScriptDebugState,
             api.GetScriptReloadState, api.SetScriptProfilerEnabled, api.GetScriptProfilerTrace,
             api.ControlScriptDebug, api.DisableScriptDebug, api.IsScriptDebugActive,
-            api.DispatchEvent, api.InvokeScriptFunctionV2, api.ReloadScript,
+            api.DispatchEvent, api.InvokeScriptFunction, api.ReloadScript,
             api.PrepareScriptReload, api.CommitScriptReload, api.AbortScriptReload, api.FinalizeScriptReload,
             api.PrepareStaticLibraryReload, api.CommitStaticLibraryReload,
             api.AbortStaticLibraryReload, api.FinalizeStaticLibraryReload,
@@ -84,7 +84,7 @@ public sealed unsafe class UnrealHostApiV2ContractTests
     }
 
     [Fact]
-    public void InProcessTransportRoundTripsHostApiV2AndRetriesBufferTooSmall()
+    public void InProcessTransportRoundTripsHostApiAndRetriesBufferTooSmall()
     {
         _retainCount = 0;
         _releaseCount = 0;
@@ -93,31 +93,31 @@ public sealed unsafe class UnrealHostApiV2ContractTests
         _readStringCallCount = 0;
         _lastByIdCount = 0;
 
-        var dispatch = new UnrealDispatchApiV2
+        var dispatch = new UnrealDispatchApi
         {
-            StructSize = (uint)UnrealHostAbiV2.DispatchApiSize,
-            ValueSize = (uint)UnrealHostAbiV2.ValueSize,
-            CallFrameSize = (uint)UnrealHostAbiV2.CallFrameSize,
-            Capabilities = UnrealNativeCapabilitiesV3.Utf8Text,
-            ReadPropertyByPath = (nint)(delegate* unmanaged[Cdecl]<nint, ulong, nint, int, UnrealNativeCallFrameV3*, void>)&StubReadPropertyByPath,
-            WritePropertyByPath = (nint)(delegate* unmanaged[Cdecl]<nint, ulong, nint, int, UnrealNativeCallFrameV3*, void>)&StubWritePropertyByPath,
-            InvokeByPath = (nint)(delegate* unmanaged[Cdecl]<nint, ulong, nint, int, UnrealNativeCallFrameV3*, void>)&StubInvokeByPath,
-            ReadPropertyById = (nint)(delegate* unmanaged[Cdecl]<nint, ulong, ulong, UnrealNativeCallFrameV3*, void>)&StubById,
-            WritePropertyById = (nint)(delegate* unmanaged[Cdecl]<nint, ulong, ulong, UnrealNativeCallFrameV3*, void>)&StubById,
-            InvokeById = (nint)(delegate* unmanaged[Cdecl]<nint, ulong, ulong, UnrealNativeCallFrameV3*, void>)&StubById,
+            StructSize = (uint)UnrealHostAbi.DispatchApiSize,
+            ValueSize = (uint)UnrealHostAbi.ValueSize,
+            CallFrameSize = (uint)UnrealHostAbi.CallFrameSize,
+            Capabilities = UnrealNativeCapabilities.Utf8Text,
+            ReadPropertyByPath = (nint)(delegate* unmanaged[Cdecl]<nint, ulong, nint, int, UnrealNativeCallFrame*, void>)&StubReadPropertyByPath,
+            WritePropertyByPath = (nint)(delegate* unmanaged[Cdecl]<nint, ulong, nint, int, UnrealNativeCallFrame*, void>)&StubWritePropertyByPath,
+            InvokeByPath = (nint)(delegate* unmanaged[Cdecl]<nint, ulong, nint, int, UnrealNativeCallFrame*, void>)&StubInvokeByPath,
+            ReadPropertyById = (nint)(delegate* unmanaged[Cdecl]<nint, ulong, ulong, UnrealNativeCallFrame*, void>)&StubById,
+            WritePropertyById = (nint)(delegate* unmanaged[Cdecl]<nint, ulong, ulong, UnrealNativeCallFrame*, void>)&StubById,
+            InvokeById = (nint)(delegate* unmanaged[Cdecl]<nint, ulong, ulong, UnrealNativeCallFrame*, void>)&StubById,
         };
-        var objects = new UnrealObjectApiV2
+        var objects = new UnrealObjectApi
         {
-            StructSize = (uint)UnrealHostAbiV2.ObjectApiSize,
-            ValueSize = (uint)UnrealHostAbiV2.ValueSize,
+            StructSize = (uint)UnrealHostAbi.ObjectApiSize,
+            ValueSize = (uint)UnrealHostAbi.ValueSize,
             OpenUObjectScope = (nint)(delegate* unmanaged[Cdecl]<nint, ulong*, UnrealObjectReferenceStatus>)&StubOpenUObjectScope,
             CloseUObjectScope = (nint)(delegate* unmanaged[Cdecl]<nint, ulong, UnrealObjectReferenceStatus>)&StubCloseUObjectScope,
             RetainUObject = (nint)(delegate* unmanaged[Cdecl]<nint, ulong, ulong, UnrealObjectReferenceStatus>)&StubUObjectRefOp,
             ReleaseUObject = (nint)(delegate* unmanaged[Cdecl]<nint, ulong, ulong, UnrealObjectReferenceStatus>)&StubUObjectRefOp,
         };
-        var callbacks = new UnrealCallbackApiV2
+        var callbacks = new UnrealCallbackApi
         {
-            StructSize = (uint)UnrealHostAbiV2.CallbackApiSize,
+            StructSize = (uint)UnrealHostAbi.CallbackApiSize,
             EventFrameSize = 64,
             CallbackRequestSize = 64,
             CallbackResponseSize = 56,
@@ -126,19 +126,19 @@ public sealed unsafe class UnrealHostApiV2ContractTests
             RegisterCallback = (nint)(delegate* unmanaged[Cdecl]<nint, ulong, byte*, uint, nint, nint, ulong*, UnrealCallbackStatus>)&StubRegisterCallback,
             ReleaseCallback = (nint)(delegate* unmanaged[Cdecl]<nint, ulong, ulong, UnrealCallbackStatus>)&StubReleaseCallback,
         };
-        var services = new UnrealServiceApiV2
+        var services = new UnrealServiceApi
         {
-            StructSize = (uint)UnrealHostAbiV2.ServiceApiSize,
+            StructSize = (uint)UnrealHostAbi.ServiceApiSize,
         };
-        var hostApi = new UnrealHostApiV2
+        var hostApi = new UnrealHostApi
         {
-            AbiVersion = UnrealHostAbiV2.Version,
-            StructSize = (uint)UnrealHostAbiV2.HostApiSize,
+            AbiVersion = UnrealHostAbi.Version,
+            StructSize = (uint)UnrealHostAbi.HostApiSize,
             Capabilities =
-                UnrealHostCapabilitiesV2.Dispatch |
-                UnrealHostCapabilitiesV2.Objects |
-                UnrealHostCapabilitiesV2.Callbacks |
-                UnrealHostCapabilitiesV2.Services,
+                UnrealHostCapabilities.Dispatch |
+                UnrealHostCapabilities.Objects |
+                UnrealHostCapabilities.Callbacks |
+                UnrealHostCapabilities.Services,
             RetainContext = (nint)(delegate* unmanaged[Cdecl]<nint, byte>)&StubRetain,
             ReleaseContext = (nint)(delegate* unmanaged[Cdecl]<nint, void>)&StubRelease,
             Dispatch = (nint)(&dispatch),
@@ -175,11 +175,11 @@ public sealed unsafe class UnrealHostApiV2ContractTests
             Assert.True(invokeResp.IsSuccess);
             Assert.Equal(42, invokeResp.Value.Int32Value);
 
-            Span<UnrealNativeValueV3> byIdArgs = stackalloc UnrealNativeValueV3[0];
-            Span<UnrealNativeValueV3> byIdRes = stackalloc UnrealNativeValueV3[1];
-            UnrealNativeCallOutcomeV3 outcome = transport.ExecuteById(
-                UnrealNativeOperationV3.ReadProperty, target, 0xCAFEUL, byIdArgs, byIdRes, Span<byte>.Empty, 0);
-            Assert.Equal(UnrealNativeCallStatusV3.Success, outcome.Status);
+            Span<UnrealNativeValue> byIdArgs = stackalloc UnrealNativeValue[0];
+            Span<UnrealNativeValue> byIdRes = stackalloc UnrealNativeValue[1];
+            UnrealNativeCallOutcome outcome = transport.ExecuteById(
+                UnrealCallFrameOperation.ReadProperty, target, 0xCAFEUL, byIdArgs, byIdRes, Span<byte>.Empty, 0);
+            Assert.Equal(UnrealNativeCallStatus.Success, outcome.Status);
             Assert.Equal(1, _lastByIdCount);
 
             Assert.Equal(UnrealObjectReferenceStatus.Success, transport.OpenObjectReferenceScope(out ulong objScope));
@@ -201,7 +201,7 @@ public sealed unsafe class UnrealHostApiV2ContractTests
     private static void StubRelease(nint _) { _releaseCount++; }
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-    private static void StubReadPropertyByPath(nint _, ulong target, nint pathPtr, int pathLen, UnrealNativeCallFrameV3* frame)
+    private static void StubReadPropertyByPath(nint _, ulong target, nint pathPtr, int pathLen, UnrealNativeCallFrame* frame)
     {
         _readStringCallCount++;
         const uint needed = 5000;
@@ -209,54 +209,54 @@ public sealed unsafe class UnrealHostApiV2ContractTests
         {
             frame->RequiredResultCapacity = 1;
             frame->RequiredByteCapacity = needed;
-            frame->Status = UnrealNativeCallStatusV3.BufferTooSmall;
+            frame->Status = UnrealNativeCallStatus.BufferTooSmall;
             return;
         }
         new Span<byte>((void*)frame->ByteBuffer, (int)needed).Fill((byte)'X');
-        var res = (UnrealNativeValueV3*)frame->Results;
-        res[0] = new UnrealNativeValueV3
+        var res = (UnrealNativeValue*)frame->Results;
+        res[0] = new UnrealNativeValue
         {
-            Kind = UnrealNativeValueKindV3.String,
-            Flags = UnrealNativeValueFlagsV3.ArenaBacked,
+            Kind = UnrealNativeValueKind.String,
+            Flags = UnrealNativeValueFlags.ArenaBacked,
             Payload0 = 0,
             Payload1 = needed,
         };
         frame->ResultCount = 1;
         frame->ByteCount = needed;
-        frame->Status = UnrealNativeCallStatusV3.Success;
+        frame->Status = UnrealNativeCallStatus.Success;
     }
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-    private static void StubWritePropertyByPath(nint _, ulong target, nint pathPtr, int pathLen, UnrealNativeCallFrameV3* frame)
+    private static void StubWritePropertyByPath(nint _, ulong target, nint pathPtr, int pathLen, UnrealNativeCallFrame* frame)
     {
         _lastWriteTarget = target;
-        var args = (UnrealNativeValueV3*)frame->Arguments;
+        var args = (UnrealNativeValue*)frame->Arguments;
         _lastWriteCounter = checked((int)(long)args[0].Payload0);
         frame->ResultCount = 0;
-        frame->Status = UnrealNativeCallStatusV3.Success;
+        frame->Status = UnrealNativeCallStatus.Success;
     }
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-    private static void StubInvokeByPath(nint _, ulong target, nint pathPtr, int pathLen, UnrealNativeCallFrameV3* frame)
+    private static void StubInvokeByPath(nint _, ulong target, nint pathPtr, int pathLen, UnrealNativeCallFrame* frame)
     {
-        var args = (UnrealNativeValueV3*)frame->Arguments;
+        var args = (UnrealNativeValue*)frame->Arguments;
         int sum = checked((int)(long)args[0].Payload0) + checked((int)(long)args[1].Payload0);
-        var res = (UnrealNativeValueV3*)frame->Results;
-        res[0] = new UnrealNativeValueV3
+        var res = (UnrealNativeValue*)frame->Results;
+        res[0] = new UnrealNativeValue
         {
-            Kind = UnrealNativeValueKindV3.Int32,
+            Kind = UnrealNativeValueKind.Int32,
             Payload0 = unchecked((ulong)sum),
         };
         frame->ResultCount = 1;
-        frame->Status = UnrealNativeCallStatusV3.Success;
+        frame->Status = UnrealNativeCallStatus.Success;
     }
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-    private static void StubById(nint _, ulong target, ulong memberId, UnrealNativeCallFrameV3* frame)
+    private static void StubById(nint _, ulong target, ulong memberId, UnrealNativeCallFrame* frame)
     {
         _lastByIdCount++;
         frame->ResultCount = 1;
-        frame->Status = UnrealNativeCallStatusV3.Success;
+        frame->Status = UnrealNativeCallStatus.Success;
     }
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]

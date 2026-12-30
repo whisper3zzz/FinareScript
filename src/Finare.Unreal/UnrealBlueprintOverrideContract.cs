@@ -28,7 +28,7 @@ internal sealed record UnrealBlueprintOverrideRoute(
 internal sealed record UnrealBlueprintOverrideInvocationContract(
     MethodInfo Method,
     UnrealBlueprintOverrideAttribute Attribute,
-    UnrealManagedFunctionDispatcherV2.UnrealManagedFunctionSignature Signature,
+    UnrealManagedFunctionDispatcher.UnrealManagedFunctionSignature Signature,
     ParameterInfo[] Parameters);
 
 internal static class UnrealBlueprintOverrideContract
@@ -62,9 +62,9 @@ internal static class UnrealBlueprintOverrideContract
                     $"Blueprint override method '{GetMethodIdentity(method, scriptType)}' is hidden " +
                     "from the active managed instance dispatch surface.");
             }
-            if (!UnrealManagedFunctionDispatcherV2.TryCreateReviewedSignature(
+            if (!UnrealManagedFunctionDispatcher.TryCreateReviewedSignature(
                     method,
-                    out UnrealManagedFunctionDispatcherV2.UnrealManagedFunctionSignature? signature) ||
+                    out UnrealManagedFunctionDispatcher.UnrealManagedFunctionSignature? signature) ||
                 signature is null)
             {
                 throw new InvalidOperationException(
@@ -121,9 +121,9 @@ internal static class UnrealBlueprintOverrideContract
                     $"Blueprint override method '{GetMethodIdentity(method, scriptType)}' is hidden " +
                     "from the active managed instance dispatch surface.");
             }
-            if (!UnrealManagedFunctionDispatcherV2.TryCreateReviewedSignature(
+            if (!UnrealManagedFunctionDispatcher.TryCreateReviewedSignature(
                     method,
-                    out UnrealManagedFunctionDispatcherV2.UnrealManagedFunctionSignature? signature) ||
+                    out UnrealManagedFunctionDispatcher.UnrealManagedFunctionSignature? signature) ||
                 signature is null)
             {
                 throw new InvalidOperationException(

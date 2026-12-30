@@ -56,11 +56,11 @@ public sealed class UnrealReferenceContainerSupportTests
         };
         Span<byte> setArena = stackalloc byte[1024];
         int setBytes = 0;
-        Assert.False(UnrealNativeValueCodecV3.TryEncode(
+        Assert.False(UnrealNativeValueCodec.TryEncode(
             names,
             setArena,
             ref setBytes,
-            out UnrealNativeValueV3 _,
+            out UnrealNativeValue _,
             out _));
 
         IReadOnlyDictionary<UnrealName, int> map = new Dictionary<UnrealName, int>
@@ -70,11 +70,11 @@ public sealed class UnrealReferenceContainerSupportTests
         };
         Span<byte> mapArena = stackalloc byte[1024];
         int mapBytes = 0;
-        Assert.False(UnrealNativeValueCodecV3.TryEncode(
+        Assert.False(UnrealNativeValueCodec.TryEncode(
             map,
             mapArena,
             ref mapBytes,
-            out UnrealNativeValueV3 _,
+            out UnrealNativeValue _,
             out _));
     }
 
@@ -88,29 +88,29 @@ public sealed class UnrealReferenceContainerSupportTests
         };
         Span<byte> objectArena = stackalloc byte[1024];
         int objectByteCount = 0;
-        Assert.True(UnrealNativeValueCodecV3.TryEncode<IReadOnlyList<UnrealObjectHandle>>(
+        Assert.True(UnrealNativeValueCodec.TryEncode<IReadOnlyList<UnrealObjectHandle>>(
             objects,
             objectArena,
             ref objectByteCount,
-            out UnrealNativeValueV3 encodedObjects,
+            out UnrealNativeValue encodedObjects,
             out _));
         Assert.Equal(
-            UnrealTypeIdV3.FromPath("TArray<UObject*>"),
+            UnrealTypeId.FromPath("TArray<UObject*>"),
             encodedObjects.TypeId);
-        Assert.True(UnrealNativeValueCodecV3.TryCreateResultDescriptor<IReadOnlyList<UnrealObjectHandle>>(
-            out UnrealNativeValueV3 objectDescriptor,
+        Assert.True(UnrealNativeValueCodec.TryCreateResultDescriptor<IReadOnlyList<UnrealObjectHandle>>(
+            out UnrealNativeValue objectDescriptor,
             out _));
         Assert.Equal(encodedObjects.TypeId, objectDescriptor.TypeId);
-        Assert.True(UnrealNativeValueCodecV3.TryDecode(
+        Assert.True(UnrealNativeValueCodec.TryDecode(
             encodedObjects,
             objectArena,
             objectByteCount,
             out IReadOnlyList<UnrealObjectHandle>? decodedObjects));
         Assert.Equal(objects, decodedObjects);
 
-        UnrealNativeValueV3 wrongOuterId = encodedObjects;
-        wrongOuterId.TypeId = UnrealTypeIdV3.FromPath("TArray<AActor*>");
-        Assert.False(UnrealNativeValueCodecV3.TryDecode(
+        UnrealNativeValue wrongOuterId = encodedObjects;
+        wrongOuterId.TypeId = UnrealTypeId.FromPath("TArray<AActor*>");
+        Assert.False(UnrealNativeValueCodec.TryDecode(
             wrongOuterId,
             objectArena,
             objectByteCount,
@@ -122,16 +122,16 @@ public sealed class UnrealReferenceContainerSupportTests
         };
         Span<byte> classArena = stackalloc byte[1024];
         int classByteCount = 0;
-        Assert.True(UnrealNativeValueCodecV3.TryEncode<IReadOnlySet<UnrealClassHandle>>(
+        Assert.True(UnrealNativeValueCodec.TryEncode<IReadOnlySet<UnrealClassHandle>>(
             classes,
             classArena,
             ref classByteCount,
-            out UnrealNativeValueV3 encodedClasses,
+            out UnrealNativeValue encodedClasses,
             out _));
         Assert.Equal(
-            UnrealTypeIdV3.FromPath("TSet<UClass*>"),
+            UnrealTypeId.FromPath("TSet<UClass*>"),
             encodedClasses.TypeId);
-        Assert.True(UnrealNativeValueCodecV3.TryDecode(
+        Assert.True(UnrealNativeValueCodec.TryDecode(
             encodedClasses,
             classArena,
             classByteCount,
@@ -148,22 +148,22 @@ public sealed class UnrealReferenceContainerSupportTests
             };
         Span<byte> softArena = stackalloc byte[2048];
         int softByteCount = 0;
-        Assert.True(UnrealNativeValueCodecV3.TryEncode<
+        Assert.True(UnrealNativeValueCodec.TryEncode<
             IReadOnlyDictionary<UnrealSoftObjectHandle, UnrealSoftClassHandle>>(
             soft,
             softArena,
             ref softByteCount,
-            out UnrealNativeValueV3 encodedSoft,
+            out UnrealNativeValue encodedSoft,
             out _));
         Assert.Equal(
-            UnrealTypeIdV3.FromPath("TMap<FSoftObjectPath,FSoftClassPath>"),
+            UnrealTypeId.FromPath("TMap<FSoftObjectPath,FSoftClassPath>"),
             encodedSoft.TypeId);
-        Assert.True(UnrealNativeValueCodecV3.TryCreateResultDescriptor<
+        Assert.True(UnrealNativeValueCodec.TryCreateResultDescriptor<
             IReadOnlyDictionary<UnrealSoftObjectHandle, UnrealSoftClassHandle>>(
-            out UnrealNativeValueV3 softDescriptor,
+            out UnrealNativeValue softDescriptor,
             out _));
         Assert.Equal(encodedSoft.TypeId, softDescriptor.TypeId);
-        Assert.True(UnrealNativeValueCodecV3.TryDecode(
+        Assert.True(UnrealNativeValueCodec.TryDecode(
             encodedSoft,
             softArena,
             softByteCount,
@@ -172,13 +172,13 @@ public sealed class UnrealReferenceContainerSupportTests
 
         Span<byte> primitiveArena = stackalloc byte[512];
         int primitiveByteCount = 0;
-        Assert.True(UnrealNativeValueCodecV3.TryEncode<IReadOnlyList<int>>(
+        Assert.True(UnrealNativeValueCodec.TryEncode<IReadOnlyList<int>>(
             new[] { 7, 11 },
             primitiveArena,
             ref primitiveByteCount,
-            out UnrealNativeValueV3 encodedPrimitives,
+            out UnrealNativeValue encodedPrimitives,
             out _));
-        Assert.Equal(UnrealTypeIdV3.FromPath("TArray<int32>"), encodedPrimitives.TypeId);
+        Assert.Equal(UnrealTypeId.FromPath("TArray<int32>"), encodedPrimitives.TypeId);
     }
 
     [Fact]
@@ -189,19 +189,19 @@ public sealed class UnrealReferenceContainerSupportTests
 
         Assert.Empty(result.Diagnostics);
         Assert.Contains(
-            $"0x{UnrealTypeIdV3.FromPath("TArray<UObject*>"):X16}ull",
+            $"0x{UnrealTypeId.FromPath("TArray<UObject*>"):X16}ull",
             result.Source,
             StringComparison.Ordinal);
         Assert.Contains(
-            $"0x{UnrealTypeIdV3.FromPath("TSet<UClass*>"):X16}ull",
+            $"0x{UnrealTypeId.FromPath("TSet<UClass*>"):X16}ull",
             result.Source,
             StringComparison.Ordinal);
         Assert.Contains(
-            $"0x{UnrealTypeIdV3.FromPath("TMap<FSoftObjectPath,FSoftClassPath>"):X16}ull",
+            $"0x{UnrealTypeId.FromPath("TMap<FSoftObjectPath,FSoftClassPath>"):X16}ull",
             result.Source,
             StringComparison.Ordinal);
         Assert.DoesNotContain(
-            $"0x{UnrealTypeIdV3.FromPath("TArray<AActor*>"):X16}ull",
+            $"0x{UnrealTypeId.FromPath("TArray<AActor*>"):X16}ull",
             result.Source,
             StringComparison.Ordinal);
         Assert.Contains("TArray<AActor*> NativeValue", result.Source, StringComparison.Ordinal);

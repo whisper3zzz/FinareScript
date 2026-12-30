@@ -473,13 +473,13 @@ public sealed partial class NativeUnrealInvocationBridge
     }
 
     public bool SupportsParentInvocation =>
-        _transport is IUnrealNativeCallFrameTransportV3 frameTransport &&
+        _transport is IUnrealNativeCallFrameTransport frameTransport &&
         _transport is IUnrealNativeCallFrameScopeFactory &&
         (frameTransport.Capabilities &
-            (UnrealNativeCapabilitiesV3.BlueprintParentCalls |
-             UnrealNativeCapabilitiesV3.CorrelatedResults)) ==
-        (UnrealNativeCapabilitiesV3.BlueprintParentCalls |
-         UnrealNativeCapabilitiesV3.CorrelatedResults);
+            (UnrealNativeCapabilities.BlueprintParentCalls |
+             UnrealNativeCapabilities.CorrelatedResults)) ==
+        (UnrealNativeCapabilities.BlueprintParentCalls |
+         UnrealNativeCapabilities.CorrelatedResults);
 
     public UnrealCallbackScope Callbacks
     {
@@ -547,14 +547,14 @@ public sealed partial class NativeUnrealInvocationBridge
         _transport as IUnrealAsyncServiceTransport;
 
     public bool SupportsFastInvocation =>
-        _transport is IUnrealNativeCallFrameTransportV3 callFrameTransport &&
-        callFrameTransport.Capabilities != UnrealNativeCapabilitiesV3.None ||
+        _transport is IUnrealNativeCallFrameTransport callFrameTransport &&
+        callFrameTransport.Capabilities != UnrealNativeCapabilities.None ||
         _transport is IUnrealNativeFastInvocationTransport fastTransport &&
         fastTransport.SupportsFastInvocation;
 
     public bool SupportsTypedInvocation =>
-        _transport is IUnrealNativeCallFrameTransportV3 callFrameTransport &&
-        callFrameTransport.Capabilities != UnrealNativeCapabilitiesV3.None;
+        _transport is IUnrealNativeCallFrameTransport callFrameTransport &&
+        callFrameTransport.Capabilities != UnrealNativeCapabilities.None;
 
     public long CallFrameInvocationCount => Interlocked.Read(ref _callFrameInvocationCount);
 
@@ -734,13 +734,13 @@ public sealed partial class NativeUnrealInvocationBridge
         if (typeof(T) == typeof(UnrealByteBuffer)) RequireByteBuffers();
         Span<byte> arena = stackalloc byte[CallFrameArenaByteCapacity];
         if (TryExecuteCallFrameResult<T>(
-                UnrealNativeOperationV3.ReadProperty,
+                UnrealCallFrameOperation.ReadProperty,
                 target,
                 memberId,
-                ReadOnlySpan<UnrealNativeValueV3>.Empty,
+                ReadOnlySpan<UnrealNativeValue>.Empty,
                 arena,
                 0,
-                UnrealNativeCapabilitiesV3.None,
+                UnrealNativeCapabilities.None,
                 out T callFrameResult,
                 propertyPath))
         {
@@ -773,14 +773,14 @@ public sealed partial class NativeUnrealInvocationBridge
         int arenaCapacity = value is UnrealByteBuffer buffer ? Math.Max(CallFrameArenaByteCapacity, buffer.Length) : CallFrameArenaByteCapacity;
         Span<byte> arena = arenaCapacity == CallFrameArenaByteCapacity ? stackalloc byte[CallFrameArenaByteCapacity] : new byte[arenaCapacity];
         int byteCount = 0;
-        if (UnrealNativeValueCodecV3.TryEncode(
+        if (UnrealNativeValueCodec.TryEncode(
                 value,
                 arena,
                 ref byteCount,
-                out UnrealNativeValueV3 argument,
-                out UnrealNativeCapabilitiesV3 requiredCapability) &&
+                out UnrealNativeValue argument,
+                out UnrealNativeCapabilities requiredCapability) &&
             TryExecuteCallFrameVoid(
-                UnrealNativeOperationV3.WriteProperty,
+                UnrealCallFrameOperation.WriteProperty,
                 target,
                 memberId,
                 MemoryMarshal.CreateReadOnlySpan(ref argument, 1),
@@ -884,20 +884,20 @@ public sealed partial class NativeUnrealInvocationBridge
         if (TryExecuteFixedResult(
                 target,
                 memberId,
-                ReadOnlySpan<UnrealNativeValueV3>.Empty,
+                ReadOnlySpan<UnrealNativeValue>.Empty,
                 out TResult fixedResult))
         {
             return fixedResult;
         }
         Span<byte> arena = stackalloc byte[CallFrameArenaByteCapacity];
         if (TryExecuteCallFrameResult(
-                UnrealNativeOperationV3.Invoke,
+                UnrealCallFrameOperation.Invoke,
                 target,
                 memberId,
-                ReadOnlySpan<UnrealNativeValueV3>.Empty,
+                ReadOnlySpan<UnrealNativeValue>.Empty,
                 arena,
                 0,
-                UnrealNativeCapabilitiesV3.None,
+                UnrealNativeCapabilities.None,
                 out TResult result))
         {
             return result;
@@ -921,22 +921,22 @@ public sealed partial class NativeUnrealInvocationBridge
         {
             return (TResult)InvokeWithOutputs(target, memberId, memberPath, typeof(TResult), [new(typeof(T0), UnrealParameterDirection.Input, argument0)]).ReturnValue!;
         }
-        Span<UnrealNativeValueV3> arguments = stackalloc UnrealNativeValueV3[1];
-        if (UnrealNativeFixedValueCodecV3.TryEncode(argument0, out arguments[0]) &&
+        Span<UnrealNativeValue> arguments = stackalloc UnrealNativeValue[1];
+        if (UnrealNativeFixedValueCodec.TryEncode(argument0, out arguments[0]) &&
             TryExecuteFixedResult(target, memberId, arguments, out TResult fixedResult))
         {
             return fixedResult;
         }
         Span<byte> arena = stackalloc byte[CallFrameArenaByteCapacity];
         int byteCount = 0;
-        if (UnrealNativeValueCodecV3.TryEncode(
+        if (UnrealNativeValueCodec.TryEncode(
                 argument0,
                 arena,
                 ref byteCount,
                 out arguments[0],
-                out UnrealNativeCapabilitiesV3 capabilities) &&
+                out UnrealNativeCapabilities capabilities) &&
             TryExecuteCallFrameResult(
-                UnrealNativeOperationV3.Invoke,
+                UnrealCallFrameOperation.Invoke,
                 target,
                 memberId,
                 arguments,
@@ -970,13 +970,13 @@ public sealed partial class NativeUnrealInvocationBridge
         if (typeof(TResult) == typeof(int) &&
             typeof(T0) == typeof(int) &&
             typeof(T1) == typeof(int) &&
-            _transport is IUnrealNativeScalarInvocationTransportV3 scalarTransport &&
+            _transport is IUnrealNativeScalarInvocationTransport scalarTransport &&
             scalarTransport.SupportsInt32x2Invocation)
         {
             int nativeArgument0 = Unsafe.As<T0, int>(ref argument0);
             int nativeArgument1 = Unsafe.As<T1, int>(ref argument1);
             long profilerStart = BeginProfilerSample();
-            UnrealNativeCallOutcomeV3 scalarOutcome =
+            UnrealNativeCallOutcome scalarOutcome =
                 scalarTransport.ExecuteInt32x2ById(
                     target,
                     memberId,
@@ -996,29 +996,29 @@ public sealed partial class NativeUnrealInvocationBridge
                 return Unsafe.As<int, TResult>(ref scalarResult);
             }
         }
-        Span<UnrealNativeValueV3> arguments = stackalloc UnrealNativeValueV3[2];
-        if (UnrealNativeFixedValueCodecV3.TryEncode(argument0, out arguments[0]) &&
-            UnrealNativeFixedValueCodecV3.TryEncode(argument1, out arguments[1]) &&
+        Span<UnrealNativeValue> arguments = stackalloc UnrealNativeValue[2];
+        if (UnrealNativeFixedValueCodec.TryEncode(argument0, out arguments[0]) &&
+            UnrealNativeFixedValueCodec.TryEncode(argument1, out arguments[1]) &&
             TryExecuteFixedResult(target, memberId, arguments, out TResult fixedResult))
         {
             return fixedResult;
         }
         Span<byte> arena = stackalloc byte[CallFrameArenaByteCapacity];
         int byteCount = 0;
-        if (UnrealNativeValueCodecV3.TryEncode(
+        if (UnrealNativeValueCodec.TryEncode(
                 argument0,
                 arena,
                 ref byteCount,
                 out arguments[0],
-                out UnrealNativeCapabilitiesV3 capability0) &&
-            UnrealNativeValueCodecV3.TryEncode(
+                out UnrealNativeCapabilities capability0) &&
+            UnrealNativeValueCodec.TryEncode(
                 argument1,
                 arena,
                 ref byteCount,
                 out arguments[1],
-                out UnrealNativeCapabilitiesV3 capability1) &&
+                out UnrealNativeCapabilities capability1) &&
             TryExecuteCallFrameResult(
-                UnrealNativeOperationV3.Invoke,
+                UnrealCallFrameOperation.Invoke,
                 target,
                 memberId,
                 arguments,
@@ -1050,10 +1050,10 @@ public sealed partial class NativeUnrealInvocationBridge
         {
             return (TResult)InvokeWithOutputs(target, memberId, memberPath, typeof(TResult), [new(typeof(T0), UnrealParameterDirection.Input, argument0), new(typeof(T1), UnrealParameterDirection.Input, argument1), new(typeof(T2), UnrealParameterDirection.Input, argument2)]).ReturnValue!;
         }
-        Span<UnrealNativeValueV3> arguments = stackalloc UnrealNativeValueV3[3];
-        if (UnrealNativeFixedValueCodecV3.TryEncode(argument0, out arguments[0]) &&
-            UnrealNativeFixedValueCodecV3.TryEncode(argument1, out arguments[1]) &&
-            UnrealNativeFixedValueCodecV3.TryEncode(argument2, out arguments[2]) &&
+        Span<UnrealNativeValue> arguments = stackalloc UnrealNativeValue[3];
+        if (UnrealNativeFixedValueCodec.TryEncode(argument0, out arguments[0]) &&
+            UnrealNativeFixedValueCodec.TryEncode(argument1, out arguments[1]) &&
+            UnrealNativeFixedValueCodec.TryEncode(argument2, out arguments[2]) &&
             TryExecuteFixedResult(target, memberId, arguments, out TResult fixedResult))
         {
             return fixedResult;
@@ -1067,9 +1067,9 @@ public sealed partial class NativeUnrealInvocationBridge
                 arguments,
                 arena,
                 ref byteCount,
-                out UnrealNativeCapabilitiesV3 capabilities) &&
+                out UnrealNativeCapabilities capabilities) &&
             TryExecuteCallFrameResult(
-                UnrealNativeOperationV3.Invoke,
+                UnrealCallFrameOperation.Invoke,
                 target,
                 memberId,
                 arguments,
@@ -1102,11 +1102,11 @@ public sealed partial class NativeUnrealInvocationBridge
         {
             return (TResult)InvokeWithOutputs(target, memberId, memberPath, typeof(TResult), [new(typeof(T0), UnrealParameterDirection.Input, argument0), new(typeof(T1), UnrealParameterDirection.Input, argument1), new(typeof(T2), UnrealParameterDirection.Input, argument2), new(typeof(T3), UnrealParameterDirection.Input, argument3)]).ReturnValue!;
         }
-        Span<UnrealNativeValueV3> arguments = stackalloc UnrealNativeValueV3[4];
-        if (UnrealNativeFixedValueCodecV3.TryEncode(argument0, out arguments[0]) &&
-            UnrealNativeFixedValueCodecV3.TryEncode(argument1, out arguments[1]) &&
-            UnrealNativeFixedValueCodecV3.TryEncode(argument2, out arguments[2]) &&
-            UnrealNativeFixedValueCodecV3.TryEncode(argument3, out arguments[3]) &&
+        Span<UnrealNativeValue> arguments = stackalloc UnrealNativeValue[4];
+        if (UnrealNativeFixedValueCodec.TryEncode(argument0, out arguments[0]) &&
+            UnrealNativeFixedValueCodec.TryEncode(argument1, out arguments[1]) &&
+            UnrealNativeFixedValueCodec.TryEncode(argument2, out arguments[2]) &&
+            UnrealNativeFixedValueCodec.TryEncode(argument3, out arguments[3]) &&
             TryExecuteFixedResult(target, memberId, arguments, out TResult fixedResult))
         {
             return fixedResult;
@@ -1121,9 +1121,9 @@ public sealed partial class NativeUnrealInvocationBridge
                 arguments,
                 arena,
                 ref byteCount,
-                out UnrealNativeCapabilitiesV3 capabilities) &&
+                out UnrealNativeCapabilities capabilities) &&
             TryExecuteCallFrameResult(
-                UnrealNativeOperationV3.Invoke,
+                UnrealCallFrameOperation.Invoke,
                 target,
                 memberId,
                 arguments,
@@ -1157,18 +1157,18 @@ public sealed partial class NativeUnrealInvocationBridge
         if (TryExecuteFixedVoid(
                 target,
                 memberId,
-                ReadOnlySpan<UnrealNativeValueV3>.Empty))
+                ReadOnlySpan<UnrealNativeValue>.Empty))
         {
             return;
         }
         if (TryExecuteCallFrameVoid(
-                UnrealNativeOperationV3.Invoke,
+                UnrealCallFrameOperation.Invoke,
                 target,
                 memberId,
-                ReadOnlySpan<UnrealNativeValueV3>.Empty,
+                ReadOnlySpan<UnrealNativeValue>.Empty,
                 Span<byte>.Empty,
                 0,
-                UnrealNativeCapabilitiesV3.None))
+                UnrealNativeCapabilities.None))
         {
             return;
         }
@@ -1192,22 +1192,22 @@ public sealed partial class NativeUnrealInvocationBridge
             InvokeWithOutputs(target, memberId, memberPath, typeof(void), [new(typeof(T0), UnrealParameterDirection.Input, argument0)]);
             return;
         }
-        Span<UnrealNativeValueV3> arguments = stackalloc UnrealNativeValueV3[1];
-        if (UnrealNativeFixedValueCodecV3.TryEncode(argument0, out arguments[0]) &&
+        Span<UnrealNativeValue> arguments = stackalloc UnrealNativeValue[1];
+        if (UnrealNativeFixedValueCodec.TryEncode(argument0, out arguments[0]) &&
             TryExecuteFixedVoid(target, memberId, arguments))
         {
             return;
         }
         Span<byte> arena = stackalloc byte[CallFrameArenaByteCapacity];
         int byteCount = 0;
-        if (UnrealNativeValueCodecV3.TryEncode(
+        if (UnrealNativeValueCodec.TryEncode(
                 argument0,
                 arena,
                 ref byteCount,
                 out arguments[0],
-                out UnrealNativeCapabilitiesV3 capabilities) &&
+                out UnrealNativeCapabilities capabilities) &&
             TryExecuteCallFrameVoid(
-                UnrealNativeOperationV3.Invoke,
+                UnrealCallFrameOperation.Invoke,
                 target,
                 memberId,
                 arguments,
@@ -1238,29 +1238,29 @@ public sealed partial class NativeUnrealInvocationBridge
             InvokeWithOutputs(target, memberId, memberPath, typeof(void), [new(typeof(T0), UnrealParameterDirection.Input, argument0), new(typeof(T1), UnrealParameterDirection.Input, argument1)]);
             return;
         }
-        Span<UnrealNativeValueV3> arguments = stackalloc UnrealNativeValueV3[2];
-        if (UnrealNativeFixedValueCodecV3.TryEncode(argument0, out arguments[0]) &&
-            UnrealNativeFixedValueCodecV3.TryEncode(argument1, out arguments[1]) &&
+        Span<UnrealNativeValue> arguments = stackalloc UnrealNativeValue[2];
+        if (UnrealNativeFixedValueCodec.TryEncode(argument0, out arguments[0]) &&
+            UnrealNativeFixedValueCodec.TryEncode(argument1, out arguments[1]) &&
             TryExecuteFixedVoid(target, memberId, arguments))
         {
             return;
         }
         Span<byte> arena = stackalloc byte[CallFrameArenaByteCapacity];
         int byteCount = 0;
-        if (UnrealNativeValueCodecV3.TryEncode(
+        if (UnrealNativeValueCodec.TryEncode(
                 argument0,
                 arena,
                 ref byteCount,
                 out arguments[0],
-                out UnrealNativeCapabilitiesV3 capability0) &&
-            UnrealNativeValueCodecV3.TryEncode(
+                out UnrealNativeCapabilities capability0) &&
+            UnrealNativeValueCodec.TryEncode(
                 argument1,
                 arena,
                 ref byteCount,
                 out arguments[1],
-                out UnrealNativeCapabilitiesV3 capability1) &&
+                out UnrealNativeCapabilities capability1) &&
             TryExecuteCallFrameVoid(
-                UnrealNativeOperationV3.Invoke,
+                UnrealCallFrameOperation.Invoke,
                 target,
                 memberId,
                 arguments,
@@ -1292,10 +1292,10 @@ public sealed partial class NativeUnrealInvocationBridge
             InvokeWithOutputs(target, memberId, memberPath, typeof(void), [new(typeof(T0), UnrealParameterDirection.Input, argument0), new(typeof(T1), UnrealParameterDirection.Input, argument1), new(typeof(T2), UnrealParameterDirection.Input, argument2)]);
             return;
         }
-        Span<UnrealNativeValueV3> arguments = stackalloc UnrealNativeValueV3[3];
-        if (UnrealNativeFixedValueCodecV3.TryEncode(argument0, out arguments[0]) &&
-            UnrealNativeFixedValueCodecV3.TryEncode(argument1, out arguments[1]) &&
-            UnrealNativeFixedValueCodecV3.TryEncode(argument2, out arguments[2]) &&
+        Span<UnrealNativeValue> arguments = stackalloc UnrealNativeValue[3];
+        if (UnrealNativeFixedValueCodec.TryEncode(argument0, out arguments[0]) &&
+            UnrealNativeFixedValueCodec.TryEncode(argument1, out arguments[1]) &&
+            UnrealNativeFixedValueCodec.TryEncode(argument2, out arguments[2]) &&
             TryExecuteFixedVoid(target, memberId, arguments))
         {
             return;
@@ -1309,9 +1309,9 @@ public sealed partial class NativeUnrealInvocationBridge
                 arguments,
                 arena,
                 ref byteCount,
-                out UnrealNativeCapabilitiesV3 capabilities) &&
+                out UnrealNativeCapabilities capabilities) &&
             TryExecuteCallFrameVoid(
-                UnrealNativeOperationV3.Invoke,
+                UnrealCallFrameOperation.Invoke,
                 target,
                 memberId,
                 arguments,
@@ -1344,11 +1344,11 @@ public sealed partial class NativeUnrealInvocationBridge
             InvokeWithOutputs(target, memberId, memberPath, typeof(void), [new(typeof(T0), UnrealParameterDirection.Input, argument0), new(typeof(T1), UnrealParameterDirection.Input, argument1), new(typeof(T2), UnrealParameterDirection.Input, argument2), new(typeof(T3), UnrealParameterDirection.Input, argument3)]);
             return;
         }
-        Span<UnrealNativeValueV3> arguments = stackalloc UnrealNativeValueV3[4];
-        if (UnrealNativeFixedValueCodecV3.TryEncode(argument0, out arguments[0]) &&
-            UnrealNativeFixedValueCodecV3.TryEncode(argument1, out arguments[1]) &&
-            UnrealNativeFixedValueCodecV3.TryEncode(argument2, out arguments[2]) &&
-            UnrealNativeFixedValueCodecV3.TryEncode(argument3, out arguments[3]) &&
+        Span<UnrealNativeValue> arguments = stackalloc UnrealNativeValue[4];
+        if (UnrealNativeFixedValueCodec.TryEncode(argument0, out arguments[0]) &&
+            UnrealNativeFixedValueCodec.TryEncode(argument1, out arguments[1]) &&
+            UnrealNativeFixedValueCodec.TryEncode(argument2, out arguments[2]) &&
+            UnrealNativeFixedValueCodec.TryEncode(argument3, out arguments[3]) &&
             TryExecuteFixedVoid(target, memberId, arguments))
         {
             return;
@@ -1363,9 +1363,9 @@ public sealed partial class NativeUnrealInvocationBridge
                 arguments,
                 arena,
                 ref byteCount,
-                out UnrealNativeCapabilitiesV3 capabilities) &&
+                out UnrealNativeCapabilities capabilities) &&
             TryExecuteCallFrameVoid(
-                UnrealNativeOperationV3.Invoke,
+                UnrealCallFrameOperation.Invoke,
                 target,
                 memberId,
                 arguments,
@@ -1396,7 +1396,7 @@ public sealed partial class NativeUnrealInvocationBridge
         Type returnType,
         IReadOnlyList<UnrealOutputArgument> arguments)
         => InvokeWithOutputsCore(
-            UnrealNativeOperationV3.Invoke,
+            UnrealCallFrameOperation.Invoke,
             target,
             memberId,
             memberPath,
@@ -1410,7 +1410,7 @@ public sealed partial class NativeUnrealInvocationBridge
         Type returnType,
         IReadOnlyList<UnrealOutputArgument> arguments)
         => InvokeWithOutputsCore(
-            UnrealNativeOperationV3.InvokeParent,
+            UnrealCallFrameOperation.InvokeParent,
             host,
             memberId,
             memberPath,
@@ -1418,7 +1418,7 @@ public sealed partial class NativeUnrealInvocationBridge
             arguments);
 
     private UnrealOutputInvocationResult InvokeWithOutputsCore(
-        UnrealNativeOperationV3 operation,
+        UnrealCallFrameOperation operation,
         UnrealObjectHandle target,
         ulong memberId,
         string memberPath,
@@ -1459,12 +1459,12 @@ public sealed partial class NativeUnrealInvocationBridge
                 "ABI v3 supports at most 64 input and 64 result cells per invocation.");
         }
 
-        Span<UnrealNativeValueV3> encodedArguments =
-            inputCount == 0 ? Span<UnrealNativeValueV3>.Empty : stackalloc UnrealNativeValueV3[inputCount];
-        Span<UnrealNativeValueV3> results =
-            resultCount == 0 ? Span<UnrealNativeValueV3>.Empty : stackalloc UnrealNativeValueV3[resultCount];
+        Span<UnrealNativeValue> encodedArguments =
+            inputCount == 0 ? Span<UnrealNativeValue>.Empty : stackalloc UnrealNativeValue[inputCount];
+        Span<UnrealNativeValue> results =
+            resultCount == 0 ? Span<UnrealNativeValue>.Empty : stackalloc UnrealNativeValue[resultCount];
         int arenaCapacity = CallFrameArenaByteCapacity;
-        if (operation != UnrealNativeOperationV3.InvokeParent)
+        if (operation != UnrealCallFrameOperation.InvokeParent)
         {
             foreach (var argument in arguments)
                 if (argument.Direction != UnrealParameterDirection.Output && argument.Value is UnrealByteBuffer buffer)
@@ -1475,7 +1475,7 @@ public sealed partial class NativeUnrealInvocationBridge
         // Encode parent inputs once into the bounded managed-function arena.
         // The call arena is sized after encoding so a large input remains
         // valid without preallocating the output retry buffer.
-        byte[]? parentInputArena = operation == UnrealNativeOperationV3.InvokeParent
+        byte[]? parentInputArena = operation == UnrealCallFrameOperation.InvokeParent
             ? ArrayPool<byte>.Shared.Rent(ParentInputArenaByteCapacity)
             : null;
         IUnrealNativeCallFrameScope? invocation = null;
@@ -1489,19 +1489,19 @@ public sealed partial class NativeUnrealInvocationBridge
             int inputByteCount = 0;
             int inputIndex = 0;
             int resultIndex = 0;
-            UnrealNativeCapabilitiesV3 requiredCapabilities =
-                UnrealNativeCapabilitiesV3.OutputAndReference |
-                (operation == UnrealNativeOperationV3.InvokeParent
-                    ? UnrealNativeCapabilitiesV3.BlueprintParentCalls |
-                      UnrealNativeCapabilitiesV3.CorrelatedResults
-                    : UnrealNativeCapabilitiesV3.None);
+            UnrealNativeCapabilities requiredCapabilities =
+                UnrealNativeCapabilities.OutputAndReference |
+                (operation == UnrealCallFrameOperation.InvokeParent
+                    ? UnrealNativeCapabilities.BlueprintParentCalls |
+                      UnrealNativeCapabilities.CorrelatedResults
+                    : UnrealNativeCapabilities.None);
 
             if (returnType != typeof(void))
             {
-                if (!UnrealNativeValueCodecV3.TryCreateResultDescriptor(
+                if (!UnrealNativeValueCodec.TryCreateResultDescriptor(
                         returnType,
                         out results[resultIndex++],
-                        out UnrealNativeCapabilitiesV3 returnCapability))
+                        out UnrealNativeCapabilities returnCapability))
                 {
                     throw new NotSupportedException(
                         $"Generated output invocation '{memberPath}' has an unsupported return type.");
@@ -1513,13 +1513,13 @@ public sealed partial class NativeUnrealInvocationBridge
             {
                 if (argument.Direction != UnrealParameterDirection.Output)
                 {
-                    if (!UnrealNativeValueCodecV3.TryEncodeObject(
+                    if (!UnrealNativeValueCodec.TryEncodeObject(
                             argument.Value,
                             argument.Type,
                             arena,
                             ref inputByteCount,
                             out encodedArguments[inputIndex++],
-                            out UnrealNativeCapabilitiesV3 inputCapability))
+                            out UnrealNativeCapabilities inputCapability))
                     {
                         throw new NotSupportedException(
                             $"Generated output invocation '{memberPath}' has an unsupported input value.");
@@ -1528,10 +1528,10 @@ public sealed partial class NativeUnrealInvocationBridge
                 }
                 if (argument.Direction != UnrealParameterDirection.Input)
                 {
-                    if (!UnrealNativeValueCodecV3.TryCreateResultDescriptor(
+                    if (!UnrealNativeValueCodec.TryCreateResultDescriptor(
                             argument.Type,
                             out results[resultIndex++],
-                            out UnrealNativeCapabilitiesV3 outputCapability))
+                            out UnrealNativeCapabilities outputCapability))
                     {
                         throw new NotSupportedException(
                             $"Generated output invocation '{memberPath}' has an unsupported output type.");
@@ -1551,12 +1551,12 @@ public sealed partial class NativeUnrealInvocationBridge
 
             if (!TryGetCallFrameTransport(
                     requiredCapabilities,
-                    out IUnrealNativeCallFrameTransportV3? transport))
+                    out IUnrealNativeCallFrameTransport? transport))
             {
                 throw new NotSupportedException(
                     $"The native Unreal transport does not advertise the required ABI v3 capabilities: {requiredCapabilities}.");
             }
-            if (operation == UnrealNativeOperationV3.InvokeParent)
+            if (operation == UnrealCallFrameOperation.InvokeParent)
             {
                 if (transport is not IUnrealNativeCallFrameScopeFactory scopeFactory ||
                     (invocation = scopeFactory.BeginCallFrameInvocation()) is null)
@@ -1572,7 +1572,7 @@ public sealed partial class NativeUnrealInvocationBridge
             }
             transport = invocation ?? transport;
             long profilerStart = BeginProfilerSample();
-            UnrealNativeCallOutcomeV3 outcome = transport!.ExecuteById(
+            UnrealNativeCallOutcome outcome = transport!.ExecuteById(
                 operation,
                 target,
                 memberId,
@@ -1581,7 +1581,7 @@ public sealed partial class NativeUnrealInvocationBridge
                 arena,
                 inputByteCount);
             byte[]? retryArena = null;
-            if (outcome.Status == UnrealNativeCallStatusV3.BufferTooSmall &&
+            if (outcome.Status == UnrealNativeCallStatus.BufferTooSmall &&
                 outcome.RequiredByteCapacity > arena.Length)
             {
                 ValidateBinaryRetryCapacity(requiredCapabilities, outcome.RequiredByteCapacity);
@@ -1603,7 +1603,7 @@ public sealed partial class NativeUnrealInvocationBridge
             resultIndex = 0;
             object? returnValue = null;
             if (returnType != typeof(void) &&
-                !UnrealNativeValueCodecV3.TryDecodeObject(
+                !UnrealNativeValueCodec.TryDecodeObject(
                     returnType,
                     in results[resultIndex++],
                     resultArena,
@@ -1621,7 +1621,7 @@ public sealed partial class NativeUnrealInvocationBridge
                 {
                     continue;
                 }
-                if (!UnrealNativeValueCodecV3.TryDecodeObject(
+                if (!UnrealNativeValueCodec.TryDecodeObject(
                         argument.Type,
                         in results[resultIndex++],
                         resultArena,
@@ -1654,35 +1654,35 @@ public sealed partial class NativeUnrealInvocationBridge
 
     private void RequireByteBuffers()
     {
-        if (!TryGetCallFrameTransport(UnrealNativeCapabilitiesV3.ByteBuffers, out _))
+        if (!TryGetCallFrameTransport(UnrealNativeCapabilities.ByteBuffers, out _))
             throw new NotSupportedException("The native transport does not advertise binary buffer support.");
     }
 
-    private static void ValidateBinaryRetryCapacity(UnrealNativeCapabilitiesV3 capabilities, int capacity)
+    private static void ValidateBinaryRetryCapacity(UnrealNativeCapabilities capabilities, int capacity)
     {
-        if ((capabilities & UnrealNativeCapabilitiesV3.ByteBuffers) != 0 && capacity > UnrealByteBuffer.MaximumCallBytes)
+        if ((capabilities & UnrealNativeCapabilities.ByteBuffers) != 0 && capacity > UnrealByteBuffer.MaximumCallBytes)
             throw new NotSupportedException("Binary invocation input/output arena exceeds 64 MiB.");
     }
 
     private bool TryExecuteFixedResult<TResult>(
         UnrealObjectHandle target,
         ulong memberId,
-        ReadOnlySpan<UnrealNativeValueV3> arguments,
+        ReadOnlySpan<UnrealNativeValue> arguments,
         out TResult result)
     {
         result = default!;
-        if (_transport is not IUnrealNativeFixedInvocationTransportV3 transport ||
+        if (_transport is not IUnrealNativeFixedInvocationTransport transport ||
             !transport.SupportsFixedInvocation ||
-            !UnrealNativeFixedValueCodecV3.TryCreateResultDescriptor<TResult>(
-                out UnrealNativeValueV3 descriptor))
+            !UnrealNativeFixedValueCodec.TryCreateResultDescriptor<TResult>(
+                out UnrealNativeValue descriptor))
         {
             return false;
         }
 
-        Span<UnrealNativeValueV3> results = stackalloc UnrealNativeValueV3[1];
+        Span<UnrealNativeValue> results = stackalloc UnrealNativeValue[1];
         results[0] = descriptor;
         long profilerStart = BeginProfilerSample();
-        UnrealNativeCallOutcomeV3 outcome = transport.ExecuteFixedById(
+        UnrealNativeCallOutcome outcome = transport.ExecuteFixedById(
             target,
             memberId,
             arguments,
@@ -1692,7 +1692,7 @@ public sealed partial class NativeUnrealInvocationBridge
             return false;
         }
         RequireCallFrameSuccess(outcome, expectedResultCount: 1, target, memberId);
-        if (!UnrealNativeFixedValueCodecV3.TryDecode(in results[0], out result))
+        if (!UnrealNativeFixedValueCodec.TryDecode(in results[0], out result))
         {
             throw new InvalidOperationException(
                 "The ABI v3 fixed-value transport returned an incompatible result.");
@@ -1705,19 +1705,19 @@ public sealed partial class NativeUnrealInvocationBridge
     private bool TryExecuteFixedVoid(
         UnrealObjectHandle target,
         ulong memberId,
-        ReadOnlySpan<UnrealNativeValueV3> arguments)
+        ReadOnlySpan<UnrealNativeValue> arguments)
     {
-        if (_transport is not IUnrealNativeFixedInvocationTransportV3 transport ||
+        if (_transport is not IUnrealNativeFixedInvocationTransport transport ||
             !transport.SupportsFixedInvocation)
         {
             return false;
         }
         long profilerStart = BeginProfilerSample();
-        UnrealNativeCallOutcomeV3 outcome = transport.ExecuteFixedById(
+        UnrealNativeCallOutcome outcome = transport.ExecuteFixedById(
             target,
             memberId,
             arguments,
-            Span<UnrealNativeValueV3>.Empty);
+            Span<UnrealNativeValue>.Empty);
         if (IsMissingGeneratedMember(outcome))
         {
             return false;
@@ -1729,34 +1729,34 @@ public sealed partial class NativeUnrealInvocationBridge
     }
 
     private bool TryExecuteCallFrameResult<TResult>(
-        UnrealNativeOperationV3 operation,
+        UnrealCallFrameOperation operation,
         UnrealObjectHandle target,
         ulong memberId,
-        ReadOnlySpan<UnrealNativeValueV3> arguments,
+        ReadOnlySpan<UnrealNativeValue> arguments,
         Span<byte> arena,
         int inputByteCount,
-        UnrealNativeCapabilitiesV3 argumentCapabilities,
+        UnrealNativeCapabilities argumentCapabilities,
         out TResult result,
         string? memberPath = null)
     {
         result = default!;
-        if (!UnrealNativeValueCodecV3.TryCreateResultDescriptor<TResult>(
-                out UnrealNativeValueV3 descriptor,
-                out UnrealNativeCapabilitiesV3 resultCapability) ||
+        if (!UnrealNativeValueCodec.TryCreateResultDescriptor<TResult>(
+                out UnrealNativeValue descriptor,
+                out UnrealNativeCapabilities resultCapability) ||
             !TryGetCallFrameTransport(
                 argumentCapabilities | resultCapability,
-                out IUnrealNativeCallFrameTransportV3? transport))
+                out IUnrealNativeCallFrameTransport? transport))
         {
             return false;
         }
 
-        Span<UnrealNativeValueV3> results = stackalloc UnrealNativeValueV3[1];
+        Span<UnrealNativeValue> results = stackalloc UnrealNativeValue[1];
         results[0] = descriptor;
-        using var invocation = operation == UnrealNativeOperationV3.Invoke
+        using var invocation = operation == UnrealCallFrameOperation.Invoke
             ? (transport as IUnrealNativeCallFrameScopeFactory)?.BeginCallFrameInvocation() : null;
         transport = invocation ?? transport;
         long profilerStart = BeginProfilerSample();
-        UnrealNativeCallOutcomeV3 outcome = transport!.ExecuteById(
+        UnrealNativeCallOutcome outcome = transport!.ExecuteById(
             operation,
             target,
             memberId,
@@ -1765,7 +1765,7 @@ public sealed partial class NativeUnrealInvocationBridge
             arena,
             inputByteCount);
         byte[]? retryArena = null;
-        if (outcome.Status == UnrealNativeCallStatusV3.BufferTooSmall &&
+        if (outcome.Status == UnrealNativeCallStatus.BufferTooSmall &&
             outcome.RequiredByteCapacity > arena.Length)
         {
             ValidateBinaryRetryCapacity(argumentCapabilities | resultCapability, outcome.RequiredByteCapacity);
@@ -1793,7 +1793,7 @@ public sealed partial class NativeUnrealInvocationBridge
             memberId,
             memberPath);
         ReadOnlySpan<byte> resultArena = retryArena is null ? arena : retryArena;
-        if (!UnrealNativeValueCodecV3.TryDecode(
+        if (!UnrealNativeValueCodec.TryDecode(
                 in results[0],
                 resultArena,
                 outcome.ByteCount,
@@ -1808,28 +1808,28 @@ public sealed partial class NativeUnrealInvocationBridge
     }
 
     private bool TryExecuteCallFrameVoid(
-        UnrealNativeOperationV3 operation,
+        UnrealCallFrameOperation operation,
         UnrealObjectHandle target,
         ulong memberId,
-        ReadOnlySpan<UnrealNativeValueV3> arguments,
+        ReadOnlySpan<UnrealNativeValue> arguments,
         Span<byte> arena,
         int inputByteCount,
-        UnrealNativeCapabilitiesV3 argumentCapabilities,
+        UnrealNativeCapabilities argumentCapabilities,
         string? memberPath = null)
     {
         if (!TryGetCallFrameTransport(
                 argumentCapabilities,
-                out IUnrealNativeCallFrameTransportV3? transport))
+                out IUnrealNativeCallFrameTransport? transport))
         {
             return false;
         }
         long profilerStart = BeginProfilerSample();
-        UnrealNativeCallOutcomeV3 outcome = transport!.ExecuteById(
+        UnrealNativeCallOutcome outcome = transport!.ExecuteById(
             operation,
             target,
             memberId,
             arguments,
-            Span<UnrealNativeValueV3>.Empty,
+            Span<UnrealNativeValue>.Empty,
             arena,
             inputByteCount);
         if (IsMissingGeneratedMember(outcome))
@@ -1848,12 +1848,12 @@ public sealed partial class NativeUnrealInvocationBridge
     }
 
     private bool TryGetCallFrameTransport(
-        UnrealNativeCapabilitiesV3 requiredCapabilities,
-        out IUnrealNativeCallFrameTransportV3? transport)
+        UnrealNativeCapabilities requiredCapabilities,
+        out IUnrealNativeCallFrameTransport? transport)
     {
-        transport = _transport as IUnrealNativeCallFrameTransportV3;
+        transport = _transport as IUnrealNativeCallFrameTransport;
         return transport is not null &&
-            transport.Capabilities != UnrealNativeCapabilitiesV3.None &&
+            transport.Capabilities != UnrealNativeCapabilities.None &&
             (transport.Capabilities & requiredCapabilities) == requiredCapabilities;
     }
 
@@ -1903,18 +1903,18 @@ public sealed partial class NativeUnrealInvocationBridge
     private static bool IsMissingGeneratedMember(UnrealInvocationResponse response) =>
         !response.IsSuccess && response.Error == UnrealInvocationError.InvalidMemberPath;
 
-    private static bool IsMissingGeneratedMember(UnrealNativeCallOutcomeV3 outcome) =>
-        outcome.Status == UnrealNativeCallStatusV3.InvocationFailure &&
+    private static bool IsMissingGeneratedMember(UnrealNativeCallOutcome outcome) =>
+        outcome.Status == UnrealNativeCallStatus.InvocationFailure &&
         outcome.InvocationError == UnrealInvocationError.InvalidMemberPath;
 
     private static void RequireCallFrameSuccess(
-        UnrealNativeCallOutcomeV3 outcome,
+        UnrealNativeCallOutcome outcome,
         int expectedResultCount,
         UnrealObjectHandle target,
         ulong? memberId,
         string? memberPath = null)
     {
-        if (outcome.Status == UnrealNativeCallStatusV3.Success)
+        if (outcome.Status == UnrealNativeCallStatus.Success)
         {
             if (outcome.InvocationError != UnrealInvocationError.None ||
                 outcome.HandleError != UnrealObjectHandleError.None ||
@@ -1925,7 +1925,7 @@ public sealed partial class NativeUnrealInvocationBridge
             }
             return;
         }
-        if (outcome.Status == UnrealNativeCallStatusV3.InvocationFailure)
+        if (outcome.Status == UnrealNativeCallStatus.InvocationFailure)
         {
             throw new UnrealInvocationException(
                 outcome.InvocationError,
@@ -1937,7 +1937,7 @@ public sealed partial class NativeUnrealInvocationBridge
                 memberId,
                 memberPath);
         }
-        if (outcome.Status == UnrealNativeCallStatusV3.TransportUnavailable)
+        if (outcome.Status == UnrealNativeCallStatus.TransportUnavailable)
         {
             throw new UnrealInvocationException(
                 UnrealInvocationError.TransportUnavailable,
@@ -1958,30 +1958,30 @@ public sealed partial class NativeUnrealInvocationBridge
         T0 argument0,
         T1 argument1,
         T2 argument2,
-        Span<UnrealNativeValueV3> arguments,
+        Span<UnrealNativeValue> arguments,
         Span<byte> arena,
         ref int byteCount,
-        out UnrealNativeCapabilitiesV3 capabilities)
+        out UnrealNativeCapabilities capabilities)
     {
-        capabilities = UnrealNativeCapabilitiesV3.None;
-        if (!UnrealNativeValueCodecV3.TryEncode(
+        capabilities = UnrealNativeCapabilities.None;
+        if (!UnrealNativeValueCodec.TryEncode(
                 argument0,
                 arena,
                 ref byteCount,
                 out arguments[0],
-                out UnrealNativeCapabilitiesV3 capability0) ||
-            !UnrealNativeValueCodecV3.TryEncode(
+                out UnrealNativeCapabilities capability0) ||
+            !UnrealNativeValueCodec.TryEncode(
                 argument1,
                 arena,
                 ref byteCount,
                 out arguments[1],
-                out UnrealNativeCapabilitiesV3 capability1) ||
-            !UnrealNativeValueCodecV3.TryEncode(
+                out UnrealNativeCapabilities capability1) ||
+            !UnrealNativeValueCodec.TryEncode(
                 argument2,
                 arena,
                 ref byteCount,
                 out arguments[2],
-                out UnrealNativeCapabilitiesV3 capability2))
+                out UnrealNativeCapabilities capability2))
         {
             return false;
         }
@@ -1994,12 +1994,12 @@ public sealed partial class NativeUnrealInvocationBridge
         T1 argument1,
         T2 argument2,
         T3 argument3,
-        Span<UnrealNativeValueV3> arguments,
+        Span<UnrealNativeValue> arguments,
         Span<byte> arena,
         ref int byteCount,
-        out UnrealNativeCapabilitiesV3 capabilities)
+        out UnrealNativeCapabilities capabilities)
     {
-        capabilities = UnrealNativeCapabilitiesV3.None;
+        capabilities = UnrealNativeCapabilities.None;
         if (!TryEncodeThree(
                 argument0,
                 argument1,
@@ -2008,12 +2008,12 @@ public sealed partial class NativeUnrealInvocationBridge
                 arena,
                 ref byteCount,
                 out capabilities) ||
-            !UnrealNativeValueCodecV3.TryEncode(
+            !UnrealNativeValueCodec.TryEncode(
                 argument3,
                 arena,
                 ref byteCount,
                 out arguments[3],
-                out UnrealNativeCapabilitiesV3 capability3))
+                out UnrealNativeCapabilities capability3))
         {
             return false;
         }
@@ -2238,26 +2238,26 @@ public sealed partial class NativeUnrealInvocationBridge
         out UnrealInvocationValue converted)
     {
         converted = default;
-        int rootSize = Marshal.SizeOf<UnrealNativeValueV3>();
+        int rootSize = Marshal.SizeOf<UnrealNativeValue>();
         int maximumArena = UnrealByteBuffer.MaximumCallBytes - rootSize;
         if (maximumArena <= 0)
             return false;
-        if (!UnrealNativeValueCodecV3.TryValidateContainerInput(value, declaredType))
+        if (!UnrealNativeValueCodec.TryValidateContainerInput(value, declaredType))
             return false;
         int capacity = Math.Min(CallFrameArenaByteCapacity, maximumArena);
         while (capacity > 0)
         {
             byte[] arena = new byte[capacity];
             int byteCount = 0;
-            if (UnrealNativeValueCodecV3.TryEncodeObject(
+            if (UnrealNativeValueCodec.TryEncodeObject(
                     value,
                     declaredType,
                     arena,
                     ref byteCount,
-                    out UnrealNativeValueV3 encoded,
+                    out UnrealNativeValue encoded,
                     out _)
-                && encoded.Kind is UnrealNativeValueKindV3.Array or
-                    UnrealNativeValueKindV3.Set or UnrealNativeValueKindV3.Map)
+                && encoded.Kind is UnrealNativeValueKind.Array or
+                    UnrealNativeValueKind.Set or UnrealNativeValueKind.Map)
             {
                 if (byteCount < 0 || byteCount > maximumArena)
                     return false;
@@ -2266,8 +2266,8 @@ public sealed partial class NativeUnrealInvocationBridge
                 arena.AsSpan(0, byteCount).CopyTo(payload.AsSpan(rootSize));
                 UnrealInvocationValueKind kind = encoded.Kind switch
                 {
-                    UnrealNativeValueKindV3.Array => UnrealInvocationValueKind.Array,
-                    UnrealNativeValueKindV3.Set => UnrealInvocationValueKind.Set,
+                    UnrealNativeValueKind.Array => UnrealInvocationValueKind.Array,
+                    UnrealNativeValueKind.Set => UnrealInvocationValueKind.Set,
                     _ => UnrealInvocationValueKind.Map,
                 };
                 converted = UnrealInvocationValue.FromContainerPayload(kind, payload);
@@ -2291,21 +2291,21 @@ public sealed partial class NativeUnrealInvocationBridge
         converted = null;
         if (!IsContainerType(declaredType) || value.ContainerPayload is null)
             return false;
-        int rootSize = Marshal.SizeOf<UnrealNativeValueV3>();
+        int rootSize = Marshal.SizeOf<UnrealNativeValue>();
         ReadOnlyMemory<byte> payload = value.ContainerPayload.Value;
         if (payload.Length < rootSize || payload.Length > UnrealByteBuffer.MaximumCallBytes)
             return false;
-        UnrealNativeValueV3 root = MemoryMarshal.Read<UnrealNativeValueV3>(payload.Span);
-        UnrealNativeValueKindV3 expectedKind = value.Kind switch
+        UnrealNativeValue root = MemoryMarshal.Read<UnrealNativeValue>(payload.Span);
+        UnrealNativeValueKind expectedKind = value.Kind switch
         {
-            UnrealInvocationValueKind.Array => UnrealNativeValueKindV3.Array,
-            UnrealInvocationValueKind.Set => UnrealNativeValueKindV3.Set,
-            UnrealInvocationValueKind.Map => UnrealNativeValueKindV3.Map,
-            _ => UnrealNativeValueKindV3.Void,
+            UnrealInvocationValueKind.Array => UnrealNativeValueKind.Array,
+            UnrealInvocationValueKind.Set => UnrealNativeValueKind.Set,
+            UnrealInvocationValueKind.Map => UnrealNativeValueKind.Map,
+            _ => UnrealNativeValueKind.Void,
         };
-        if (root.Kind != expectedKind || root.Flags != UnrealNativeValueFlagsV3.ArenaBacked)
+        if (root.Kind != expectedKind || root.Flags != UnrealNativeValueFlags.ArenaBacked)
             return false;
-        return UnrealNativeValueCodecV3.TryDecodeObject(
+        return UnrealNativeValueCodec.TryDecodeObject(
             declaredType,
             in root,
             payload.Span[rootSize..],

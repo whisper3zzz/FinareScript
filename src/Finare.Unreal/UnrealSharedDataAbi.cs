@@ -4,7 +4,7 @@ using System.Runtime.CompilerServices;
 namespace Finare.Unreal;
 
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
-public readonly record struct UnrealSharedObjectHandleV4(
+public readonly record struct UnrealSharedObjectHandle(
     ulong WorldHostId,
     ulong ObjectHandleValue)
 {
@@ -18,10 +18,10 @@ public readonly record struct UnrealSharedObjectHandleV4(
 /// Fixed 96-byte Transform row shared directly from native World memory.
 /// It contains no UObject pointers or engine container layouts.
 /// </summary>
-public readonly partial struct UnrealTransformSnapshotEntryV4
+public readonly partial struct UnrealTransformSnapshotEntry
 {
-    public UnrealTransformSnapshotEntryV4(
-        UnrealSharedObjectHandleV4 actor,
+    public UnrealTransformSnapshotEntry(
+        UnrealSharedObjectHandle actor,
         UnrealTransform transform)
     {
         Actor = actor;
@@ -43,9 +43,9 @@ public readonly partial struct UnrealTransformSnapshotEntryV4
         new UnrealVector(ScaleX, ScaleY, ScaleZ));
 }
 
-public readonly partial struct UnrealFixedValueCollectionSnapshotV1
+public readonly partial struct UnrealFixedValueCollectionSnapshot
 {
-    public UnrealFixedValueCollectionSnapshotV1(
+    public UnrealFixedValueCollectionSnapshot(
         ulong sequenceId,
         UnrealVector vector,
         ReadOnlySpan<int> values,
@@ -86,15 +86,15 @@ public readonly partial struct UnrealFixedValueCollectionSnapshotV1
     public UnrealVector Vector => new(VectorX, VectorY, VectorZ);
 }
 
-public readonly partial struct UnrealBufferedGameplayEventV1
+public readonly partial struct UnrealBufferedGameplayEvent
 {
-    public UnrealBufferedGameplayEventV1(
+    public UnrealBufferedGameplayEvent(
         ulong sequenceId,
         ulong eventId,
         int value,
         uint flags,
         double weight,
-        UnrealSharedObjectHandleV4 context)
+        UnrealSharedObjectHandle context)
     {
         SequenceId = sequenceId;
         EventId = eventId;
@@ -106,28 +106,28 @@ public readonly partial struct UnrealBufferedGameplayEventV1
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
-internal struct UnrealSharedDataTransportTableV4
+internal struct UnrealSharedDataTransportTable
 {
     public uint AbiVersion;
     public uint TableSize;
     public uint SnapshotViewSize;
     public uint TransformEntrySize;
     public ulong TransformSchemaId;
-    public UnrealSharedDataCapabilitiesV4 Capabilities;
+    public UnrealSharedDataCapabilities Capabilities;
     public nint RetainContext;
     public nint ReleaseContext;
     public nint AcquireTransformSnapshot;
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
-internal struct UnrealSharedDataTransportTableV4Extended
+internal struct UnrealSharedDataTransportTableExtended
 {
     public uint AbiVersion;
     public uint TableSize;
     public uint SnapshotViewSize;
     public uint TransformEntrySize;
     public ulong TransformSchemaId;
-    public UnrealSharedDataCapabilitiesV4 Capabilities;
+    public UnrealSharedDataCapabilities Capabilities;
     public nint RetainContext;
     public nint ReleaseContext;
     public nint AcquireTransformSnapshot;
@@ -138,14 +138,14 @@ internal struct UnrealSharedDataTransportTableV4Extended
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
-internal struct UnrealSharedDataTransportTableV4ChannelsExtended
+internal struct UnrealSharedDataTransportTableChannelsExtended
 {
     public uint AbiVersion;
     public uint TableSize;
     public uint SnapshotViewSize;
     public uint TransformEntrySize;
     public ulong TransformSchemaId;
-    public UnrealSharedDataCapabilitiesV4 Capabilities;
+    public UnrealSharedDataCapabilities Capabilities;
     public nint RetainContext;
     public nint ReleaseContext;
     public nint AcquireTransformSnapshot;
@@ -159,7 +159,7 @@ internal struct UnrealSharedDataTransportTableV4ChannelsExtended
     public nint AcquireGeneratedSnapshot;
 }
 
-public static partial class UnrealSharedDataAbiV4
+public static partial class UnrealSharedDataAbi
 {
     public const int TransportTableSize = 56;
     public const int ExtendedTransportTableSize = 80;
@@ -170,14 +170,14 @@ internal interface IUnrealSharedSnapshotTransport
 {
     bool SupportsSharedData { get; }
 
-    bool TryAcquireTransformSnapshot(out UnrealSharedSnapshotViewV4 view);
+    bool TryAcquireTransformSnapshot(out UnrealSharedSnapshotView view);
 }
 
 internal interface IUnrealDataPlaneTelemetryTransport
 {
-    bool TryGetSharedDataTelemetry(out UnrealSharedDataTelemetryV1 telemetry);
+    bool TryGetSharedDataTelemetry(out UnrealSharedDataTelemetry telemetry);
 
-    bool TryGetGameplayDataTelemetry(out UnrealGameplayDataTelemetryV1 telemetry);
+    bool TryGetGameplayDataTelemetry(out UnrealGameplayDataTelemetry telemetry);
 }
 
 internal interface IUnrealGeneratedDataTransport
@@ -189,12 +189,12 @@ internal interface IUnrealGeneratedDataTransport
     bool TryAcquireGeneratedSnapshot(
         ulong schemaId,
         uint entrySize,
-        out UnrealGeneratedDataViewV1 view);
+        out UnrealGeneratedDataView view);
 
     bool TryAcquireGeneratedEvents(
         ulong schemaId,
         uint entrySize,
-        out UnrealGeneratedDataViewV1 view);
+        out UnrealGeneratedDataView view);
 }
 
 internal interface IUnrealWorldDataPlaneProvider
@@ -241,24 +241,24 @@ public sealed class UnrealWorldDataPlane
     public bool SupportsGeneratedEvents =>
         _generatedTransport?.SupportsGeneratedEvents == true;
 
-    public UnrealSharedDataTelemetryV1 GetSharedDataTelemetry()
+    public UnrealSharedDataTelemetry GetSharedDataTelemetry()
     {
         if (_transport is not IUnrealDataPlaneTelemetryTransport telemetryTransport ||
             !telemetryTransport.TryGetSharedDataTelemetry(
-                out UnrealSharedDataTelemetryV1 telemetry))
+                out UnrealSharedDataTelemetry telemetry))
         {
             throw new NotSupportedException(
                 "The native World does not advertise data-plane capacity telemetry.");
         }
-        if (telemetry.SchemaRevision < UnrealDataPlaneLayoutV1.Revision ||
-            telemetry.StructSize < UnrealSharedDataAbiV4.TelemetrySize ||
-            telemetry.CompatibilityId != UnrealDataPlaneLayoutV1.CompatibilityId ||
+        if (telemetry.SchemaRevision < UnrealDataPlaneLayout.Revision ||
+            telemetry.StructSize < UnrealSharedDataAbi.TelemetrySize ||
+            telemetry.CompatibilityId != UnrealDataPlaneLayout.CompatibilityId ||
             telemetry.WorldHostId == 0 ||
             (_expectedWorldHostId != 0 &&
              telemetry.WorldHostId != _expectedWorldHostId) ||
             telemetry.PublishedEntryCount > telemetry.MaximumEntryCount ||
             telemetry.MaximumEntryCount !=
-                UnrealSharedDataAbiV4.MaximumTransformSnapshotCount)
+                UnrealSharedDataAbi.MaximumTransformSnapshotCount)
         {
             throw new InvalidOperationException(
                 "The native Shared Data telemetry has an incompatible schema or bounds.");
@@ -266,28 +266,28 @@ public sealed class UnrealWorldDataPlane
         return telemetry;
     }
 
-    public UnrealGameplayDataTelemetryV1 GetGameplayDataTelemetry()
+    public UnrealGameplayDataTelemetry GetGameplayDataTelemetry()
     {
         if (_transport is not IUnrealDataPlaneTelemetryTransport telemetryTransport ||
             !telemetryTransport.TryGetGameplayDataTelemetry(
-                out UnrealGameplayDataTelemetryV1 telemetry))
+                out UnrealGameplayDataTelemetry telemetry))
         {
             throw new NotSupportedException(
                 "The native World does not advertise gameplay data-plane telemetry.");
         }
-        if (telemetry.SchemaRevision < UnrealDataPlaneLayoutV1.Revision ||
-            telemetry.StructSize < UnrealGameplayDataAbiV4.TelemetrySize ||
-            telemetry.CompatibilityId != UnrealDataPlaneLayoutV1.CompatibilityId ||
+        if (telemetry.SchemaRevision < UnrealDataPlaneLayout.Revision ||
+            telemetry.StructSize < UnrealGameplayDataAbi.TelemetrySize ||
+            telemetry.CompatibilityId != UnrealDataPlaneLayout.CompatibilityId ||
             telemetry.WorldHostId == 0 ||
             (_expectedWorldHostId != 0 &&
              telemetry.WorldHostId != _expectedWorldHostId) ||
-            telemetry.MaximumCommandCount != UnrealGameplayDataAbiV4.MaximumCommandCount ||
-            telemetry.MaximumEventCount != UnrealGameplayDataAbiV4.MaximumEventCount ||
-            telemetry.MaximumTraceCount != UnrealGameplayDataAbiV4.MaximumTraceCount ||
+            telemetry.MaximumCommandCount != UnrealGameplayDataAbi.MaximumCommandCount ||
+            telemetry.MaximumEventCount != UnrealGameplayDataAbi.MaximumEventCount ||
+            telemetry.MaximumTraceCount != UnrealGameplayDataAbi.MaximumTraceCount ||
             telemetry.MaximumOverlapCount !=
-                UnrealGameplayDataAbiV4.MaximumOverlapCount ||
+                UnrealGameplayDataAbi.MaximumOverlapCount ||
             telemetry.LastExecutedSequenceId > telemetry.LastCommittedSequenceId ||
-            telemetry.Phase > (uint)UnrealGameplayDataPhaseV4.ShuttingDown)
+            telemetry.Phase > (uint)UnrealGameplayDataPhase.ShuttingDown)
         {
             throw new InvalidOperationException(
                 "The native Gameplay Data telemetry has an incompatible schema, order, or bounds.");
@@ -295,7 +295,7 @@ public sealed class UnrealWorldDataPlane
         return telemetry;
     }
 
-    public UnrealSharedObjectHandleV4 Scope(UnrealObjectHandle handle)
+    public UnrealSharedObjectHandle Scope(UnrealObjectHandle handle)
     {
         if (handle.IsNull)
         {
@@ -306,18 +306,18 @@ public sealed class UnrealWorldDataPlane
             throw new InvalidOperationException(
                 "A live World-scoped Unreal object handle is required.");
         }
-        return new UnrealSharedObjectHandleV4(_expectedWorldHostId, handle.Value);
+        return new UnrealSharedObjectHandle(_expectedWorldHostId, handle.Value);
     }
 
-    public UnrealSharedObjectHandleV4 Scope(UnrealClassHandle handle) =>
+    public UnrealSharedObjectHandle Scope(UnrealClassHandle handle) =>
         Scope(handle.ObjectHandle);
 
-    public UnrealGameplayDataPhaseV4 GameplayPhase
+    public UnrealGameplayDataPhase GameplayPhase
     {
         get
         {
             IUnrealGameplayDataTransport transport = RequireGameplayTransport();
-            if (!transport.GetPhase(out UnrealGameplayDataPhaseV4 phase, out _))
+            if (!transport.GetPhase(out UnrealGameplayDataPhase phase, out _))
             {
                 throw new ObjectDisposedException(nameof(UnrealWorldDataPlane));
             }
@@ -347,7 +347,7 @@ public sealed class UnrealWorldDataPlane
         IUnrealGameplayDataTransport transport = RequireGameplayTransport();
         if (!transport.BeginCommandBatch(
                 checked((uint)capacity),
-                out UnrealCommandBatchViewV4 view))
+                out UnrealCommandBatchView view))
         {
             throw new InvalidOperationException(
                 "Command batches can only begin during the managed World phase.");
@@ -359,16 +359,16 @@ public sealed class UnrealWorldDataPlane
     public unsafe UnrealGameplayEventSnapshot AcquireEvents()
     {
         IUnrealGameplayDataTransport transport = RequireGameplayTransport();
-        if (!transport.AcquireEvents(out UnrealGameplayEventViewV4 view))
+        if (!transport.AcquireEvents(out UnrealGameplayEventView view))
         {
             throw new ObjectDisposedException(nameof(UnrealWorldDataPlane));
         }
-        if (view.AbiVersion != UnrealGameplayDataAbiV4.Version ||
-            view.ViewSize != UnrealGameplayDataAbiV4.EventViewSize ||
-            view.SchemaId != UnrealGameplayDataAbiV4.EventSchemaId ||
+        if (view.AbiVersion != UnrealGameplayDataAbi.Version ||
+            view.ViewSize != UnrealGameplayDataAbi.EventViewSize ||
+            view.SchemaId != UnrealGameplayDataAbi.EventSchemaId ||
             view.WorldHostId == 0 ||
             (_expectedWorldHostId != 0 && view.WorldHostId != _expectedWorldHostId) ||
-            view.EventEntrySize != UnrealGameplayDataAbiV4.EventEntrySize ||
+            view.EventEntrySize != UnrealGameplayDataAbi.EventEntrySize ||
             view.EventCount > view.EventCapacity ||
             (view.EventCount != 0 && view.Events == nint.Zero))
         {
@@ -379,7 +379,7 @@ public sealed class UnrealWorldDataPlane
             view.WorldHostId,
             view.FrameNumber,
             view.DroppedEventCount,
-            new ReadOnlySpan<UnrealGameplayEventV4>(
+            new ReadOnlySpan<UnrealGameplayEvent>(
                 (void*)view.Events,
                 checked((int)view.EventCount)));
     }
@@ -393,19 +393,19 @@ public sealed class UnrealWorldDataPlane
         IUnrealGameplayDataTransport transport = RequireGameplayTransport();
         if (!transport.BeginTraceBatch(
                 checked((uint)capacity),
-                out UnrealTraceRequestViewV4 view))
+                out UnrealTraceRequestView view))
         {
             throw new InvalidOperationException(
                 "A trace batch can only begin during the managed World phase, " +
                 "and only one batch may be active at a time.");
         }
-        if (view.AbiVersion != UnrealGameplayDataAbiV4.Version ||
-            view.ViewSize != UnrealGameplayDataAbiV4.TraceRequestViewSize ||
-            view.SchemaId != UnrealGameplayDataAbiV4.TraceRequestSchemaId ||
+        if (view.AbiVersion != UnrealGameplayDataAbi.Version ||
+            view.ViewSize != UnrealGameplayDataAbi.TraceRequestViewSize ||
+            view.SchemaId != UnrealGameplayDataAbi.TraceRequestSchemaId ||
             view.WorldHostId == 0 ||
             (_expectedWorldHostId != 0 && view.WorldHostId != _expectedWorldHostId) ||
             view.BatchToken == 0 ||
-            view.RequestEntrySize != UnrealGameplayDataAbiV4.TraceRequestEntrySize ||
+            view.RequestEntrySize != UnrealGameplayDataAbi.TraceRequestEntrySize ||
             view.RequestCapacity != checked((uint)capacity) ||
             view.Requests == nint.Zero)
         {
@@ -429,19 +429,19 @@ public sealed class UnrealWorldDataPlane
                     "The native World does not advertise Batch Overlap layouts.");
         if (!transport.BeginOverlapBatch(
                 checked((uint)capacity),
-                out UnrealOverlapRequestViewV1 view))
+                out UnrealOverlapRequestView view))
         {
             throw new InvalidOperationException(
                 "An overlap batch can only begin during the managed World phase, " +
                 "and only one batch may be active at a time.");
         }
-        if (view.AbiVersion != UnrealGameplayDataAbiV4.Version ||
-            view.ViewSize != UnrealGameplayDataAbiV4.OverlapRequestViewSize ||
-            view.SchemaId != UnrealGameplayDataAbiV4.OverlapRequestSchemaId ||
+        if (view.AbiVersion != UnrealGameplayDataAbi.Version ||
+            view.ViewSize != UnrealGameplayDataAbi.OverlapRequestViewSize ||
+            view.SchemaId != UnrealGameplayDataAbi.OverlapRequestSchemaId ||
             view.WorldHostId == 0 ||
             (_expectedWorldHostId != 0 && view.WorldHostId != _expectedWorldHostId) ||
             view.BatchToken == 0 ||
-            view.RequestEntrySize != UnrealGameplayDataAbiV4.OverlapRequestEntrySize ||
+            view.RequestEntrySize != UnrealGameplayDataAbi.OverlapRequestEntrySize ||
             view.RequestCapacity != checked((uint)capacity) ||
             view.Requests == nint.Zero)
         {
@@ -459,7 +459,7 @@ public sealed class UnrealWorldDataPlane
             throw new NotSupportedException(
                 "The native World does not advertise Shared Data ABI v4.");
         }
-        if (!_transport.TryAcquireTransformSnapshot(out UnrealSharedSnapshotViewV4 view))
+        if (!_transport.TryAcquireTransformSnapshot(out UnrealSharedSnapshotView view))
         {
             throw new ObjectDisposedException(
                 nameof(UnrealWorldDataPlane),
@@ -467,7 +467,7 @@ public sealed class UnrealWorldDataPlane
         }
 
         Validate(view);
-        var entries = new ReadOnlySpan<UnrealTransformSnapshotEntryV4>(
+        var entries = new ReadOnlySpan<UnrealTransformSnapshotEntry>(
             (void*)view.Entries,
             checked((int)view.EntryCount));
         return new UnrealTransformSnapshot(
@@ -481,8 +481,8 @@ public sealed class UnrealWorldDataPlane
         where T : unmanaged
         => AcquireGeneratedSnapshot<T>(
             schemaId,
-            UnrealSharedDataAbiV4.MaximumGeneratedSnapshotCount,
-            UnrealSharedDataAbiV4.MaximumGeneratedChannelBytes);
+            UnrealSharedDataAbi.MaximumGeneratedSnapshotCount,
+            UnrealSharedDataAbi.MaximumGeneratedChannelBytes);
 
     public UnrealGeneratedDataSnapshot<T> AcquireGeneratedSnapshot<T>(
         UnrealDataPlaneExtensionChannel<T> channel)
@@ -522,7 +522,7 @@ public sealed class UnrealWorldDataPlane
             entrySize,
             maximumEntryCount,
             maximumByteCount,
-            UnrealGeneratedDataFlagsV1.Snapshot);
+            UnrealGeneratedDataFlags.Snapshot);
         return new UnrealGeneratedDataSnapshot<T>(
             view.WorldHostId,
             view.PublicationId,
@@ -535,8 +535,8 @@ public sealed class UnrealWorldDataPlane
         where T : unmanaged
         => AcquireGeneratedEvents<T>(
             schemaId,
-            UnrealGameplayDataAbiV4.MaximumGeneratedEventCount,
-            UnrealGameplayDataAbiV4.MaximumGeneratedChannelBytes);
+            UnrealGameplayDataAbi.MaximumGeneratedEventCount,
+            UnrealGameplayDataAbi.MaximumGeneratedChannelBytes);
 
     public UnrealGeneratedDataSnapshot<T> AcquireGeneratedEvents<T>(
         UnrealDataPlaneExtensionChannel<T> channel)
@@ -576,7 +576,7 @@ public sealed class UnrealWorldDataPlane
             entrySize,
             maximumEntryCount,
             maximumByteCount,
-            UnrealGeneratedDataFlagsV1.Events);
+            UnrealGeneratedDataFlags.Events);
         return new UnrealGeneratedDataSnapshot<T>(
             view.WorldHostId,
             view.PublicationId,
@@ -585,16 +585,16 @@ public sealed class UnrealWorldDataPlane
     }
 
     private void ValidateGeneratedDataView(
-        UnrealGeneratedDataViewV1 view,
+        UnrealGeneratedDataView view,
         ulong schemaId,
         uint entrySize,
         uint maximumEntryCount,
         ulong maximumByteCount,
-        UnrealGeneratedDataFlagsV1 requiredKind)
+        UnrealGeneratedDataFlags requiredKind)
     {
         ulong byteCount = (ulong)view.EntryCount * view.EntrySize;
-        if (view.AbiVersion != UnrealSharedDataAbiV4.Version ||
-            view.ViewSize != UnrealSharedDataAbiV4.GeneratedChannelViewSize ||
+        if (view.AbiVersion != UnrealSharedDataAbi.Version ||
+            view.ViewSize != UnrealSharedDataAbi.GeneratedChannelViewSize ||
             view.SchemaId != schemaId ||
             view.WorldHostId == 0 ||
             (_expectedWorldHostId != 0 && view.WorldHostId != _expectedWorldHostId) ||
@@ -604,7 +604,7 @@ public sealed class UnrealWorldDataPlane
             view.EntryCount > maximumEntryCount ||
             byteCount > maximumByteCount ||
             (view.EntryCount != 0 && view.Entries == nint.Zero) ||
-            (view.Flags & UnrealGeneratedDataFlagsV1.BorrowedUntilNextPublish) == 0 ||
+            (view.Flags & UnrealGeneratedDataFlags.BorrowedUntilNextPublish) == 0 ||
             (view.Flags & requiredKind) == 0)
         {
             throw new InvalidOperationException(
@@ -612,17 +612,17 @@ public sealed class UnrealWorldDataPlane
         }
     }
 
-    private void Validate(UnrealSharedSnapshotViewV4 view)
+    private void Validate(UnrealSharedSnapshotView view)
     {
-        if (view.AbiVersion != UnrealSharedDataAbiV4.Version ||
-            view.ViewSize != UnrealSharedDataAbiV4.SnapshotViewSize ||
-            view.SchemaId != UnrealSharedDataAbiV4.TransformSnapshotSchemaId ||
-            view.EntrySize != UnrealSharedDataAbiV4.TransformEntrySize ||
+        if (view.AbiVersion != UnrealSharedDataAbi.Version ||
+            view.ViewSize != UnrealSharedDataAbi.SnapshotViewSize ||
+            view.SchemaId != UnrealSharedDataAbi.TransformSnapshotSchemaId ||
+            view.EntrySize != UnrealSharedDataAbi.TransformEntrySize ||
             view.WorldHostId == 0 ||
             (_expectedWorldHostId != 0 && view.WorldHostId != _expectedWorldHostId) ||
             view.EntryCount > view.EntryCapacity ||
             (view.EntryCount != 0 && view.Entries == nint.Zero) ||
-            (view.Flags & UnrealSharedSnapshotFlagsV4.BorrowedUntilNextPublish) == 0)
+            (view.Flags & UnrealSharedSnapshotFlags.BorrowedUntilNextPublish) == 0)
         {
             throw new InvalidOperationException(
                 "The native Transform snapshot has an incompatible Shared Data ABI v4 layout.");
@@ -630,16 +630,16 @@ public sealed class UnrealWorldDataPlane
     }
 
     internal static void ValidateTraceResultView(
-        UnrealTraceResultViewV4 view,
+        UnrealTraceResultView view,
         ulong worldHostId,
         ulong batchToken)
     {
-        if (view.AbiVersion != UnrealGameplayDataAbiV4.Version ||
-            view.ViewSize != UnrealGameplayDataAbiV4.TraceResultViewSize ||
-            view.SchemaId != UnrealGameplayDataAbiV4.TraceResultSchemaId ||
+        if (view.AbiVersion != UnrealGameplayDataAbi.Version ||
+            view.ViewSize != UnrealGameplayDataAbi.TraceResultViewSize ||
+            view.SchemaId != UnrealGameplayDataAbi.TraceResultSchemaId ||
             view.WorldHostId != worldHostId ||
             view.BatchToken != batchToken ||
-            view.ResultEntrySize != UnrealGameplayDataAbiV4.TraceResultEntrySize ||
+            view.ResultEntrySize != UnrealGameplayDataAbi.TraceResultEntrySize ||
             view.ResultCount > view.ResultCapacity ||
             (view.ResultCount != 0 && view.Results == nint.Zero))
         {
@@ -649,16 +649,16 @@ public sealed class UnrealWorldDataPlane
     }
 
     internal static void ValidateOverlapResultView(
-        UnrealOverlapResultViewV1 view,
+        UnrealOverlapResultView view,
         ulong worldHostId,
         ulong batchToken)
     {
-        if (view.AbiVersion != UnrealGameplayDataAbiV4.Version ||
-            view.ViewSize != UnrealGameplayDataAbiV4.OverlapResultViewSize ||
-            view.SchemaId != UnrealGameplayDataAbiV4.OverlapResultSchemaId ||
+        if (view.AbiVersion != UnrealGameplayDataAbi.Version ||
+            view.ViewSize != UnrealGameplayDataAbi.OverlapResultViewSize ||
+            view.SchemaId != UnrealGameplayDataAbi.OverlapResultSchemaId ||
             view.WorldHostId != worldHostId ||
             view.BatchToken != batchToken ||
-            view.ResultEntrySize != UnrealGameplayDataAbiV4.OverlapResultEntrySize ||
+            view.ResultEntrySize != UnrealGameplayDataAbi.OverlapResultEntrySize ||
             view.ResultCount > view.ResultCapacity ||
             (view.ResultCount != 0 && view.Results == nint.Zero))
         {
@@ -667,15 +667,15 @@ public sealed class UnrealWorldDataPlane
         }
     }
 
-    private void ValidateCommandView(UnrealCommandBatchViewV4 view)
+    private void ValidateCommandView(UnrealCommandBatchView view)
     {
-        if (view.AbiVersion != UnrealGameplayDataAbiV4.Version ||
-            view.ViewSize != UnrealGameplayDataAbiV4.CommandBatchViewSize ||
-            view.SchemaId != UnrealGameplayDataAbiV4.CommandSchemaId ||
+        if (view.AbiVersion != UnrealGameplayDataAbi.Version ||
+            view.ViewSize != UnrealGameplayDataAbi.CommandBatchViewSize ||
+            view.SchemaId != UnrealGameplayDataAbi.CommandSchemaId ||
             view.WorldHostId == 0 ||
             (_expectedWorldHostId != 0 && view.WorldHostId != _expectedWorldHostId) ||
             view.BatchToken == 0 || view.FirstSequenceId == 0 ||
-            view.CommandEntrySize != UnrealGameplayDataAbiV4.CommandEntrySize ||
+            view.CommandEntrySize != UnrealGameplayDataAbi.CommandEntrySize ||
             view.CommandCapacity == 0 || view.Commands == nint.Zero)
         {
             throw new InvalidOperationException(
@@ -693,12 +693,12 @@ public sealed class UnrealWorldDataPlane
 /// <summary>A stack-only, allocation-free view over the currently published buffer.</summary>
 public readonly ref struct UnrealTransformSnapshot
 {
-    private readonly ReadOnlySpan<UnrealTransformSnapshotEntryV4> _entries;
+    private readonly ReadOnlySpan<UnrealTransformSnapshotEntry> _entries;
 
     internal UnrealTransformSnapshot(
         ulong worldHostId,
         ulong generation,
-        ReadOnlySpan<UnrealTransformSnapshotEntryV4> entries)
+        ReadOnlySpan<UnrealTransformSnapshotEntry> entries)
     {
         WorldHostId = worldHostId;
         Generation = generation;
@@ -709,11 +709,11 @@ public readonly ref struct UnrealTransformSnapshot
 
     public ulong Generation { get; }
 
-    public ReadOnlySpan<UnrealTransformSnapshotEntryV4> Entries => _entries;
+    public ReadOnlySpan<UnrealTransformSnapshotEntry> Entries => _entries;
 
     public bool TryGetTransform(UnrealObjectHandle actor, out UnrealTransform transform)
     {
-        foreach (ref readonly UnrealTransformSnapshotEntryV4 entry in _entries)
+        foreach (ref readonly UnrealTransformSnapshotEntry entry in _entries)
         {
             if (entry.Actor.WorldHostId == WorldHostId &&
                 entry.Actor.ObjectHandle == actor)

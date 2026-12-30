@@ -23,7 +23,7 @@ public:
 		uint64 InEventId,
 		UObject* InSource,
 		const FMulticastDelegateProperty* InProperty,
-		FFinareNativeEventCallbackV4 InCallback,
+		FFinareNativeEventCallback InCallback,
 		void* InUserData);
 
 	void Unbind();
@@ -40,6 +40,6 @@ private:
 	TWeakObjectPtr<UObject> Source;
 	const FMulticastDelegateProperty* Property = nullptr;
 	FScriptDelegate BoundDelegate;
-	FFinareNativeEventCallbackV4 Callback = nullptr;
+	FFinareNativeEventCallback Callback = nullptr;
 	void* UserData = nullptr;
 };

@@ -233,63 +233,63 @@ namespace UE::Finare::FastPath
 		return EScalarKind::None;
 	}
 
-	inline EFinareNativeValueKindV3 ToWireKind(EScalarKind Kind)
+	inline EFinareNativeValueKind ToWireKind(EScalarKind Kind)
 	{
 		switch (Kind)
 		{
-		case EScalarKind::Void: return EFinareNativeValueKindV3::Void;
-		case EScalarKind::Boolean: return EFinareNativeValueKindV3::Boolean;
-		case EScalarKind::Int8: return EFinareNativeValueKindV3::Int8;
-		case EScalarKind::UInt8: return EFinareNativeValueKindV3::UInt8;
-		case EScalarKind::Int16: return EFinareNativeValueKindV3::Int16;
-		case EScalarKind::UInt16: return EFinareNativeValueKindV3::UInt16;
-		case EScalarKind::Int32: return EFinareNativeValueKindV3::Int32;
-		case EScalarKind::UInt32: return EFinareNativeValueKindV3::UInt32;
-		case EScalarKind::Int64: return EFinareNativeValueKindV3::Int64;
-		case EScalarKind::UInt64: return EFinareNativeValueKindV3::UInt64;
-		case EScalarKind::Float32: return EFinareNativeValueKindV3::Float32;
-		case EScalarKind::Float64: return EFinareNativeValueKindV3::Float64;
-		case EScalarKind::ObjectHandle: return EFinareNativeValueKindV3::Object;
-		case EScalarKind::Vector3: return EFinareNativeValueKindV3::Vector3;
-		case EScalarKind::Rotator3: return EFinareNativeValueKindV3::Rotator3;
-		default: return EFinareNativeValueKindV3::Void;
+		case EScalarKind::Void: return EFinareNativeValueKind::Void;
+		case EScalarKind::Boolean: return EFinareNativeValueKind::Boolean;
+		case EScalarKind::Int8: return EFinareNativeValueKind::Int8;
+		case EScalarKind::UInt8: return EFinareNativeValueKind::UInt8;
+		case EScalarKind::Int16: return EFinareNativeValueKind::Int16;
+		case EScalarKind::UInt16: return EFinareNativeValueKind::UInt16;
+		case EScalarKind::Int32: return EFinareNativeValueKind::Int32;
+		case EScalarKind::UInt32: return EFinareNativeValueKind::UInt32;
+		case EScalarKind::Int64: return EFinareNativeValueKind::Int64;
+		case EScalarKind::UInt64: return EFinareNativeValueKind::UInt64;
+		case EScalarKind::Float32: return EFinareNativeValueKind::Float32;
+		case EScalarKind::Float64: return EFinareNativeValueKind::Float64;
+		case EScalarKind::ObjectHandle: return EFinareNativeValueKind::Object;
+		case EScalarKind::Vector3: return EFinareNativeValueKind::Vector3;
+		case EScalarKind::Rotator3: return EFinareNativeValueKind::Rotator3;
+		default: return EFinareNativeValueKind::Void;
 		}
 	}
 
-	inline EFinareNativeValueKindV3 DirectToWireKind(EDirectValueKind Kind)
+	inline EFinareNativeValueKind DirectToWireKind(EDirectValueKind Kind)
 	{
 		switch (Kind)
 		{
-		case EDirectValueKind::Void: return EFinareNativeValueKindV3::Void;
-		case EDirectValueKind::Boolean: return EFinareNativeValueKindV3::Boolean;
-		case EDirectValueKind::Int8: return EFinareNativeValueKindV3::Int8;
-		case EDirectValueKind::UInt8: return EFinareNativeValueKindV3::UInt8;
-		case EDirectValueKind::Int16: return EFinareNativeValueKindV3::Int16;
-		case EDirectValueKind::UInt16: return EFinareNativeValueKindV3::UInt16;
-		case EDirectValueKind::Int32: return EFinareNativeValueKindV3::Int32;
-		case EDirectValueKind::UInt32: return EFinareNativeValueKindV3::UInt32;
-		case EDirectValueKind::Int64: return EFinareNativeValueKindV3::Int64;
-		case EDirectValueKind::UInt64: return EFinareNativeValueKindV3::UInt64;
-		case EDirectValueKind::Float32: return EFinareNativeValueKindV3::Float32;
-		case EDirectValueKind::Float64: return EFinareNativeValueKindV3::Float64;
-		case EDirectValueKind::String: return EFinareNativeValueKindV3::String;
-		case EDirectValueKind::Name: return EFinareNativeValueKindV3::Name;
-		case EDirectValueKind::Text: return EFinareNativeValueKindV3::Text;
-		case EDirectValueKind::Vector3: return EFinareNativeValueKindV3::Vector3;
-		case EDirectValueKind::Rotator3: return EFinareNativeValueKindV3::Rotator3;
-		case EDirectValueKind::Transform: return EFinareNativeValueKindV3::Transform;
-		case EDirectValueKind::Enum: return EFinareNativeValueKindV3::Enum;
-		case EDirectValueKind::ObjectHandle: return EFinareNativeValueKindV3::Object;
-		case EDirectValueKind::ClassHandle: return EFinareNativeValueKindV3::Class;
-		case EDirectValueKind::Struct: return EFinareNativeValueKindV3::Struct;
-		case EDirectValueKind::Array: return EFinareNativeValueKindV3::Array;
-		default: return EFinareNativeValueKindV3::Void;
+		case EDirectValueKind::Void: return EFinareNativeValueKind::Void;
+		case EDirectValueKind::Boolean: return EFinareNativeValueKind::Boolean;
+		case EDirectValueKind::Int8: return EFinareNativeValueKind::Int8;
+		case EDirectValueKind::UInt8: return EFinareNativeValueKind::UInt8;
+		case EDirectValueKind::Int16: return EFinareNativeValueKind::Int16;
+		case EDirectValueKind::UInt16: return EFinareNativeValueKind::UInt16;
+		case EDirectValueKind::Int32: return EFinareNativeValueKind::Int32;
+		case EDirectValueKind::UInt32: return EFinareNativeValueKind::UInt32;
+		case EDirectValueKind::Int64: return EFinareNativeValueKind::Int64;
+		case EDirectValueKind::UInt64: return EFinareNativeValueKind::UInt64;
+		case EDirectValueKind::Float32: return EFinareNativeValueKind::Float32;
+		case EDirectValueKind::Float64: return EFinareNativeValueKind::Float64;
+		case EDirectValueKind::String: return EFinareNativeValueKind::String;
+		case EDirectValueKind::Name: return EFinareNativeValueKind::Name;
+		case EDirectValueKind::Text: return EFinareNativeValueKind::Text;
+		case EDirectValueKind::Vector3: return EFinareNativeValueKind::Vector3;
+		case EDirectValueKind::Rotator3: return EFinareNativeValueKind::Rotator3;
+		case EDirectValueKind::Transform: return EFinareNativeValueKind::Transform;
+		case EDirectValueKind::Enum: return EFinareNativeValueKind::Enum;
+		case EDirectValueKind::ObjectHandle: return EFinareNativeValueKind::Object;
+		case EDirectValueKind::ClassHandle: return EFinareNativeValueKind::Class;
+		case EDirectValueKind::Struct: return EFinareNativeValueKind::Struct;
+		case EDirectValueKind::Array: return EFinareNativeValueKind::Array;
+		default: return EFinareNativeValueKind::Void;
 		}
 	}
 
-	inline bool IsDescriptorCompatible(const FFinareNativeValueV3& Descriptor, EScalarKind Kind)
+	inline bool IsDescriptorCompatible(const FFinareNativeValue& Descriptor, EScalarKind Kind)
 	{
-		if (Descriptor.Flags != EFinareNativeValueFlagsV3::None ||
+		if (Descriptor.Flags != EFinareNativeValueFlags::None ||
 			Descriptor.Reserved16 != 0 ||
 			Descriptor.Auxiliary != 0 ||
 			Descriptor.Payload0 != 0 || Descriptor.Payload1 != 0 ||
@@ -297,14 +297,14 @@ namespace UE::Finare::FastPath
 		{
 			return false;
 		}
-		if (Descriptor.Kind == EFinareNativeValueKindV3::Void)
+		if (Descriptor.Kind == EFinareNativeValueKind::Void)
 		{
 			return Descriptor.TypeId == 0;
 		}
 		return Descriptor.Kind == ToWireKind(Kind) && Descriptor.TypeId == 0;
 	}
 
-	inline bool IsDirectDescriptorCompatible(const FFinareNativeValueV3& Descriptor, const FDirectFieldSlot& Slot)
+	inline bool IsDirectDescriptorCompatible(const FFinareNativeValue& Descriptor, const FDirectFieldSlot& Slot)
 	{
 		if (Slot.Kind == EDirectValueKind::None ||
 			Descriptor.Reserved16 != 0 ||
@@ -318,87 +318,87 @@ namespace UE::Finare::FastPath
 		case EDirectValueKind::Enum:
 			return Slot.TypeId != 0 &&
 				Descriptor.TypeId == Slot.TypeId &&
-				Descriptor.Flags == EFinareNativeValueFlagsV3::None;
+				Descriptor.Flags == EFinareNativeValueFlags::None;
 		case EDirectValueKind::Transform:
 			return Descriptor.TypeId == 0 &&
-				Descriptor.Flags == EFinareNativeValueFlagsV3::ArenaBacked &&
+				Descriptor.Flags == EFinareNativeValueFlags::ArenaBacked &&
 				(Descriptor.Payload1 == 0 || Descriptor.Payload1 == DirectTransformByteSize);
 		case EDirectValueKind::String:
 		case EDirectValueKind::Name:
 		case EDirectValueKind::Text:
 			return Descriptor.TypeId == 0 &&
-				Descriptor.Flags == EFinareNativeValueFlagsV3::ArenaBacked;
+				Descriptor.Flags == EFinareNativeValueFlags::ArenaBacked;
 		case EDirectValueKind::Struct:
 		case EDirectValueKind::Array:
 			return Slot.TypeId != 0 &&
 				Descriptor.TypeId == Slot.TypeId &&
-				Descriptor.Flags == EFinareNativeValueFlagsV3::ArenaBacked &&
-				(Descriptor.Payload3 == 0 || Descriptor.Payload3 == sizeof(FFinareNativeValueV3));
+				Descriptor.Flags == EFinareNativeValueFlags::ArenaBacked &&
+				(Descriptor.Payload3 == 0 || Descriptor.Payload3 == sizeof(FFinareNativeValue));
 		default:
 			return Descriptor.TypeId == 0 &&
-				Descriptor.Flags == EFinareNativeValueFlagsV3::None;
+				Descriptor.Flags == EFinareNativeValueFlags::None;
 		}
 	}
 
-	inline void ReadScalarIntoCell(const void* Container, const FScalarSlot& Slot, FFinareNativeValueV3& OutCell)
+	inline void ReadScalarIntoCell(const void* Container, const FScalarSlot& Slot, FFinareNativeValue& OutCell)
 	{
 		OutCell = {};
 		const uint8* Addr = static_cast<const uint8*>(Container) + Slot.Offset;
 		switch (Slot.Kind)
 		{
 		case EScalarKind::Boolean:
-			OutCell.Kind = EFinareNativeValueKindV3::Boolean;
+			OutCell.Kind = EFinareNativeValueKind::Boolean;
 			OutCell.Payload0 = Slot.BoolProp->GetPropertyValue_InContainer(Container) ? 1ull : 0ull;
 			break;
 		case EScalarKind::Int8:
-			OutCell.Kind = EFinareNativeValueKindV3::Int8;
+			OutCell.Kind = EFinareNativeValueKind::Int8;
 			OutCell.Payload0 = static_cast<uint64>(static_cast<int64>(*reinterpret_cast<const int8*>(Addr)));
 			break;
 		case EScalarKind::UInt8:
-			OutCell.Kind = EFinareNativeValueKindV3::UInt8;
+			OutCell.Kind = EFinareNativeValueKind::UInt8;
 			OutCell.Payload0 = *Addr;
 			break;
 		case EScalarKind::Int16:
-			OutCell.Kind = EFinareNativeValueKindV3::Int16;
+			OutCell.Kind = EFinareNativeValueKind::Int16;
 			OutCell.Payload0 = static_cast<uint64>(static_cast<int64>(*reinterpret_cast<const int16*>(Addr)));
 			break;
 		case EScalarKind::UInt16:
-			OutCell.Kind = EFinareNativeValueKindV3::UInt16;
+			OutCell.Kind = EFinareNativeValueKind::UInt16;
 			OutCell.Payload0 = *reinterpret_cast<const uint16*>(Addr);
 			break;
 		case EScalarKind::Int32:
-			OutCell.Kind = EFinareNativeValueKindV3::Int32;
+			OutCell.Kind = EFinareNativeValueKind::Int32;
 			OutCell.Payload0 = static_cast<uint64>(static_cast<int64>(*reinterpret_cast<const int32*>(Addr)));
 			break;
 		case EScalarKind::UInt32:
-			OutCell.Kind = EFinareNativeValueKindV3::UInt32;
+			OutCell.Kind = EFinareNativeValueKind::UInt32;
 			OutCell.Payload0 = *reinterpret_cast<const uint32*>(Addr);
 			break;
 		case EScalarKind::Int64:
-			OutCell.Kind = EFinareNativeValueKindV3::Int64;
+			OutCell.Kind = EFinareNativeValueKind::Int64;
 			OutCell.Payload0 = static_cast<uint64>(*reinterpret_cast<const int64*>(Addr));
 			break;
 		case EScalarKind::UInt64:
-			OutCell.Kind = EFinareNativeValueKindV3::UInt64;
+			OutCell.Kind = EFinareNativeValueKind::UInt64;
 			OutCell.Payload0 = *reinterpret_cast<const uint64*>(Addr);
 			break;
 		case EScalarKind::Float32:
 		{
-			OutCell.Kind = EFinareNativeValueKindV3::Float32;
+			OutCell.Kind = EFinareNativeValueKind::Float32;
 			const float Val = *reinterpret_cast<const float*>(Addr);
 			OutCell.Payload0 = std::bit_cast<uint32>(Val);
 			break;
 		}
 		case EScalarKind::Float64:
 		{
-			OutCell.Kind = EFinareNativeValueKindV3::Float64;
+			OutCell.Kind = EFinareNativeValueKind::Float64;
 			const double Val = *reinterpret_cast<const double*>(Addr);
 			OutCell.Payload0 = std::bit_cast<uint64>(Val);
 			break;
 		}
 		case EScalarKind::Vector3:
 		{
-			OutCell.Kind = EFinareNativeValueKindV3::Vector3;
+			OutCell.Kind = EFinareNativeValueKind::Vector3;
 			const FVector& Vec = *reinterpret_cast<const FVector*>(Addr);
 			OutCell.Payload0 = std::bit_cast<uint64>(Vec.X);
 			OutCell.Payload1 = std::bit_cast<uint64>(Vec.Y);
@@ -407,7 +407,7 @@ namespace UE::Finare::FastPath
 		}
 		case EScalarKind::Rotator3:
 		{
-			OutCell.Kind = EFinareNativeValueKindV3::Rotator3;
+			OutCell.Kind = EFinareNativeValueKind::Rotator3;
 			const FRotator& Rot = *reinterpret_cast<const FRotator*>(Addr);
 			OutCell.Payload0 = std::bit_cast<uint64>(Rot.Pitch);
 			OutCell.Payload1 = std::bit_cast<uint64>(Rot.Yaw);
@@ -416,7 +416,7 @@ namespace UE::Finare::FastPath
 		}
 		case EScalarKind::ObjectHandle:
 		{
-			OutCell.Kind = EFinareNativeValueKindV3::Object;
+			OutCell.Kind = EFinareNativeValueKind::Object;
 			OutCell.Payload0 = 0;
 			break;
 		}
@@ -425,9 +425,9 @@ namespace UE::Finare::FastPath
 		}
 	}
 
-	inline bool WriteScalarFromCell(void* Container, const FScalarSlot& Slot, const FFinareNativeValueV3& Cell)
+	inline bool WriteScalarFromCell(void* Container, const FScalarSlot& Slot, const FFinareNativeValue& Cell)
 	{
-		if (Cell.Flags != EFinareNativeValueFlagsV3::None ||
+		if (Cell.Flags != EFinareNativeValueFlags::None ||
 			Cell.Reserved16 != 0 ||
 			Cell.Auxiliary != 0 ||
 			Cell.TypeId != 0 ||
@@ -702,14 +702,14 @@ namespace UE::Finare::FastPath
 		return Schema;
 	}
 
-	inline EDirectEncodeStatus TryEncodeDirectToArenaV3(
+	inline EDirectEncodeStatus TryEncodeDirectToArena(
 		const void* BasePtr,
 		const FDirectFieldSlot& Slot,
 		FFinareObjectRegistry& Registry,
 		uint8* ByteBuffer,
 		uint32 ByteCapacity,
 		uint32& InOutByteCursor,
-		FFinareNativeValueV3& OutCell,
+		FFinareNativeValue& OutCell,
 		uint32 Depth,
 		FFinareInvocationResult& OutResult)
 	{
@@ -722,51 +722,51 @@ namespace UE::Finare::FastPath
 		switch (Slot.Kind)
 		{
 		case EDirectValueKind::Boolean:
-			OutCell.Kind = EFinareNativeValueKindV3::Boolean;
+			OutCell.Kind = EFinareNativeValueKind::Boolean;
 			OutCell.Payload0 = Slot.BoolProp->GetPropertyValue(Addr) ? 1ull : 0ull;
 			return EDirectEncodeStatus::Success;
 		case EDirectValueKind::Int8:
-			OutCell.Kind = EFinareNativeValueKindV3::Int8;
+			OutCell.Kind = EFinareNativeValueKind::Int8;
 			OutCell.Payload0 = static_cast<uint64>(static_cast<int64>(*reinterpret_cast<const int8*>(Addr)));
 			return EDirectEncodeStatus::Success;
 		case EDirectValueKind::UInt8:
-			OutCell.Kind = EFinareNativeValueKindV3::UInt8;
+			OutCell.Kind = EFinareNativeValueKind::UInt8;
 			OutCell.Payload0 = *Addr;
 			return EDirectEncodeStatus::Success;
 		case EDirectValueKind::Int16:
-			OutCell.Kind = EFinareNativeValueKindV3::Int16;
+			OutCell.Kind = EFinareNativeValueKind::Int16;
 			OutCell.Payload0 = static_cast<uint64>(static_cast<int64>(*reinterpret_cast<const int16*>(Addr)));
 			return EDirectEncodeStatus::Success;
 		case EDirectValueKind::UInt16:
-			OutCell.Kind = EFinareNativeValueKindV3::UInt16;
+			OutCell.Kind = EFinareNativeValueKind::UInt16;
 			OutCell.Payload0 = *reinterpret_cast<const uint16*>(Addr);
 			return EDirectEncodeStatus::Success;
 		case EDirectValueKind::Int32:
-			OutCell.Kind = EFinareNativeValueKindV3::Int32;
+			OutCell.Kind = EFinareNativeValueKind::Int32;
 			OutCell.Payload0 = static_cast<uint64>(static_cast<int64>(*reinterpret_cast<const int32*>(Addr)));
 			return EDirectEncodeStatus::Success;
 		case EDirectValueKind::UInt32:
-			OutCell.Kind = EFinareNativeValueKindV3::UInt32;
+			OutCell.Kind = EFinareNativeValueKind::UInt32;
 			OutCell.Payload0 = *reinterpret_cast<const uint32*>(Addr);
 			return EDirectEncodeStatus::Success;
 		case EDirectValueKind::Int64:
-			OutCell.Kind = EFinareNativeValueKindV3::Int64;
+			OutCell.Kind = EFinareNativeValueKind::Int64;
 			OutCell.Payload0 = static_cast<uint64>(*reinterpret_cast<const int64*>(Addr));
 			return EDirectEncodeStatus::Success;
 		case EDirectValueKind::UInt64:
-			OutCell.Kind = EFinareNativeValueKindV3::UInt64;
+			OutCell.Kind = EFinareNativeValueKind::UInt64;
 			OutCell.Payload0 = *reinterpret_cast<const uint64*>(Addr);
 			return EDirectEncodeStatus::Success;
 		case EDirectValueKind::Float32:
-			OutCell.Kind = EFinareNativeValueKindV3::Float32;
+			OutCell.Kind = EFinareNativeValueKind::Float32;
 			OutCell.Payload0 = std::bit_cast<uint32>(*reinterpret_cast<const float*>(Addr));
 			return EDirectEncodeStatus::Success;
 		case EDirectValueKind::Float64:
-			OutCell.Kind = EFinareNativeValueKindV3::Float64;
+			OutCell.Kind = EFinareNativeValueKind::Float64;
 			OutCell.Payload0 = std::bit_cast<uint64>(*reinterpret_cast<const double*>(Addr));
 			return EDirectEncodeStatus::Success;
 		case EDirectValueKind::Enum:
-			OutCell.Kind = EFinareNativeValueKindV3::Enum;
+			OutCell.Kind = EFinareNativeValueKind::Enum;
 			OutCell.TypeId = Slot.TypeId;
 			if (Slot.EnumProp != nullptr)
 			{
@@ -787,7 +787,7 @@ namespace UE::Finare::FastPath
 		{
 			UObject* Object = Slot.ObjectProp->GetObjectPropertyValue(Addr);
 			const bool bIsClass = Slot.Kind == EDirectValueKind::ClassHandle;
-			OutCell.Kind = bIsClass ? EFinareNativeValueKindV3::Class : EFinareNativeValueKindV3::Object;
+			OutCell.Kind = bIsClass ? EFinareNativeValueKind::Class : EFinareNativeValueKind::Object;
 			if (Object != nullptr)
 			{
 				FFinareObjectHandleResult HandleResult;
@@ -806,7 +806,7 @@ namespace UE::Finare::FastPath
 		case EDirectValueKind::Vector3:
 		{
 			const FVector& Vec = *reinterpret_cast<const FVector*>(Addr);
-			OutCell.Kind = EFinareNativeValueKindV3::Vector3;
+			OutCell.Kind = EFinareNativeValueKind::Vector3;
 			OutCell.Payload0 = std::bit_cast<uint64>(Vec.X);
 			OutCell.Payload1 = std::bit_cast<uint64>(Vec.Y);
 			OutCell.Payload2 = std::bit_cast<uint64>(Vec.Z);
@@ -815,7 +815,7 @@ namespace UE::Finare::FastPath
 		case EDirectValueKind::Rotator3:
 		{
 			const FRotator& Rot = *reinterpret_cast<const FRotator*>(Addr);
-			OutCell.Kind = EFinareNativeValueKindV3::Rotator3;
+			OutCell.Kind = EFinareNativeValueKind::Rotator3;
 			OutCell.Payload0 = std::bit_cast<uint64>(Rot.Pitch);
 			OutCell.Payload1 = std::bit_cast<uint64>(Rot.Yaw);
 			OutCell.Payload2 = std::bit_cast<uint64>(Rot.Roll);
@@ -838,8 +838,8 @@ namespace UE::Finare::FastPath
 			};
 			if (ByteBuffer == nullptr) return EDirectEncodeStatus::BufferTooSmall;
 			FMemory::Memcpy(ByteBuffer + InOutByteCursor, Values, DirectTransformByteSize);
-			OutCell.Kind = EFinareNativeValueKindV3::Transform;
-			OutCell.Flags = EFinareNativeValueFlagsV3::ArenaBacked;
+			OutCell.Kind = EFinareNativeValueKind::Transform;
+			OutCell.Flags = EFinareNativeValueFlags::ArenaBacked;
 			OutCell.Payload0 = InOutByteCursor;
 			OutCell.Payload1 = DirectTransformByteSize;
 			InOutByteCursor += DirectTransformByteSize;
@@ -859,8 +859,8 @@ namespace UE::Finare::FastPath
 				if (ByteBuffer == nullptr) return EDirectEncodeStatus::BufferTooSmall;
 				FMemory::Memcpy(ByteBuffer + InOutByteCursor, Utf8.Get(), Utf8Len);
 			}
-			OutCell.Kind = EFinareNativeValueKindV3::String;
-			OutCell.Flags = EFinareNativeValueFlagsV3::ArenaBacked;
+			OutCell.Kind = EFinareNativeValueKind::String;
+			OutCell.Flags = EFinareNativeValueFlags::ArenaBacked;
 			OutCell.Payload0 = InOutByteCursor;
 			OutCell.Payload1 = Utf8Len;
 			InOutByteCursor += Utf8Len;
@@ -880,8 +880,8 @@ namespace UE::Finare::FastPath
 				if (ByteBuffer == nullptr) return EDirectEncodeStatus::BufferTooSmall;
 				FMemory::Memcpy(ByteBuffer + InOutByteCursor, Utf8.Get(), Utf8Len);
 			}
-			OutCell.Kind = EFinareNativeValueKindV3::Name;
-			OutCell.Flags = EFinareNativeValueFlagsV3::ArenaBacked;
+			OutCell.Kind = EFinareNativeValueKind::Name;
+			OutCell.Flags = EFinareNativeValueFlags::ArenaBacked;
 			OutCell.Payload0 = InOutByteCursor;
 			OutCell.Payload1 = Utf8Len;
 			InOutByteCursor += Utf8Len;
@@ -901,8 +901,8 @@ namespace UE::Finare::FastPath
 				if (ByteBuffer == nullptr) return EDirectEncodeStatus::BufferTooSmall;
 				FMemory::Memcpy(ByteBuffer + InOutByteCursor, Utf8.Get(), Utf8Len);
 			}
-			OutCell.Kind = EFinareNativeValueKindV3::Text;
-			OutCell.Flags = EFinareNativeValueFlagsV3::ArenaBacked;
+			OutCell.Kind = EFinareNativeValueKind::Text;
+			OutCell.Flags = EFinareNativeValueFlags::ArenaBacked;
 			OutCell.Payload0 = InOutByteCursor;
 			OutCell.Payload1 = Utf8Len;
 			InOutByteCursor += Utf8Len;
@@ -916,7 +916,7 @@ namespace UE::Finare::FastPath
 				return EDirectEncodeStatus::Fallback;
 			}
 			const int32 FieldCount = Schema->Fields.Num();
-			const uint64 DescriptorBytes = static_cast<uint64>(FieldCount) * sizeof(FFinareNativeValueV3);
+			const uint64 DescriptorBytes = static_cast<uint64>(FieldCount) * sizeof(FFinareNativeValue);
 			if (InOutByteCursor > ByteCapacity || DescriptorBytes > ByteCapacity - InOutByteCursor || ByteBuffer == nullptr)
 			{
 				return EDirectEncodeStatus::BufferTooSmall;
@@ -925,8 +925,8 @@ namespace UE::Finare::FastPath
 			InOutByteCursor += static_cast<uint32>(DescriptorBytes);
 			for (int32 Index = 0; Index < FieldCount; ++Index)
 			{
-				FFinareNativeValueV3 ChildCell;
-				const EDirectEncodeStatus Status = TryEncodeDirectToArenaV3(
+				FFinareNativeValue ChildCell;
+				const EDirectEncodeStatus Status = TryEncodeDirectToArena(
 					Addr,
 					Schema->Fields[Index],
 					Registry,
@@ -941,17 +941,17 @@ namespace UE::Finare::FastPath
 					return Status;
 				}
 				FMemory::Memcpy(
-					ByteBuffer + DescriptorOffset + Index * sizeof(FFinareNativeValueV3),
+					ByteBuffer + DescriptorOffset + Index * sizeof(FFinareNativeValue),
 					&ChildCell,
 					sizeof(ChildCell));
 			}
-			OutCell.Kind = EFinareNativeValueKindV3::Struct;
-			OutCell.Flags = EFinareNativeValueFlagsV3::ArenaBacked;
+			OutCell.Kind = EFinareNativeValueKind::Struct;
+			OutCell.Flags = EFinareNativeValueFlags::ArenaBacked;
 			OutCell.TypeId = Schema->TypeId;
 			OutCell.Payload0 = DescriptorOffset;
 			OutCell.Payload1 = DescriptorBytes;
 			OutCell.Payload2 = static_cast<uint64>(FieldCount);
-			OutCell.Payload3 = sizeof(FFinareNativeValueV3);
+			OutCell.Payload3 = sizeof(FFinareNativeValue);
 			return EDirectEncodeStatus::Success;
 		}
 		case EDirectValueKind::Array:
@@ -963,7 +963,7 @@ namespace UE::Finare::FastPath
 			}
 			FScriptArrayHelper ArrayHelper(Slot.ArrayProp, const_cast<uint8*>(Addr));
 			const int32 Count = ArrayHelper.Num();
-			const uint64 DescriptorBytes = static_cast<uint64>(Count) * sizeof(FFinareNativeValueV3);
+			const uint64 DescriptorBytes = static_cast<uint64>(Count) * sizeof(FFinareNativeValue);
 			if (InOutByteCursor > ByteCapacity || DescriptorBytes > ByteCapacity - InOutByteCursor ||
 				(DescriptorBytes > 0 && ByteBuffer == nullptr))
 			{
@@ -973,8 +973,8 @@ namespace UE::Finare::FastPath
 			InOutByteCursor += static_cast<uint32>(DescriptorBytes);
 			for (int32 Index = 0; Index < Count; ++Index)
 			{
-				FFinareNativeValueV3 ChildCell;
-				const EDirectEncodeStatus Status = TryEncodeDirectToArenaV3(
+				FFinareNativeValue ChildCell;
+				const EDirectEncodeStatus Status = TryEncodeDirectToArena(
 					ArrayHelper.GetRawPtr(Index),
 					*ElementSlot,
 					Registry,
@@ -989,17 +989,17 @@ namespace UE::Finare::FastPath
 					return Status;
 				}
 				FMemory::Memcpy(
-					ByteBuffer + DescriptorOffset + Index * sizeof(FFinareNativeValueV3),
+					ByteBuffer + DescriptorOffset + Index * sizeof(FFinareNativeValue),
 					&ChildCell,
 					sizeof(ChildCell));
 			}
-			OutCell.Kind = EFinareNativeValueKindV3::Array;
-			OutCell.Flags = EFinareNativeValueFlagsV3::ArenaBacked;
+			OutCell.Kind = EFinareNativeValueKind::Array;
+			OutCell.Flags = EFinareNativeValueFlags::ArenaBacked;
 			OutCell.TypeId = Slot.TypeId;
 			OutCell.Payload0 = DescriptorOffset;
 			OutCell.Payload1 = DescriptorBytes;
 			OutCell.Payload2 = static_cast<uint64>(Count);
-			OutCell.Payload3 = sizeof(FFinareNativeValueV3);
+			OutCell.Payload3 = sizeof(FFinareNativeValue);
 			return EDirectEncodeStatus::Success;
 		}
 		default:
@@ -1007,8 +1007,8 @@ namespace UE::Finare::FastPath
 		}
 	}
 
-	inline bool TryDecodeDirectFromArenaV3(
-		const FFinareNativeValueV3& Cell,
+	inline bool TryDecodeDirectFromArena(
+		const FFinareNativeValue& Cell,
 		const uint8* ByteBuffer,
 		uint32 EntryByteCount,
 		const FDirectFieldSlot& Slot,
@@ -1028,7 +1028,7 @@ namespace UE::Finare::FastPath
 		switch (Slot.Kind)
 		{
 		case EDirectValueKind::Boolean:
-			if (Cell.Flags != EFinareNativeValueFlagsV3::None || Cell.TypeId != 0 ||
+			if (Cell.Flags != EFinareNativeValueFlags::None || Cell.TypeId != 0 ||
 				Cell.Payload0 > 1ull || Cell.Payload1 != 0 || Cell.Payload2 != 0 || Cell.Payload3 != 0)
 			{
 				return false;
@@ -1036,7 +1036,7 @@ namespace UE::Finare::FastPath
 			Slot.BoolProp->SetPropertyValue(Addr, Cell.Payload0 != 0ull);
 			return true;
 		case EDirectValueKind::Int8:
-			if (Cell.Flags != EFinareNativeValueFlagsV3::None || Cell.TypeId != 0 ||
+			if (Cell.Flags != EFinareNativeValueFlags::None || Cell.TypeId != 0 ||
 				Cell.Payload1 != 0 || Cell.Payload2 != 0 || Cell.Payload3 != 0 ||
 				static_cast<int64>(Cell.Payload0) < MIN_int8 || static_cast<int64>(Cell.Payload0) > MAX_int8)
 			{
@@ -1045,7 +1045,7 @@ namespace UE::Finare::FastPath
 			*reinterpret_cast<int8*>(Addr) = static_cast<int8>(static_cast<int64>(Cell.Payload0));
 			return true;
 		case EDirectValueKind::UInt8:
-			if (Cell.Flags != EFinareNativeValueFlagsV3::None || Cell.TypeId != 0 ||
+			if (Cell.Flags != EFinareNativeValueFlags::None || Cell.TypeId != 0 ||
 				Cell.Payload1 != 0 || Cell.Payload2 != 0 || Cell.Payload3 != 0 ||
 				Cell.Payload0 > MAX_uint8)
 			{
@@ -1054,7 +1054,7 @@ namespace UE::Finare::FastPath
 			*Addr = static_cast<uint8>(Cell.Payload0);
 			return true;
 		case EDirectValueKind::Int16:
-			if (Cell.Flags != EFinareNativeValueFlagsV3::None || Cell.TypeId != 0 ||
+			if (Cell.Flags != EFinareNativeValueFlags::None || Cell.TypeId != 0 ||
 				Cell.Payload1 != 0 || Cell.Payload2 != 0 || Cell.Payload3 != 0 ||
 				static_cast<int64>(Cell.Payload0) < MIN_int16 || static_cast<int64>(Cell.Payload0) > MAX_int16)
 			{
@@ -1063,7 +1063,7 @@ namespace UE::Finare::FastPath
 			*reinterpret_cast<int16*>(Addr) = static_cast<int16>(static_cast<int64>(Cell.Payload0));
 			return true;
 		case EDirectValueKind::UInt16:
-			if (Cell.Flags != EFinareNativeValueFlagsV3::None || Cell.TypeId != 0 ||
+			if (Cell.Flags != EFinareNativeValueFlags::None || Cell.TypeId != 0 ||
 				Cell.Payload1 != 0 || Cell.Payload2 != 0 || Cell.Payload3 != 0 ||
 				Cell.Payload0 > MAX_uint16)
 			{
@@ -1072,7 +1072,7 @@ namespace UE::Finare::FastPath
 			*reinterpret_cast<uint16*>(Addr) = static_cast<uint16>(Cell.Payload0);
 			return true;
 		case EDirectValueKind::Int32:
-			if (Cell.Flags != EFinareNativeValueFlagsV3::None || Cell.TypeId != 0 ||
+			if (Cell.Flags != EFinareNativeValueFlags::None || Cell.TypeId != 0 ||
 				Cell.Payload1 != 0 || Cell.Payload2 != 0 || Cell.Payload3 != 0 ||
 				static_cast<int64>(Cell.Payload0) < MIN_int32 || static_cast<int64>(Cell.Payload0) > MAX_int32)
 			{
@@ -1081,7 +1081,7 @@ namespace UE::Finare::FastPath
 			*reinterpret_cast<int32*>(Addr) = static_cast<int32>(static_cast<int64>(Cell.Payload0));
 			return true;
 		case EDirectValueKind::UInt32:
-			if (Cell.Flags != EFinareNativeValueFlagsV3::None || Cell.TypeId != 0 ||
+			if (Cell.Flags != EFinareNativeValueFlags::None || Cell.TypeId != 0 ||
 				Cell.Payload1 != 0 || Cell.Payload2 != 0 || Cell.Payload3 != 0 ||
 				Cell.Payload0 > MAX_uint32)
 			{
@@ -1090,7 +1090,7 @@ namespace UE::Finare::FastPath
 			*reinterpret_cast<uint32*>(Addr) = static_cast<uint32>(Cell.Payload0);
 			return true;
 		case EDirectValueKind::Int64:
-			if (Cell.Flags != EFinareNativeValueFlagsV3::None || Cell.TypeId != 0 ||
+			if (Cell.Flags != EFinareNativeValueFlags::None || Cell.TypeId != 0 ||
 				Cell.Payload1 != 0 || Cell.Payload2 != 0 || Cell.Payload3 != 0)
 			{
 				return false;
@@ -1098,7 +1098,7 @@ namespace UE::Finare::FastPath
 			*reinterpret_cast<int64*>(Addr) = static_cast<int64>(Cell.Payload0);
 			return true;
 		case EDirectValueKind::UInt64:
-			if (Cell.Flags != EFinareNativeValueFlagsV3::None || Cell.TypeId != 0 ||
+			if (Cell.Flags != EFinareNativeValueFlags::None || Cell.TypeId != 0 ||
 				Cell.Payload1 != 0 || Cell.Payload2 != 0 || Cell.Payload3 != 0)
 			{
 				return false;
@@ -1106,7 +1106,7 @@ namespace UE::Finare::FastPath
 			*reinterpret_cast<uint64*>(Addr) = Cell.Payload0;
 			return true;
 		case EDirectValueKind::Float32:
-			if (Cell.Flags != EFinareNativeValueFlagsV3::None || Cell.TypeId != 0 ||
+			if (Cell.Flags != EFinareNativeValueFlags::None || Cell.TypeId != 0 ||
 				Cell.Payload1 != 0 || Cell.Payload2 != 0 || Cell.Payload3 != 0 ||
 				(Cell.Payload0 >> 32) != 0)
 			{
@@ -1115,7 +1115,7 @@ namespace UE::Finare::FastPath
 			*reinterpret_cast<float*>(Addr) = std::bit_cast<float>(static_cast<uint32>(Cell.Payload0));
 			return true;
 		case EDirectValueKind::Float64:
-			if (Cell.Flags != EFinareNativeValueFlagsV3::None || Cell.TypeId != 0 ||
+			if (Cell.Flags != EFinareNativeValueFlags::None || Cell.TypeId != 0 ||
 				Cell.Payload1 != 0 || Cell.Payload2 != 0 || Cell.Payload3 != 0)
 			{
 				return false;
@@ -1123,7 +1123,7 @@ namespace UE::Finare::FastPath
 			*reinterpret_cast<double*>(Addr) = std::bit_cast<double>(Cell.Payload0);
 			return true;
 		case EDirectValueKind::Enum:
-			if (Cell.Flags != EFinareNativeValueFlagsV3::None || Cell.TypeId != Slot.TypeId ||
+			if (Cell.Flags != EFinareNativeValueFlags::None || Cell.TypeId != Slot.TypeId ||
 				Cell.Payload1 != 0 || Cell.Payload2 != 0 || Cell.Payload3 != 0)
 			{
 				return false;
@@ -1140,7 +1140,7 @@ namespace UE::Finare::FastPath
 			}
 			return false;
 		case EDirectValueKind::Vector3:
-			if (Cell.Flags != EFinareNativeValueFlagsV3::None || Cell.TypeId != 0 || Cell.Payload3 != 0)
+			if (Cell.Flags != EFinareNativeValueFlags::None || Cell.TypeId != 0 || Cell.Payload3 != 0)
 			{
 				return false;
 			}
@@ -1152,7 +1152,7 @@ namespace UE::Finare::FastPath
 			}
 			return true;
 		case EDirectValueKind::Rotator3:
-			if (Cell.Flags != EFinareNativeValueFlagsV3::None || Cell.TypeId != 0 || Cell.Payload3 != 0)
+			if (Cell.Flags != EFinareNativeValueFlags::None || Cell.TypeId != 0 || Cell.Payload3 != 0)
 			{
 				return false;
 			}
@@ -1165,7 +1165,7 @@ namespace UE::Finare::FastPath
 			return true;
 		case EDirectValueKind::Transform:
 		{
-			if (Cell.Flags != EFinareNativeValueFlagsV3::ArenaBacked || Cell.TypeId != 0 ||
+			if (Cell.Flags != EFinareNativeValueFlags::ArenaBacked || Cell.TypeId != 0 ||
 				Cell.Payload1 != DirectTransformByteSize || Cell.Payload2 != 0 || Cell.Payload3 != 0 ||
 				Cell.Payload0 > EntryByteCount || DirectTransformByteSize > EntryByteCount - Cell.Payload0 ||
 				ByteBuffer == nullptr)
@@ -1182,7 +1182,7 @@ namespace UE::Finare::FastPath
 		}
 		case EDirectValueKind::String:
 		{
-			if (Cell.Flags != EFinareNativeValueFlagsV3::ArenaBacked || Cell.TypeId != 0 ||
+			if (Cell.Flags != EFinareNativeValueFlags::ArenaBacked || Cell.TypeId != 0 ||
 				Cell.Payload2 != 0 || Cell.Payload3 != 0 ||
 				Cell.Payload0 > EntryByteCount || Cell.Payload1 > EntryByteCount - Cell.Payload0 ||
 				Cell.Payload1 > static_cast<uint64>(MAX_int32))
@@ -1204,7 +1204,7 @@ namespace UE::Finare::FastPath
 		}
 		case EDirectValueKind::Name:
 		{
-			if (Cell.Flags != EFinareNativeValueFlagsV3::ArenaBacked || Cell.TypeId != 0 ||
+			if (Cell.Flags != EFinareNativeValueFlags::ArenaBacked || Cell.TypeId != 0 ||
 				Cell.Payload2 != 0 || Cell.Payload3 != 0 ||
 				Cell.Payload0 > EntryByteCount || Cell.Payload1 > EntryByteCount - Cell.Payload0 ||
 				Cell.Payload1 > static_cast<uint64>(MAX_int32))
@@ -1226,7 +1226,7 @@ namespace UE::Finare::FastPath
 		}
 		case EDirectValueKind::Text:
 		{
-			if (Cell.Flags != EFinareNativeValueFlagsV3::ArenaBacked || Cell.TypeId != 0 ||
+			if (Cell.Flags != EFinareNativeValueFlags::ArenaBacked || Cell.TypeId != 0 ||
 				Cell.Payload2 != 0 || Cell.Payload3 != 0 ||
 				Cell.Payload0 > EntryByteCount || Cell.Payload1 > EntryByteCount - Cell.Payload0 ||
 				Cell.Payload1 > static_cast<uint64>(MAX_int32))
@@ -1249,7 +1249,7 @@ namespace UE::Finare::FastPath
 		case EDirectValueKind::ObjectHandle:
 		case EDirectValueKind::ClassHandle:
 		{
-			if (Cell.Flags != EFinareNativeValueFlagsV3::None || Cell.TypeId != 0 ||
+			if (Cell.Flags != EFinareNativeValueFlags::None || Cell.TypeId != 0 ||
 				Cell.Payload1 != 0 || Cell.Payload2 != 0 || Cell.Payload3 != 0)
 			{
 				return false;
@@ -1300,11 +1300,11 @@ namespace UE::Finare::FastPath
 				return false;
 			}
 			const int32 FieldCount = Schema->Fields.Num();
-			const uint64 DescriptorBytes = static_cast<uint64>(FieldCount) * sizeof(FFinareNativeValueV3);
-			if (Cell.Flags != EFinareNativeValueFlagsV3::ArenaBacked ||
+			const uint64 DescriptorBytes = static_cast<uint64>(FieldCount) * sizeof(FFinareNativeValue);
+			if (Cell.Flags != EFinareNativeValueFlags::ArenaBacked ||
 				Cell.TypeId != Schema->TypeId ||
 				Cell.Payload2 != static_cast<uint64>(FieldCount) ||
-				Cell.Payload3 != sizeof(FFinareNativeValueV3) ||
+				Cell.Payload3 != sizeof(FFinareNativeValue) ||
 				Cell.Payload1 != DescriptorBytes ||
 				Cell.Payload0 > EntryByteCount ||
 				DescriptorBytes > EntryByteCount - Cell.Payload0 ||
@@ -1314,12 +1314,12 @@ namespace UE::Finare::FastPath
 			}
 			for (int32 Index = 0; Index < FieldCount; ++Index)
 			{
-				FFinareNativeValueV3 ChildCell;
+				FFinareNativeValue ChildCell;
 				FMemory::Memcpy(
 					&ChildCell,
-					ByteBuffer + Cell.Payload0 + Index * sizeof(FFinareNativeValueV3),
+					ByteBuffer + Cell.Payload0 + Index * sizeof(FFinareNativeValue),
 					sizeof(ChildCell));
-				if (!TryDecodeDirectFromArenaV3(
+				if (!TryDecodeDirectFromArena(
 					ChildCell,
 					ByteBuffer,
 					EntryByteCount,
@@ -1342,19 +1342,19 @@ namespace UE::Finare::FastPath
 			{
 				return false;
 			}
-			if (Cell.Flags != EFinareNativeValueFlagsV3::ArenaBacked ||
+			if (Cell.Flags != EFinareNativeValueFlags::ArenaBacked ||
 				Cell.TypeId != Slot.TypeId ||
 				Cell.Payload2 > static_cast<uint64>(MAX_int32) ||
-				Cell.Payload3 != sizeof(FFinareNativeValueV3))
+				Cell.Payload3 != sizeof(FFinareNativeValue))
 			{
 				return false;
 			}
 			const uint64 Count = Cell.Payload2;
-			if (Count > static_cast<uint64>(MAX_uint32) / sizeof(FFinareNativeValueV3))
+			if (Count > static_cast<uint64>(MAX_uint32) / sizeof(FFinareNativeValue))
 			{
 				return false;
 			}
-			const uint64 DescriptorBytes = Count * sizeof(FFinareNativeValueV3);
+			const uint64 DescriptorBytes = Count * sizeof(FFinareNativeValue);
 			if (Cell.Payload1 != DescriptorBytes ||
 				Cell.Payload0 > EntryByteCount ||
 				DescriptorBytes > EntryByteCount - Cell.Payload0 ||
@@ -1366,12 +1366,12 @@ namespace UE::Finare::FastPath
 			ArrayHelper.Resize(static_cast<int32>(Count));
 			for (int32 Index = 0; Index < static_cast<int32>(Count); ++Index)
 			{
-				FFinareNativeValueV3 ChildCell;
+				FFinareNativeValue ChildCell;
 				FMemory::Memcpy(
 					&ChildCell,
-					ByteBuffer + Cell.Payload0 + Index * sizeof(FFinareNativeValueV3),
+					ByteBuffer + Cell.Payload0 + Index * sizeof(FFinareNativeValue),
 					sizeof(ChildCell));
-				if (!TryDecodeDirectFromArenaV3(
+				if (!TryDecodeDirectFromArena(
 					ChildCell,
 					ByteBuffer,
 					EntryByteCount,
@@ -1583,9 +1583,9 @@ namespace UE::Finare::FastPath
 		UObject* Object,
 		FFinareObjectRegistry& Registry,
 		const FCachedFunctionEntry& Entry,
-		const FFinareNativeValueV3* Args,
+		const FFinareNativeValue* Args,
 		uint32 ArgCount,
-		FFinareNativeValueV3* Results,
+		FFinareNativeValue* Results,
 		uint32 ResultCapacity,
 		uint32& OutResultCount,
 		bool& bOutHandled,
@@ -1649,7 +1649,7 @@ namespace UE::Finare::FastPath
 					? Entry.ReturnSlot.ObjectProp->GetObjectPropertyValue_InContainer(StackParams)
 					: nullptr;
 				Results[0] = {};
-				Results[0].Kind = EFinareNativeValueKindV3::Object;
+				Results[0].Kind = EFinareNativeValueKind::Object;
 				if (ReturnedObject != nullptr)
 				{
 					FFinareObjectHandleResult HandleResult;
@@ -1688,11 +1688,11 @@ struct FFinareInvocationBridge::FHotPathCache
 
 FFinareInvocationBridge::~FFinareInvocationBridge() = default;
 
-bool FFinareInvocationBridge::TryReadPropertyByPathFastV2(
+bool FFinareInvocationBridge::TryReadPropertyByPathFast(
 	FFinareObjectHandle Target,
 	const uint8* PathData,
 	int32 PathLength,
-	FFinareNativeValueV3& OutCell,
+	FFinareNativeValue& OutCell,
 	bool& bOutHandled,
 	FFinareInvocationResult& OutResult)
 {
@@ -1764,11 +1764,11 @@ bool FFinareInvocationBridge::TryReadPropertyByPathFastV2(
 	return true;
 }
 
-bool FFinareInvocationBridge::TryWritePropertyByPathFastV2(
+bool FFinareInvocationBridge::TryWritePropertyByPathFast(
 	FFinareObjectHandle Target,
 	const uint8* PathData,
 	int32 PathLength,
-	const FFinareNativeValueV3& ArgCell,
+	const FFinareNativeValue& ArgCell,
 	bool& bOutHandled,
 	FFinareInvocationResult& OutResult)
 {
@@ -1878,13 +1878,13 @@ bool FFinareInvocationBridge::TryWritePropertyByPathFastV2(
 	return true;
 }
 
-bool FFinareInvocationBridge::TryInvokeByPathFastV2(
+bool FFinareInvocationBridge::TryInvokeByPathFast(
 	FFinareObjectHandle Target,
 	const uint8* PathData,
 	int32 PathLength,
-	const FFinareNativeValueV3* Args,
+	const FFinareNativeValue* Args,
 	uint32 ArgCount,
-	FFinareNativeValueV3* Results,
+	FFinareNativeValue* Results,
 	uint32 ResultCapacity,
 	uint32& OutResultCount,
 	bool& bOutHandled,
@@ -1951,10 +1951,10 @@ bool FFinareInvocationBridge::TryInvokeByPathFastV2(
 		Object, Registry, Stored, Args, ArgCount, Results, ResultCapacity, OutResultCount, bOutHandled, OutResult);
 }
 
-bool FFinareInvocationBridge::TryReadPropertyByIdFastV2(
+bool FFinareInvocationBridge::TryReadPropertyByIdFast(
 	FFinareObjectHandle Target,
 	uint64 MemberId,
-	FFinareNativeValueV3& OutCell,
+	FFinareNativeValue& OutCell,
 	bool& bOutHandled,
 	FFinareInvocationResult& OutResult)
 {
@@ -2008,10 +2008,10 @@ bool FFinareInvocationBridge::TryReadPropertyByIdFastV2(
 	return true;
 }
 
-bool FFinareInvocationBridge::TryReadPropertyByIdFastV2(
+bool FFinareInvocationBridge::TryReadPropertyByIdFast(
 	FFinareObjectHandle Target,
 	uint64 MemberId,
-	FFinareNativeCallFrameV3& Frame,
+	FFinareNativeCallFrame& Frame,
 	uint32 EntryByteCount,
 	bool& bOutHandled,
 	FFinareInvocationResult& OutResult)
@@ -2071,8 +2071,8 @@ bool FFinareInvocationBridge::TryReadPropertyByIdFastV2(
 	}
 
 	uint32 ByteCursor = EntryByteCount;
-	FFinareNativeValueV3 EncodedCell;
-	const EDirectEncodeStatus Status = TryEncodeDirectToArenaV3(
+	FFinareNativeValue EncodedCell;
+	const EDirectEncodeStatus Status = TryEncodeDirectToArena(
 		Object,
 		Entry->DirectSlot,
 		Registry,
@@ -2100,10 +2100,10 @@ bool FFinareInvocationBridge::TryReadPropertyByIdFastV2(
 	return false;
 }
 
-bool FFinareInvocationBridge::TryWritePropertyByIdFastV2(
+bool FFinareInvocationBridge::TryWritePropertyByIdFast(
 	FFinareObjectHandle Target,
 	uint64 MemberId,
-	const FFinareNativeValueV3& ArgCell,
+	const FFinareNativeValue& ArgCell,
 	bool& bOutHandled,
 	FFinareInvocationResult& OutResult)
 {
@@ -2192,10 +2192,10 @@ bool FFinareInvocationBridge::TryWritePropertyByIdFastV2(
 	return true;
 }
 
-bool FFinareInvocationBridge::TryWritePropertyByIdFastV2(
+bool FFinareInvocationBridge::TryWritePropertyByIdFast(
 	FFinareObjectHandle Target,
 	uint64 MemberId,
-	const FFinareNativeCallFrameV3& Frame,
+	const FFinareNativeCallFrame& Frame,
 	uint32 EntryByteCount,
 	bool& bOutHandled,
 	FFinareInvocationResult& OutResult)
@@ -2291,7 +2291,7 @@ bool FFinareInvocationBridge::TryWritePropertyByIdFastV2(
 				~FStructTempGuard() { S->DestroyStruct(Mem); }
 			} Guard{Struct, TempBuf};
 			Struct->CopyScriptStruct(TempBuf, DestAddr);
-			if (!TryDecodeDirectFromArenaV3(
+			if (!TryDecodeDirectFromArena(
 				Frame.Arguments[0], Frame.ByteBuffer, EntryByteCount, ZeroOffsetSlot, Registry, TempBuf, 0, bFatalError, OutResult))
 			{
 				bOutHandled = bFatalError;
@@ -2303,7 +2303,7 @@ bool FFinareInvocationBridge::TryWritePropertyByIdFastV2(
 		{
 			FStructOnScope Candidate(Struct);
 			Struct->CopyScriptStruct(Candidate.GetStructMemory(), DestAddr);
-			if (!TryDecodeDirectFromArenaV3(
+			if (!TryDecodeDirectFromArena(
 				Frame.Arguments[0], Frame.ByteBuffer, EntryByteCount, ZeroOffsetSlot, Registry, Candidate.GetStructMemory(), 0, bFatalError, OutResult))
 			{
 				bOutHandled = bFatalError;
@@ -2329,7 +2329,7 @@ bool FFinareInvocationBridge::TryWritePropertyByIdFastV2(
 		} Guard{ArrayProp, TempArray};
 		FDirectFieldSlot ZeroOffsetSlot = Entry->DirectSlot;
 		ZeroOffsetSlot.Offset = 0;
-		if (!TryDecodeDirectFromArenaV3(
+		if (!TryDecodeDirectFromArena(
 			Frame.Arguments[0], Frame.ByteBuffer, EntryByteCount, ZeroOffsetSlot, Registry, TempArray, 0, bFatalError, OutResult))
 		{
 			bOutHandled = bFatalError;
@@ -2340,7 +2340,7 @@ bool FFinareInvocationBridge::TryWritePropertyByIdFastV2(
 	}
 	else
 	{
-		if (!TryDecodeDirectFromArenaV3(
+		if (!TryDecodeDirectFromArena(
 			Frame.Arguments[0], Frame.ByteBuffer, EntryByteCount, Entry->DirectSlot, Registry, Object, 0, bFatalError, OutResult))
 		{
 			bOutHandled = bFatalError;
@@ -2357,12 +2357,12 @@ bool FFinareInvocationBridge::TryWritePropertyByIdFastV2(
 	return true;
 }
 
-bool FFinareInvocationBridge::TryInvokeByIdFastV2(
+bool FFinareInvocationBridge::TryInvokeByIdFast(
 	FFinareObjectHandle Target,
 	uint64 MemberId,
-	const FFinareNativeValueV3* Args,
+	const FFinareNativeValue* Args,
 	uint32 ArgCount,
-	FFinareNativeValueV3* Results,
+	FFinareNativeValue* Results,
 	uint32 ResultCapacity,
 	uint32& OutResultCount,
 	bool& bOutHandled,
@@ -2415,10 +2415,10 @@ bool FFinareInvocationBridge::TryInvokeByIdFastV2(
 		Object, Registry, Stored, Args, ArgCount, Results, ResultCapacity, OutResultCount, bOutHandled, OutResult);
 }
 
-bool FFinareInvocationBridge::TryInvokeCallFrameByIdFastV2(
+bool FFinareInvocationBridge::TryInvokeCallFrameByIdFast(
 	FFinareObjectHandle Target,
 	uint64 MemberId,
-	FFinareNativeCallFrameV3& Frame,
+	FFinareNativeCallFrame& Frame,
 	uint32 EntryByteCount,
 	bool& bOutHandled,
 	bool& bOutBufferTooSmall,
@@ -2532,7 +2532,7 @@ bool FFinareInvocationBridge::TryInvokeCallFrameByIdFastV2(
 	for (uint32 Index = 0; Index < Frame.ArgumentCount; ++Index)
 	{
 		bool bFatalError = false;
-		if (!TryDecodeDirectFromArenaV3(
+		if (!TryDecodeDirectFromArena(
 			Frame.Arguments[Index],
 			Frame.ByteBuffer,
 			EntryByteCount,
@@ -2560,8 +2560,8 @@ bool FFinareInvocationBridge::TryInvokeCallFrameByIdFastV2(
 	}
 
 	uint32 ByteCursor = EntryByteCount;
-	FFinareNativeValueV3 EncodedReturn;
-	const EDirectEncodeStatus Status = TryEncodeDirectToArenaV3(
+	FFinareNativeValue EncodedReturn;
+	const EDirectEncodeStatus Status = TryEncodeDirectToArena(
 		StackParams,
 		Entry->DirectReturnSlot,
 		Registry,
@@ -2587,7 +2587,7 @@ bool FFinareInvocationBridge::TryInvokeCallFrameByIdFastV2(
 	}
 
 	// CRITICAL single-execution invariant: ProcessEvent already ran. Read the
-	// return value once into OutOverflowReturnValue so InvokeByIdV3 can store it
+	// return value once into OutOverflowReturnValue so DispatchInvokeById can store it
 	// in Pending and reply BufferTooSmall without re-running ProcessEvent.
 	if (!ReadValue(Registry, Entry->DirectReturnSlot.Property, StackParams, OutOverflowReturnValue, OutResult, true))
 	{

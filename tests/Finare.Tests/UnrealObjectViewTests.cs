@@ -216,16 +216,16 @@ public sealed class UnrealObjectViewTests
     public unsafe void BlueprintDispatcherProjectsTypedArgumentsReturnsAndOutputCells()
     {
         var bridge = new TestBridge(["/Script/Fixture.Derived", "/Script/Fixture.Base"]);
-        var dispatcher = UnrealManagedFunctionDispatcherV2.Create(typeof(ObjectLibrary), staticOnly: true);
+        var dispatcher = UnrealManagedFunctionDispatcher.Create(typeof(ObjectLibrary), staticOnly: true);
         int byteCount = 0;
-        Assert.True(UnrealNativeValueCodecV3.TryEncode(Handle, Span<byte>.Empty, ref byteCount, out var input, out _));
-        var args = new UnrealNativeValueV3[] { input, default, default };
-        Assert.True(UnrealNativeValueCodecV3.TryEncode(default(UnrealObjectHandle), Span<byte>.Empty, ref byteCount, out args[2], out _));
-        var results = new UnrealNativeValueV3[3];
-        fixed (UnrealNativeValueV3* argumentPointer = args)
-        fixed (UnrealNativeValueV3* resultPointer = results)
+        Assert.True(UnrealNativeValueCodec.TryEncode(Handle, Span<byte>.Empty, ref byteCount, out var input, out _));
+        var args = new UnrealNativeValue[] { input, default, default };
+        Assert.True(UnrealNativeValueCodec.TryEncode(default(UnrealObjectHandle), Span<byte>.Empty, ref byteCount, out args[2], out _));
+        var results = new UnrealNativeValue[3];
+        fixed (UnrealNativeValue* argumentPointer = args)
+        fixed (UnrealNativeValue* resultPointer = results)
         {
-            var frame = new UnrealNativeCallFrameV3
+            var frame = new UnrealNativeCallFrame
             {
                 Arguments = (nint)argumentPointer, ArgumentCount = 3,
                 Results = (nint)resultPointer, ResultCapacity = 3,
@@ -234,7 +234,7 @@ public sealed class UnrealObjectViewTests
             Assert.Equal(3U, frame.ResultCount);
             foreach (var result in results)
             {
-                Assert.True(UnrealNativeValueCodecV3.TryDecode(result, ReadOnlySpan<byte>.Empty, 0, out UnrealObjectHandle handle));
+                Assert.True(UnrealNativeValueCodec.TryDecode(result, ReadOnlySpan<byte>.Empty, 0, out UnrealObjectHandle handle));
                 Assert.Equal(Handle, handle);
             }
         }

@@ -3,10 +3,10 @@ using System.Runtime.InteropServices;
 namespace Finare.Unreal;
 
 /// <summary>
-/// Stable value-kind numbers shared with FFinareNativeValueV3.
+/// Stable value-kind numbers shared with FFinareNativeValue.
 /// Append-only after ABI v3 is published.
 /// </summary>
-public enum UnrealNativeValueKindV3 : byte
+public enum UnrealNativeValueKind : byte
 {
     Void = 0,
     Boolean = 1,
@@ -40,14 +40,14 @@ public enum UnrealNativeValueKindV3 : byte
 }
 
 [Flags]
-public enum UnrealNativeValueFlagsV3 : byte
+public enum UnrealNativeValueFlags : byte
 {
     None = 0,
     Null = 1 << 0,
     ArenaBacked = 1 << 1,
 }
 
-public enum UnrealNativeCallStatusV3 : byte
+public enum UnrealNativeCallStatus : byte
 {
     Uninitialized = 0,
     Success = 1,
@@ -58,7 +58,7 @@ public enum UnrealNativeCallStatusV3 : byte
 }
 
 [Flags]
-public enum UnrealNativeCapabilitiesV3 : ulong
+public enum UnrealNativeCapabilities : ulong
 {
     None = 0,
     FixedScalars = 1UL << 0,
@@ -79,7 +79,7 @@ public enum UnrealNativeCapabilitiesV3 : ulong
 }
 
 [Flags]
-public enum UnrealNativeCallFrameFlagsV3 : uint
+public enum UnrealNativeCallFrameFlags : uint
 {
     None = 0,
     BlueprintParent = 1U << 0,
@@ -90,10 +90,10 @@ public enum UnrealNativeCallFrameFlagsV3 : uint
 /// offsets into the caller-owned call-frame byte arena.
 /// </summary>
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
-public struct UnrealNativeValueV3
+public struct UnrealNativeValue
 {
-    public UnrealNativeValueKindV3 Kind;
-    public UnrealNativeValueFlagsV3 Flags;
+    public UnrealNativeValueKind Kind;
+    public UnrealNativeValueFlags Flags;
     public ushort Reserved16;
     public uint Auxiliary;
     public ulong TypeId;
@@ -108,7 +108,7 @@ public struct UnrealNativeValueV3
 /// pointers are borrowed only for the duration of the native call.
 /// </summary>
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
-public struct UnrealNativeCallFrameV3
+public struct UnrealNativeCallFrame
 {
     public nint Arguments;
     public uint ArgumentCount;
@@ -125,14 +125,14 @@ public struct UnrealNativeCallFrameV3
     public uint RequiredByteCapacity;
     public byte InvocationError;
     public byte HandleError;
-    public UnrealNativeCallStatusV3 Status;
+    public UnrealNativeCallStatus Status;
     public byte Reserved8;
     public uint ErrorMessageOffset;
     public uint ErrorMessageLength;
     public uint Reserved32;
 }
 
-public static class UnrealNativeAbiV3
+public static class UnrealNativeAbi
 {
     public const uint Version = 3;
     public const int ValueSize = 48;

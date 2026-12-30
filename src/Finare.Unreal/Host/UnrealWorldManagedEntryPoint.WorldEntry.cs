@@ -292,7 +292,7 @@ public static partial class UnrealWorldManagedEntryPoint
             }
         }
 
-        internal UnrealWorldManagedEntryStatus InvokeFunctionV2(
+        internal UnrealWorldManagedEntryStatus InvokeManagedFunction(
             ulong instanceId,
             string functionName,
             nint frameAddress)
@@ -304,12 +304,12 @@ public static partial class UnrealWorldManagedEntryPoint
                 {
                     return UnrealWorldManagedEntryStatus.ScriptNotFound;
                 }
-                script.InvokeFunctionV2(functionName, frameAddress);
+                script.InvokeManagedFunction(functionName, frameAddress);
                 return UnrealWorldManagedEntryStatus.Success;
             }
         }
 
-        internal UnrealWorldManagedEntryStatus InvokeStaticFunctionV2(
+        internal UnrealWorldManagedEntryStatus InvokeStaticFunction(
             string assemblyPath,
             string typeName,
             string functionName,

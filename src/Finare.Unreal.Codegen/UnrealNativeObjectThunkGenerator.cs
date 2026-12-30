@@ -177,8 +177,8 @@ internal static class UnrealNativeObjectThunkGenerator
         if (entries.Contains(entry)) throw new InvalidOperationException("Native object member ID collision.");
         entries.Add(entry);
         source.AppendLine($"static Status {name}(FFinareNativeObjectRegistry& Registry, uint64 Scope,");
-        source.AppendLine("    FFinareNativeObjectHandle Target, TConstArrayView<FFinareNativeValueV3> Arguments,");
-        source.AppendLine("    FFinareNativeValueV3& OutValue, FFinareNativeObjectHandle& OutHandle)");
+        source.AppendLine("    FFinareNativeObjectHandle Target, TConstArrayView<FFinareNativeValue> Arguments,");
+        source.AppendLine("    FFinareNativeValue& OutValue, FFinareNativeObjectHandle& OutHandle)");
         source.AppendLine("{");
         source.AppendLine($"    if (Arguments.Num() != {count}) return Status::InvalidArgument;");
     }
@@ -189,8 +189,8 @@ internal static class UnrealNativeObjectThunkGenerator
         if (entries.Contains(entry)) throw new InvalidOperationException("Native object member ID collision.");
         entries.Add(entry);
         source.AppendLine($"static Status {name}(FFinareNativeObjectRegistry& Registry, uint64 Scope,");
-        source.AppendLine("    FFinareNativeObjectHandle Target, TConstArrayView<FFinareNativeValueV3> Arguments,");
-        source.AppendLine("    TConstArrayView<uint8> Input, FFinareNativeValueV3& OutValue,");
+        source.AppendLine("    FFinareNativeObjectHandle Target, TConstArrayView<FFinareNativeValue> Arguments,");
+        source.AppendLine("    TConstArrayView<uint8> Input, FFinareNativeValue& OutValue,");
         source.AppendLine("    FFinareNativeObjectHandle& OutHandle, TArray<uint8>& OutBytes)");
         source.AppendLine("{");
         source.AppendLine($"    if (Arguments.Num() != {count}) return Status::InvalidArgument;");

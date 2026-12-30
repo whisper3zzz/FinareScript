@@ -235,7 +235,7 @@ def main() -> int:
     runtime_public = plugin_root / "Source" / "FinareRuntime" / "Public"
     native_transport_h = (runtime_public / "FinareNativeTransport.h").read_text(encoding="utf-8")
     require(
-        (runtime_public / "FinareHostApiV2.h").is_file()
+        (runtime_public / "FinareHostApi.h").is_file()
         and not (runtime_public / "FinareManagedFunctionAbi.h").exists()
         and "FFinareNativeTransportV1" not in native_transport_h
         and "FFinareNativeTransportV2" not in native_transport_h

@@ -18,18 +18,18 @@
   },
   "externalTypes": [
     {
-      "name": "SharedObjectHandleV4",
-      "nativeType": "FFinareSharedObjectHandleV4",
-      "managedType": "UnrealSharedObjectHandleV4",
+      "name": "SharedObjectHandle",
+      "nativeType": "FFinareSharedObjectHandle",
+      "managedType": "UnrealSharedObjectHandle",
       "size": 16,
       "alignment": 8
     }
   ],
   "enums": [
     {
-      "name": "SharedSnapshotFlagsV4",
-      "nativeName": "EFinareSharedSnapshotFlagsV4",
-      "managedName": "UnrealSharedSnapshotFlagsV4",
+      "name": "SharedSnapshotFlags",
+      "nativeName": "EFinareSharedSnapshotFlags",
+      "managedName": "UnrealSharedSnapshotFlags",
       "underlyingType": "u32",
       "flags": true,
       "values": [
@@ -38,9 +38,9 @@
       ]
     },
     {
-      "name": "GeneratedDataFlagsV1",
-      "nativeName": "EFinareGeneratedDataFlagsV1",
-      "managedName": "UnrealGeneratedDataFlagsV1",
+      "name": "GeneratedDataFlags",
+      "nativeName": "EFinareGeneratedDataFlags",
+      "managedName": "UnrealGeneratedDataFlags",
       "underlyingType": "u32",
       "flags": true,
       "values": [
@@ -51,9 +51,9 @@
       ]
     },
     {
-      "name": "SharedDataCapabilitiesV4",
-      "nativeName": "EFinareSharedDataCapabilitiesV4",
-      "managedName": "UnrealSharedDataCapabilitiesV4",
+      "name": "SharedDataCapabilities",
+      "nativeName": "EFinareSharedDataCapabilities",
+      "managedName": "UnrealSharedDataCapabilities",
       "underlyingType": "u64",
       "flags": true,
       "values": [
@@ -67,9 +67,9 @@
       ]
     },
     {
-      "name": "GameplayDataPhaseV4",
-      "nativeName": "EFinareGameplayDataPhaseV4",
-      "managedName": "UnrealGameplayDataPhaseV4",
+      "name": "GameplayDataPhase",
+      "nativeName": "EFinareGameplayDataPhase",
+      "managedName": "UnrealGameplayDataPhase",
       "underlyingType": "u8",
       "flags": false,
       "values": [
@@ -81,9 +81,9 @@
       ]
     },
     {
-      "name": "CommandTypeV4",
-      "nativeName": "EFinareCommandTypeV4",
-      "managedName": "UnrealCommandTypeV4",
+      "name": "CommandType",
+      "nativeName": "EFinareCommandType",
+      "managedName": "UnrealCommandType",
       "underlyingType": "u16",
       "flags": false,
       "values": [
@@ -97,9 +97,9 @@
       ]
     },
     {
-      "name": "CommandStatusV4",
-      "nativeName": "EFinareCommandStatusV4",
-      "managedName": "UnrealCommandStatusV4",
+      "name": "CommandStatus",
+      "nativeName": "EFinareCommandStatus",
+      "managedName": "UnrealCommandStatus",
       "underlyingType": "u16",
       "flags": false,
       "values": [
@@ -114,9 +114,9 @@
       ]
     },
     {
-      "name": "GameplayEventKindV4",
-      "nativeName": "EFinareGameplayEventKindV4",
-      "managedName": "UnrealGameplayEventKindV4",
+      "name": "GameplayEventKind",
+      "nativeName": "EFinareGameplayEventKind",
+      "managedName": "UnrealGameplayEventKind",
       "underlyingType": "u16",
       "flags": false,
       "values": [
@@ -129,9 +129,9 @@
       ]
     },
     {
-      "name": "TraceShapeV4",
-      "nativeName": "EFinareTraceShapeV4",
-      "managedName": "UnrealTraceShapeV4",
+      "name": "TraceShape",
+      "nativeName": "EFinareTraceShape",
+      "managedName": "UnrealTraceShape",
       "underlyingType": "u8",
       "flags": false,
       "values": [
@@ -141,9 +141,9 @@
       ]
     },
     {
-      "name": "TraceStatusV4",
-      "nativeName": "EFinareTraceStatusV4",
-      "managedName": "UnrealTraceStatusV4",
+      "name": "TraceStatus",
+      "nativeName": "EFinareTraceStatus",
+      "managedName": "UnrealTraceStatus",
       "underlyingType": "u8",
       "flags": false,
       "values": [
@@ -155,9 +155,9 @@
       ]
     },
     {
-      "name": "TraceResultFlagsV4",
-      "nativeName": "EFinareTraceResultFlagsV4",
-      "managedName": "UnrealTraceResultFlagsV4",
+      "name": "TraceResultFlags",
+      "nativeName": "EFinareTraceResultFlags",
+      "managedName": "UnrealTraceResultFlags",
       "underlyingType": "u8",
       "flags": true,
       "values": [
@@ -167,9 +167,9 @@
       ]
     },
     {
-      "name": "OverlapResultFlagsV1",
-      "nativeName": "EFinareOverlapResultFlagsV1",
-      "managedName": "UnrealOverlapResultFlagsV1",
+      "name": "OverlapResultFlags",
+      "nativeName": "EFinareOverlapResultFlags",
+      "managedName": "UnrealOverlapResultFlags",
       "underlyingType": "u8",
       "flags": true,
       "values": [
@@ -178,9 +178,9 @@
       ]
     },
     {
-      "name": "GameplayDataCapabilitiesV4",
-      "nativeName": "EFinareGameplayDataCapabilitiesV4",
-      "managedName": "UnrealGameplayDataCapabilitiesV4",
+      "name": "GameplayDataCapabilities",
+      "nativeName": "EFinareGameplayDataCapabilities",
+      "managedName": "UnrealGameplayDataCapabilities",
       "underlyingType": "u64",
       "flags": true,
       "values": [
@@ -201,9 +201,9 @@
   ],
   "structs": [
     {
-      "name": "TransformSnapshotEntryV4",
-      "nativeName": "FFinareTransformSnapshotEntryV4",
-      "managedName": "UnrealTransformSnapshotEntryV4",
+      "name": "TransformSnapshotEntry",
+      "nativeName": "FFinareTransformSnapshotEntry",
+      "managedName": "UnrealTransformSnapshotEntry",
       "managedVisibility": "public",
       "managedReadonly": true,
       "domain": "shared",
@@ -213,7 +213,7 @@
       "schemaConstant": "TransformSnapshotSchemaId",
       "sizeConstant": "TransformEntrySize",
       "fields": [
-        { "name": "Actor", "type": "SharedObjectHandleV4" },
+        { "name": "Actor", "type": "SharedObjectHandle" },
         { "name": "TranslationX", "type": "f64" },
         { "name": "TranslationY", "type": "f64" },
         { "name": "TranslationZ", "type": "f64" },
@@ -227,9 +227,9 @@
       ]
     },
     {
-      "name": "SharedSnapshotViewV4",
-      "nativeName": "FFinareSharedSnapshotViewV4",
-      "managedName": "UnrealSharedSnapshotViewV4",
+      "name": "SharedSnapshotView",
+      "nativeName": "FFinareSharedSnapshotView",
+      "managedName": "UnrealSharedSnapshotView",
       "managedVisibility": "internal",
       "managedReadonly": false,
       "domain": "shared",
@@ -242,17 +242,17 @@
         { "name": "SchemaId", "type": "u64" },
         { "name": "WorldHostId", "type": "u64" },
         { "name": "Generation", "type": "u64" },
-        { "name": "Entries", "type": "const-ptr<TransformSnapshotEntryV4>" },
+        { "name": "Entries", "type": "const-ptr<TransformSnapshotEntry>" },
         { "name": "EntryCount", "type": "u32" },
         { "name": "EntryCapacity", "type": "u32" },
         { "name": "EntrySize", "type": "u32" },
-        { "name": "Flags", "type": "SharedSnapshotFlagsV4" }
+        { "name": "Flags", "type": "SharedSnapshotFlags" }
       ]
     },
     {
-      "name": "SharedDataTelemetryV1",
-      "nativeName": "FFinareSharedDataTelemetryV1",
-      "managedName": "UnrealSharedDataTelemetryV1",
+      "name": "SharedDataTelemetry",
+      "nativeName": "FFinareSharedDataTelemetry",
+      "managedName": "UnrealSharedDataTelemetry",
       "managedVisibility": "public",
       "managedReadonly": false,
       "domain": "shared",
@@ -272,9 +272,9 @@
       ]
     },
     {
-      "name": "GeneratedDataViewV1",
-      "nativeName": "FFinareGeneratedDataViewV1",
-      "managedName": "UnrealGeneratedDataViewV1",
+      "name": "GeneratedDataView",
+      "nativeName": "FFinareGeneratedDataView",
+      "managedName": "UnrealGeneratedDataView",
       "managedVisibility": "internal",
       "managedReadonly": false,
       "domain": "shared",
@@ -291,14 +291,14 @@
         { "name": "EntryCount", "type": "u32" },
         { "name": "EntryCapacity", "type": "u32" },
         { "name": "EntrySize", "type": "u32" },
-        { "name": "Flags", "type": "GeneratedDataFlagsV1" },
+        { "name": "Flags", "type": "GeneratedDataFlags" },
         { "name": "DroppedEntryCount", "type": "u64" }
       ]
     },
     {
-      "name": "FixedValueCollectionSnapshotV1",
-      "nativeName": "FFinareFixedValueCollectionSnapshotV1",
-      "managedName": "UnrealFixedValueCollectionSnapshotV1",
+      "name": "FixedValueCollectionSnapshot",
+      "nativeName": "FFinareFixedValueCollectionSnapshot",
+      "managedName": "UnrealFixedValueCollectionSnapshot",
       "managedVisibility": "public",
       "managedReadonly": true,
       "domain": "shared",
@@ -333,9 +333,9 @@
       ]
     },
     {
-      "name": "CommandV4",
-      "nativeName": "FFinareCommandV4",
-      "managedName": "UnrealCommandV4",
+      "name": "Command",
+      "nativeName": "FFinareCommand",
+      "managedName": "UnrealCommand",
       "managedVisibility": "public",
       "managedReadonly": false,
       "domain": "gameplay",
@@ -345,14 +345,14 @@
       "schemaConstant": "CommandSchemaId",
       "sizeConstant": "CommandEntrySize",
       "fields": [
-        { "name": "Type", "type": "CommandTypeV4" },
+        { "name": "Type", "type": "CommandType" },
         { "name": "Flags", "type": "u16" },
         { "name": "Reserved", "type": "u32" },
         { "name": "SequenceId", "type": "u64" },
-        { "name": "Target", "type": "SharedObjectHandleV4" },
-        { "name": "Argument0", "type": "SharedObjectHandleV4" },
-        { "name": "Argument1", "type": "SharedObjectHandleV4" },
-        { "name": "Argument2", "type": "SharedObjectHandleV4" },
+        { "name": "Target", "type": "SharedObjectHandle" },
+        { "name": "Argument0", "type": "SharedObjectHandle" },
+        { "name": "Argument1", "type": "SharedObjectHandle" },
+        { "name": "Argument2", "type": "SharedObjectHandle" },
         { "name": "Scalar0", "type": "f64" },
         { "name": "Scalar1", "type": "f64" },
         { "name": "Scalar2", "type": "f64" },
@@ -374,9 +374,9 @@
       ]
     },
     {
-      "name": "CommandBatchViewV4",
-      "nativeName": "FFinareCommandBatchViewV4",
-      "managedName": "UnrealCommandBatchViewV4",
+      "name": "CommandBatchView",
+      "nativeName": "FFinareCommandBatchView",
+      "managedName": "UnrealCommandBatchView",
       "managedVisibility": "internal",
       "managedReadonly": false,
       "domain": "gameplay",
@@ -391,7 +391,7 @@
         { "name": "FrameNumber", "type": "u64" },
         { "name": "BatchToken", "type": "u64" },
         { "name": "FirstSequenceId", "type": "u64" },
-        { "name": "Commands", "type": "ptr<CommandV4>" },
+        { "name": "Commands", "type": "ptr<Command>" },
         { "name": "CommandCapacity", "type": "u32" },
         { "name": "CommandEntrySize", "type": "u32" },
         { "name": "Flags", "type": "u32" },
@@ -399,9 +399,9 @@
       ]
     },
     {
-      "name": "GameplayEventV4",
-      "nativeName": "FFinareGameplayEventV4",
-      "managedName": "UnrealGameplayEventV4",
+      "name": "GameplayEvent",
+      "nativeName": "FFinareGameplayEvent",
+      "managedName": "UnrealGameplayEvent",
       "managedVisibility": "public",
       "managedReadonly": true,
       "domain": "gameplay",
@@ -412,12 +412,12 @@
       "sizeConstant": "EventEntrySize",
       "fields": [
         { "name": "SequenceId", "type": "u64" },
-        { "name": "Kind", "type": "GameplayEventKindV4" },
-        { "name": "CommandType", "type": "CommandTypeV4" },
-        { "name": "Status", "type": "CommandStatusV4" },
+        { "name": "Kind", "type": "GameplayEventKind" },
+        { "name": "CommandType", "type": "CommandType" },
+        { "name": "Status", "type": "CommandStatus" },
         { "name": "Flags", "type": "u16" },
-        { "name": "Source", "type": "SharedObjectHandleV4" },
-        { "name": "Argument", "type": "SharedObjectHandleV4" },
+        { "name": "Source", "type": "SharedObjectHandle" },
+        { "name": "Argument", "type": "SharedObjectHandle" },
         { "name": "Value0", "type": "f64" },
         { "name": "VectorX", "type": "f64" },
         { "name": "VectorY", "type": "f64" },
@@ -426,9 +426,9 @@
       ]
     },
     {
-      "name": "GameplayEventViewV4",
-      "nativeName": "FFinareGameplayEventViewV4",
-      "managedName": "UnrealGameplayEventViewV4",
+      "name": "GameplayEventView",
+      "nativeName": "FFinareGameplayEventView",
+      "managedName": "UnrealGameplayEventView",
       "managedVisibility": "internal",
       "managedReadonly": false,
       "domain": "gameplay",
@@ -441,7 +441,7 @@
         { "name": "SchemaId", "type": "u64" },
         { "name": "WorldHostId", "type": "u64" },
         { "name": "FrameNumber", "type": "u64" },
-        { "name": "Events", "type": "const-ptr<GameplayEventV4>" },
+        { "name": "Events", "type": "const-ptr<GameplayEvent>" },
         { "name": "EventCount", "type": "u32" },
         { "name": "EventCapacity", "type": "u32" },
         { "name": "EventEntrySize", "type": "u32" },
@@ -450,9 +450,9 @@
       ]
     },
     {
-      "name": "BufferedGameplayEventV1",
-      "nativeName": "FFinareBufferedGameplayEventV1",
-      "managedName": "UnrealBufferedGameplayEventV1",
+      "name": "BufferedGameplayEvent",
+      "nativeName": "FFinareBufferedGameplayEvent",
+      "managedName": "UnrealBufferedGameplayEvent",
       "managedVisibility": "public",
       "managedReadonly": true,
       "domain": "gameplay",
@@ -467,13 +467,13 @@
         { "name": "Value", "type": "i32" },
         { "name": "Flags", "type": "u32" },
         { "name": "Weight", "type": "f64" },
-        { "name": "Context", "type": "SharedObjectHandleV4" }
+        { "name": "Context", "type": "SharedObjectHandle" }
       ]
     },
     {
-      "name": "TraceRequestV4",
-      "nativeName": "FFinareTraceRequestV4",
-      "managedName": "UnrealTraceRequestV4",
+      "name": "TraceRequest",
+      "nativeName": "FFinareTraceRequest",
+      "managedName": "UnrealTraceRequest",
       "managedVisibility": "public",
       "managedReadonly": false,
       "domain": "gameplay",
@@ -484,14 +484,14 @@
       "sizeConstant": "TraceRequestEntrySize",
       "fields": [
         { "name": "SequenceId", "type": "u64" },
-        { "name": "Shape", "type": "TraceShapeV4" },
+        { "name": "Shape", "type": "TraceShape" },
         { "name": "IgnoreActorCount", "type": "u8" },
         { "name": "Flags", "type": "u16" },
         { "name": "CollisionChannel", "type": "u32" },
-        { "name": "IgnoreActor0", "type": "SharedObjectHandleV4" },
-        { "name": "IgnoreActor1", "type": "SharedObjectHandleV4" },
-        { "name": "IgnoreActor2", "type": "SharedObjectHandleV4" },
-        { "name": "IgnoreActor3", "type": "SharedObjectHandleV4" },
+        { "name": "IgnoreActor0", "type": "SharedObjectHandle" },
+        { "name": "IgnoreActor1", "type": "SharedObjectHandle" },
+        { "name": "IgnoreActor2", "type": "SharedObjectHandle" },
+        { "name": "IgnoreActor3", "type": "SharedObjectHandle" },
         { "name": "StartX", "type": "f64" },
         { "name": "StartY", "type": "f64" },
         { "name": "StartZ", "type": "f64" },
@@ -508,9 +508,9 @@
       ]
     },
     {
-      "name": "TraceResultV4",
-      "nativeName": "FFinareTraceResultV4",
-      "managedName": "UnrealTraceResultV4",
+      "name": "TraceResult",
+      "nativeName": "FFinareTraceResult",
+      "managedName": "UnrealTraceResult",
       "managedVisibility": "public",
       "managedReadonly": true,
       "domain": "gameplay",
@@ -521,12 +521,12 @@
       "sizeConstant": "TraceResultEntrySize",
       "fields": [
         { "name": "SequenceId", "type": "u64" },
-        { "name": "Status", "type": "TraceStatusV4" },
-        { "name": "Flags", "type": "TraceResultFlagsV4" },
+        { "name": "Status", "type": "TraceStatus" },
+        { "name": "Flags", "type": "TraceResultFlags" },
         { "name": "Reserved", "type": "u16" },
         { "name": "FaceIndex", "type": "i32", "nativeDefault": "-1" },
-        { "name": "HitActor", "type": "SharedObjectHandleV4" },
-        { "name": "HitComponent", "type": "SharedObjectHandleV4" },
+        { "name": "HitActor", "type": "SharedObjectHandle" },
+        { "name": "HitComponent", "type": "SharedObjectHandle" },
         { "name": "Distance", "type": "f64" },
         { "name": "Time", "type": "f64", "nativeDefault": "1.0" },
         { "name": "LocationX", "type": "f64" },
@@ -546,9 +546,9 @@
       ]
     },
     {
-      "name": "TraceRequestViewV4",
-      "nativeName": "FFinareTraceRequestViewV4",
-      "managedName": "UnrealTraceRequestViewV4",
+      "name": "TraceRequestView",
+      "nativeName": "FFinareTraceRequestView",
+      "managedName": "UnrealTraceRequestView",
       "managedVisibility": "internal",
       "managedReadonly": false,
       "domain": "gameplay",
@@ -562,7 +562,7 @@
         { "name": "WorldHostId", "type": "u64" },
         { "name": "FrameNumber", "type": "u64" },
         { "name": "BatchToken", "type": "u64" },
-        { "name": "Requests", "type": "ptr<TraceRequestV4>" },
+        { "name": "Requests", "type": "ptr<TraceRequest>" },
         { "name": "RequestCapacity", "type": "u32" },
         { "name": "RequestEntrySize", "type": "u32" },
         { "name": "Flags", "type": "u32" },
@@ -570,9 +570,9 @@
       ]
     },
     {
-      "name": "TraceResultViewV4",
-      "nativeName": "FFinareTraceResultViewV4",
-      "managedName": "UnrealTraceResultViewV4",
+      "name": "TraceResultView",
+      "nativeName": "FFinareTraceResultView",
+      "managedName": "UnrealTraceResultView",
       "managedVisibility": "internal",
       "managedReadonly": false,
       "domain": "gameplay",
@@ -586,7 +586,7 @@
         { "name": "WorldHostId", "type": "u64" },
         { "name": "FrameNumber", "type": "u64" },
         { "name": "BatchToken", "type": "u64" },
-        { "name": "Results", "type": "const-ptr<TraceResultV4>" },
+        { "name": "Results", "type": "const-ptr<TraceResult>" },
         { "name": "ResultCount", "type": "u32" },
         { "name": "ResultCapacity", "type": "u32" },
         { "name": "ResultEntrySize", "type": "u32" },
@@ -594,9 +594,9 @@
       ]
     },
     {
-      "name": "OverlapRequestV1",
-      "nativeName": "FFinareOverlapRequestV1",
-      "managedName": "UnrealOverlapRequestV1",
+      "name": "OverlapRequest",
+      "nativeName": "FFinareOverlapRequest",
+      "managedName": "UnrealOverlapRequest",
       "managedVisibility": "public",
       "managedReadonly": false,
       "domain": "gameplay",
@@ -607,14 +607,14 @@
       "sizeConstant": "OverlapRequestEntrySize",
       "fields": [
         { "name": "SequenceId", "type": "u64" },
-        { "name": "Shape", "type": "TraceShapeV4" },
+        { "name": "Shape", "type": "TraceShape" },
         { "name": "IgnoreActorCount", "type": "u8" },
         { "name": "Flags", "type": "u16" },
         { "name": "CollisionChannel", "type": "u32" },
-        { "name": "IgnoreActor0", "type": "SharedObjectHandleV4" },
-        { "name": "IgnoreActor1", "type": "SharedObjectHandleV4" },
-        { "name": "IgnoreActor2", "type": "SharedObjectHandleV4" },
-        { "name": "IgnoreActor3", "type": "SharedObjectHandleV4" },
+        { "name": "IgnoreActor0", "type": "SharedObjectHandle" },
+        { "name": "IgnoreActor1", "type": "SharedObjectHandle" },
+        { "name": "IgnoreActor2", "type": "SharedObjectHandle" },
+        { "name": "IgnoreActor3", "type": "SharedObjectHandle" },
         { "name": "CenterX", "type": "f64" },
         { "name": "CenterY", "type": "f64" },
         { "name": "CenterZ", "type": "f64" },
@@ -628,9 +628,9 @@
       ]
     },
     {
-      "name": "OverlapResultV1",
-      "nativeName": "FFinareOverlapResultV1",
-      "managedName": "UnrealOverlapResultV1",
+      "name": "OverlapResult",
+      "nativeName": "FFinareOverlapResult",
+      "managedName": "UnrealOverlapResult",
       "managedVisibility": "public",
       "managedReadonly": true,
       "domain": "gameplay",
@@ -641,17 +641,17 @@
       "sizeConstant": "OverlapResultEntrySize",
       "fields": [
         { "name": "SequenceId", "type": "u64" },
-        { "name": "Status", "type": "TraceStatusV4" },
-        { "name": "Flags", "type": "OverlapResultFlagsV1" },
+        { "name": "Status", "type": "TraceStatus" },
+        { "name": "Flags", "type": "OverlapResultFlags" },
         { "name": "Reserved", "type": "u16" },
-        { "name": "HitActor", "type": "SharedObjectHandleV4" },
-        { "name": "HitComponent", "type": "SharedObjectHandleV4" }
+        { "name": "HitActor", "type": "SharedObjectHandle" },
+        { "name": "HitComponent", "type": "SharedObjectHandle" }
       ]
     },
     {
-      "name": "OverlapRequestViewV1",
-      "nativeName": "FFinareOverlapRequestViewV1",
-      "managedName": "UnrealOverlapRequestViewV1",
+      "name": "OverlapRequestView",
+      "nativeName": "FFinareOverlapRequestView",
+      "managedName": "UnrealOverlapRequestView",
       "managedVisibility": "internal",
       "managedReadonly": false,
       "domain": "gameplay",
@@ -665,7 +665,7 @@
         { "name": "WorldHostId", "type": "u64" },
         { "name": "FrameNumber", "type": "u64" },
         { "name": "BatchToken", "type": "u64" },
-        { "name": "Requests", "type": "ptr<OverlapRequestV1>" },
+        { "name": "Requests", "type": "ptr<OverlapRequest>" },
         { "name": "RequestCapacity", "type": "u32" },
         { "name": "RequestEntrySize", "type": "u32" },
         { "name": "Flags", "type": "u32" },
@@ -673,9 +673,9 @@
       ]
     },
     {
-      "name": "OverlapResultViewV1",
-      "nativeName": "FFinareOverlapResultViewV1",
-      "managedName": "UnrealOverlapResultViewV1",
+      "name": "OverlapResultView",
+      "nativeName": "FFinareOverlapResultView",
+      "managedName": "UnrealOverlapResultView",
       "managedVisibility": "internal",
       "managedReadonly": false,
       "domain": "gameplay",
@@ -689,7 +689,7 @@
         { "name": "WorldHostId", "type": "u64" },
         { "name": "FrameNumber", "type": "u64" },
         { "name": "BatchToken", "type": "u64" },
-        { "name": "Results", "type": "const-ptr<OverlapResultV1>" },
+        { "name": "Results", "type": "const-ptr<OverlapResult>" },
         { "name": "ResultCount", "type": "u32" },
         { "name": "ResultCapacity", "type": "u32" },
         { "name": "ResultEntrySize", "type": "u32" },
@@ -697,9 +697,9 @@
       ]
     },
     {
-      "name": "GameplayDataTelemetryV1",
-      "nativeName": "FFinareGameplayDataTelemetryV1",
-      "managedName": "UnrealGameplayDataTelemetryV1",
+      "name": "GameplayDataTelemetry",
+      "nativeName": "FFinareGameplayDataTelemetry",
+      "managedName": "UnrealGameplayDataTelemetry",
       "managedVisibility": "public",
       "managedReadonly": false,
       "domain": "gameplay",

@@ -53,8 +53,8 @@ public sealed unsafe class UnrealConstructionFingerprintTests
 
     private static (int Status, string Output) InvokeHasConstruction(string dllPath, string typeName)
     {
-        UnrealManagedEntryApiV2 api = default;
-        delegate* unmanaged[Cdecl]<UnrealManagedEntryApiV2*, int> getApi = &UnrealWorldManagedEntryPoint.GetManagedEntryApiV2;
+        UnrealManagedEntryApi api = default;
+        delegate* unmanaged[Cdecl]<UnrealManagedEntryApi*, int> getApi = &UnrealWorldManagedEntryPoint.GetManagedEntryApi;
         int initStatus = getApi(&api);
         Assert.Equal(0, initStatus);
         var entry = (delegate* unmanaged[Cdecl]<byte*, int, byte*, int, byte*, int, int>)api.HasConstruction;

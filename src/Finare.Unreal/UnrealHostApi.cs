@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 namespace Finare.Unreal;
 
 [Flags]
-public enum UnrealHostCapabilitiesV2 : ulong
+public enum UnrealHostCapabilities : ulong
 {
     None = 0,
     Dispatch = 1UL << 0,
@@ -14,7 +14,7 @@ public enum UnrealHostCapabilitiesV2 : ulong
 }
 
 [Flags]
-public enum UnrealNativeObjectCapabilitiesV2 : ulong
+public enum UnrealNativeObjectCapabilities : ulong
 {
     None = 0,
     ObjectArguments = 1UL << 0,
@@ -23,13 +23,13 @@ public enum UnrealNativeObjectCapabilitiesV2 : ulong
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
-public struct UnrealDispatchApiV2
+public struct UnrealDispatchApi
 {
     public uint StructSize;
     public uint ValueSize;
     public uint CallFrameSize;
     public uint Reserved;
-    public UnrealNativeCapabilitiesV3 Capabilities;
+    public UnrealNativeCapabilities Capabilities;
     public nint ReadPropertyByPath;
     public nint WritePropertyByPath;
     public nint InvokeByPath;
@@ -45,11 +45,11 @@ public struct UnrealDispatchApiV2
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
-public struct UnrealObjectApiV2
+public struct UnrealObjectApi
 {
     public uint StructSize;
     public uint ValueSize;
-    public UnrealNativeObjectCapabilitiesV2 NativeObjectCapabilities;
+    public UnrealNativeObjectCapabilities NativeObjectCapabilities;
     public nint OpenUObjectScope;
     public nint CloseUObjectScope;
     public nint RetainUObject;
@@ -69,7 +69,7 @@ public struct UnrealObjectApiV2
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
-public struct UnrealCallbackApiV2
+public struct UnrealCallbackApi
 {
     public uint StructSize;
     public uint EventFrameSize;
@@ -84,7 +84,7 @@ public struct UnrealCallbackApiV2
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
-public struct UnrealServiceApiV2
+public struct UnrealServiceApi
 {
     public uint StructSize;
     public uint Reserved;
@@ -94,7 +94,7 @@ public struct UnrealServiceApiV2
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
-public struct UnrealManagedEntryApiV2
+public struct UnrealManagedEntryApi
 {
     public uint AbiVersion;
     public uint StructSize;
@@ -118,7 +118,7 @@ public struct UnrealManagedEntryApiV2
     public nint DisableScriptDebug;
     public nint IsScriptDebugActive;
     public nint DispatchEvent;
-    public nint InvokeScriptFunctionV2;
+    public nint InvokeScriptFunction;
     public nint ReloadScript;
     public nint PrepareScriptReload;
     public nint CommitScriptReload;
@@ -137,11 +137,11 @@ public struct UnrealManagedEntryApiV2
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
-public struct UnrealHostApiV2
+public struct UnrealHostApi
 {
     public uint AbiVersion;
     public uint StructSize;
-    public UnrealHostCapabilitiesV2 Capabilities;
+    public UnrealHostCapabilities Capabilities;
     public nint RetainContext;
     public nint ReleaseContext;
     public nint Dispatch;
@@ -151,7 +151,7 @@ public struct UnrealHostApiV2
     public nint ManagedEntry;
 }
 
-public static class UnrealHostAbiV2
+public static class UnrealHostAbi
 {
     public const uint Version = 2;
     public const int HostApiSize = 72;

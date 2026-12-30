@@ -4,36 +4,36 @@ using Finare.Unreal;
 namespace Finare.Tests;
 
 [Trait("Category", "Unreal")]
-public sealed class UnrealSharedDataAbiV4Tests
+public sealed class UnrealSharedDataAbiTests
 {
     [Fact]
     public void LayoutMatchesNativeSharedDataContract()
     {
-        Assert.Equal(16, Marshal.SizeOf<UnrealSharedObjectHandleV4>());
+        Assert.Equal(16, Marshal.SizeOf<UnrealSharedObjectHandle>());
         Assert.Equal(
-            UnrealSharedDataAbiV4.TransformEntrySize,
-            Marshal.SizeOf<UnrealTransformSnapshotEntryV4>());
+            UnrealSharedDataAbi.TransformEntrySize,
+            Marshal.SizeOf<UnrealTransformSnapshotEntry>());
         Assert.Equal(
-            UnrealSharedDataAbiV4.SnapshotViewSize,
-            Marshal.SizeOf<UnrealSharedSnapshotViewV4>());
+            UnrealSharedDataAbi.SnapshotViewSize,
+            Marshal.SizeOf<UnrealSharedSnapshotView>());
         Assert.Equal(
-            UnrealSharedDataAbiV4.TransportTableSize,
-            Marshal.SizeOf<UnrealSharedDataTransportTableV4>());
+            UnrealSharedDataAbi.TransportTableSize,
+            Marshal.SizeOf<UnrealSharedDataTransportTable>());
         Assert.Equal(
-            UnrealSharedDataAbiV4.ExtendedTransportTableSize,
-            Marshal.SizeOf<UnrealSharedDataTransportTableV4Extended>());
+            UnrealSharedDataAbi.ExtendedTransportTableSize,
+            Marshal.SizeOf<UnrealSharedDataTransportTableExtended>());
         Assert.Equal(
-            UnrealSharedDataAbiV4.ChannelsExtendedTransportTableSize,
-            Marshal.SizeOf<UnrealSharedDataTransportTableV4ChannelsExtended>());
+            UnrealSharedDataAbi.ChannelsExtendedTransportTableSize,
+            Marshal.SizeOf<UnrealSharedDataTransportTableChannelsExtended>());
         Assert.Equal(
-            UnrealSharedDataAbiV4.GeneratedChannelViewSize,
-            Marshal.SizeOf<UnrealGeneratedDataViewV1>());
+            UnrealSharedDataAbi.GeneratedChannelViewSize,
+            Marshal.SizeOf<UnrealGeneratedDataView>());
         Assert.Equal(
-            UnrealSharedDataAbiV4.FixedValueCollectionEntrySize,
-            Marshal.SizeOf<UnrealFixedValueCollectionSnapshotV1>());
+            UnrealSharedDataAbi.FixedValueCollectionEntrySize,
+            Marshal.SizeOf<UnrealFixedValueCollectionSnapshot>());
         Assert.Equal(
-            UnrealSharedDataAbiV4.TelemetrySize,
-            Marshal.SizeOf<UnrealSharedDataTelemetryV1>());
+            UnrealSharedDataAbi.TelemetrySize,
+            Marshal.SizeOf<UnrealSharedDataTelemetry>());
     }
 
     [Fact]
@@ -48,7 +48,7 @@ public sealed class UnrealSharedDataAbiV4Tests
         Assert.Equal(37UL, snapshot.WorldHostId);
         Assert.Equal(7UL, snapshot.Generation);
         Assert.Single(snapshot.Entries.ToArray());
-        UnrealTransformSnapshotEntryV4 entry = snapshot.Entries[0];
+        UnrealTransformSnapshotEntry entry = snapshot.Entries[0];
         Assert.Equal(37UL, entry.Actor.WorldHostId);
         Assert.Equal(UnrealObjectHandle.Create(4, 9), entry.Actor.ObjectHandle);
         Assert.Equal(new UnrealVector(10.0, 20.0, 30.0), entry.Transform.Translation);
@@ -104,14 +104,14 @@ public sealed class UnrealSharedDataAbiV4Tests
         {
             _worldHostId = worldHostId;
             _entry = (nint)NativeMemory.AlignedAlloc(
-                UnrealSharedDataAbiV4.TransformEntrySize,
+                UnrealSharedDataAbi.TransformEntrySize,
                 8);
             if (_entry == nint.Zero)
             {
                 throw new OutOfMemoryException();
             }
-            *(UnrealTransformSnapshotEntryV4*)_entry = new(
-                new UnrealSharedObjectHandleV4(
+            *(UnrealTransformSnapshotEntry*)_entry = new(
+                new UnrealSharedObjectHandle(
                     worldHostId,
                     UnrealObjectHandle.Create(4, 9).Value),
                 new UnrealTransform(
@@ -122,20 +122,20 @@ public sealed class UnrealSharedDataAbiV4Tests
 
         public bool SupportsSharedData => true;
 
-        public bool TryAcquireTransformSnapshot(out UnrealSharedSnapshotViewV4 view)
+        public bool TryAcquireTransformSnapshot(out UnrealSharedSnapshotView view)
         {
-            view = new UnrealSharedSnapshotViewV4
+            view = new UnrealSharedSnapshotView
             {
-                AbiVersion = UnrealSharedDataAbiV4.Version,
-                ViewSize = UnrealSharedDataAbiV4.SnapshotViewSize,
-                SchemaId = UnrealSharedDataAbiV4.TransformSnapshotSchemaId,
+                AbiVersion = UnrealSharedDataAbi.Version,
+                ViewSize = UnrealSharedDataAbi.SnapshotViewSize,
+                SchemaId = UnrealSharedDataAbi.TransformSnapshotSchemaId,
                 WorldHostId = _worldHostId,
                 Generation = 7,
                 Entries = _entry,
                 EntryCount = 1,
                 EntryCapacity = 1,
-                EntrySize = UnrealSharedDataAbiV4.TransformEntrySize,
-                Flags = UnrealSharedSnapshotFlagsV4.BorrowedUntilNextPublish,
+                EntrySize = UnrealSharedDataAbi.TransformEntrySize,
+                Flags = UnrealSharedSnapshotFlags.BorrowedUntilNextPublish,
             };
             return true;
         }

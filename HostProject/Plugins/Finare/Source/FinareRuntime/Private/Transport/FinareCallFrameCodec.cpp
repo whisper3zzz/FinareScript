@@ -24,7 +24,7 @@ namespace UE::Finare::NativeTransport::Private
 	}
 
 
-	bool AddArenaBytesV3(uint32& ByteCursor, uint64 ByteCount)
+	bool AddArenaBytes(uint32& ByteCursor, uint64 ByteCount)
 	{
 		if (ByteCount > MAX_uint32 || ByteCursor > MAX_uint32 - ByteCount)
 		{
@@ -34,12 +34,12 @@ namespace UE::Finare::NativeTransport::Private
 		return true;
 	}
 
-	bool MeasureValueV3(
+	bool MeasureNativeValue(
 		const FFinareValue& Value,
 		uint32& ByteCursor,
 		uint32 Depth)
 	{
-		if (Depth > V3MaxContainerDepth)
+		if (Depth > NativeMaxContainerDepth)
 		{
 			return false;
 		}
@@ -47,26 +47,26 @@ namespace UE::Finare::NativeTransport::Private
 		{
 		case EFinareValueKind::ByteBuffer:
 			return static_cast<uint32>(Value.ByteBufferValue.Num()) <= FFinareByteBuffer::MaximumLength &&
-				AddArenaBytesV3(ByteCursor, Value.ByteBufferValue.Num());
+				AddArenaBytes(ByteCursor, Value.ByteBufferValue.Num());
 		case EFinareValueKind::String:
 			{
 				const FTCHARToUTF8 Utf8(*Value.StringValue);
-				return AddArenaBytesV3(ByteCursor, Utf8.Length());
+				return AddArenaBytes(ByteCursor, Utf8.Length());
 			}
 		case EFinareValueKind::Name:
 			{
 				const FString Text = Value.NameValue.ToString();
 				const FTCHARToUTF8 Utf8(*Text);
-				return AddArenaBytesV3(ByteCursor, Utf8.Length());
+				return AddArenaBytes(ByteCursor, Utf8.Length());
 			}
 		case EFinareValueKind::Text:
 			{
 				const FString Text = Value.TextValue.ToString();
 				const FTCHARToUTF8 Utf8(*Text);
-				return AddArenaBytesV3(ByteCursor, Utf8.Length());
+				return AddArenaBytes(ByteCursor, Utf8.Length());
 			}
 		case EFinareValueKind::Transform:
-			return AddArenaBytesV3(ByteCursor, V3TransformByteSize);
+			return AddArenaBytes(ByteCursor, NativeTransformByteSize);
 		case EFinareValueKind::Struct:
 		case EFinareValueKind::Array:
 		case EFinareValueKind::Set:
@@ -75,16 +75,16 @@ namespace UE::Finare::NativeTransport::Private
 				if (Value.TypeIdValue == 0 ||
 					(Value.Kind == EFinareValueKind::Map &&
 						Value.ContainerValues.Num() % 2 != 0) ||
-					!AddArenaBytesV3(
+					!AddArenaBytes(
 						ByteCursor,
 						static_cast<uint64>(Value.ContainerValues.Num()) *
-						sizeof(FFinareNativeValueV3)))
+						sizeof(FFinareNativeValue)))
 				{
 					return false;
 				}
 				for (const FFinareValue& Element : Value.ContainerValues)
 				{
-					if (!MeasureValueV3(Element, ByteCursor, Depth + 1))
+					if (!MeasureNativeValue(Element, ByteCursor, Depth + 1))
 					{
 						return false;
 					}
@@ -96,7 +96,7 @@ namespace UE::Finare::NativeTransport::Private
 		}
 	}
 
-	void HashBytesV3(uint64& Hash, const void* Data, uint64 ByteCount)
+	void HashCallFrameBytes(uint64& Hash, const void* Data, uint64 ByteCount)
 	{
 		const uint8* Bytes = static_cast<const uint8*>(Data);
 		for (uint64 Index = 0; Index < ByteCount; ++Index)
@@ -106,38 +106,38 @@ namespace UE::Finare::NativeTransport::Private
 		}
 	}
 
-	uint64 HashRequestV3(
-		const FFinareNativeCallFrameV3& Frame,
+	uint64 HashCallFrameRequest(
+		const FFinareNativeCallFrame& Frame,
 		uint32 EntryByteCount)
 	{
 		uint64 Hash = 14695981039346656037ull;
-		HashBytesV3(Hash, &Frame.Flags, sizeof(Frame.Flags));
-		HashBytesV3(Hash, &Frame.ArgumentCount, sizeof(Frame.ArgumentCount));
-		HashBytesV3(Hash, &Frame.ResultCount, sizeof(Frame.ResultCount));
+		HashCallFrameBytes(Hash, &Frame.Flags, sizeof(Frame.Flags));
+		HashCallFrameBytes(Hash, &Frame.ArgumentCount, sizeof(Frame.ArgumentCount));
+		HashCallFrameBytes(Hash, &Frame.ResultCount, sizeof(Frame.ResultCount));
 		if (Frame.ArgumentCount > 0)
 		{
-			HashBytesV3(
+			HashCallFrameBytes(
 				Hash,
 				Frame.Arguments,
 				static_cast<uint64>(Frame.ArgumentCount) *
-				sizeof(FFinareNativeValueV3));
+				sizeof(FFinareNativeValue));
 		}
 		if (Frame.ResultCount > 0)
 		{
-			HashBytesV3(
+			HashCallFrameBytes(
 				Hash,
 				Frame.Results,
 				static_cast<uint64>(Frame.ResultCount) *
-				sizeof(FFinareNativeValueV3));
+				sizeof(FFinareNativeValue));
 		}
 		if (EntryByteCount > 0)
 		{
-			HashBytesV3(Hash, Frame.ByteBuffer, EntryByteCount);
+			HashCallFrameBytes(Hash, Frame.ByteBuffer, EntryByteCount);
 		}
 		return Hash;
 	}
 
-	void ResetV3Output(FFinareNativeCallFrameV3& Frame, uint32 EntryByteCount)
+	void ResetCallFrameOutput(FFinareNativeCallFrame& Frame, uint32 EntryByteCount)
 	{
 		Frame.ResultCount = 0;
 		Frame.ByteCount = EntryByteCount;
@@ -145,45 +145,45 @@ namespace UE::Finare::NativeTransport::Private
 		Frame.RequiredByteCapacity = 0;
 		Frame.InvocationError = 0;
 		Frame.HandleError = 0;
-		Frame.Status = EFinareNativeCallStatusV3::Uninitialized;
+		Frame.Status = EFinareNativeCallStatus::Uninitialized;
 		Frame.ErrorMessageOffset = 0;
 		Frame.ErrorMessageLength = 0;
 	}
 
-	void InvalidFrameV3(FFinareNativeCallFrameV3* Frame, uint32 EntryByteCount)
+	void FailInvalidCallFrame(FFinareNativeCallFrame* Frame, uint32 EntryByteCount)
 	{
 		if (Frame == nullptr)
 		{
 			return;
 		}
-		ResetV3Output(*Frame, EntryByteCount);
-		Frame->Status = EFinareNativeCallStatusV3::InvalidFrame;
+		ResetCallFrameOutput(*Frame, EntryByteCount);
+		Frame->Status = EFinareNativeCallStatus::InvalidFrame;
 	}
 
-	void InvocationFailureV3(
-		FFinareNativeCallFrameV3& Frame,
+	void FailCallFrameInvocation(
+		FFinareNativeCallFrame& Frame,
 		uint32 EntryByteCount,
 		const FFinareInvocationResult& Result)
 	{
-		ResetV3Output(Frame, EntryByteCount);
+		ResetCallFrameOutput(Frame, EntryByteCount);
 		Frame.InvocationError = static_cast<uint8>(Result.Error);
 		Frame.HandleError = static_cast<uint8>(Result.HandleError);
-		Frame.Status = EFinareNativeCallStatusV3::InvocationFailure;
+		Frame.Status = EFinareNativeCallStatus::InvocationFailure;
 	}
 
-	void UnsupportedValueV3(FFinareNativeCallFrameV3& Frame, uint32 EntryByteCount)
+	void FailCallFrameUnsupportedValue(FFinareNativeCallFrame& Frame, uint32 EntryByteCount)
 	{
 		FFinareInvocationResult Result;
 		Result.Error = EFinareInvocationError::UnsupportedValueType;
-		InvocationFailureV3(Frame, EntryByteCount, Result);
+		FailCallFrameInvocation(Frame, EntryByteCount, Result);
 	}
 
-	bool ValidateFrameV3(
-		FFinareNativeCallFrameV3* Frame,
+	bool ValidateCallFrame(
+		FFinareNativeCallFrame* Frame,
 		uint32 ExpectedArgumentCount,
 		uint32 ExpectedResultCount,
 		uint32& OutEntryByteCount,
-		EFinareNativeCallFrameFlagsV3 ExpectedFlags)
+		EFinareNativeCallFrameFlags ExpectedFlags)
 	{
 		if (Frame == nullptr)
 		{
@@ -194,7 +194,7 @@ namespace UE::Finare::NativeTransport::Private
 			Frame->Flags == static_cast<uint32>(ExpectedFlags) &&
 			Frame->Reserved8 == 0 &&
 			Frame->Reserved32 == 0 &&
-			Frame->Status == EFinareNativeCallStatusV3::Uninitialized &&
+			Frame->Status == EFinareNativeCallStatus::Uninitialized &&
 			Frame->InvocationError == 0 &&
 			Frame->HandleError == 0 &&
 			Frame->RequiredResultCapacity == 0 &&
@@ -210,7 +210,7 @@ namespace UE::Finare::NativeTransport::Private
 			(Frame->ByteCapacity == 0 || Frame->ByteBuffer != nullptr);
 		if (!bValid)
 		{
-			InvalidFrameV3(Frame, OutEntryByteCount);
+			FailInvalidCallFrame(Frame, OutEntryByteCount);
 			return false;
 		}
 		return true;
@@ -223,102 +223,102 @@ namespace UE::Finare::NativeTransport::Private
 		for (auto& Child : Value.ContainerValues) NormalizeReflectedFrameValue(Child);
 	}
 
-	bool ToNativeKindV3(
+	bool ToNativeValueKind(
 		EFinareValueKind Kind,
-		EFinareNativeValueKindV3& OutKind)
+		EFinareNativeValueKind& OutKind)
 	{
 		switch (Kind)
 		{
 		case EFinareValueKind::Void:
-			OutKind = EFinareNativeValueKindV3::Void;
+			OutKind = EFinareNativeValueKind::Void;
 			return true;
 		case EFinareValueKind::Boolean:
-			OutKind = EFinareNativeValueKindV3::Boolean;
+			OutKind = EFinareNativeValueKind::Boolean;
 			return true;
 		case EFinareValueKind::Int8:
-			OutKind = EFinareNativeValueKindV3::Int8;
+			OutKind = EFinareNativeValueKind::Int8;
 			return true;
 		case EFinareValueKind::UInt8:
-			OutKind = EFinareNativeValueKindV3::UInt8;
+			OutKind = EFinareNativeValueKind::UInt8;
 			return true;
 		case EFinareValueKind::Int16:
-			OutKind = EFinareNativeValueKindV3::Int16;
+			OutKind = EFinareNativeValueKind::Int16;
 			return true;
 		case EFinareValueKind::UInt16:
-			OutKind = EFinareNativeValueKindV3::UInt16;
+			OutKind = EFinareNativeValueKind::UInt16;
 			return true;
 		case EFinareValueKind::Int32:
-			OutKind = EFinareNativeValueKindV3::Int32;
+			OutKind = EFinareNativeValueKind::Int32;
 			return true;
 		case EFinareValueKind::UInt32:
-			OutKind = EFinareNativeValueKindV3::UInt32;
+			OutKind = EFinareNativeValueKind::UInt32;
 			return true;
 		case EFinareValueKind::Int64:
-			OutKind = EFinareNativeValueKindV3::Int64;
+			OutKind = EFinareNativeValueKind::Int64;
 			return true;
 		case EFinareValueKind::UInt64:
-			OutKind = EFinareNativeValueKindV3::UInt64;
+			OutKind = EFinareNativeValueKind::UInt64;
 			return true;
 		case EFinareValueKind::Float32:
-			OutKind = EFinareNativeValueKindV3::Float32;
+			OutKind = EFinareNativeValueKind::Float32;
 			return true;
 		case EFinareValueKind::Float64:
-			OutKind = EFinareNativeValueKindV3::Float64;
+			OutKind = EFinareNativeValueKind::Float64;
 			return true;
 		case EFinareValueKind::Enum:
-			OutKind = EFinareNativeValueKindV3::Enum;
+			OutKind = EFinareNativeValueKind::Enum;
 			return true;
 		case EFinareValueKind::String:
-			OutKind = EFinareNativeValueKindV3::String;
+			OutKind = EFinareNativeValueKind::String;
 			return true;
 		case EFinareValueKind::Name:
-			OutKind = EFinareNativeValueKindV3::Name;
+			OutKind = EFinareNativeValueKind::Name;
 			return true;
 		case EFinareValueKind::Text:
-			OutKind = EFinareNativeValueKindV3::Text;
+			OutKind = EFinareNativeValueKind::Text;
 			return true;
 		case EFinareValueKind::Object:
-			OutKind = EFinareNativeValueKindV3::Object;
+			OutKind = EFinareNativeValueKind::Object;
 			return true;
 		case EFinareValueKind::Class:
-			OutKind = EFinareNativeValueKindV3::Class;
+			OutKind = EFinareNativeValueKind::Class;
 			return true;
 		case EFinareValueKind::Vector:
-			OutKind = EFinareNativeValueKindV3::Vector3;
+			OutKind = EFinareNativeValueKind::Vector3;
 			return true;
 		case EFinareValueKind::Rotator:
-			OutKind = EFinareNativeValueKindV3::Rotator3;
+			OutKind = EFinareNativeValueKind::Rotator3;
 			return true;
 		case EFinareValueKind::Transform:
-			OutKind = EFinareNativeValueKindV3::Transform;
+			OutKind = EFinareNativeValueKind::Transform;
 			return true;
 		case EFinareValueKind::Struct:
-			OutKind = EFinareNativeValueKindV3::Struct;
+			OutKind = EFinareNativeValueKind::Struct;
 			return true;
 		case EFinareValueKind::Array:
-			OutKind = EFinareNativeValueKindV3::Array;
+			OutKind = EFinareNativeValueKind::Array;
 			return true;
 		case EFinareValueKind::Set:
-			OutKind = EFinareNativeValueKindV3::Set;
+			OutKind = EFinareNativeValueKind::Set;
 			return true;
 		case EFinareValueKind::ByteBuffer:
-			OutKind = EFinareNativeValueKindV3::ByteBuffer;
+			OutKind = EFinareNativeValueKind::ByteBuffer;
 			return true;
 		case EFinareValueKind::Map:
-			OutKind = EFinareNativeValueKindV3::Map;
+			OutKind = EFinareNativeValueKind::Map;
 			return true;
 		default:
 			return false;
 		}
 	}
 
-	bool ValidateResultDescriptorV3(
-		const FFinareNativeValueV3& Descriptor,
+	bool ValidateCallFrameResultDescriptor(
+		const FFinareNativeValue& Descriptor,
 		EFinareValueKind ExpectedKind,
 		uint64 ExpectedTypeId)
 	{
-		EFinareNativeValueKindV3 NativeKind;
-		if (!ToNativeKindV3(ExpectedKind, NativeKind) || Descriptor.Kind != NativeKind ||
+		EFinareNativeValueKind NativeKind;
+		if (!ToNativeValueKind(ExpectedKind, NativeKind) || Descriptor.Kind != NativeKind ||
 			Descriptor.Reserved16 != 0 || Descriptor.Auxiliary != 0)
 		{
 			return false;
@@ -326,17 +326,17 @@ namespace UE::Finare::NativeTransport::Private
 		if (ExpectedKind == EFinareValueKind::Enum)
 		{
 			return ExpectedTypeId != 0 && Descriptor.TypeId == ExpectedTypeId &&
-				Descriptor.Flags == EFinareNativeValueFlagsV3::None;
+				Descriptor.Flags == EFinareNativeValueFlags::None;
 		}
 		if (ExpectedKind == EFinareValueKind::Transform)
 		{
 			return Descriptor.TypeId == 0 &&
-				Descriptor.Flags == EFinareNativeValueFlagsV3::ArenaBacked &&
-				(Descriptor.Payload1 == 0 || Descriptor.Payload1 == V3TransformByteSize);
+				Descriptor.Flags == EFinareNativeValueFlags::ArenaBacked &&
+				(Descriptor.Payload1 == 0 || Descriptor.Payload1 == NativeTransformByteSize);
 		}
 		if (ExpectedKind == EFinareValueKind::ByteBuffer)
 		{
-			return Descriptor.TypeId == 0 && Descriptor.Flags == EFinareNativeValueFlagsV3::ArenaBacked &&
+			return Descriptor.TypeId == 0 && Descriptor.Flags == EFinareNativeValueFlags::ArenaBacked &&
 				Descriptor.Payload0 == 0 && Descriptor.Payload1 == 0 && Descriptor.Payload2 == 0 && Descriptor.Payload3
 				== 0;
 		}
@@ -345,7 +345,7 @@ namespace UE::Finare::NativeTransport::Private
 			ExpectedKind == EFinareValueKind::Text)
 		{
 			return Descriptor.TypeId == 0 &&
-				Descriptor.Flags == EFinareNativeValueFlagsV3::ArenaBacked;
+				Descriptor.Flags == EFinareNativeValueFlags::ArenaBacked;
 		}
 		if (ExpectedKind == EFinareValueKind::Struct ||
 			ExpectedKind == EFinareValueKind::Array ||
@@ -353,30 +353,30 @@ namespace UE::Finare::NativeTransport::Private
 			ExpectedKind == EFinareValueKind::Map)
 		{
 			return ExpectedTypeId != 0 && Descriptor.TypeId == ExpectedTypeId &&
-				Descriptor.Flags == EFinareNativeValueFlagsV3::ArenaBacked &&
+				Descriptor.Flags == EFinareNativeValueFlags::ArenaBacked &&
 				(Descriptor.Payload3 == 0 ||
-					Descriptor.Payload3 == sizeof(FFinareNativeValueV3));
+					Descriptor.Payload3 == sizeof(FFinareNativeValue));
 		}
 		return Descriptor.TypeId == 0 &&
-			Descriptor.Flags == EFinareNativeValueFlagsV3::None;
+			Descriptor.Flags == EFinareNativeValueFlags::None;
 	}
 
-	double ReadDoubleV3(const uint8* Buffer, uint64 Offset)
+	double ReadArenaDouble(const uint8* Buffer, uint64 Offset)
 	{
 		uint64 Bits = 0;
 		FMemory::Memcpy(&Bits, Buffer + Offset, sizeof(Bits));
 		return std::bit_cast<double>(Bits);
 	}
 
-	void WriteDoubleV3(uint8* Buffer, uint32 Offset, double Value)
+	void WriteArenaDouble(uint8* Buffer, uint32 Offset, double Value)
 	{
 		const uint64 Bits = std::bit_cast<uint64>(Value);
 		FMemory::Memcpy(Buffer + Offset, &Bits, sizeof(Bits));
 	}
 
-	bool DecodeValueV3(
-		const FFinareNativeValueV3& Native,
-		const FFinareNativeCallFrameV3& Frame,
+	bool DecodeNativeValue(
+		const FFinareNativeValue& Native,
+		const FFinareNativeCallFrame& Frame,
 		uint32 EntryByteCount,
 		FFinareValue& OutValue,
 		uint32 Depth)
@@ -388,17 +388,17 @@ namespace UE::Finare::NativeTransport::Private
 		}
 		switch (Native.Kind)
 		{
-		case EFinareNativeValueKindV3::Callback:
-			if (Depth || Native.Flags != EFinareNativeValueFlagsV3::None || !Native.TypeId ||
+		case EFinareNativeValueKind::Callback:
+			if (Depth || Native.Flags != EFinareNativeValueFlags::None || !Native.TypeId ||
 				!Native.Payload0 || !Native.Payload1 || Native.Payload2 || Native.Payload3)
 			{
 				return false;
 			}
 			OutValue = FFinareValue::FromCallbackToken(Native.Payload0, Native.Payload1, Native.TypeId);
 			return true;
-		case EFinareNativeValueKindV3::ByteBuffer:
+		case EFinareNativeValueKind::ByteBuffer:
 			{
-				if (Native.Flags != EFinareNativeValueFlagsV3::ArenaBacked || Native.TypeId || Native.Payload2 || Native
+				if (Native.Flags != EFinareNativeValueFlags::ArenaBacked || Native.TypeId || Native.Payload2 || Native
 					.Payload3 ||
 					Native.Payload0 > EntryByteCount || Native.Payload1 > EntryByteCount - Native.Payload0 ||
 					Native.Payload1 > FFinareByteBuffer::MaximumLength)
@@ -412,46 +412,46 @@ namespace UE::Finare::NativeTransport::Private
 				OutValue = FFinareValue::FromByteBuffer(FFinareByteBuffer::CopyFrom(View));
 				return true;
 			}
-		case EFinareNativeValueKindV3::Boolean:
-			if (Native.Flags != EFinareNativeValueFlagsV3::None ||
+		case EFinareNativeValueKind::Boolean:
+			if (Native.Flags != EFinareNativeValueFlags::None ||
 				Native.TypeId != 0 || Native.Payload0 > 1)
 			{
 				return false;
 			}
 			OutValue = FFinareValue::FromBoolean(Native.Payload0 != 0);
 			return true;
-		case EFinareNativeValueKindV3::Int8:
+		case EFinareNativeValueKind::Int8:
 			OutValue = FFinareValue::FromInt8(static_cast<int8>(Native.Payload0));
 			break;
-		case EFinareNativeValueKindV3::UInt8:
+		case EFinareNativeValueKind::UInt8:
 			OutValue = FFinareValue::FromUInt8(static_cast<uint8>(Native.Payload0));
 			break;
-		case EFinareNativeValueKindV3::Int16:
+		case EFinareNativeValueKind::Int16:
 			OutValue = FFinareValue::FromInt16(static_cast<int16>(Native.Payload0));
 			break;
-		case EFinareNativeValueKindV3::UInt16:
+		case EFinareNativeValueKind::UInt16:
 			OutValue = FFinareValue::FromUInt16(static_cast<uint16>(Native.Payload0));
 			break;
-		case EFinareNativeValueKindV3::Int32:
+		case EFinareNativeValueKind::Int32:
 			OutValue = FFinareValue::FromInt32(static_cast<int32>(Native.Payload0));
 			break;
-		case EFinareNativeValueKindV3::UInt32:
+		case EFinareNativeValueKind::UInt32:
 			OutValue = FFinareValue::FromUInt32(static_cast<uint32>(Native.Payload0));
 			break;
-		case EFinareNativeValueKindV3::Int64:
+		case EFinareNativeValueKind::Int64:
 			OutValue = FFinareValue::FromInt64(static_cast<int64>(Native.Payload0));
 			break;
-		case EFinareNativeValueKindV3::UInt64:
+		case EFinareNativeValueKind::UInt64:
 			OutValue = FFinareValue::FromUInt64(Native.Payload0);
 			break;
-		case EFinareNativeValueKindV3::Float32:
+		case EFinareNativeValueKind::Float32:
 			OutValue = FFinareValue::FromFloat32(
 				std::bit_cast<float>(static_cast<uint32>(Native.Payload0)));
 			break;
-		case EFinareNativeValueKindV3::Float64:
+		case EFinareNativeValueKind::Float64:
 			OutValue = FFinareValue::FromFloat64(std::bit_cast<double>(Native.Payload0));
 			break;
-		case EFinareNativeValueKindV3::Enum:
+		case EFinareNativeValueKind::Enum:
 			if (Native.TypeId == 0)
 			{
 				return false;
@@ -459,10 +459,10 @@ namespace UE::Finare::NativeTransport::Private
 			OutValue = FFinareValue::FromEnumTypeId(
 				static_cast<int64>(Native.Payload0),
 				Native.TypeId);
-			return Native.Flags == EFinareNativeValueFlagsV3::None;
-		case EFinareNativeValueKindV3::Object:
-		case EFinareNativeValueKindV3::Class:
-			if (Native.Flags != EFinareNativeValueFlagsV3::None ||
+			return Native.Flags == EFinareNativeValueFlags::None;
+		case EFinareNativeValueKind::Object:
+		case EFinareNativeValueKind::Class:
+			if (Native.Flags != EFinareNativeValueFlags::None ||
 				Native.TypeId != 0 || Native.Payload1 != 0 ||
 				Native.Payload2 != 0 || Native.Payload3 != 0)
 			{
@@ -470,13 +470,13 @@ namespace UE::Finare::NativeTransport::Private
 			}
 			OutValue = FFinareValue::FromObjectHandle(
 				{Native.Payload0},
-				Native.Kind == EFinareNativeValueKindV3::Class);
+				Native.Kind == EFinareNativeValueKind::Class);
 			return true;
-		case EFinareNativeValueKindV3::String:
-		case EFinareNativeValueKindV3::Name:
-		case EFinareNativeValueKindV3::Text:
+		case EFinareNativeValueKind::String:
+		case EFinareNativeValueKind::Name:
+		case EFinareNativeValueKind::Text:
 			{
-				if (Native.Flags != EFinareNativeValueFlagsV3::ArenaBacked ||
+				if (Native.Flags != EFinareNativeValueFlags::ArenaBacked ||
 					Native.TypeId != 0 || Native.Payload0 > EntryByteCount ||
 					Native.Payload1 > EntryByteCount - Native.Payload0 ||
 					Native.Payload1 > MAX_int32)
@@ -494,11 +494,11 @@ namespace UE::Finare::NativeTransport::Private
 				{
 					return false;
 				}
-				if (Native.Kind == EFinareNativeValueKindV3::String)
+				if (Native.Kind == EFinareNativeValueKind::String)
 				{
 					OutValue = FFinareValue::FromString(MoveTemp(Decoded));
 				}
-				else if (Native.Kind == EFinareNativeValueKindV3::Name)
+				else if (Native.Kind == EFinareNativeValueKind::Name)
 				{
 					OutValue = FFinareValue::FromName(FName(*Decoded));
 				}
@@ -508,64 +508,64 @@ namespace UE::Finare::NativeTransport::Private
 				}
 				return true;
 			}
-		case EFinareNativeValueKindV3::Vector3:
+		case EFinareNativeValueKind::Vector3:
 			OutValue = FFinareValue::FromVector(FVector(
 				std::bit_cast<double>(Native.Payload0),
 				std::bit_cast<double>(Native.Payload1),
 				std::bit_cast<double>(Native.Payload2)));
 			break;
-		case EFinareNativeValueKindV3::Rotator3:
+		case EFinareNativeValueKind::Rotator3:
 			OutValue = FFinareValue::FromRotator(FRotator(
 				std::bit_cast<double>(Native.Payload0),
 				std::bit_cast<double>(Native.Payload1),
 				std::bit_cast<double>(Native.Payload2)));
 			break;
-		case EFinareNativeValueKindV3::Transform:
+		case EFinareNativeValueKind::Transform:
 			{
-				if (Native.Flags != EFinareNativeValueFlagsV3::ArenaBacked ||
-					Native.TypeId != 0 || Native.Payload1 != V3TransformByteSize ||
+				if (Native.Flags != EFinareNativeValueFlags::ArenaBacked ||
+					Native.TypeId != 0 || Native.Payload1 != NativeTransformByteSize ||
 					Native.Payload0 > EntryByteCount ||
-					EntryByteCount - static_cast<uint32>(Native.Payload0) < V3TransformByteSize)
+					EntryByteCount - static_cast<uint32>(Native.Payload0) < NativeTransformByteSize)
 				{
 					return false;
 				}
 				const uint64 Offset = Native.Payload0;
 				OutValue = FFinareValue::FromTransform(FTransform(
 					FQuat(
-						ReadDoubleV3(Frame.ByteBuffer, Offset + 0 * sizeof(double)),
-						ReadDoubleV3(Frame.ByteBuffer, Offset + 1 * sizeof(double)),
-						ReadDoubleV3(Frame.ByteBuffer, Offset + 2 * sizeof(double)),
-						ReadDoubleV3(Frame.ByteBuffer, Offset + 3 * sizeof(double))),
+						ReadArenaDouble(Frame.ByteBuffer, Offset + 0 * sizeof(double)),
+						ReadArenaDouble(Frame.ByteBuffer, Offset + 1 * sizeof(double)),
+						ReadArenaDouble(Frame.ByteBuffer, Offset + 2 * sizeof(double)),
+						ReadArenaDouble(Frame.ByteBuffer, Offset + 3 * sizeof(double))),
 					FVector(
-						ReadDoubleV3(Frame.ByteBuffer, Offset + 4 * sizeof(double)),
-						ReadDoubleV3(Frame.ByteBuffer, Offset + 5 * sizeof(double)),
-						ReadDoubleV3(Frame.ByteBuffer, Offset + 6 * sizeof(double))),
+						ReadArenaDouble(Frame.ByteBuffer, Offset + 4 * sizeof(double)),
+						ReadArenaDouble(Frame.ByteBuffer, Offset + 5 * sizeof(double)),
+						ReadArenaDouble(Frame.ByteBuffer, Offset + 6 * sizeof(double))),
 					FVector(
-						ReadDoubleV3(Frame.ByteBuffer, Offset + 7 * sizeof(double)),
-						ReadDoubleV3(Frame.ByteBuffer, Offset + 8 * sizeof(double)),
-						ReadDoubleV3(Frame.ByteBuffer, Offset + 9 * sizeof(double)))));
+						ReadArenaDouble(Frame.ByteBuffer, Offset + 7 * sizeof(double)),
+						ReadArenaDouble(Frame.ByteBuffer, Offset + 8 * sizeof(double)),
+						ReadArenaDouble(Frame.ByteBuffer, Offset + 9 * sizeof(double)))));
 				return true;
 			}
-		case EFinareNativeValueKindV3::Struct:
-		case EFinareNativeValueKindV3::Array:
-		case EFinareNativeValueKindV3::Set:
-		case EFinareNativeValueKindV3::Map:
+		case EFinareNativeValueKind::Struct:
+		case EFinareNativeValueKind::Array:
+		case EFinareNativeValueKind::Set:
+		case EFinareNativeValueKind::Map:
 			{
 				const uint64 CellsPerEntry =
-					Native.Kind == EFinareNativeValueKindV3::Map ? 2ull : 1ull;
-				if (Native.Flags != EFinareNativeValueFlagsV3::ArenaBacked ||
-					Native.TypeId == 0 || Native.Payload3 != sizeof(FFinareNativeValueV3) ||
+					Native.Kind == EFinareNativeValueKind::Map ? 2ull : 1ull;
+				if (Native.Flags != EFinareNativeValueFlags::ArenaBacked ||
+					Native.TypeId == 0 || Native.Payload3 != sizeof(FFinareNativeValue) ||
 					Native.Payload2 > MAX_int32 ||
 					Native.Payload2 > MAX_uint64 / CellsPerEntry)
 				{
 					return false;
 				}
 				const uint64 CellCount = Native.Payload2 * CellsPerEntry;
-				if (CellCount > MAX_uint32 / sizeof(FFinareNativeValueV3))
+				if (CellCount > MAX_uint32 / sizeof(FFinareNativeValue))
 				{
 					return false;
 				}
-				const uint64 DescriptorBytes = CellCount * sizeof(FFinareNativeValueV3);
+				const uint64 DescriptorBytes = CellCount * sizeof(FFinareNativeValue);
 				if (Native.Payload1 != DescriptorBytes ||
 					Native.Payload0 > EntryByteCount ||
 					DescriptorBytes > EntryByteCount - Native.Payload0)
@@ -576,28 +576,28 @@ namespace UE::Finare::NativeTransport::Private
 				Values.Reserve(static_cast<int32>(CellCount));
 				for (uint64 Index = 0; Index < CellCount; ++Index)
 				{
-					FFinareNativeValueV3 Cell;
+					FFinareNativeValue Cell;
 					FMemory::Memcpy(
 						&Cell,
 						Frame.ByteBuffer + Native.Payload0 +
-						Index * sizeof(FFinareNativeValueV3),
+						Index * sizeof(FFinareNativeValue),
 						sizeof(Cell));
 					FFinareValue Decoded;
-					if (!DecodeValueV3(Cell, Frame, EntryByteCount, Decoded, Depth + 1))
+					if (!DecodeNativeValue(Cell, Frame, EntryByteCount, Decoded, Depth + 1))
 					{
 						return false;
 					}
 					Values.Add(MoveTemp(Decoded));
 				}
-				if (Native.Kind == EFinareNativeValueKindV3::Struct)
+				if (Native.Kind == EFinareNativeValueKind::Struct)
 				{
 					OutValue = FFinareValue::FromStruct(MoveTemp(Values), Native.TypeId);
 				}
-				else if (Native.Kind == EFinareNativeValueKindV3::Array)
+				else if (Native.Kind == EFinareNativeValueKind::Array)
 				{
 					OutValue = FFinareValue::FromArray(MoveTemp(Values), Native.TypeId);
 				}
-				else if (Native.Kind == EFinareNativeValueKindV3::Set)
+				else if (Native.Kind == EFinareNativeValueKind::Set)
 				{
 					OutValue = FFinareValue::FromSet(MoveTemp(Values), Native.TypeId);
 				}
@@ -610,17 +610,17 @@ namespace UE::Finare::NativeTransport::Private
 		default:
 			return false;
 		}
-		return Native.Flags == EFinareNativeValueFlagsV3::None && Native.TypeId == 0;
+		return Native.Flags == EFinareNativeValueFlags::None && Native.TypeId == 0;
 	}
 
-	bool EncodeValueV3(
+	bool EncodeNativeValue(
 		const FFinareValue& Value,
-		FFinareNativeCallFrameV3& Frame,
-		FFinareNativeValueV3& Native,
+		FFinareNativeCallFrame& Frame,
+		FFinareNativeValue& Native,
 		uint32& ByteCursor,
 		uint32 Depth)
 	{
-		if (Depth > V3MaxContainerDepth)
+		if (Depth > NativeMaxContainerDepth)
 		{
 			return false;
 		}
@@ -636,8 +636,8 @@ namespace UE::Finare::NativeTransport::Private
 				{
 					return false;
 				}
-				Native.Kind = EFinareNativeValueKindV3::ByteBuffer;
-				Native.Flags = EFinareNativeValueFlagsV3::ArenaBacked;
+				Native.Kind = EFinareNativeValueKind::ByteBuffer;
+				Native.Flags = EFinareNativeValueFlags::ArenaBacked;
 				Native.Payload0 = ByteCursor;
 				Native.Payload1 = Count;
 				if (Count)
@@ -648,51 +648,51 @@ namespace UE::Finare::NativeTransport::Private
 				break;
 			}
 		case EFinareValueKind::Boolean:
-			Native.Kind = EFinareNativeValueKindV3::Boolean;
+			Native.Kind = EFinareNativeValueKind::Boolean;
 			Native.Payload0 = Value.BooleanValue ? 1 : 0;
 			break;
 		case EFinareValueKind::Int8:
-			Native.Kind = EFinareNativeValueKindV3::Int8;
+			Native.Kind = EFinareNativeValueKind::Int8;
 			Native.Payload0 = static_cast<uint64>(Value.Int8Value);
 			break;
 		case EFinareValueKind::UInt8:
-			Native.Kind = EFinareNativeValueKindV3::UInt8;
+			Native.Kind = EFinareNativeValueKind::UInt8;
 			Native.Payload0 = Value.UInt8Value;
 			break;
 		case EFinareValueKind::Int16:
-			Native.Kind = EFinareNativeValueKindV3::Int16;
+			Native.Kind = EFinareNativeValueKind::Int16;
 			Native.Payload0 = static_cast<uint64>(Value.Int16Value);
 			break;
 		case EFinareValueKind::UInt16:
-			Native.Kind = EFinareNativeValueKindV3::UInt16;
+			Native.Kind = EFinareNativeValueKind::UInt16;
 			Native.Payload0 = Value.UInt16Value;
 			break;
 		case EFinareValueKind::Int32:
-			Native.Kind = EFinareNativeValueKindV3::Int32;
+			Native.Kind = EFinareNativeValueKind::Int32;
 			Native.Payload0 = static_cast<uint64>(Value.Int32Value);
 			break;
 		case EFinareValueKind::UInt32:
-			Native.Kind = EFinareNativeValueKindV3::UInt32;
+			Native.Kind = EFinareNativeValueKind::UInt32;
 			Native.Payload0 = Value.UInt32Value;
 			break;
 		case EFinareValueKind::Int64:
-			Native.Kind = EFinareNativeValueKindV3::Int64;
+			Native.Kind = EFinareNativeValueKind::Int64;
 			Native.Payload0 = static_cast<uint64>(Value.Int64Value);
 			break;
 		case EFinareValueKind::UInt64:
-			Native.Kind = EFinareNativeValueKindV3::UInt64;
+			Native.Kind = EFinareNativeValueKind::UInt64;
 			Native.Payload0 = Value.UInt64Value;
 			break;
 		case EFinareValueKind::Float32:
-			Native.Kind = EFinareNativeValueKindV3::Float32;
+			Native.Kind = EFinareNativeValueKind::Float32;
 			Native.Payload0 = std::bit_cast<uint32>(Value.Float32Value);
 			break;
 		case EFinareValueKind::Float64:
-			Native.Kind = EFinareNativeValueKindV3::Float64;
+			Native.Kind = EFinareNativeValueKind::Float64;
 			Native.Payload0 = std::bit_cast<uint64>(Value.Float64Value);
 			break;
 		case EFinareValueKind::Enum:
-			Native.Kind = EFinareNativeValueKindV3::Enum;
+			Native.Kind = EFinareNativeValueKind::Enum;
 			Native.TypeId = Value.TypeIdValue;
 			Native.Payload0 = static_cast<uint64>(Value.Int64Value);
 			break;
@@ -713,11 +713,11 @@ namespace UE::Finare::NativeTransport::Private
 					return false;
 				}
 				Native.Kind = Value.Kind == EFinareValueKind::String
-					              ? EFinareNativeValueKindV3::String
+					              ? EFinareNativeValueKind::String
 					              : Value.Kind == EFinareValueKind::Name
-					              ? EFinareNativeValueKindV3::Name
-					              : EFinareNativeValueKindV3::Text;
-				Native.Flags = EFinareNativeValueFlagsV3::ArenaBacked;
+					              ? EFinareNativeValueKind::Name
+					              : EFinareNativeValueKind::Text;
+				Native.Flags = EFinareNativeValueFlags::ArenaBacked;
 				Native.Payload0 = ByteCursor;
 				Native.Payload1 = Utf8Length;
 				if (Utf8Length > 0)
@@ -728,21 +728,21 @@ namespace UE::Finare::NativeTransport::Private
 				break;
 			}
 		case EFinareValueKind::Object:
-			Native.Kind = EFinareNativeValueKindV3::Object;
+			Native.Kind = EFinareNativeValueKind::Object;
 			Native.Payload0 = Value.ObjectHandleValue.Value;
 			break;
 		case EFinareValueKind::Class:
-			Native.Kind = EFinareNativeValueKindV3::Class;
+			Native.Kind = EFinareNativeValueKind::Class;
 			Native.Payload0 = Value.ObjectHandleValue.Value;
 			break;
 		case EFinareValueKind::Vector:
-			Native.Kind = EFinareNativeValueKindV3::Vector3;
+			Native.Kind = EFinareNativeValueKind::Vector3;
 			Native.Payload0 = std::bit_cast<uint64>(Value.VectorValue.X);
 			Native.Payload1 = std::bit_cast<uint64>(Value.VectorValue.Y);
 			Native.Payload2 = std::bit_cast<uint64>(Value.VectorValue.Z);
 			break;
 		case EFinareValueKind::Rotator:
-			Native.Kind = EFinareNativeValueKindV3::Rotator3;
+			Native.Kind = EFinareNativeValueKind::Rotator3;
 			Native.Payload0 = std::bit_cast<uint64>(Value.RotatorValue.Pitch);
 			Native.Payload1 = std::bit_cast<uint64>(Value.RotatorValue.Yaw);
 			Native.Payload2 = std::bit_cast<uint64>(Value.RotatorValue.Roll);
@@ -750,28 +750,28 @@ namespace UE::Finare::NativeTransport::Private
 		case EFinareValueKind::Transform:
 			{
 				if (ByteCursor > Frame.ByteCapacity ||
-					V3TransformByteSize > Frame.ByteCapacity - ByteCursor)
+					NativeTransformByteSize > Frame.ByteCapacity - ByteCursor)
 				{
 					return false;
 				}
-				Native.Kind = EFinareNativeValueKindV3::Transform;
-				Native.Flags = EFinareNativeValueFlagsV3::ArenaBacked;
+				Native.Kind = EFinareNativeValueKind::Transform;
+				Native.Flags = EFinareNativeValueFlags::ArenaBacked;
 				Native.Payload0 = ByteCursor;
-				Native.Payload1 = V3TransformByteSize;
+				Native.Payload1 = NativeTransformByteSize;
 				const FQuat Rotation = Value.TransformValue.GetRotation();
 				const FVector Translation = Value.TransformValue.GetTranslation();
 				const FVector Scale = Value.TransformValue.GetScale3D();
-				WriteDoubleV3(Frame.ByteBuffer, ByteCursor + 0 * sizeof(double), Rotation.X);
-				WriteDoubleV3(Frame.ByteBuffer, ByteCursor + 1 * sizeof(double), Rotation.Y);
-				WriteDoubleV3(Frame.ByteBuffer, ByteCursor + 2 * sizeof(double), Rotation.Z);
-				WriteDoubleV3(Frame.ByteBuffer, ByteCursor + 3 * sizeof(double), Rotation.W);
-				WriteDoubleV3(Frame.ByteBuffer, ByteCursor + 4 * sizeof(double), Translation.X);
-				WriteDoubleV3(Frame.ByteBuffer, ByteCursor + 5 * sizeof(double), Translation.Y);
-				WriteDoubleV3(Frame.ByteBuffer, ByteCursor + 6 * sizeof(double), Translation.Z);
-				WriteDoubleV3(Frame.ByteBuffer, ByteCursor + 7 * sizeof(double), Scale.X);
-				WriteDoubleV3(Frame.ByteBuffer, ByteCursor + 8 * sizeof(double), Scale.Y);
-				WriteDoubleV3(Frame.ByteBuffer, ByteCursor + 9 * sizeof(double), Scale.Z);
-				ByteCursor += V3TransformByteSize;
+				WriteArenaDouble(Frame.ByteBuffer, ByteCursor + 0 * sizeof(double), Rotation.X);
+				WriteArenaDouble(Frame.ByteBuffer, ByteCursor + 1 * sizeof(double), Rotation.Y);
+				WriteArenaDouble(Frame.ByteBuffer, ByteCursor + 2 * sizeof(double), Rotation.Z);
+				WriteArenaDouble(Frame.ByteBuffer, ByteCursor + 3 * sizeof(double), Rotation.W);
+				WriteArenaDouble(Frame.ByteBuffer, ByteCursor + 4 * sizeof(double), Translation.X);
+				WriteArenaDouble(Frame.ByteBuffer, ByteCursor + 5 * sizeof(double), Translation.Y);
+				WriteArenaDouble(Frame.ByteBuffer, ByteCursor + 6 * sizeof(double), Translation.Z);
+				WriteArenaDouble(Frame.ByteBuffer, ByteCursor + 7 * sizeof(double), Scale.X);
+				WriteArenaDouble(Frame.ByteBuffer, ByteCursor + 8 * sizeof(double), Scale.Y);
+				WriteArenaDouble(Frame.ByteBuffer, ByteCursor + 9 * sizeof(double), Scale.Z);
+				ByteCursor += NativeTransformByteSize;
 				break;
 			}
 		case EFinareValueKind::Struct:
@@ -787,7 +787,7 @@ namespace UE::Finare::NativeTransport::Private
 				}
 				const uint64 DescriptorByteCount =
 					static_cast<uint64>(Value.ContainerValues.Num()) *
-					sizeof(FFinareNativeValueV3);
+					sizeof(FFinareNativeValue);
 				if (ByteCursor > Frame.ByteCapacity ||
 					DescriptorByteCount > Frame.ByteCapacity - ByteCursor)
 				{
@@ -797,8 +797,8 @@ namespace UE::Finare::NativeTransport::Private
 				ByteCursor += static_cast<uint32>(DescriptorByteCount);
 				for (int32 Index = 0; Index < Value.ContainerValues.Num(); ++Index)
 				{
-					FFinareNativeValueV3 Element;
-					if (!EncodeValueV3(
+					FFinareNativeValue Element;
+					if (!EncodeNativeValue(
 						Value.ContainerValues[Index],
 						Frame,
 						Element,
@@ -809,25 +809,25 @@ namespace UE::Finare::NativeTransport::Private
 					}
 					FMemory::Memcpy(
 						Frame.ByteBuffer + DescriptorOffset +
-						Index * sizeof(FFinareNativeValueV3),
+						Index * sizeof(FFinareNativeValue),
 						&Element,
 						sizeof(Element));
 				}
 				Native.Kind = Value.Kind == EFinareValueKind::Struct
-					              ? EFinareNativeValueKindV3::Struct
+					              ? EFinareNativeValueKind::Struct
 					              : Value.Kind == EFinareValueKind::Array
-					              ? EFinareNativeValueKindV3::Array
+					              ? EFinareNativeValueKind::Array
 					              : Value.Kind == EFinareValueKind::Set
-					              ? EFinareNativeValueKindV3::Set
-					              : EFinareNativeValueKindV3::Map;
-				Native.Flags = EFinareNativeValueFlagsV3::ArenaBacked;
+					              ? EFinareNativeValueKind::Set
+					              : EFinareNativeValueKind::Map;
+				Native.Flags = EFinareNativeValueFlags::ArenaBacked;
 				Native.TypeId = Value.TypeIdValue;
 				Native.Payload0 = DescriptorOffset;
 				Native.Payload1 = DescriptorByteCount;
 				Native.Payload2 = Value.Kind == EFinareValueKind::Map
 					                  ? Value.ContainerValues.Num() / 2
 					                  : Value.ContainerValues.Num();
-				Native.Payload3 = sizeof(FFinareNativeValueV3);
+				Native.Payload3 = sizeof(FFinareNativeValue);
 				break;
 			}
 		default:

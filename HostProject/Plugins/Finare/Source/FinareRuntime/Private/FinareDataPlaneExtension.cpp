@@ -164,7 +164,7 @@ bool FFinareDataPlaneExtensionRegistry::ValidateRows(
 	const FFinareDataPlaneExtensionDescriptor& Extension,
 	const FFinareDataPlaneExtensionChannelDescriptor& Channel,
 	EFinareDataPlaneExtensionChannelKind ExpectedKind,
-	EFinareGameplayDataPhaseV4 CurrentPhase,
+	EFinareGameplayDataPhase CurrentPhase,
 	uint32 EntrySize,
 	const void* Entries,
 	uint32 EntryCount,
@@ -175,8 +175,8 @@ bool FFinareDataPlaneExtensionRegistry::ValidateRows(
 	const FRegisteredExtension* RegisteredExtension = Extensions.Find(Extension.Key);
 	const FRegisteredChannel* RegisteredChannel = Channels.Find(Channel.SchemaId);
 	const bool bNativePhase =
-		CurrentPhase != EFinareGameplayDataPhaseV4::ManagedTick &&
-		CurrentPhase != EFinareGameplayDataPhaseV4::ShuttingDown;
+		CurrentPhase != EFinareGameplayDataPhase::ManagedTick &&
+		CurrentPhase != EFinareGameplayDataPhase::ShuttingDown;
 	const uint64 ByteCount = static_cast<uint64>(EntrySize) * EntryCount;
 	if (RegisteredExtension == nullptr || RegisteredChannel == nullptr ||
 		RegisteredExtension->SchemaFingerprint != Extension.SchemaFingerprint ||

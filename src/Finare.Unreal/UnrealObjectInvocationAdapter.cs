@@ -178,7 +178,7 @@ internal static class UnrealObjectInvocationAdapter
 
     internal static bool TryCreateContractIdentity(Type type, out string identity)
     {
-        if (!UnrealNativeValueCodecV3.TryCreateContractIdentity(WireType(type), out identity)) return false;
+        if (!UnrealNativeValueCodec.TryCreateContractIdentity(WireType(type), out identity)) return false;
         if (!ContainsObjectView(type)) return true;
         var projection = new System.Text.StringBuilder(identity);
         AppendProjectionIdentity(type, projection);

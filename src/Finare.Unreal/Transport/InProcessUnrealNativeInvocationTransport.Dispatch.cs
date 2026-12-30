@@ -11,13 +11,13 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
     public UnrealInvocationResponse ReadProperty(
         UnrealObjectHandle target,
         string propertyPath) =>
-        ExecuteByPathCallFrame(UnrealNativeOperationV3.ReadProperty, target, propertyPath, []);
+        ExecuteByPathCallFrame(UnrealCallFrameOperation.ReadProperty, target, propertyPath, []);
 
     public UnrealInvocationResponse WriteProperty(
         UnrealObjectHandle target,
         string propertyPath,
         UnrealInvocationValue value) =>
-        ExecuteByPathCallFrame(UnrealNativeOperationV3.WriteProperty, target, propertyPath, [value]);
+        ExecuteByPathCallFrame(UnrealCallFrameOperation.WriteProperty, target, propertyPath, [value]);
 
     public UnrealInvocationResponse Invoke(
         UnrealObjectHandle target,
@@ -25,11 +25,11 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
         IReadOnlyList<UnrealInvocationValue> arguments)
     {
         ArgumentNullException.ThrowIfNull(arguments);
-        return ExecuteByPathCallFrame(UnrealNativeOperationV3.Invoke, target, functionPath, arguments);
+        return ExecuteByPathCallFrame(UnrealCallFrameOperation.Invoke, target, functionPath, arguments);
     }
 
     private unsafe UnrealInvocationResponse ExecuteByPathCallFrame(
-        UnrealNativeOperationV3 operation,
+        UnrealCallFrameOperation operation,
         UnrealObjectHandle target,
         string memberPath,
         IReadOnlyList<UnrealInvocationValue> arguments)
@@ -37,9 +37,9 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
         ArgumentNullException.ThrowIfNull(memberPath);
         nint pathFn = operation switch
         {
-            UnrealNativeOperationV3.ReadProperty => _readPropertyByPath,
-            UnrealNativeOperationV3.WriteProperty => _writePropertyByPath,
-            UnrealNativeOperationV3.Invoke => _invokeByPath,
+            UnrealCallFrameOperation.ReadProperty => _readPropertyByPath,
+            UnrealCallFrameOperation.WriteProperty => _writePropertyByPath,
+            UnrealCallFrameOperation.Invoke => _invokeByPath,
             _ => nint.Zero,
         };
         if (pathFn == nint.Zero)
@@ -51,18 +51,18 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
         {
             using var nativePath = new Utf8Buffer(memberPath);
             int byteCapacity = 4096;
-            int expectedResultCount = operation == UnrealNativeOperationV3.ReadProperty ? 1 : 0;
-            int resultCapacity = operation == UnrealNativeOperationV3.WriteProperty ? 0 : 1;
+            int expectedResultCount = operation == UnrealCallFrameOperation.ReadProperty ? 1 : 0;
+            int resultCapacity = operation == UnrealCallFrameOperation.WriteProperty ? 0 : 1;
             var encodedArguments = arguments.Count == 0
                 ? []
-                : new UnrealNativeValueV3[arguments.Count];
+                : new UnrealNativeValue[arguments.Count];
 
             while (true)
             {
                 byte[] rentedBytes = ArrayPool<byte>.Shared.Rent(byteCapacity);
                 var results = resultCapacity == 0
                     ? []
-                    : new UnrealNativeValueV3[resultCapacity];
+                    : new UnrealNativeValue[resultCapacity];
                 try
                 {
                     int inputByteCount = 0;
@@ -90,11 +90,11 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
                         throw new ArgumentException("Arguments exceed the maximum call-frame byte arena capacity.");
                     }
 
-                    fixed (UnrealNativeValueV3* argumentPointer = encodedArguments)
-                    fixed (UnrealNativeValueV3* resultPointer = results)
+                    fixed (UnrealNativeValue* argumentPointer = encodedArguments)
+                    fixed (UnrealNativeValue* resultPointer = results)
                     fixed (byte* bytePointer = rentedBytes)
                     {
-                        var frame = new UnrealNativeCallFrameV3
+                        var frame = new UnrealNativeCallFrame
                         {
                             Arguments = (nint)argumentPointer,
                             ArgumentCount = checked((uint)encodedArguments.Length),
@@ -104,9 +104,9 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
                             ByteBuffer = (nint)bytePointer,
                             ByteCapacity = checked((uint)byteCapacity),
                             ByteCount = checked((uint)inputByteCount),
-                            Status = UnrealNativeCallStatusV3.Uninitialized,
+                            Status = UnrealNativeCallStatus.Uninitialized,
                         };
-                        ((delegate* unmanaged[Cdecl]<nint, ulong, nint, int, UnrealNativeCallFrameV3*, void>)pathFn)(
+                        ((delegate* unmanaged[Cdecl]<nint, ulong, nint, int, UnrealNativeCallFrame*, void>)pathFn)(
                             _context,
                             target.Value,
                             nativePath.Pointer,
@@ -123,7 +123,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
                                 "The native Unreal ABI v2 DispatchApi returned an invalid call frame.");
                         }
 
-                        if (frame.Status == UnrealNativeCallStatusV3.BufferTooSmall)
+                        if (frame.Status == UnrealNativeCallStatus.BufferTooSmall)
                         {
                             int nextResultCapacity = Math.Max(resultCapacity, checked((int)frame.RequiredResultCapacity));
                             int nextByteCapacity = Math.Max(byteCapacity, checked((int)frame.RequiredByteCapacity));
@@ -139,14 +139,14 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
                                 "Native call-frame output exceeded maximum ABI v2 bounds.");
                         }
 
-                        if (frame.Status == UnrealNativeCallStatusV3.TransportUnavailable)
+                        if (frame.Status == UnrealNativeCallStatus.TransportUnavailable)
                         {
                             return UnrealInvocationResponse.Failed(
                                 UnrealInvocationError.TransportUnavailable,
                                 "The Finare world invocation context has been detached.");
                         }
 
-                        if (frame.Status == UnrealNativeCallStatusV3.InvocationFailure)
+                        if (frame.Status == UnrealNativeCallStatus.InvocationFailure)
                         {
                             string message = frame.ErrorMessageLength > 0 &&
                                 (ulong)frame.ErrorMessageOffset + frame.ErrorMessageLength <= frame.ByteCount
@@ -160,7 +160,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
                                 (UnrealObjectHandleError)frame.HandleError);
                         }
 
-                        if (frame.Status != UnrealNativeCallStatusV3.Success)
+                        if (frame.Status != UnrealNativeCallStatus.Success)
                         {
                             throw new InvalidOperationException(
                                 $"Native Unreal ByPath dispatch failed with frame status {frame.Status}.");
@@ -190,7 +190,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
         UnrealInvocationValue value,
         Span<byte> arena,
         ref int byteCursor,
-        out UnrealNativeValueV3 cell)
+        out UnrealNativeValue cell)
     {
         cell = default;
         switch (value.Kind)
@@ -198,51 +198,51 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
             case UnrealInvocationValueKind.Void:
                 return true;
             case UnrealInvocationValueKind.Boolean:
-                cell.Kind = UnrealNativeValueKindV3.Boolean;
+                cell.Kind = UnrealNativeValueKind.Boolean;
                 cell.Payload0 = value.BooleanValue ? 1UL : 0UL;
                 return true;
             case UnrealInvocationValueKind.Int8:
-                cell.Kind = UnrealNativeValueKindV3.Int8;
+                cell.Kind = UnrealNativeValueKind.Int8;
                 cell.Payload0 = unchecked((ulong)value.SignedIntegerValue);
                 return true;
             case UnrealInvocationValueKind.UInt8:
-                cell.Kind = UnrealNativeValueKindV3.UInt8;
+                cell.Kind = UnrealNativeValueKind.UInt8;
                 cell.Payload0 = value.UnsignedIntegerValue;
                 return true;
             case UnrealInvocationValueKind.Int16:
-                cell.Kind = UnrealNativeValueKindV3.Int16;
+                cell.Kind = UnrealNativeValueKind.Int16;
                 cell.Payload0 = unchecked((ulong)value.SignedIntegerValue);
                 return true;
             case UnrealInvocationValueKind.UInt16:
-                cell.Kind = UnrealNativeValueKindV3.UInt16;
+                cell.Kind = UnrealNativeValueKind.UInt16;
                 cell.Payload0 = value.UnsignedIntegerValue;
                 return true;
             case UnrealInvocationValueKind.Int32:
-                cell.Kind = UnrealNativeValueKindV3.Int32;
+                cell.Kind = UnrealNativeValueKind.Int32;
                 cell.Payload0 = unchecked((ulong)value.Int32Value);
                 return true;
             case UnrealInvocationValueKind.UInt32:
-                cell.Kind = UnrealNativeValueKindV3.UInt32;
+                cell.Kind = UnrealNativeValueKind.UInt32;
                 cell.Payload0 = value.UnsignedIntegerValue;
                 return true;
             case UnrealInvocationValueKind.Int64:
-                cell.Kind = UnrealNativeValueKindV3.Int64;
+                cell.Kind = UnrealNativeValueKind.Int64;
                 cell.Payload0 = unchecked((ulong)value.SignedIntegerValue);
                 return true;
             case UnrealInvocationValueKind.UInt64:
-                cell.Kind = UnrealNativeValueKindV3.UInt64;
+                cell.Kind = UnrealNativeValueKind.UInt64;
                 cell.Payload0 = value.UnsignedIntegerValue;
                 return true;
             case UnrealInvocationValueKind.Float32:
-                cell.Kind = UnrealNativeValueKindV3.Float32;
+                cell.Kind = UnrealNativeValueKind.Float32;
                 cell.Payload0 = unchecked((ulong)(uint)BitConverter.SingleToInt32Bits((float)value.FloatingPointValue));
                 return true;
             case UnrealInvocationValueKind.Float64:
-                cell.Kind = UnrealNativeValueKindV3.Float64;
+                cell.Kind = UnrealNativeValueKind.Float64;
                 cell.Payload0 = unchecked((ulong)BitConverter.DoubleToInt64Bits(value.FloatingPointValue));
                 return true;
             case UnrealInvocationValueKind.Enum:
-                cell.Kind = UnrealNativeValueKindV3.Enum;
+                cell.Kind = UnrealNativeValueKind.Enum;
                 cell.TypeId = value.EnumTypeId;
                 cell.Payload0 = unchecked((ulong)value.SignedIntegerValue);
                 return true;
@@ -264,32 +264,32 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
                 }
                 cell.Kind = value.Kind switch
                 {
-                    UnrealInvocationValueKind.Name => UnrealNativeValueKindV3.Name,
-                    UnrealInvocationValueKind.Text => UnrealNativeValueKindV3.Text,
-                    _ => UnrealNativeValueKindV3.String,
+                    UnrealInvocationValueKind.Name => UnrealNativeValueKind.Name,
+                    UnrealInvocationValueKind.Text => UnrealNativeValueKind.Text,
+                    _ => UnrealNativeValueKind.String,
                 };
-                cell.Flags = UnrealNativeValueFlagsV3.ArenaBacked;
+                cell.Flags = UnrealNativeValueFlags.ArenaBacked;
                 cell.Payload0 = (ulong)byteCursor;
                 cell.Payload1 = (ulong)byteLength;
                 byteCursor += byteLength;
                 return true;
             }
             case UnrealInvocationValueKind.Object:
-                cell.Kind = UnrealNativeValueKindV3.Object;
+                cell.Kind = UnrealNativeValueKind.Object;
                 cell.Payload0 = value.ObjectHandle.Value;
                 return true;
             case UnrealInvocationValueKind.Class:
-                cell.Kind = UnrealNativeValueKindV3.Class;
+                cell.Kind = UnrealNativeValueKind.Class;
                 cell.Payload0 = value.ObjectHandle.Value;
                 return true;
             case UnrealInvocationValueKind.Vector:
-                cell.Kind = UnrealNativeValueKindV3.Vector3;
+                cell.Kind = UnrealNativeValueKind.Vector3;
                 cell.Payload0 = unchecked((ulong)BitConverter.DoubleToInt64Bits(value.VectorValue.X));
                 cell.Payload1 = unchecked((ulong)BitConverter.DoubleToInt64Bits(value.VectorValue.Y));
                 cell.Payload2 = unchecked((ulong)BitConverter.DoubleToInt64Bits(value.VectorValue.Z));
                 return true;
             case UnrealInvocationValueKind.Rotator:
-                cell.Kind = UnrealNativeValueKindV3.Rotator3;
+                cell.Kind = UnrealNativeValueKind.Rotator3;
                 cell.Payload0 = unchecked((ulong)BitConverter.DoubleToInt64Bits(value.RotatorValue.Pitch));
                 cell.Payload1 = unchecked((ulong)BitConverter.DoubleToInt64Bits(value.RotatorValue.Yaw));
                 cell.Payload2 = unchecked((ulong)BitConverter.DoubleToInt64Bits(value.RotatorValue.Roll));
@@ -321,8 +321,8 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
                         dest.Slice(i * sizeof(double), sizeof(double)),
                         BitConverter.DoubleToInt64Bits(cells[i]));
                 }
-                cell.Kind = UnrealNativeValueKindV3.Transform;
-                cell.Flags = UnrealNativeValueFlagsV3.ArenaBacked;
+                cell.Kind = UnrealNativeValueKind.Transform;
+                cell.Flags = UnrealNativeValueFlags.ArenaBacked;
                 cell.Payload0 = (ulong)byteCursor;
                 cell.Payload1 = (ulong)transformBytes;
                 byteCursor += transformBytes;
@@ -333,21 +333,21 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
             case UnrealInvocationValueKind.Map:
             {
                 if (value.ContainerPayload is not ReadOnlyMemory<byte> containerPayload ||
-                    containerPayload.Length < UnrealNativeAbiV3.ValueSize)
+                    containerPayload.Length < UnrealNativeAbi.ValueSize)
                 {
                     throw new ArgumentException("A collection value requires an owned V3 payload.");
                 }
                 ReadOnlySpan<byte> src = containerPayload.Span;
-                int subArenaLength = src.Length - UnrealNativeAbiV3.ValueSize;
+                int subArenaLength = src.Length - UnrealNativeAbi.ValueSize;
                 if (byteCursor > arena.Length || subArenaLength > arena.Length - byteCursor)
                 {
                     return false;
                 }
-                cell = MemoryMarshal.Read<UnrealNativeValueV3>(src[..UnrealNativeAbiV3.ValueSize]);
+                cell = MemoryMarshal.Read<UnrealNativeValue>(src[..UnrealNativeAbi.ValueSize]);
                 if (subArenaLength > 0)
                 {
                     Span<byte> destSubArena = arena.Slice(byteCursor, subArenaLength);
-                    src[UnrealNativeAbiV3.ValueSize..].CopyTo(destSubArena);
+                    src[UnrealNativeAbi.ValueSize..].CopyTo(destSubArena);
                     RelocateContainerArena(ref cell, destSubArena, (long)byteCursor);
                     byteCursor += subArenaLength;
                 }
@@ -359,65 +359,65 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
     }
 
     private static UnrealInvocationValue DecodeInvocationValue(
-        in UnrealNativeValueV3 cell,
+        in UnrealNativeValue cell,
         ReadOnlySpan<byte> arena,
         int entryByteCount)
     {
         switch (cell.Kind)
         {
-            case UnrealNativeValueKindV3.Void:
+            case UnrealNativeValueKind.Void:
                 return UnrealInvocationValue.Void;
-            case UnrealNativeValueKindV3.Boolean:
+            case UnrealNativeValueKind.Boolean:
                 return UnrealInvocationValue.FromBoolean(cell.Payload0 != 0);
-            case UnrealNativeValueKindV3.Int8:
+            case UnrealNativeValueKind.Int8:
                 return UnrealInvocationValue.FromInt8(checked((sbyte)(long)cell.Payload0));
-            case UnrealNativeValueKindV3.UInt8:
+            case UnrealNativeValueKind.UInt8:
                 return UnrealInvocationValue.FromUInt8(checked((byte)cell.Payload0));
-            case UnrealNativeValueKindV3.Int16:
+            case UnrealNativeValueKind.Int16:
                 return UnrealInvocationValue.FromInt16(checked((short)(long)cell.Payload0));
-            case UnrealNativeValueKindV3.UInt16:
+            case UnrealNativeValueKind.UInt16:
                 return UnrealInvocationValue.FromUInt16(checked((ushort)cell.Payload0));
-            case UnrealNativeValueKindV3.Int32:
+            case UnrealNativeValueKind.Int32:
                 return UnrealInvocationValue.FromInt32(checked((int)(long)cell.Payload0));
-            case UnrealNativeValueKindV3.UInt32:
+            case UnrealNativeValueKind.UInt32:
                 return UnrealInvocationValue.FromUInt32(checked((uint)cell.Payload0));
-            case UnrealNativeValueKindV3.Int64:
+            case UnrealNativeValueKind.Int64:
                 return UnrealInvocationValue.FromInt64(unchecked((long)cell.Payload0));
-            case UnrealNativeValueKindV3.UInt64:
+            case UnrealNativeValueKind.UInt64:
                 return UnrealInvocationValue.FromUInt64(cell.Payload0);
-            case UnrealNativeValueKindV3.Float32:
+            case UnrealNativeValueKind.Float32:
                 return UnrealInvocationValue.FromFloat32(
                     BitConverter.Int32BitsToSingle(unchecked((int)(uint)cell.Payload0)));
-            case UnrealNativeValueKindV3.Float64:
+            case UnrealNativeValueKind.Float64:
                 return UnrealInvocationValue.FromFloat64(
                     BitConverter.Int64BitsToDouble(unchecked((long)cell.Payload0)));
-            case UnrealNativeValueKindV3.Enum:
+            case UnrealNativeValueKind.Enum:
                 return UnrealInvocationValue.FromEnumTypeId(cell.TypeId, unchecked((long)cell.Payload0));
-            case UnrealNativeValueKindV3.String:
+            case UnrealNativeValueKind.String:
                 return UnrealInvocationValue.FromString(DecodeUtf8Slice(cell, arena));
-            case UnrealNativeValueKindV3.Name:
+            case UnrealNativeValueKind.Name:
                 return UnrealInvocationValue.FromName(new UnrealName(DecodeUtf8Slice(cell, arena)));
-            case UnrealNativeValueKindV3.Text:
+            case UnrealNativeValueKind.Text:
                 return UnrealInvocationValue.FromText(new UnrealText(DecodeUtf8Slice(cell, arena)));
-            case UnrealNativeValueKindV3.Object:
+            case UnrealNativeValueKind.Object:
                 return UnrealInvocationValue.FromObjectHandle(
                     new UnrealObjectHandle(cell.Payload0),
                     isClass: false);
-            case UnrealNativeValueKindV3.Class:
+            case UnrealNativeValueKind.Class:
                 return UnrealInvocationValue.FromObjectHandle(
                     new UnrealObjectHandle(cell.Payload0),
                     isClass: true);
-            case UnrealNativeValueKindV3.Vector3:
+            case UnrealNativeValueKind.Vector3:
                 return UnrealInvocationValue.FromVector(new(
                     BitConverter.Int64BitsToDouble(unchecked((long)cell.Payload0)),
                     BitConverter.Int64BitsToDouble(unchecked((long)cell.Payload1)),
                     BitConverter.Int64BitsToDouble(unchecked((long)cell.Payload2))));
-            case UnrealNativeValueKindV3.Rotator3:
+            case UnrealNativeValueKind.Rotator3:
                 return UnrealInvocationValue.FromRotator(new(
                     BitConverter.Int64BitsToDouble(unchecked((long)cell.Payload0)),
                     BitConverter.Int64BitsToDouble(unchecked((long)cell.Payload1)),
                     BitConverter.Int64BitsToDouble(unchecked((long)cell.Payload2))));
-            case UnrealNativeValueKindV3.Transform:
+            case UnrealNativeValueKind.Transform:
             {
                 ReadOnlySpan<byte> slice = arena.Slice(checked((int)cell.Payload0), 10 * sizeof(double));
                 static double At(ReadOnlySpan<byte> s, int idx) => BitConverter.Int64BitsToDouble(
@@ -427,26 +427,26 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
                     new(At(slice, 4), At(slice, 5), At(slice, 6)),
                     new(At(slice, 7), At(slice, 8), At(slice, 9))));
             }
-            case UnrealNativeValueKindV3.Array:
-            case UnrealNativeValueKindV3.Set:
-            case UnrealNativeValueKindV3.Map:
+            case UnrealNativeValueKind.Array:
+            case UnrealNativeValueKind.Set:
+            case UnrealNativeValueKind.Map:
             {
                 UnrealInvocationValueKind kind = cell.Kind switch
                 {
-                    UnrealNativeValueKindV3.Array => UnrealInvocationValueKind.Array,
-                    UnrealNativeValueKindV3.Set => UnrealInvocationValueKind.Set,
+                    UnrealNativeValueKind.Array => UnrealInvocationValueKind.Array,
+                    UnrealNativeValueKind.Set => UnrealInvocationValueKind.Set,
                     _ => UnrealInvocationValueKind.Map,
                 };
                 int outputBytes = Math.Max(0, arena.Length - entryByteCount);
-                byte[] payload = new byte[UnrealNativeAbiV3.ValueSize + outputBytes];
-                UnrealNativeValueV3 rebasedRoot = cell;
+                byte[] payload = new byte[UnrealNativeAbi.ValueSize + outputBytes];
+                UnrealNativeValue rebasedRoot = cell;
                 if (outputBytes > 0)
                 {
-                    Span<byte> destSubArena = payload.AsSpan(UnrealNativeAbiV3.ValueSize, outputBytes);
+                    Span<byte> destSubArena = payload.AsSpan(UnrealNativeAbi.ValueSize, outputBytes);
                     arena.Slice(entryByteCount, outputBytes).CopyTo(destSubArena);
                     RelocateContainerArena(ref rebasedRoot, destSubArena, -(long)entryByteCount);
                 }
-                MemoryMarshal.Write(payload.AsSpan(0, UnrealNativeAbiV3.ValueSize), in rebasedRoot);
+                MemoryMarshal.Write(payload.AsSpan(0, UnrealNativeAbi.ValueSize), in rebasedRoot);
                 return UnrealInvocationValue.FromContainerPayload(kind, payload);
             }
             default:
@@ -455,7 +455,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
         }
     }
 
-    private static string DecodeUtf8Slice(in UnrealNativeValueV3 cell, ReadOnlySpan<byte> arena)
+    private static string DecodeUtf8Slice(in UnrealNativeValue cell, ReadOnlySpan<byte> arena)
     {
         int offset = checked((int)cell.Payload0);
         int length = checked((int)cell.Payload1);
@@ -465,7 +465,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
     }
 
     private static void RelocateContainerArena(
-        ref UnrealNativeValueV3 root,
+        ref UnrealNativeValue root,
         Span<byte> subArena,
         long delta)
     {
@@ -473,14 +473,14 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
         {
             return;
         }
-        if ((root.Flags & UnrealNativeValueFlagsV3.ArenaBacked) != 0)
+        if ((root.Flags & UnrealNativeValueFlags.ArenaBacked) != 0)
         {
             long descriptorOffsetInSubArena = delta > 0
                 ? (long)root.Payload0
                 : checked((long)root.Payload0 + delta);
             root.Payload0 = checked((ulong)((long)root.Payload0 + delta));
             int descriptorBytes = checked((int)root.Payload1);
-            int entrySize = UnrealNativeAbiV3.ValueSize;
+            int entrySize = UnrealNativeAbi.ValueSize;
             int count = descriptorBytes / entrySize;
             Span<byte> descriptorSpan = subArena.Slice(
                 checked((int)descriptorOffsetInSubArena),
@@ -488,16 +488,16 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
             for (int index = 0; index < count; ++index)
             {
                 Span<byte> childSlice = descriptorSpan.Slice(index * entrySize, entrySize);
-                UnrealNativeValueV3 child = MemoryMarshal.Read<UnrealNativeValueV3>(childSlice);
-                if (child.Kind is UnrealNativeValueKindV3.Struct or
-                    UnrealNativeValueKindV3.Array or
-                    UnrealNativeValueKindV3.Set or
-                    UnrealNativeValueKindV3.Map)
+                UnrealNativeValue child = MemoryMarshal.Read<UnrealNativeValue>(childSlice);
+                if (child.Kind is UnrealNativeValueKind.Struct or
+                    UnrealNativeValueKind.Array or
+                    UnrealNativeValueKind.Set or
+                    UnrealNativeValueKind.Map)
                 {
                     RelocateContainerArena(ref child, subArena, delta);
                     MemoryMarshal.Write(childSlice, in child);
                 }
-                else if ((child.Flags & UnrealNativeValueFlagsV3.ArenaBacked) != 0)
+                else if ((child.Flags & UnrealNativeValueFlags.ArenaBacked) != 0)
                 {
                     child.Payload0 = checked((ulong)((long)child.Payload0 + delta));
                     MemoryMarshal.Write(childSlice, in child);
@@ -506,19 +506,19 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
         }
     }
 
-    public unsafe UnrealNativeCallOutcomeV3 ExecuteById(
-        UnrealNativeOperationV3 operation,
+    public unsafe UnrealNativeCallOutcome ExecuteById(
+        UnrealCallFrameOperation operation,
         UnrealObjectHandle target,
         ulong memberId,
-        ReadOnlySpan<UnrealNativeValueV3> arguments,
-        Span<UnrealNativeValueV3> results,
+        ReadOnlySpan<UnrealNativeValue> arguments,
+        Span<UnrealNativeValue> results,
         Span<byte> byteBuffer,
         int inputByteCount)
         => ExecuteByIdCore(operation, target, memberId, arguments, results, byteBuffer, inputByteCount, 0);
 
-    private unsafe UnrealNativeCallOutcomeV3 ExecuteByIdCore(
-        UnrealNativeOperationV3 operation, UnrealObjectHandle target, ulong memberId,
-        ReadOnlySpan<UnrealNativeValueV3> arguments, Span<UnrealNativeValueV3> results,
+    private unsafe UnrealNativeCallOutcome ExecuteByIdCore(
+        UnrealCallFrameOperation operation, UnrealObjectHandle target, ulong memberId,
+        ReadOnlySpan<UnrealNativeValue> arguments, Span<UnrealNativeValue> results,
         Span<byte> byteBuffer, int inputByteCount, ulong correlationId)
     {
         if (inputByteCount < 0 || inputByteCount > byteBuffer.Length)
@@ -527,10 +527,10 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
         }
         nint executePointer = operation switch
         {
-            UnrealNativeOperationV3.ReadProperty => _readPropertyByIdV3,
-            UnrealNativeOperationV3.WriteProperty => _writePropertyByIdV3,
-            UnrealNativeOperationV3.Invoke => _invokeByIdV3,
-            UnrealNativeOperationV3.InvokeParent => _invokeByIdV3,
+            UnrealCallFrameOperation.ReadProperty => _readPropertyById,
+            UnrealCallFrameOperation.WriteProperty => _writePropertyById,
+            UnrealCallFrameOperation.Invoke => _invokeById,
+            UnrealCallFrameOperation.InvokeParent => _invokeById,
             _ => nint.Zero,
         };
         if (executePointer == nint.Zero)
@@ -539,33 +539,33 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
                 "The native Unreal transport does not expose the requested ABI v3 operation.");
         }
         var execute =
-            (delegate* unmanaged[Cdecl]<nint, ulong, ulong, UnrealNativeCallFrameV3*, void>)
+            (delegate* unmanaged[Cdecl]<nint, ulong, ulong, UnrealNativeCallFrame*, void>)
             executePointer;
 
         using (correlationId == 0 ? EnterNativeInvocation() : default)
         {
-            fixed (UnrealNativeValueV3* argumentPointer = arguments)
-            fixed (UnrealNativeValueV3* resultPointer = results)
+            fixed (UnrealNativeValue* argumentPointer = arguments)
+            fixed (UnrealNativeValue* resultPointer = results)
             fixed (byte* bytePointer = byteBuffer)
             {
-                var frame = new UnrealNativeCallFrameV3
+                var frame = new UnrealNativeCallFrame
                 {
                     Arguments = (nint)argumentPointer,
                     ArgumentCount = checked((uint)arguments.Length),
                     Results = (nint)resultPointer,
                     ResultCapacity = checked((uint)results.Length),
                     ResultCount = checked((uint)results.Length),
-                    Flags = operation == UnrealNativeOperationV3.InvokeParent
-                        ? (uint)UnrealNativeCallFrameFlagsV3.BlueprintParent
+                    Flags = operation == UnrealCallFrameOperation.InvokeParent
+                        ? (uint)UnrealNativeCallFrameFlags.BlueprintParent
                         : 0,
                     ByteBuffer = (nint)bytePointer,
                     ByteCapacity = checked((uint)byteBuffer.Length),
                     ByteCount = checked((uint)inputByteCount),
-                    Status = UnrealNativeCallStatusV3.Uninitialized,
+                    Status = UnrealNativeCallStatus.Uninitialized,
                 };
                 if (correlationId == 0) execute(_context, target.Value, memberId, &frame);
-                else ((delegate* unmanaged[Cdecl]<nint, ulong, ulong, ulong, UnrealNativeCallFrameV3*, void>)
-                    _invokeCorrelatedByIdV3)(_context, correlationId, target.Value, memberId, &frame);
+                else ((delegate* unmanaged[Cdecl]<nint, ulong, ulong, ulong, UnrealNativeCallFrame*, void>)
+                    _invokeCorrelatedById)(_context, correlationId, target.Value, memberId, &frame);
                 if (!Enum.IsDefined(frame.Status) ||
                     frame.ResultCount > results.Length ||
                     frame.ByteCount > byteBuffer.Length ||
@@ -588,7 +588,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
                         checked((int)frame.ErrorMessageOffset),
                         checked((int)frame.ErrorMessageLength)));
                 }
-                return new UnrealNativeCallOutcomeV3(
+                return new UnrealNativeCallOutcome(
                     frame.Status,
                     (UnrealInvocationError)frame.InvocationError,
                     (UnrealObjectHandleError)frame.HandleError,
@@ -601,18 +601,18 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
         }
     }
 
-    bool IUnrealNativeScalarInvocationTransportV3.SupportsInt32x2Invocation =>
-        _invokeInt32x2ByIdV3 != nint.Zero;
+    bool IUnrealNativeScalarInvocationTransport.SupportsInt32x2Invocation =>
+        _invokeInt32x2ById != nint.Zero;
 
-    unsafe UnrealNativeCallOutcomeV3
-        IUnrealNativeScalarInvocationTransportV3.ExecuteInt32x2ById(
+    unsafe UnrealNativeCallOutcome
+        IUnrealNativeScalarInvocationTransport.ExecuteInt32x2ById(
             UnrealObjectHandle target,
             ulong memberId,
             int argument0,
             int argument1,
             out int result)
     {
-        if (_invokeInt32x2ByIdV3 == nint.Zero)
+        if (_invokeInt32x2ById == nint.Zero)
         {
             throw new NotSupportedException(
                 "The native Unreal transport does not expose the int32x2 scalar lane.");
@@ -620,14 +620,14 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
         var execute =
             (delegate* unmanaged[Cdecl]<
                 nint, ulong, ulong, int, int, int*, byte*, byte*, byte>)
-            _invokeInt32x2ByIdV3;
+            _invokeInt32x2ById;
 
         using (EnterNativeInvocation())
         {
             int returnValue = 0;
             byte invocationError = 0;
             byte handleError = 0;
-            UnrealNativeCallStatusV3 status = (UnrealNativeCallStatusV3)execute(
+            UnrealNativeCallStatus status = (UnrealNativeCallStatus)execute(
                 _context,
                 target.Value,
                 memberId,
@@ -642,11 +642,11 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
                     "The native Unreal scalar transport returned an invalid status.");
             }
             result = returnValue;
-            return new UnrealNativeCallOutcomeV3(
+            return new UnrealNativeCallOutcome(
                 status,
                 (UnrealInvocationError)invocationError,
                 (UnrealObjectHandleError)handleError,
-                status == UnrealNativeCallStatusV3.Success ? 1 : 0,
+                status == UnrealNativeCallStatus.Success ? 1 : 0,
                 0,
                 0,
                 0,
@@ -654,22 +654,22 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
         }
     }
 
-    bool IUnrealNativeFixedInvocationTransportV3.SupportsFixedInvocation =>
-        _invokeFixedByIdV3 != nint.Zero;
+    bool IUnrealNativeFixedInvocationTransport.SupportsFixedInvocation =>
+        _invokeFixedById != nint.Zero;
 
-    unsafe UnrealNativeCallOutcomeV3
-        IUnrealNativeFixedInvocationTransportV3.ExecuteFixedById(
+    unsafe UnrealNativeCallOutcome
+        IUnrealNativeFixedInvocationTransport.ExecuteFixedById(
             UnrealObjectHandle target,
             ulong memberId,
-            ReadOnlySpan<UnrealNativeValueV3> arguments,
-            Span<UnrealNativeValueV3> results)
+            ReadOnlySpan<UnrealNativeValue> arguments,
+            Span<UnrealNativeValue> results)
     {
-        if (_invokeFixedByIdV3 == nint.Zero)
+        if (_invokeFixedById == nint.Zero)
         {
             throw new NotSupportedException(
                 "The native Unreal transport does not expose the fixed-value lane.");
         }
-        if (arguments.Length > UnrealNativeAbiV3.MaximumFixedArgumentCount ||
+        if (arguments.Length > UnrealNativeAbi.MaximumFixedArgumentCount ||
             results.Length > 1)
         {
             throw new ArgumentOutOfRangeException(
@@ -678,18 +678,18 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
         }
         var execute =
             (delegate* unmanaged[Cdecl]<
-                nint, ulong, ulong, UnrealNativeValueV3*, uint,
-                UnrealNativeValueV3*, byte*, byte*, byte>)
-            _invokeFixedByIdV3;
+                nint, ulong, ulong, UnrealNativeValue*, uint,
+                UnrealNativeValue*, byte*, byte*, byte>)
+            _invokeFixedById;
 
         using (EnterNativeInvocation())
         {
             byte invocationError = 0;
             byte handleError = 0;
-            fixed (UnrealNativeValueV3* argumentPointer = arguments)
-            fixed (UnrealNativeValueV3* resultPointer = results)
+            fixed (UnrealNativeValue* argumentPointer = arguments)
+            fixed (UnrealNativeValue* resultPointer = results)
             {
-                UnrealNativeCallStatusV3 status = (UnrealNativeCallStatusV3)execute(
+                UnrealNativeCallStatus status = (UnrealNativeCallStatus)execute(
                     _context,
                     target.Value,
                     memberId,
@@ -703,11 +703,11 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
                     throw new InvalidOperationException(
                         "The native Unreal fixed-value transport returned an invalid status.");
                 }
-                return new UnrealNativeCallOutcomeV3(
+                return new UnrealNativeCallOutcome(
                     status,
                     (UnrealInvocationError)invocationError,
                     (UnrealObjectHandleError)handleError,
-                    status == UnrealNativeCallStatusV3.Success ? results.Length : 0,
+                    status == UnrealNativeCallStatus.Success ? results.Length : 0,
                     0,
                     0,
                     0,

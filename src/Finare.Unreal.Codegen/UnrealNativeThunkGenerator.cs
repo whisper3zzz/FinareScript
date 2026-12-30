@@ -462,11 +462,11 @@ public sealed class UnrealNativeThunkGenerator
         source.AppendLine("template <typename TObjectType>");
         source.AppendLine("bool DecodeFixedObject(");
         source.AppendLine("    FFinareObjectRegistry& Registry,");
-        source.AppendLine("    const FFinareNativeValueV3& Value,");
+        source.AppendLine("    const FFinareNativeValue& Value,");
         source.AppendLine("    TObjectType*& OutObject,");
         source.AppendLine("    FFinareInvocationResult& OutResult)");
         source.AppendLine("{");
-        source.AppendLine("    if (Value.Kind != EFinareNativeValueKindV3::Object)");
+        source.AppendLine("    if (Value.Kind != EFinareNativeValueKind::Object)");
         source.AppendLine("    {");
         source.AppendLine("        return Fail(OutResult, EFinareInvocationError::ValueTypeMismatch,");
         source.AppendLine("            TEXT(\"Generated fixed object argument has an incompatible value kind.\"));");
@@ -495,11 +495,11 @@ public sealed class UnrealNativeThunkGenerator
         source.AppendLine("bool EncodeFixedObject(");
         source.AppendLine("    FFinareObjectRegistry& Registry,");
         source.AppendLine("    UObject* Object,");
-        source.AppendLine("    FFinareNativeValueV3& OutValue,");
+        source.AppendLine("    FFinareNativeValue& OutValue,");
         source.AppendLine("    FFinareInvocationResult& OutResult)");
         source.AppendLine("{");
         source.AppendLine("    OutValue = {};");
-        source.AppendLine("    OutValue.Kind = EFinareNativeValueKindV3::Object;");
+        source.AppendLine("    OutValue.Kind = EFinareNativeValueKind::Object;");
         source.AppendLine("    if (Object == nullptr)");
         source.AppendLine("    {");
         source.AppendLine("        return true;");
@@ -990,8 +990,8 @@ public sealed class UnrealNativeThunkGenerator
         source.AppendLine("    UObject* Target,");
         source.AppendLine("    FFinareObjectRegistry& Registry,");
         source.AppendLine("    uint64 MemberId,");
-        source.AppendLine("    TConstArrayView<FFinareNativeValueV3> Arguments,");
-        source.AppendLine("    FFinareNativeValueV3* OutReturnValue,");
+        source.AppendLine("    TConstArrayView<FFinareNativeValue> Arguments,");
+        source.AppendLine("    FFinareNativeValue* OutReturnValue,");
         source.AppendLine("    FFinareInvocationResult& OutResult)");
         source.AppendLine("{");
         source.Append("    using namespace ").Append(cppNamespace).AppendLine("::Private;");
@@ -1202,12 +1202,12 @@ public sealed class UnrealNativeThunkGenerator
 
     private static string FixedNativeKind(UnrealTypeReference type) => type.Kind switch
     {
-        UnrealValueKind.Boolean => "EFinareNativeValueKindV3::Boolean",
-        UnrealValueKind.Int32 => "EFinareNativeValueKindV3::Int32",
-        UnrealValueKind.Float32 => "EFinareNativeValueKindV3::Float32",
-        UnrealValueKind.Object => "EFinareNativeValueKindV3::Object",
+        UnrealValueKind.Boolean => "EFinareNativeValueKind::Boolean",
+        UnrealValueKind.Int32 => "EFinareNativeValueKind::Int32",
+        UnrealValueKind.Float32 => "EFinareNativeValueKind::Float32",
+        UnrealValueKind.Object => "EFinareNativeValueKind::Object",
         UnrealValueKind.Struct when type.TypePath == "/Script/CoreUObject.Vector" =>
-            "EFinareNativeValueKindV3::Vector3",
+            "EFinareNativeValueKind::Vector3",
         _ => throw new ArgumentOutOfRangeException(nameof(type)),
     };
 
@@ -2022,10 +2022,10 @@ public sealed class UnrealNativeThunkGenerator
         $"0x{UnrealMemberId.FromPath(memberPath):X16}ull";
 
     private static string TypeIdLiteral(string typePath) =>
-        $"0x{UnrealTypeIdV3.FromPath(typePath):X16}ull";
+        $"0x{UnrealTypeId.FromPath(typePath):X16}ull";
 
     private static string StructCodecSuffix(string typePath) =>
-        $"{UnrealTypeIdV3.FromPath(typePath):X16}";
+        $"{UnrealTypeId.FromPath(typePath):X16}";
 
     private static string CppStringLiteral(string value) =>
         $"\"{value.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal)}\"";

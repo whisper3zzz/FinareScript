@@ -9,7 +9,7 @@ namespace UE::Finare::SharedData::Private
 {
 	constexpr int32 InitialActorCapacity = 256;
 
-	FFinareTransformSnapshotEntryV4 EncodeTransform(
+	FFinareTransformSnapshotEntry EncodeTransform(
 		uint64 WorldHostId,
 		FFinareObjectHandle Handle,
 		const FTransform& Transform)
@@ -128,7 +128,7 @@ void FFinareSharedDataPlane::PublishTransformSnapshot()
 }
 
 bool FFinareSharedDataPlane::AcquireTransformSnapshot(
-	FFinareSharedSnapshotViewV4& OutView) const
+	FFinareSharedSnapshotView& OutView) const
 {
 	FReadScopeLock Lock(SnapshotLock);
 	if (bShutdown || WorldHostId == 0)
@@ -140,15 +140,15 @@ bool FFinareSharedDataPlane::AcquireTransformSnapshot(
 	const FSnapshotBuffer& ActiveBuffer = Buffers[ActiveBufferIndex];
 	OutView = {
 		UE::Finare::SharedData::AbiVersion,
-		sizeof(FFinareSharedSnapshotViewV4),
+		sizeof(FFinareSharedSnapshotView),
 		UE::Finare::SharedData::TransformSnapshotSchemaId,
 		WorldHostId,
 		PublishedGeneration,
 		ActiveBuffer.GetData(),
 		static_cast<uint32>(ActiveBuffer.Num()),
 		static_cast<uint32>(ActiveBuffer.Max()),
-		sizeof(FFinareTransformSnapshotEntryV4),
-		EFinareSharedSnapshotFlagsV4::BorrowedUntilNextPublish,
+		sizeof(FFinareTransformSnapshotEntry),
+		EFinareSharedSnapshotFlags::BorrowedUntilNextPublish,
 	};
 	return true;
 }
@@ -216,7 +216,7 @@ bool FFinareSharedDataPlane::PublishGeneratedSnapshot(
 bool FFinareSharedDataPlane::AcquireGeneratedSnapshot(
 	uint64 SchemaId,
 	uint32 EntrySize,
-	FFinareGeneratedDataViewV1& OutView) const
+	FFinareGeneratedDataView& OutView) const
 {
 	FReadScopeLock Lock(SnapshotLock);
 	const FGeneratedSnapshotChannel* Channel = GeneratedSnapshotChannels.Find(SchemaId);
@@ -231,7 +231,7 @@ bool FFinareSharedDataPlane::AcquireGeneratedSnapshot(
 	const TArray<uint8>& ActiveBuffer = Channel->Buffers[Channel->ActiveBufferIndex];
 	OutView = {
 		UE::Finare::SharedData::AbiVersion,
-		sizeof(FFinareGeneratedDataViewV1),
+		sizeof(FFinareGeneratedDataView),
 		SchemaId,
 		WorldHostId,
 		Channel->PublicationId,
@@ -239,14 +239,14 @@ bool FFinareSharedDataPlane::AcquireGeneratedSnapshot(
 		Channel->EntryCounts[Channel->ActiveBufferIndex],
 		Channel->EntryCounts[Channel->ActiveBufferIndex],
 		EntrySize,
-		static_cast<EFinareGeneratedDataFlagsV1>(3u),
+		static_cast<EFinareGeneratedDataFlags>(3u),
 		Channel->DroppedEntryCount,
 	};
 	return true;
 }
 
 bool FFinareSharedDataPlane::GetTelemetry(
-	FFinareSharedDataTelemetryV1& OutTelemetry) const
+	FFinareSharedDataTelemetry& OutTelemetry) const
 {
 	FReadScopeLock Lock(SnapshotLock);
 	if (bShutdown || WorldHostId == 0)
@@ -258,7 +258,7 @@ bool FFinareSharedDataPlane::GetTelemetry(
 	const FSnapshotBuffer& ActiveBuffer = Buffers[ActiveBufferIndex];
 	OutTelemetry = {
 		UE::Finare::DataPlaneSchema::Revision,
-		sizeof(FFinareSharedDataTelemetryV1),
+		sizeof(FFinareSharedDataTelemetry),
 		UE::Finare::DataPlaneSchema::CompatibilityId,
 		WorldHostId,
 		PublishedGeneration,

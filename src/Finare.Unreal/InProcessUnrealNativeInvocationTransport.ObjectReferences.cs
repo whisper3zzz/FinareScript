@@ -18,7 +18,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealOb
     private NativeObjectReferenceOperation? _releaseObjectReference;
     private readonly HashSet<ulong> _objectReferenceScopes = [];
 
-    private void LoadObjectReferences(UnrealObjectApiV2 objects)
+    private void LoadObjectReferences(UnrealObjectApi objects)
     {
         if (objects.OpenUObjectScope == nint.Zero) return;
         if (objects.CloseUObjectScope == nint.Zero ||

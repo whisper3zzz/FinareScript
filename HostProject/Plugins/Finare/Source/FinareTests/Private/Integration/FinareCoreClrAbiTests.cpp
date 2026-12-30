@@ -1,7 +1,7 @@
 #include "Misc/AutomationTest.h"
 
 #include "FinareCoreClrHost.h"
-#include "FinareHostApiV2.h"
+#include "FinareHostApi.h"
 #include "FinareInvocationBridge.h"
 #include "FinareNativeTransport.h"
 #include "FinareObjectRegistry.h"
@@ -11,15 +11,15 @@
 #if WITH_AUTOMATION_TESTS
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(
-	FFinareCoreClrAbiV2Test,
+	FFinareCoreClrAbiTest,
 	"Finare.Integration.CoreClrLifecycle",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 
-bool FFinareCoreClrAbiV2Test::RunTest(const FString& Parameters)
+bool FFinareCoreClrAbiTest::RunTest(const FString& Parameters)
 {
 	FFinareCoreClrHost& Host = FFinareCoreClrHost::Get();
 	const bool bInitialized = Host.Initialize();
-	TestTrue(TEXT("CoreCLR initialized via single GetManagedEntryApiV2 bootstrap"), bInitialized);
+	TestTrue(TEXT("CoreCLR initialized via single GetManagedEntryApi bootstrap"), bInitialized);
 	TestTrue(TEXT("CoreCLR host state is Ready"), Host.IsReady());
 	if (!bInitialized)
 	{
@@ -40,8 +40,8 @@ bool FFinareCoreClrAbiV2Test::RunTest(const FString& Parameters)
 	const int32 WorldsBefore = Host.GetManagedWorldCount();
 	constexpr uint64 TestWorldId = 0x46494E4152455632ull;
 	FString Error;
-	const bool bCreated = Host.CreateManagedWorld(TestWorldId, Context, Finare_GetHostApiV2(), Error);
-	TestTrue(TEXT("CreateManagedWorld succeeds with HostApiV2"), bCreated);
+	const bool bCreated = Host.CreateManagedWorld(TestWorldId, Context, Finare_GetHostApi(), Error);
+	TestTrue(TEXT("CreateManagedWorld succeeds with HostApi"), bCreated);
 	if (!bCreated)
 	{
 		AddError(Error);

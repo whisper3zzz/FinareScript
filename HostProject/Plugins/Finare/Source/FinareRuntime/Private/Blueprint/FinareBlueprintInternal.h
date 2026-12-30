@@ -7,11 +7,11 @@
 class UFinareComponent;
 class UFinareWorldSubsystem;
 struct FFinareManagedValueTypeBinding;
-struct FFinareNativeValueV3;
+struct FFinareNativeValue;
 
 namespace UE::Finare::Blueprint::Private
 {
-	inline constexpr int32 ManagedFunctionAbiV2 = 2;
+	inline constexpr int32 ManagedFunctionAbiVersion = 2;
 	inline constexpr int32 MaximumManagedFunctionArenaBytes = 64 * 1024;
 	extern const FName WorldContextObjectName;
 	extern const FName KismetWorldContextName;

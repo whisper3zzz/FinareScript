@@ -21,7 +21,7 @@ struct FINARERUNTIME_API FFinareCppCallbackEndpoint
 	FFinareCallback Handler = nullptr;
 	void* UserData = nullptr;
 	void Retire() { Handler = nullptr; UserData = nullptr; }
-	bool Invoke(TConstArrayView<FFinareNativeValueV3> Arguments, FFinareNativeValueV3& Result) const;
+	bool Invoke(TConstArrayView<FFinareNativeValue> Arguments, FFinareNativeValue& Result) const;
 };
 
 namespace UE::Finare::NativeObjectValues
@@ -33,8 +33,8 @@ namespace UE::Finare::NativeObjectValues
 		{
 			if (!IsInGameThread()) { if constexpr (std::is_void_v<R>) return; else return R{}; }
 			const auto Live = Endpoint.Pin();
-			FFinareNativeValueV3 Values[] = {Write(Arguments)..., {}};
-			FFinareNativeValueV3 Result;
+			FFinareNativeValue Values[] = {Write(Arguments)..., {}};
+			FFinareNativeValue Result;
 			const bool Success = Live && Live->Invoke(MakeArrayView(Values, sizeof...(A)), Result);
 			if constexpr (!std::is_void_v<R>)
 			{

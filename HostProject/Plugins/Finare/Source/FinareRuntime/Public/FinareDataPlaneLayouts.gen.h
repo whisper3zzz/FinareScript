@@ -6,7 +6,7 @@ namespace UE::Finare::DataPlaneSchema
 {
 inline constexpr uint32 Revision = 4u;
 inline constexpr uint64 CompatibilityId = 0x555344504C415901ull;
-inline constexpr uint64 SchemaFingerprint = 0xADC8F8D40068A6C4ull;
+inline constexpr uint64 SchemaFingerprint = 0xEDA2B849997A530Bull;
 }
 
 namespace UE::Finare::SharedData
@@ -39,13 +39,13 @@ inline constexpr uint64 TraceRequestSchemaId = 0x5553545245513401ull;
 inline constexpr uint64 TraceResultSchemaId = 0x5553545245533401ull;
 }
 
-enum class EFinareSharedSnapshotFlagsV4 : uint32
+enum class EFinareSharedSnapshotFlags : uint32
 {
     None = 0u,
     BorrowedUntilNextPublish = 1u,
 };
 
-enum class EFinareGeneratedDataFlagsV1 : uint32
+enum class EFinareGeneratedDataFlags : uint32
 {
     None = 0u,
     BorrowedUntilNextPublish = 1u,
@@ -53,7 +53,7 @@ enum class EFinareGeneratedDataFlagsV1 : uint32
     Events = 4u,
 };
 
-enum class EFinareSharedDataCapabilitiesV4 : uint64
+enum class EFinareSharedDataCapabilities : uint64
 {
     None = 0ull,
     TransformSnapshot = 1ull,
@@ -64,7 +64,7 @@ enum class EFinareSharedDataCapabilitiesV4 : uint64
     GeneratedSnapshotChannels = 32ull,
 };
 
-enum class EFinareGameplayDataPhaseV4 : uint8
+enum class EFinareGameplayDataPhase : uint8
 {
     Idle = 0,
     NativePreActorTick = 1,
@@ -73,7 +73,7 @@ enum class EFinareGameplayDataPhaseV4 : uint8
     ShuttingDown = 4,
 };
 
-enum class EFinareCommandTypeV4 : uint16
+enum class EFinareCommandType : uint16
 {
     None = 0,
     SetActorTransform = 1,
@@ -84,7 +84,7 @@ enum class EFinareCommandTypeV4 : uint16
     SpawnEmitter = 6,
 };
 
-enum class EFinareCommandStatusV4 : uint16
+enum class EFinareCommandStatus : uint16
 {
     Success = 0,
     InvalidCommand = 1,
@@ -96,7 +96,7 @@ enum class EFinareCommandStatusV4 : uint16
     WrongPhase = 7,
 };
 
-enum class EFinareGameplayEventKindV4 : uint16
+enum class EFinareGameplayEventKind : uint16
 {
     None = 0,
     CommandCompleted = 1,
@@ -106,14 +106,14 @@ enum class EFinareGameplayEventKindV4 : uint16
     EffectSpawned = 5,
 };
 
-enum class EFinareTraceShapeV4 : uint8
+enum class EFinareTraceShape : uint8
 {
     Line = 0,
     Sphere = 1,
     Box = 2,
 };
 
-enum class EFinareTraceStatusV4 : uint8
+enum class EFinareTraceStatus : uint8
 {
     Success = 0,
     InvalidRequest = 1,
@@ -122,20 +122,20 @@ enum class EFinareTraceStatusV4 : uint8
     ExecutionFailed = 4,
 };
 
-enum class EFinareTraceResultFlagsV4 : uint8
+enum class EFinareTraceResultFlags : uint8
 {
     None = 0,
     BlockingHit = 1,
     StartPenetrating = 2,
 };
 
-enum class EFinareOverlapResultFlagsV1 : uint8
+enum class EFinareOverlapResultFlags : uint8
 {
     None = 0,
     HasOverlap = 1,
 };
 
-enum class EFinareGameplayDataCapabilitiesV4 : uint64
+enum class EFinareGameplayDataCapabilities : uint64
 {
     None = 0ull,
     WorldPhaseScheduler = 1ull,
@@ -151,26 +151,26 @@ enum class EFinareGameplayDataCapabilitiesV4 : uint64
     GeneratedEventChannels = 1024ull,
 };
 
-struct alignas(8) FFinareBufferedGameplayEventV1
+struct alignas(8) FFinareBufferedGameplayEvent
 {
     uint64 SequenceId = 0;
     uint64 EventId = 0;
     int32 Value = 0;
     uint32 Flags = 0;
     double Weight = 0.0;
-    FFinareSharedObjectHandleV4 Context = {};
+    FFinareSharedObjectHandle Context = {};
 };
 
-struct alignas(8) FFinareCommandV4
+struct alignas(8) FFinareCommand
 {
-    EFinareCommandTypeV4 Type = EFinareCommandTypeV4::None;
+    EFinareCommandType Type = EFinareCommandType::None;
     uint16 Flags = 0;
     uint32 Reserved = 0;
     uint64 SequenceId = 0;
-    FFinareSharedObjectHandleV4 Target = {};
-    FFinareSharedObjectHandleV4 Argument0 = {};
-    FFinareSharedObjectHandleV4 Argument1 = {};
-    FFinareSharedObjectHandleV4 Argument2 = {};
+    FFinareSharedObjectHandle Target = {};
+    FFinareSharedObjectHandle Argument0 = {};
+    FFinareSharedObjectHandle Argument1 = {};
+    FFinareSharedObjectHandle Argument2 = {};
     double Scalar0 = 0.0;
     double Scalar1 = 0.0;
     double Scalar2 = 0.0;
@@ -191,7 +191,7 @@ struct alignas(8) FFinareCommandV4
     uint64 Payload0 = 0;
 };
 
-struct alignas(8) FFinareCommandBatchViewV4
+struct alignas(8) FFinareCommandBatchView
 {
     uint32 AbiVersion = 4;
     uint32 ViewSize = 0;
@@ -200,14 +200,14 @@ struct alignas(8) FFinareCommandBatchViewV4
     uint64 FrameNumber = 0;
     uint64 BatchToken = 0;
     uint64 FirstSequenceId = 0;
-    FFinareCommandV4* Commands = nullptr;
+    FFinareCommand* Commands = nullptr;
     uint32 CommandCapacity = 0;
     uint32 CommandEntrySize = 0;
     uint32 Flags = 0;
     uint32 Reserved = 0;
 };
 
-struct alignas(8) FFinareFixedValueCollectionSnapshotV1
+struct alignas(8) FFinareFixedValueCollectionSnapshot
 {
     uint64 SequenceId = 0;
     double VectorX = 0.0;
@@ -233,7 +233,7 @@ struct alignas(8) FFinareFixedValueCollectionSnapshotV1
     int32 MapValue3 = 0;
 };
 
-struct alignas(8) FFinareGameplayDataTelemetryV1
+struct alignas(8) FFinareGameplayDataTelemetry
 {
     uint32 SchemaRevision = 3;
     uint32 StructSize = 192;
@@ -264,15 +264,15 @@ struct alignas(8) FFinareGameplayDataTelemetryV1
     uint64 NativePostActorTickNanoseconds = 0;
 };
 
-struct alignas(8) FFinareGameplayEventV4
+struct alignas(8) FFinareGameplayEvent
 {
     uint64 SequenceId = 0;
-    EFinareGameplayEventKindV4 Kind = EFinareGameplayEventKindV4::None;
-    EFinareCommandTypeV4 CommandType = EFinareCommandTypeV4::None;
-    EFinareCommandStatusV4 Status = EFinareCommandStatusV4::Success;
+    EFinareGameplayEventKind Kind = EFinareGameplayEventKind::None;
+    EFinareCommandType CommandType = EFinareCommandType::None;
+    EFinareCommandStatus Status = EFinareCommandStatus::Success;
     uint16 Flags = 0;
-    FFinareSharedObjectHandleV4 Source = {};
-    FFinareSharedObjectHandleV4 Argument = {};
+    FFinareSharedObjectHandle Source = {};
+    FFinareSharedObjectHandle Argument = {};
     double Value0 = 0.0;
     double VectorX = 0.0;
     double VectorY = 0.0;
@@ -280,14 +280,14 @@ struct alignas(8) FFinareGameplayEventV4
     uint64 FrameNumber = 0;
 };
 
-struct alignas(8) FFinareGameplayEventViewV4
+struct alignas(8) FFinareGameplayEventView
 {
     uint32 AbiVersion = 4;
     uint32 ViewSize = 0;
     uint64 SchemaId = 0;
     uint64 WorldHostId = 0;
     uint64 FrameNumber = 0;
-    const FFinareGameplayEventV4* Events = nullptr;
+    const FFinareGameplayEvent* Events = nullptr;
     uint32 EventCount = 0;
     uint32 EventCapacity = 0;
     uint32 EventEntrySize = 0;
@@ -295,7 +295,7 @@ struct alignas(8) FFinareGameplayEventViewV4
     uint64 DroppedEventCount = 0;
 };
 
-struct alignas(8) FFinareGeneratedDataViewV1
+struct alignas(8) FFinareGeneratedDataView
 {
     uint32 AbiVersion = 4;
     uint32 ViewSize = 0;
@@ -306,21 +306,21 @@ struct alignas(8) FFinareGeneratedDataViewV1
     uint32 EntryCount = 0;
     uint32 EntryCapacity = 0;
     uint32 EntrySize = 0;
-    EFinareGeneratedDataFlagsV1 Flags = EFinareGeneratedDataFlagsV1::None;
+    EFinareGeneratedDataFlags Flags = EFinareGeneratedDataFlags::None;
     uint64 DroppedEntryCount = 0;
 };
 
-struct alignas(8) FFinareOverlapRequestV1
+struct alignas(8) FFinareOverlapRequest
 {
     uint64 SequenceId = 0;
-    EFinareTraceShapeV4 Shape = EFinareTraceShapeV4::Line;
+    EFinareTraceShape Shape = EFinareTraceShape::Line;
     uint8 IgnoreActorCount = 0;
     uint16 Flags = 0;
     uint32 CollisionChannel = 0;
-    FFinareSharedObjectHandleV4 IgnoreActor0 = {};
-    FFinareSharedObjectHandleV4 IgnoreActor1 = {};
-    FFinareSharedObjectHandleV4 IgnoreActor2 = {};
-    FFinareSharedObjectHandleV4 IgnoreActor3 = {};
+    FFinareSharedObjectHandle IgnoreActor0 = {};
+    FFinareSharedObjectHandle IgnoreActor1 = {};
+    FFinareSharedObjectHandle IgnoreActor2 = {};
+    FFinareSharedObjectHandle IgnoreActor3 = {};
     double CenterX = 0.0;
     double CenterY = 0.0;
     double CenterZ = 0.0;
@@ -333,7 +333,7 @@ struct alignas(8) FFinareOverlapRequestV1
     double RotationW = 1.0;
 };
 
-struct alignas(8) FFinareOverlapRequestViewV1
+struct alignas(8) FFinareOverlapRequestView
 {
     uint32 AbiVersion = 4;
     uint32 ViewSize = 0;
@@ -341,24 +341,24 @@ struct alignas(8) FFinareOverlapRequestViewV1
     uint64 WorldHostId = 0;
     uint64 FrameNumber = 0;
     uint64 BatchToken = 0;
-    FFinareOverlapRequestV1* Requests = nullptr;
+    FFinareOverlapRequest* Requests = nullptr;
     uint32 RequestCapacity = 0;
     uint32 RequestEntrySize = 0;
     uint32 Flags = 0;
     uint32 Reserved = 0;
 };
 
-struct alignas(8) FFinareOverlapResultV1
+struct alignas(8) FFinareOverlapResult
 {
     uint64 SequenceId = 0;
-    EFinareTraceStatusV4 Status = EFinareTraceStatusV4::Success;
-    EFinareOverlapResultFlagsV1 Flags = EFinareOverlapResultFlagsV1::None;
+    EFinareTraceStatus Status = EFinareTraceStatus::Success;
+    EFinareOverlapResultFlags Flags = EFinareOverlapResultFlags::None;
     uint16 Reserved = 0;
-    FFinareSharedObjectHandleV4 HitActor = {};
-    FFinareSharedObjectHandleV4 HitComponent = {};
+    FFinareSharedObjectHandle HitActor = {};
+    FFinareSharedObjectHandle HitComponent = {};
 };
 
-struct alignas(8) FFinareOverlapResultViewV1
+struct alignas(8) FFinareOverlapResultView
 {
     uint32 AbiVersion = 4;
     uint32 ViewSize = 0;
@@ -366,14 +366,14 @@ struct alignas(8) FFinareOverlapResultViewV1
     uint64 WorldHostId = 0;
     uint64 FrameNumber = 0;
     uint64 BatchToken = 0;
-    const FFinareOverlapResultV1* Results = nullptr;
+    const FFinareOverlapResult* Results = nullptr;
     uint32 ResultCount = 0;
     uint32 ResultCapacity = 0;
     uint32 ResultEntrySize = 0;
     uint32 Flags = 0;
 };
 
-struct alignas(8) FFinareSharedDataTelemetryV1
+struct alignas(8) FFinareSharedDataTelemetry
 {
     uint32 SchemaRevision = 2;
     uint32 StructSize = 56;
@@ -386,9 +386,9 @@ struct alignas(8) FFinareSharedDataTelemetryV1
     uint32 MaximumEntryCount = 0;
 };
 
-struct alignas(8) FFinareTransformSnapshotEntryV4
+struct alignas(8) FFinareTransformSnapshotEntry
 {
-    FFinareSharedObjectHandleV4 Actor = {};
+    FFinareSharedObjectHandle Actor = {};
     double TranslationX = 0.0;
     double TranslationY = 0.0;
     double TranslationZ = 0.0;
@@ -401,31 +401,31 @@ struct alignas(8) FFinareTransformSnapshotEntryV4
     double ScaleZ = 1.0;
 };
 
-struct alignas(8) FFinareSharedSnapshotViewV4
+struct alignas(8) FFinareSharedSnapshotView
 {
     uint32 AbiVersion = 4;
     uint32 ViewSize = 0;
     uint64 SchemaId = 0;
     uint64 WorldHostId = 0;
     uint64 Generation = 0;
-    const FFinareTransformSnapshotEntryV4* Entries = nullptr;
+    const FFinareTransformSnapshotEntry* Entries = nullptr;
     uint32 EntryCount = 0;
     uint32 EntryCapacity = 0;
     uint32 EntrySize = 0;
-    EFinareSharedSnapshotFlagsV4 Flags = EFinareSharedSnapshotFlagsV4::None;
+    EFinareSharedSnapshotFlags Flags = EFinareSharedSnapshotFlags::None;
 };
 
-struct alignas(8) FFinareTraceRequestV4
+struct alignas(8) FFinareTraceRequest
 {
     uint64 SequenceId = 0;
-    EFinareTraceShapeV4 Shape = EFinareTraceShapeV4::Line;
+    EFinareTraceShape Shape = EFinareTraceShape::Line;
     uint8 IgnoreActorCount = 0;
     uint16 Flags = 0;
     uint32 CollisionChannel = 0;
-    FFinareSharedObjectHandleV4 IgnoreActor0 = {};
-    FFinareSharedObjectHandleV4 IgnoreActor1 = {};
-    FFinareSharedObjectHandleV4 IgnoreActor2 = {};
-    FFinareSharedObjectHandleV4 IgnoreActor3 = {};
+    FFinareSharedObjectHandle IgnoreActor0 = {};
+    FFinareSharedObjectHandle IgnoreActor1 = {};
+    FFinareSharedObjectHandle IgnoreActor2 = {};
+    FFinareSharedObjectHandle IgnoreActor3 = {};
     double StartX = 0.0;
     double StartY = 0.0;
     double StartZ = 0.0;
@@ -441,7 +441,7 @@ struct alignas(8) FFinareTraceRequestV4
     double RotationW = 1.0;
 };
 
-struct alignas(8) FFinareTraceRequestViewV4
+struct alignas(8) FFinareTraceRequestView
 {
     uint32 AbiVersion = 4;
     uint32 ViewSize = 0;
@@ -449,22 +449,22 @@ struct alignas(8) FFinareTraceRequestViewV4
     uint64 WorldHostId = 0;
     uint64 FrameNumber = 0;
     uint64 BatchToken = 0;
-    FFinareTraceRequestV4* Requests = nullptr;
+    FFinareTraceRequest* Requests = nullptr;
     uint32 RequestCapacity = 0;
     uint32 RequestEntrySize = 0;
     uint32 Flags = 0;
     uint32 Reserved = 0;
 };
 
-struct alignas(8) FFinareTraceResultV4
+struct alignas(8) FFinareTraceResult
 {
     uint64 SequenceId = 0;
-    EFinareTraceStatusV4 Status = EFinareTraceStatusV4::Success;
-    EFinareTraceResultFlagsV4 Flags = EFinareTraceResultFlagsV4::None;
+    EFinareTraceStatus Status = EFinareTraceStatus::Success;
+    EFinareTraceResultFlags Flags = EFinareTraceResultFlags::None;
     uint16 Reserved = 0;
     int32 FaceIndex = -1;
-    FFinareSharedObjectHandleV4 HitActor = {};
-    FFinareSharedObjectHandleV4 HitComponent = {};
+    FFinareSharedObjectHandle HitActor = {};
+    FFinareSharedObjectHandle HitComponent = {};
     double Distance = 0.0;
     double Time = 1.0;
     double LocationX = 0.0;
@@ -483,7 +483,7 @@ struct alignas(8) FFinareTraceResultV4
     int32 ElementIndex = -1;
 };
 
-struct alignas(8) FFinareTraceResultViewV4
+struct alignas(8) FFinareTraceResultView
 {
     uint32 AbiVersion = 4;
     uint32 ViewSize = 0;
@@ -491,356 +491,356 @@ struct alignas(8) FFinareTraceResultViewV4
     uint64 WorldHostId = 0;
     uint64 FrameNumber = 0;
     uint64 BatchToken = 0;
-    const FFinareTraceResultV4* Results = nullptr;
+    const FFinareTraceResult* Results = nullptr;
     uint32 ResultCount = 0;
     uint32 ResultCapacity = 0;
     uint32 ResultEntrySize = 0;
     uint32 Flags = 0;
 };
 
-static_assert(std::is_standard_layout_v<FFinareBufferedGameplayEventV1>);
-static_assert(std::is_trivially_copyable_v<FFinareBufferedGameplayEventV1>);
-static_assert(sizeof(FFinareBufferedGameplayEventV1) == 48);
-static_assert(STRUCT_OFFSET(FFinareBufferedGameplayEventV1, SequenceId) == 0);
-static_assert(STRUCT_OFFSET(FFinareBufferedGameplayEventV1, EventId) == 8);
-static_assert(STRUCT_OFFSET(FFinareBufferedGameplayEventV1, Value) == 16);
-static_assert(STRUCT_OFFSET(FFinareBufferedGameplayEventV1, Flags) == 20);
-static_assert(STRUCT_OFFSET(FFinareBufferedGameplayEventV1, Weight) == 24);
-static_assert(STRUCT_OFFSET(FFinareBufferedGameplayEventV1, Context) == 32);
+static_assert(std::is_standard_layout_v<FFinareBufferedGameplayEvent>);
+static_assert(std::is_trivially_copyable_v<FFinareBufferedGameplayEvent>);
+static_assert(sizeof(FFinareBufferedGameplayEvent) == 48);
+static_assert(STRUCT_OFFSET(FFinareBufferedGameplayEvent, SequenceId) == 0);
+static_assert(STRUCT_OFFSET(FFinareBufferedGameplayEvent, EventId) == 8);
+static_assert(STRUCT_OFFSET(FFinareBufferedGameplayEvent, Value) == 16);
+static_assert(STRUCT_OFFSET(FFinareBufferedGameplayEvent, Flags) == 20);
+static_assert(STRUCT_OFFSET(FFinareBufferedGameplayEvent, Weight) == 24);
+static_assert(STRUCT_OFFSET(FFinareBufferedGameplayEvent, Context) == 32);
 
-static_assert(std::is_standard_layout_v<FFinareCommandV4>);
-static_assert(std::is_trivially_copyable_v<FFinareCommandV4>);
-static_assert(sizeof(FFinareCommandV4) == 224);
-static_assert(STRUCT_OFFSET(FFinareCommandV4, Type) == 0);
-static_assert(STRUCT_OFFSET(FFinareCommandV4, Flags) == 2);
-static_assert(STRUCT_OFFSET(FFinareCommandV4, Reserved) == 4);
-static_assert(STRUCT_OFFSET(FFinareCommandV4, SequenceId) == 8);
-static_assert(STRUCT_OFFSET(FFinareCommandV4, Target) == 16);
-static_assert(STRUCT_OFFSET(FFinareCommandV4, Argument0) == 32);
-static_assert(STRUCT_OFFSET(FFinareCommandV4, Argument1) == 48);
-static_assert(STRUCT_OFFSET(FFinareCommandV4, Argument2) == 64);
-static_assert(STRUCT_OFFSET(FFinareCommandV4, Scalar0) == 80);
-static_assert(STRUCT_OFFSET(FFinareCommandV4, Scalar1) == 88);
-static_assert(STRUCT_OFFSET(FFinareCommandV4, Scalar2) == 96);
-static_assert(STRUCT_OFFSET(FFinareCommandV4, Scalar3) == 104);
-static_assert(STRUCT_OFFSET(FFinareCommandV4, Vector0X) == 112);
-static_assert(STRUCT_OFFSET(FFinareCommandV4, Vector0Y) == 120);
-static_assert(STRUCT_OFFSET(FFinareCommandV4, Vector0Z) == 128);
-static_assert(STRUCT_OFFSET(FFinareCommandV4, Vector1X) == 136);
-static_assert(STRUCT_OFFSET(FFinareCommandV4, Vector1Y) == 144);
-static_assert(STRUCT_OFFSET(FFinareCommandV4, Vector1Z) == 152);
-static_assert(STRUCT_OFFSET(FFinareCommandV4, RotationX) == 160);
-static_assert(STRUCT_OFFSET(FFinareCommandV4, RotationY) == 168);
-static_assert(STRUCT_OFFSET(FFinareCommandV4, RotationZ) == 176);
-static_assert(STRUCT_OFFSET(FFinareCommandV4, RotationW) == 184);
-static_assert(STRUCT_OFFSET(FFinareCommandV4, Vector2X) == 192);
-static_assert(STRUCT_OFFSET(FFinareCommandV4, Vector2Y) == 200);
-static_assert(STRUCT_OFFSET(FFinareCommandV4, Vector2Z) == 208);
-static_assert(STRUCT_OFFSET(FFinareCommandV4, Payload0) == 216);
+static_assert(std::is_standard_layout_v<FFinareCommand>);
+static_assert(std::is_trivially_copyable_v<FFinareCommand>);
+static_assert(sizeof(FFinareCommand) == 224);
+static_assert(STRUCT_OFFSET(FFinareCommand, Type) == 0);
+static_assert(STRUCT_OFFSET(FFinareCommand, Flags) == 2);
+static_assert(STRUCT_OFFSET(FFinareCommand, Reserved) == 4);
+static_assert(STRUCT_OFFSET(FFinareCommand, SequenceId) == 8);
+static_assert(STRUCT_OFFSET(FFinareCommand, Target) == 16);
+static_assert(STRUCT_OFFSET(FFinareCommand, Argument0) == 32);
+static_assert(STRUCT_OFFSET(FFinareCommand, Argument1) == 48);
+static_assert(STRUCT_OFFSET(FFinareCommand, Argument2) == 64);
+static_assert(STRUCT_OFFSET(FFinareCommand, Scalar0) == 80);
+static_assert(STRUCT_OFFSET(FFinareCommand, Scalar1) == 88);
+static_assert(STRUCT_OFFSET(FFinareCommand, Scalar2) == 96);
+static_assert(STRUCT_OFFSET(FFinareCommand, Scalar3) == 104);
+static_assert(STRUCT_OFFSET(FFinareCommand, Vector0X) == 112);
+static_assert(STRUCT_OFFSET(FFinareCommand, Vector0Y) == 120);
+static_assert(STRUCT_OFFSET(FFinareCommand, Vector0Z) == 128);
+static_assert(STRUCT_OFFSET(FFinareCommand, Vector1X) == 136);
+static_assert(STRUCT_OFFSET(FFinareCommand, Vector1Y) == 144);
+static_assert(STRUCT_OFFSET(FFinareCommand, Vector1Z) == 152);
+static_assert(STRUCT_OFFSET(FFinareCommand, RotationX) == 160);
+static_assert(STRUCT_OFFSET(FFinareCommand, RotationY) == 168);
+static_assert(STRUCT_OFFSET(FFinareCommand, RotationZ) == 176);
+static_assert(STRUCT_OFFSET(FFinareCommand, RotationW) == 184);
+static_assert(STRUCT_OFFSET(FFinareCommand, Vector2X) == 192);
+static_assert(STRUCT_OFFSET(FFinareCommand, Vector2Y) == 200);
+static_assert(STRUCT_OFFSET(FFinareCommand, Vector2Z) == 208);
+static_assert(STRUCT_OFFSET(FFinareCommand, Payload0) == 216);
 
-static_assert(std::is_standard_layout_v<FFinareCommandBatchViewV4>);
-static_assert(std::is_trivially_copyable_v<FFinareCommandBatchViewV4>);
-static_assert(sizeof(FFinareCommandBatchViewV4) == 72);
-static_assert(STRUCT_OFFSET(FFinareCommandBatchViewV4, AbiVersion) == 0);
-static_assert(STRUCT_OFFSET(FFinareCommandBatchViewV4, ViewSize) == 4);
-static_assert(STRUCT_OFFSET(FFinareCommandBatchViewV4, SchemaId) == 8);
-static_assert(STRUCT_OFFSET(FFinareCommandBatchViewV4, WorldHostId) == 16);
-static_assert(STRUCT_OFFSET(FFinareCommandBatchViewV4, FrameNumber) == 24);
-static_assert(STRUCT_OFFSET(FFinareCommandBatchViewV4, BatchToken) == 32);
-static_assert(STRUCT_OFFSET(FFinareCommandBatchViewV4, FirstSequenceId) == 40);
-static_assert(STRUCT_OFFSET(FFinareCommandBatchViewV4, Commands) == 48);
-static_assert(STRUCT_OFFSET(FFinareCommandBatchViewV4, CommandCapacity) == 56);
-static_assert(STRUCT_OFFSET(FFinareCommandBatchViewV4, CommandEntrySize) == 60);
-static_assert(STRUCT_OFFSET(FFinareCommandBatchViewV4, Flags) == 64);
-static_assert(STRUCT_OFFSET(FFinareCommandBatchViewV4, Reserved) == 68);
+static_assert(std::is_standard_layout_v<FFinareCommandBatchView>);
+static_assert(std::is_trivially_copyable_v<FFinareCommandBatchView>);
+static_assert(sizeof(FFinareCommandBatchView) == 72);
+static_assert(STRUCT_OFFSET(FFinareCommandBatchView, AbiVersion) == 0);
+static_assert(STRUCT_OFFSET(FFinareCommandBatchView, ViewSize) == 4);
+static_assert(STRUCT_OFFSET(FFinareCommandBatchView, SchemaId) == 8);
+static_assert(STRUCT_OFFSET(FFinareCommandBatchView, WorldHostId) == 16);
+static_assert(STRUCT_OFFSET(FFinareCommandBatchView, FrameNumber) == 24);
+static_assert(STRUCT_OFFSET(FFinareCommandBatchView, BatchToken) == 32);
+static_assert(STRUCT_OFFSET(FFinareCommandBatchView, FirstSequenceId) == 40);
+static_assert(STRUCT_OFFSET(FFinareCommandBatchView, Commands) == 48);
+static_assert(STRUCT_OFFSET(FFinareCommandBatchView, CommandCapacity) == 56);
+static_assert(STRUCT_OFFSET(FFinareCommandBatchView, CommandEntrySize) == 60);
+static_assert(STRUCT_OFFSET(FFinareCommandBatchView, Flags) == 64);
+static_assert(STRUCT_OFFSET(FFinareCommandBatchView, Reserved) == 68);
 
-static_assert(std::is_standard_layout_v<FFinareFixedValueCollectionSnapshotV1>);
-static_assert(std::is_trivially_copyable_v<FFinareFixedValueCollectionSnapshotV1>);
-static_assert(sizeof(FFinareFixedValueCollectionSnapshotV1) == 104);
-static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshotV1, SequenceId) == 0);
-static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshotV1, VectorX) == 8);
-static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshotV1, VectorY) == 16);
-static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshotV1, VectorZ) == 24);
-static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshotV1, ValueCount) == 32);
-static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshotV1, PairCount) == 36);
-static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshotV1, Value0) == 40);
-static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshotV1, Value1) == 44);
-static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshotV1, Value2) == 48);
-static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshotV1, Value3) == 52);
-static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshotV1, Value4) == 56);
-static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshotV1, Value5) == 60);
-static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshotV1, Value6) == 64);
-static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshotV1, Value7) == 68);
-static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshotV1, Key0) == 72);
-static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshotV1, Key1) == 76);
-static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshotV1, Key2) == 80);
-static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshotV1, Key3) == 84);
-static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshotV1, MapValue0) == 88);
-static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshotV1, MapValue1) == 92);
-static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshotV1, MapValue2) == 96);
-static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshotV1, MapValue3) == 100);
+static_assert(std::is_standard_layout_v<FFinareFixedValueCollectionSnapshot>);
+static_assert(std::is_trivially_copyable_v<FFinareFixedValueCollectionSnapshot>);
+static_assert(sizeof(FFinareFixedValueCollectionSnapshot) == 104);
+static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshot, SequenceId) == 0);
+static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshot, VectorX) == 8);
+static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshot, VectorY) == 16);
+static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshot, VectorZ) == 24);
+static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshot, ValueCount) == 32);
+static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshot, PairCount) == 36);
+static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshot, Value0) == 40);
+static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshot, Value1) == 44);
+static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshot, Value2) == 48);
+static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshot, Value3) == 52);
+static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshot, Value4) == 56);
+static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshot, Value5) == 60);
+static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshot, Value6) == 64);
+static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshot, Value7) == 68);
+static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshot, Key0) == 72);
+static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshot, Key1) == 76);
+static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshot, Key2) == 80);
+static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshot, Key3) == 84);
+static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshot, MapValue0) == 88);
+static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshot, MapValue1) == 92);
+static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshot, MapValue2) == 96);
+static_assert(STRUCT_OFFSET(FFinareFixedValueCollectionSnapshot, MapValue3) == 100);
 
-static_assert(std::is_standard_layout_v<FFinareGameplayDataTelemetryV1>);
-static_assert(std::is_trivially_copyable_v<FFinareGameplayDataTelemetryV1>);
-static_assert(sizeof(FFinareGameplayDataTelemetryV1) == 192);
-static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetryV1, SchemaRevision) == 0);
-static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetryV1, StructSize) == 4);
-static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetryV1, CompatibilityId) == 8);
-static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetryV1, WorldHostId) == 16);
-static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetryV1, FrameNumber) == 24);
-static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetryV1, CommandOverflowCount) == 32);
-static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetryV1, EventOverflowCount) == 40);
-static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetryV1, TraceOverflowCount) == 48);
-static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetryV1, TotalCommittedCommandCount) == 56);
-static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetryV1, TotalExecutedCommandCount) == 64);
-static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetryV1, TotalExecutedTraceCount) == 72);
-static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetryV1, LastCommittedSequenceId) == 80);
-static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetryV1, LastExecutedSequenceId) == 88);
-static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetryV1, LastPublishedEventFrame) == 96);
-static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetryV1, MaximumCommandCount) == 104);
-static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetryV1, MaximumEventCount) == 108);
-static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetryV1, MaximumTraceCount) == 112);
-static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetryV1, Phase) == 116);
-static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetryV1, OverlapOverflowCount) == 120);
-static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetryV1, TotalExecutedOverlapCount) == 128);
-static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetryV1, MaximumOverlapCount) == 136);
-static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetryV1, NativePreActorTickCount) == 144);
-static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetryV1, NativePreActorTickNanoseconds) == 152);
-static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetryV1, ManagedTickCount) == 160);
-static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetryV1, ManagedTickNanoseconds) == 168);
-static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetryV1, NativePostActorTickCount) == 176);
-static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetryV1, NativePostActorTickNanoseconds) == 184);
+static_assert(std::is_standard_layout_v<FFinareGameplayDataTelemetry>);
+static_assert(std::is_trivially_copyable_v<FFinareGameplayDataTelemetry>);
+static_assert(sizeof(FFinareGameplayDataTelemetry) == 192);
+static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetry, SchemaRevision) == 0);
+static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetry, StructSize) == 4);
+static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetry, CompatibilityId) == 8);
+static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetry, WorldHostId) == 16);
+static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetry, FrameNumber) == 24);
+static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetry, CommandOverflowCount) == 32);
+static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetry, EventOverflowCount) == 40);
+static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetry, TraceOverflowCount) == 48);
+static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetry, TotalCommittedCommandCount) == 56);
+static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetry, TotalExecutedCommandCount) == 64);
+static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetry, TotalExecutedTraceCount) == 72);
+static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetry, LastCommittedSequenceId) == 80);
+static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetry, LastExecutedSequenceId) == 88);
+static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetry, LastPublishedEventFrame) == 96);
+static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetry, MaximumCommandCount) == 104);
+static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetry, MaximumEventCount) == 108);
+static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetry, MaximumTraceCount) == 112);
+static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetry, Phase) == 116);
+static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetry, OverlapOverflowCount) == 120);
+static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetry, TotalExecutedOverlapCount) == 128);
+static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetry, MaximumOverlapCount) == 136);
+static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetry, NativePreActorTickCount) == 144);
+static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetry, NativePreActorTickNanoseconds) == 152);
+static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetry, ManagedTickCount) == 160);
+static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetry, ManagedTickNanoseconds) == 168);
+static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetry, NativePostActorTickCount) == 176);
+static_assert(STRUCT_OFFSET(FFinareGameplayDataTelemetry, NativePostActorTickNanoseconds) == 184);
 
-static_assert(std::is_standard_layout_v<FFinareGameplayEventV4>);
-static_assert(std::is_trivially_copyable_v<FFinareGameplayEventV4>);
-static_assert(sizeof(FFinareGameplayEventV4) == 88);
-static_assert(STRUCT_OFFSET(FFinareGameplayEventV4, SequenceId) == 0);
-static_assert(STRUCT_OFFSET(FFinareGameplayEventV4, Kind) == 8);
-static_assert(STRUCT_OFFSET(FFinareGameplayEventV4, CommandType) == 10);
-static_assert(STRUCT_OFFSET(FFinareGameplayEventV4, Status) == 12);
-static_assert(STRUCT_OFFSET(FFinareGameplayEventV4, Flags) == 14);
-static_assert(STRUCT_OFFSET(FFinareGameplayEventV4, Source) == 16);
-static_assert(STRUCT_OFFSET(FFinareGameplayEventV4, Argument) == 32);
-static_assert(STRUCT_OFFSET(FFinareGameplayEventV4, Value0) == 48);
-static_assert(STRUCT_OFFSET(FFinareGameplayEventV4, VectorX) == 56);
-static_assert(STRUCT_OFFSET(FFinareGameplayEventV4, VectorY) == 64);
-static_assert(STRUCT_OFFSET(FFinareGameplayEventV4, VectorZ) == 72);
-static_assert(STRUCT_OFFSET(FFinareGameplayEventV4, FrameNumber) == 80);
+static_assert(std::is_standard_layout_v<FFinareGameplayEvent>);
+static_assert(std::is_trivially_copyable_v<FFinareGameplayEvent>);
+static_assert(sizeof(FFinareGameplayEvent) == 88);
+static_assert(STRUCT_OFFSET(FFinareGameplayEvent, SequenceId) == 0);
+static_assert(STRUCT_OFFSET(FFinareGameplayEvent, Kind) == 8);
+static_assert(STRUCT_OFFSET(FFinareGameplayEvent, CommandType) == 10);
+static_assert(STRUCT_OFFSET(FFinareGameplayEvent, Status) == 12);
+static_assert(STRUCT_OFFSET(FFinareGameplayEvent, Flags) == 14);
+static_assert(STRUCT_OFFSET(FFinareGameplayEvent, Source) == 16);
+static_assert(STRUCT_OFFSET(FFinareGameplayEvent, Argument) == 32);
+static_assert(STRUCT_OFFSET(FFinareGameplayEvent, Value0) == 48);
+static_assert(STRUCT_OFFSET(FFinareGameplayEvent, VectorX) == 56);
+static_assert(STRUCT_OFFSET(FFinareGameplayEvent, VectorY) == 64);
+static_assert(STRUCT_OFFSET(FFinareGameplayEvent, VectorZ) == 72);
+static_assert(STRUCT_OFFSET(FFinareGameplayEvent, FrameNumber) == 80);
 
-static_assert(std::is_standard_layout_v<FFinareGameplayEventViewV4>);
-static_assert(std::is_trivially_copyable_v<FFinareGameplayEventViewV4>);
-static_assert(sizeof(FFinareGameplayEventViewV4) == 64);
-static_assert(STRUCT_OFFSET(FFinareGameplayEventViewV4, AbiVersion) == 0);
-static_assert(STRUCT_OFFSET(FFinareGameplayEventViewV4, ViewSize) == 4);
-static_assert(STRUCT_OFFSET(FFinareGameplayEventViewV4, SchemaId) == 8);
-static_assert(STRUCT_OFFSET(FFinareGameplayEventViewV4, WorldHostId) == 16);
-static_assert(STRUCT_OFFSET(FFinareGameplayEventViewV4, FrameNumber) == 24);
-static_assert(STRUCT_OFFSET(FFinareGameplayEventViewV4, Events) == 32);
-static_assert(STRUCT_OFFSET(FFinareGameplayEventViewV4, EventCount) == 40);
-static_assert(STRUCT_OFFSET(FFinareGameplayEventViewV4, EventCapacity) == 44);
-static_assert(STRUCT_OFFSET(FFinareGameplayEventViewV4, EventEntrySize) == 48);
-static_assert(STRUCT_OFFSET(FFinareGameplayEventViewV4, Flags) == 52);
-static_assert(STRUCT_OFFSET(FFinareGameplayEventViewV4, DroppedEventCount) == 56);
+static_assert(std::is_standard_layout_v<FFinareGameplayEventView>);
+static_assert(std::is_trivially_copyable_v<FFinareGameplayEventView>);
+static_assert(sizeof(FFinareGameplayEventView) == 64);
+static_assert(STRUCT_OFFSET(FFinareGameplayEventView, AbiVersion) == 0);
+static_assert(STRUCT_OFFSET(FFinareGameplayEventView, ViewSize) == 4);
+static_assert(STRUCT_OFFSET(FFinareGameplayEventView, SchemaId) == 8);
+static_assert(STRUCT_OFFSET(FFinareGameplayEventView, WorldHostId) == 16);
+static_assert(STRUCT_OFFSET(FFinareGameplayEventView, FrameNumber) == 24);
+static_assert(STRUCT_OFFSET(FFinareGameplayEventView, Events) == 32);
+static_assert(STRUCT_OFFSET(FFinareGameplayEventView, EventCount) == 40);
+static_assert(STRUCT_OFFSET(FFinareGameplayEventView, EventCapacity) == 44);
+static_assert(STRUCT_OFFSET(FFinareGameplayEventView, EventEntrySize) == 48);
+static_assert(STRUCT_OFFSET(FFinareGameplayEventView, Flags) == 52);
+static_assert(STRUCT_OFFSET(FFinareGameplayEventView, DroppedEventCount) == 56);
 
-static_assert(std::is_standard_layout_v<FFinareGeneratedDataViewV1>);
-static_assert(std::is_trivially_copyable_v<FFinareGeneratedDataViewV1>);
-static_assert(sizeof(FFinareGeneratedDataViewV1) == 64);
-static_assert(STRUCT_OFFSET(FFinareGeneratedDataViewV1, AbiVersion) == 0);
-static_assert(STRUCT_OFFSET(FFinareGeneratedDataViewV1, ViewSize) == 4);
-static_assert(STRUCT_OFFSET(FFinareGeneratedDataViewV1, SchemaId) == 8);
-static_assert(STRUCT_OFFSET(FFinareGeneratedDataViewV1, WorldHostId) == 16);
-static_assert(STRUCT_OFFSET(FFinareGeneratedDataViewV1, PublicationId) == 24);
-static_assert(STRUCT_OFFSET(FFinareGeneratedDataViewV1, Entries) == 32);
-static_assert(STRUCT_OFFSET(FFinareGeneratedDataViewV1, EntryCount) == 40);
-static_assert(STRUCT_OFFSET(FFinareGeneratedDataViewV1, EntryCapacity) == 44);
-static_assert(STRUCT_OFFSET(FFinareGeneratedDataViewV1, EntrySize) == 48);
-static_assert(STRUCT_OFFSET(FFinareGeneratedDataViewV1, Flags) == 52);
-static_assert(STRUCT_OFFSET(FFinareGeneratedDataViewV1, DroppedEntryCount) == 56);
+static_assert(std::is_standard_layout_v<FFinareGeneratedDataView>);
+static_assert(std::is_trivially_copyable_v<FFinareGeneratedDataView>);
+static_assert(sizeof(FFinareGeneratedDataView) == 64);
+static_assert(STRUCT_OFFSET(FFinareGeneratedDataView, AbiVersion) == 0);
+static_assert(STRUCT_OFFSET(FFinareGeneratedDataView, ViewSize) == 4);
+static_assert(STRUCT_OFFSET(FFinareGeneratedDataView, SchemaId) == 8);
+static_assert(STRUCT_OFFSET(FFinareGeneratedDataView, WorldHostId) == 16);
+static_assert(STRUCT_OFFSET(FFinareGeneratedDataView, PublicationId) == 24);
+static_assert(STRUCT_OFFSET(FFinareGeneratedDataView, Entries) == 32);
+static_assert(STRUCT_OFFSET(FFinareGeneratedDataView, EntryCount) == 40);
+static_assert(STRUCT_OFFSET(FFinareGeneratedDataView, EntryCapacity) == 44);
+static_assert(STRUCT_OFFSET(FFinareGeneratedDataView, EntrySize) == 48);
+static_assert(STRUCT_OFFSET(FFinareGeneratedDataView, Flags) == 52);
+static_assert(STRUCT_OFFSET(FFinareGeneratedDataView, DroppedEntryCount) == 56);
 
-static_assert(std::is_standard_layout_v<FFinareOverlapRequestV1>);
-static_assert(std::is_trivially_copyable_v<FFinareOverlapRequestV1>);
-static_assert(sizeof(FFinareOverlapRequestV1) == 160);
-static_assert(STRUCT_OFFSET(FFinareOverlapRequestV1, SequenceId) == 0);
-static_assert(STRUCT_OFFSET(FFinareOverlapRequestV1, Shape) == 8);
-static_assert(STRUCT_OFFSET(FFinareOverlapRequestV1, IgnoreActorCount) == 9);
-static_assert(STRUCT_OFFSET(FFinareOverlapRequestV1, Flags) == 10);
-static_assert(STRUCT_OFFSET(FFinareOverlapRequestV1, CollisionChannel) == 12);
-static_assert(STRUCT_OFFSET(FFinareOverlapRequestV1, IgnoreActor0) == 16);
-static_assert(STRUCT_OFFSET(FFinareOverlapRequestV1, IgnoreActor1) == 32);
-static_assert(STRUCT_OFFSET(FFinareOverlapRequestV1, IgnoreActor2) == 48);
-static_assert(STRUCT_OFFSET(FFinareOverlapRequestV1, IgnoreActor3) == 64);
-static_assert(STRUCT_OFFSET(FFinareOverlapRequestV1, CenterX) == 80);
-static_assert(STRUCT_OFFSET(FFinareOverlapRequestV1, CenterY) == 88);
-static_assert(STRUCT_OFFSET(FFinareOverlapRequestV1, CenterZ) == 96);
-static_assert(STRUCT_OFFSET(FFinareOverlapRequestV1, ExtentX) == 104);
-static_assert(STRUCT_OFFSET(FFinareOverlapRequestV1, ExtentY) == 112);
-static_assert(STRUCT_OFFSET(FFinareOverlapRequestV1, ExtentZ) == 120);
-static_assert(STRUCT_OFFSET(FFinareOverlapRequestV1, RotationX) == 128);
-static_assert(STRUCT_OFFSET(FFinareOverlapRequestV1, RotationY) == 136);
-static_assert(STRUCT_OFFSET(FFinareOverlapRequestV1, RotationZ) == 144);
-static_assert(STRUCT_OFFSET(FFinareOverlapRequestV1, RotationW) == 152);
+static_assert(std::is_standard_layout_v<FFinareOverlapRequest>);
+static_assert(std::is_trivially_copyable_v<FFinareOverlapRequest>);
+static_assert(sizeof(FFinareOverlapRequest) == 160);
+static_assert(STRUCT_OFFSET(FFinareOverlapRequest, SequenceId) == 0);
+static_assert(STRUCT_OFFSET(FFinareOverlapRequest, Shape) == 8);
+static_assert(STRUCT_OFFSET(FFinareOverlapRequest, IgnoreActorCount) == 9);
+static_assert(STRUCT_OFFSET(FFinareOverlapRequest, Flags) == 10);
+static_assert(STRUCT_OFFSET(FFinareOverlapRequest, CollisionChannel) == 12);
+static_assert(STRUCT_OFFSET(FFinareOverlapRequest, IgnoreActor0) == 16);
+static_assert(STRUCT_OFFSET(FFinareOverlapRequest, IgnoreActor1) == 32);
+static_assert(STRUCT_OFFSET(FFinareOverlapRequest, IgnoreActor2) == 48);
+static_assert(STRUCT_OFFSET(FFinareOverlapRequest, IgnoreActor3) == 64);
+static_assert(STRUCT_OFFSET(FFinareOverlapRequest, CenterX) == 80);
+static_assert(STRUCT_OFFSET(FFinareOverlapRequest, CenterY) == 88);
+static_assert(STRUCT_OFFSET(FFinareOverlapRequest, CenterZ) == 96);
+static_assert(STRUCT_OFFSET(FFinareOverlapRequest, ExtentX) == 104);
+static_assert(STRUCT_OFFSET(FFinareOverlapRequest, ExtentY) == 112);
+static_assert(STRUCT_OFFSET(FFinareOverlapRequest, ExtentZ) == 120);
+static_assert(STRUCT_OFFSET(FFinareOverlapRequest, RotationX) == 128);
+static_assert(STRUCT_OFFSET(FFinareOverlapRequest, RotationY) == 136);
+static_assert(STRUCT_OFFSET(FFinareOverlapRequest, RotationZ) == 144);
+static_assert(STRUCT_OFFSET(FFinareOverlapRequest, RotationW) == 152);
 
-static_assert(std::is_standard_layout_v<FFinareOverlapRequestViewV1>);
-static_assert(std::is_trivially_copyable_v<FFinareOverlapRequestViewV1>);
-static_assert(sizeof(FFinareOverlapRequestViewV1) == 64);
-static_assert(STRUCT_OFFSET(FFinareOverlapRequestViewV1, AbiVersion) == 0);
-static_assert(STRUCT_OFFSET(FFinareOverlapRequestViewV1, ViewSize) == 4);
-static_assert(STRUCT_OFFSET(FFinareOverlapRequestViewV1, SchemaId) == 8);
-static_assert(STRUCT_OFFSET(FFinareOverlapRequestViewV1, WorldHostId) == 16);
-static_assert(STRUCT_OFFSET(FFinareOverlapRequestViewV1, FrameNumber) == 24);
-static_assert(STRUCT_OFFSET(FFinareOverlapRequestViewV1, BatchToken) == 32);
-static_assert(STRUCT_OFFSET(FFinareOverlapRequestViewV1, Requests) == 40);
-static_assert(STRUCT_OFFSET(FFinareOverlapRequestViewV1, RequestCapacity) == 48);
-static_assert(STRUCT_OFFSET(FFinareOverlapRequestViewV1, RequestEntrySize) == 52);
-static_assert(STRUCT_OFFSET(FFinareOverlapRequestViewV1, Flags) == 56);
-static_assert(STRUCT_OFFSET(FFinareOverlapRequestViewV1, Reserved) == 60);
+static_assert(std::is_standard_layout_v<FFinareOverlapRequestView>);
+static_assert(std::is_trivially_copyable_v<FFinareOverlapRequestView>);
+static_assert(sizeof(FFinareOverlapRequestView) == 64);
+static_assert(STRUCT_OFFSET(FFinareOverlapRequestView, AbiVersion) == 0);
+static_assert(STRUCT_OFFSET(FFinareOverlapRequestView, ViewSize) == 4);
+static_assert(STRUCT_OFFSET(FFinareOverlapRequestView, SchemaId) == 8);
+static_assert(STRUCT_OFFSET(FFinareOverlapRequestView, WorldHostId) == 16);
+static_assert(STRUCT_OFFSET(FFinareOverlapRequestView, FrameNumber) == 24);
+static_assert(STRUCT_OFFSET(FFinareOverlapRequestView, BatchToken) == 32);
+static_assert(STRUCT_OFFSET(FFinareOverlapRequestView, Requests) == 40);
+static_assert(STRUCT_OFFSET(FFinareOverlapRequestView, RequestCapacity) == 48);
+static_assert(STRUCT_OFFSET(FFinareOverlapRequestView, RequestEntrySize) == 52);
+static_assert(STRUCT_OFFSET(FFinareOverlapRequestView, Flags) == 56);
+static_assert(STRUCT_OFFSET(FFinareOverlapRequestView, Reserved) == 60);
 
-static_assert(std::is_standard_layout_v<FFinareOverlapResultV1>);
-static_assert(std::is_trivially_copyable_v<FFinareOverlapResultV1>);
-static_assert(sizeof(FFinareOverlapResultV1) == 48);
-static_assert(STRUCT_OFFSET(FFinareOverlapResultV1, SequenceId) == 0);
-static_assert(STRUCT_OFFSET(FFinareOverlapResultV1, Status) == 8);
-static_assert(STRUCT_OFFSET(FFinareOverlapResultV1, Flags) == 9);
-static_assert(STRUCT_OFFSET(FFinareOverlapResultV1, Reserved) == 10);
-static_assert(STRUCT_OFFSET(FFinareOverlapResultV1, HitActor) == 16);
-static_assert(STRUCT_OFFSET(FFinareOverlapResultV1, HitComponent) == 32);
+static_assert(std::is_standard_layout_v<FFinareOverlapResult>);
+static_assert(std::is_trivially_copyable_v<FFinareOverlapResult>);
+static_assert(sizeof(FFinareOverlapResult) == 48);
+static_assert(STRUCT_OFFSET(FFinareOverlapResult, SequenceId) == 0);
+static_assert(STRUCT_OFFSET(FFinareOverlapResult, Status) == 8);
+static_assert(STRUCT_OFFSET(FFinareOverlapResult, Flags) == 9);
+static_assert(STRUCT_OFFSET(FFinareOverlapResult, Reserved) == 10);
+static_assert(STRUCT_OFFSET(FFinareOverlapResult, HitActor) == 16);
+static_assert(STRUCT_OFFSET(FFinareOverlapResult, HitComponent) == 32);
 
-static_assert(std::is_standard_layout_v<FFinareOverlapResultViewV1>);
-static_assert(std::is_trivially_copyable_v<FFinareOverlapResultViewV1>);
-static_assert(sizeof(FFinareOverlapResultViewV1) == 64);
-static_assert(STRUCT_OFFSET(FFinareOverlapResultViewV1, AbiVersion) == 0);
-static_assert(STRUCT_OFFSET(FFinareOverlapResultViewV1, ViewSize) == 4);
-static_assert(STRUCT_OFFSET(FFinareOverlapResultViewV1, SchemaId) == 8);
-static_assert(STRUCT_OFFSET(FFinareOverlapResultViewV1, WorldHostId) == 16);
-static_assert(STRUCT_OFFSET(FFinareOverlapResultViewV1, FrameNumber) == 24);
-static_assert(STRUCT_OFFSET(FFinareOverlapResultViewV1, BatchToken) == 32);
-static_assert(STRUCT_OFFSET(FFinareOverlapResultViewV1, Results) == 40);
-static_assert(STRUCT_OFFSET(FFinareOverlapResultViewV1, ResultCount) == 48);
-static_assert(STRUCT_OFFSET(FFinareOverlapResultViewV1, ResultCapacity) == 52);
-static_assert(STRUCT_OFFSET(FFinareOverlapResultViewV1, ResultEntrySize) == 56);
-static_assert(STRUCT_OFFSET(FFinareOverlapResultViewV1, Flags) == 60);
+static_assert(std::is_standard_layout_v<FFinareOverlapResultView>);
+static_assert(std::is_trivially_copyable_v<FFinareOverlapResultView>);
+static_assert(sizeof(FFinareOverlapResultView) == 64);
+static_assert(STRUCT_OFFSET(FFinareOverlapResultView, AbiVersion) == 0);
+static_assert(STRUCT_OFFSET(FFinareOverlapResultView, ViewSize) == 4);
+static_assert(STRUCT_OFFSET(FFinareOverlapResultView, SchemaId) == 8);
+static_assert(STRUCT_OFFSET(FFinareOverlapResultView, WorldHostId) == 16);
+static_assert(STRUCT_OFFSET(FFinareOverlapResultView, FrameNumber) == 24);
+static_assert(STRUCT_OFFSET(FFinareOverlapResultView, BatchToken) == 32);
+static_assert(STRUCT_OFFSET(FFinareOverlapResultView, Results) == 40);
+static_assert(STRUCT_OFFSET(FFinareOverlapResultView, ResultCount) == 48);
+static_assert(STRUCT_OFFSET(FFinareOverlapResultView, ResultCapacity) == 52);
+static_assert(STRUCT_OFFSET(FFinareOverlapResultView, ResultEntrySize) == 56);
+static_assert(STRUCT_OFFSET(FFinareOverlapResultView, Flags) == 60);
 
-static_assert(std::is_standard_layout_v<FFinareSharedDataTelemetryV1>);
-static_assert(std::is_trivially_copyable_v<FFinareSharedDataTelemetryV1>);
-static_assert(sizeof(FFinareSharedDataTelemetryV1) == 56);
-static_assert(STRUCT_OFFSET(FFinareSharedDataTelemetryV1, SchemaRevision) == 0);
-static_assert(STRUCT_OFFSET(FFinareSharedDataTelemetryV1, StructSize) == 4);
-static_assert(STRUCT_OFFSET(FFinareSharedDataTelemetryV1, CompatibilityId) == 8);
-static_assert(STRUCT_OFFSET(FFinareSharedDataTelemetryV1, WorldHostId) == 16);
-static_assert(STRUCT_OFFSET(FFinareSharedDataTelemetryV1, PublicationGeneration) == 24);
-static_assert(STRUCT_OFFSET(FFinareSharedDataTelemetryV1, TotalPublishedEntryCount) == 32);
-static_assert(STRUCT_OFFSET(FFinareSharedDataTelemetryV1, DroppedSnapshotEntryCount) == 40);
-static_assert(STRUCT_OFFSET(FFinareSharedDataTelemetryV1, PublishedEntryCount) == 48);
-static_assert(STRUCT_OFFSET(FFinareSharedDataTelemetryV1, MaximumEntryCount) == 52);
+static_assert(std::is_standard_layout_v<FFinareSharedDataTelemetry>);
+static_assert(std::is_trivially_copyable_v<FFinareSharedDataTelemetry>);
+static_assert(sizeof(FFinareSharedDataTelemetry) == 56);
+static_assert(STRUCT_OFFSET(FFinareSharedDataTelemetry, SchemaRevision) == 0);
+static_assert(STRUCT_OFFSET(FFinareSharedDataTelemetry, StructSize) == 4);
+static_assert(STRUCT_OFFSET(FFinareSharedDataTelemetry, CompatibilityId) == 8);
+static_assert(STRUCT_OFFSET(FFinareSharedDataTelemetry, WorldHostId) == 16);
+static_assert(STRUCT_OFFSET(FFinareSharedDataTelemetry, PublicationGeneration) == 24);
+static_assert(STRUCT_OFFSET(FFinareSharedDataTelemetry, TotalPublishedEntryCount) == 32);
+static_assert(STRUCT_OFFSET(FFinareSharedDataTelemetry, DroppedSnapshotEntryCount) == 40);
+static_assert(STRUCT_OFFSET(FFinareSharedDataTelemetry, PublishedEntryCount) == 48);
+static_assert(STRUCT_OFFSET(FFinareSharedDataTelemetry, MaximumEntryCount) == 52);
 
-static_assert(std::is_standard_layout_v<FFinareTransformSnapshotEntryV4>);
-static_assert(std::is_trivially_copyable_v<FFinareTransformSnapshotEntryV4>);
-static_assert(sizeof(FFinareTransformSnapshotEntryV4) == 96);
-static_assert(STRUCT_OFFSET(FFinareTransformSnapshotEntryV4, Actor) == 0);
-static_assert(STRUCT_OFFSET(FFinareTransformSnapshotEntryV4, TranslationX) == 16);
-static_assert(STRUCT_OFFSET(FFinareTransformSnapshotEntryV4, TranslationY) == 24);
-static_assert(STRUCT_OFFSET(FFinareTransformSnapshotEntryV4, TranslationZ) == 32);
-static_assert(STRUCT_OFFSET(FFinareTransformSnapshotEntryV4, RotationX) == 40);
-static_assert(STRUCT_OFFSET(FFinareTransformSnapshotEntryV4, RotationY) == 48);
-static_assert(STRUCT_OFFSET(FFinareTransformSnapshotEntryV4, RotationZ) == 56);
-static_assert(STRUCT_OFFSET(FFinareTransformSnapshotEntryV4, RotationW) == 64);
-static_assert(STRUCT_OFFSET(FFinareTransformSnapshotEntryV4, ScaleX) == 72);
-static_assert(STRUCT_OFFSET(FFinareTransformSnapshotEntryV4, ScaleY) == 80);
-static_assert(STRUCT_OFFSET(FFinareTransformSnapshotEntryV4, ScaleZ) == 88);
+static_assert(std::is_standard_layout_v<FFinareTransformSnapshotEntry>);
+static_assert(std::is_trivially_copyable_v<FFinareTransformSnapshotEntry>);
+static_assert(sizeof(FFinareTransformSnapshotEntry) == 96);
+static_assert(STRUCT_OFFSET(FFinareTransformSnapshotEntry, Actor) == 0);
+static_assert(STRUCT_OFFSET(FFinareTransformSnapshotEntry, TranslationX) == 16);
+static_assert(STRUCT_OFFSET(FFinareTransformSnapshotEntry, TranslationY) == 24);
+static_assert(STRUCT_OFFSET(FFinareTransformSnapshotEntry, TranslationZ) == 32);
+static_assert(STRUCT_OFFSET(FFinareTransformSnapshotEntry, RotationX) == 40);
+static_assert(STRUCT_OFFSET(FFinareTransformSnapshotEntry, RotationY) == 48);
+static_assert(STRUCT_OFFSET(FFinareTransformSnapshotEntry, RotationZ) == 56);
+static_assert(STRUCT_OFFSET(FFinareTransformSnapshotEntry, RotationW) == 64);
+static_assert(STRUCT_OFFSET(FFinareTransformSnapshotEntry, ScaleX) == 72);
+static_assert(STRUCT_OFFSET(FFinareTransformSnapshotEntry, ScaleY) == 80);
+static_assert(STRUCT_OFFSET(FFinareTransformSnapshotEntry, ScaleZ) == 88);
 
-static_assert(std::is_standard_layout_v<FFinareSharedSnapshotViewV4>);
-static_assert(std::is_trivially_copyable_v<FFinareSharedSnapshotViewV4>);
-static_assert(sizeof(FFinareSharedSnapshotViewV4) == 56);
-static_assert(STRUCT_OFFSET(FFinareSharedSnapshotViewV4, AbiVersion) == 0);
-static_assert(STRUCT_OFFSET(FFinareSharedSnapshotViewV4, ViewSize) == 4);
-static_assert(STRUCT_OFFSET(FFinareSharedSnapshotViewV4, SchemaId) == 8);
-static_assert(STRUCT_OFFSET(FFinareSharedSnapshotViewV4, WorldHostId) == 16);
-static_assert(STRUCT_OFFSET(FFinareSharedSnapshotViewV4, Generation) == 24);
-static_assert(STRUCT_OFFSET(FFinareSharedSnapshotViewV4, Entries) == 32);
-static_assert(STRUCT_OFFSET(FFinareSharedSnapshotViewV4, EntryCount) == 40);
-static_assert(STRUCT_OFFSET(FFinareSharedSnapshotViewV4, EntryCapacity) == 44);
-static_assert(STRUCT_OFFSET(FFinareSharedSnapshotViewV4, EntrySize) == 48);
-static_assert(STRUCT_OFFSET(FFinareSharedSnapshotViewV4, Flags) == 52);
+static_assert(std::is_standard_layout_v<FFinareSharedSnapshotView>);
+static_assert(std::is_trivially_copyable_v<FFinareSharedSnapshotView>);
+static_assert(sizeof(FFinareSharedSnapshotView) == 56);
+static_assert(STRUCT_OFFSET(FFinareSharedSnapshotView, AbiVersion) == 0);
+static_assert(STRUCT_OFFSET(FFinareSharedSnapshotView, ViewSize) == 4);
+static_assert(STRUCT_OFFSET(FFinareSharedSnapshotView, SchemaId) == 8);
+static_assert(STRUCT_OFFSET(FFinareSharedSnapshotView, WorldHostId) == 16);
+static_assert(STRUCT_OFFSET(FFinareSharedSnapshotView, Generation) == 24);
+static_assert(STRUCT_OFFSET(FFinareSharedSnapshotView, Entries) == 32);
+static_assert(STRUCT_OFFSET(FFinareSharedSnapshotView, EntryCount) == 40);
+static_assert(STRUCT_OFFSET(FFinareSharedSnapshotView, EntryCapacity) == 44);
+static_assert(STRUCT_OFFSET(FFinareSharedSnapshotView, EntrySize) == 48);
+static_assert(STRUCT_OFFSET(FFinareSharedSnapshotView, Flags) == 52);
 
-static_assert(std::is_standard_layout_v<FFinareTraceRequestV4>);
-static_assert(std::is_trivially_copyable_v<FFinareTraceRequestV4>);
-static_assert(sizeof(FFinareTraceRequestV4) == 184);
-static_assert(STRUCT_OFFSET(FFinareTraceRequestV4, SequenceId) == 0);
-static_assert(STRUCT_OFFSET(FFinareTraceRequestV4, Shape) == 8);
-static_assert(STRUCT_OFFSET(FFinareTraceRequestV4, IgnoreActorCount) == 9);
-static_assert(STRUCT_OFFSET(FFinareTraceRequestV4, Flags) == 10);
-static_assert(STRUCT_OFFSET(FFinareTraceRequestV4, CollisionChannel) == 12);
-static_assert(STRUCT_OFFSET(FFinareTraceRequestV4, IgnoreActor0) == 16);
-static_assert(STRUCT_OFFSET(FFinareTraceRequestV4, IgnoreActor1) == 32);
-static_assert(STRUCT_OFFSET(FFinareTraceRequestV4, IgnoreActor2) == 48);
-static_assert(STRUCT_OFFSET(FFinareTraceRequestV4, IgnoreActor3) == 64);
-static_assert(STRUCT_OFFSET(FFinareTraceRequestV4, StartX) == 80);
-static_assert(STRUCT_OFFSET(FFinareTraceRequestV4, StartY) == 88);
-static_assert(STRUCT_OFFSET(FFinareTraceRequestV4, StartZ) == 96);
-static_assert(STRUCT_OFFSET(FFinareTraceRequestV4, EndX) == 104);
-static_assert(STRUCT_OFFSET(FFinareTraceRequestV4, EndY) == 112);
-static_assert(STRUCT_OFFSET(FFinareTraceRequestV4, EndZ) == 120);
-static_assert(STRUCT_OFFSET(FFinareTraceRequestV4, ExtentX) == 128);
-static_assert(STRUCT_OFFSET(FFinareTraceRequestV4, ExtentY) == 136);
-static_assert(STRUCT_OFFSET(FFinareTraceRequestV4, ExtentZ) == 144);
-static_assert(STRUCT_OFFSET(FFinareTraceRequestV4, RotationX) == 152);
-static_assert(STRUCT_OFFSET(FFinareTraceRequestV4, RotationY) == 160);
-static_assert(STRUCT_OFFSET(FFinareTraceRequestV4, RotationZ) == 168);
-static_assert(STRUCT_OFFSET(FFinareTraceRequestV4, RotationW) == 176);
+static_assert(std::is_standard_layout_v<FFinareTraceRequest>);
+static_assert(std::is_trivially_copyable_v<FFinareTraceRequest>);
+static_assert(sizeof(FFinareTraceRequest) == 184);
+static_assert(STRUCT_OFFSET(FFinareTraceRequest, SequenceId) == 0);
+static_assert(STRUCT_OFFSET(FFinareTraceRequest, Shape) == 8);
+static_assert(STRUCT_OFFSET(FFinareTraceRequest, IgnoreActorCount) == 9);
+static_assert(STRUCT_OFFSET(FFinareTraceRequest, Flags) == 10);
+static_assert(STRUCT_OFFSET(FFinareTraceRequest, CollisionChannel) == 12);
+static_assert(STRUCT_OFFSET(FFinareTraceRequest, IgnoreActor0) == 16);
+static_assert(STRUCT_OFFSET(FFinareTraceRequest, IgnoreActor1) == 32);
+static_assert(STRUCT_OFFSET(FFinareTraceRequest, IgnoreActor2) == 48);
+static_assert(STRUCT_OFFSET(FFinareTraceRequest, IgnoreActor3) == 64);
+static_assert(STRUCT_OFFSET(FFinareTraceRequest, StartX) == 80);
+static_assert(STRUCT_OFFSET(FFinareTraceRequest, StartY) == 88);
+static_assert(STRUCT_OFFSET(FFinareTraceRequest, StartZ) == 96);
+static_assert(STRUCT_OFFSET(FFinareTraceRequest, EndX) == 104);
+static_assert(STRUCT_OFFSET(FFinareTraceRequest, EndY) == 112);
+static_assert(STRUCT_OFFSET(FFinareTraceRequest, EndZ) == 120);
+static_assert(STRUCT_OFFSET(FFinareTraceRequest, ExtentX) == 128);
+static_assert(STRUCT_OFFSET(FFinareTraceRequest, ExtentY) == 136);
+static_assert(STRUCT_OFFSET(FFinareTraceRequest, ExtentZ) == 144);
+static_assert(STRUCT_OFFSET(FFinareTraceRequest, RotationX) == 152);
+static_assert(STRUCT_OFFSET(FFinareTraceRequest, RotationY) == 160);
+static_assert(STRUCT_OFFSET(FFinareTraceRequest, RotationZ) == 168);
+static_assert(STRUCT_OFFSET(FFinareTraceRequest, RotationW) == 176);
 
-static_assert(std::is_standard_layout_v<FFinareTraceRequestViewV4>);
-static_assert(std::is_trivially_copyable_v<FFinareTraceRequestViewV4>);
-static_assert(sizeof(FFinareTraceRequestViewV4) == 64);
-static_assert(STRUCT_OFFSET(FFinareTraceRequestViewV4, AbiVersion) == 0);
-static_assert(STRUCT_OFFSET(FFinareTraceRequestViewV4, ViewSize) == 4);
-static_assert(STRUCT_OFFSET(FFinareTraceRequestViewV4, SchemaId) == 8);
-static_assert(STRUCT_OFFSET(FFinareTraceRequestViewV4, WorldHostId) == 16);
-static_assert(STRUCT_OFFSET(FFinareTraceRequestViewV4, FrameNumber) == 24);
-static_assert(STRUCT_OFFSET(FFinareTraceRequestViewV4, BatchToken) == 32);
-static_assert(STRUCT_OFFSET(FFinareTraceRequestViewV4, Requests) == 40);
-static_assert(STRUCT_OFFSET(FFinareTraceRequestViewV4, RequestCapacity) == 48);
-static_assert(STRUCT_OFFSET(FFinareTraceRequestViewV4, RequestEntrySize) == 52);
-static_assert(STRUCT_OFFSET(FFinareTraceRequestViewV4, Flags) == 56);
-static_assert(STRUCT_OFFSET(FFinareTraceRequestViewV4, Reserved) == 60);
+static_assert(std::is_standard_layout_v<FFinareTraceRequestView>);
+static_assert(std::is_trivially_copyable_v<FFinareTraceRequestView>);
+static_assert(sizeof(FFinareTraceRequestView) == 64);
+static_assert(STRUCT_OFFSET(FFinareTraceRequestView, AbiVersion) == 0);
+static_assert(STRUCT_OFFSET(FFinareTraceRequestView, ViewSize) == 4);
+static_assert(STRUCT_OFFSET(FFinareTraceRequestView, SchemaId) == 8);
+static_assert(STRUCT_OFFSET(FFinareTraceRequestView, WorldHostId) == 16);
+static_assert(STRUCT_OFFSET(FFinareTraceRequestView, FrameNumber) == 24);
+static_assert(STRUCT_OFFSET(FFinareTraceRequestView, BatchToken) == 32);
+static_assert(STRUCT_OFFSET(FFinareTraceRequestView, Requests) == 40);
+static_assert(STRUCT_OFFSET(FFinareTraceRequestView, RequestCapacity) == 48);
+static_assert(STRUCT_OFFSET(FFinareTraceRequestView, RequestEntrySize) == 52);
+static_assert(STRUCT_OFFSET(FFinareTraceRequestView, Flags) == 56);
+static_assert(STRUCT_OFFSET(FFinareTraceRequestView, Reserved) == 60);
 
-static_assert(std::is_standard_layout_v<FFinareTraceResultV4>);
-static_assert(std::is_trivially_copyable_v<FFinareTraceResultV4>);
-static_assert(sizeof(FFinareTraceResultV4) == 168);
-static_assert(STRUCT_OFFSET(FFinareTraceResultV4, SequenceId) == 0);
-static_assert(STRUCT_OFFSET(FFinareTraceResultV4, Status) == 8);
-static_assert(STRUCT_OFFSET(FFinareTraceResultV4, Flags) == 9);
-static_assert(STRUCT_OFFSET(FFinareTraceResultV4, Reserved) == 10);
-static_assert(STRUCT_OFFSET(FFinareTraceResultV4, FaceIndex) == 12);
-static_assert(STRUCT_OFFSET(FFinareTraceResultV4, HitActor) == 16);
-static_assert(STRUCT_OFFSET(FFinareTraceResultV4, HitComponent) == 32);
-static_assert(STRUCT_OFFSET(FFinareTraceResultV4, Distance) == 48);
-static_assert(STRUCT_OFFSET(FFinareTraceResultV4, Time) == 56);
-static_assert(STRUCT_OFFSET(FFinareTraceResultV4, LocationX) == 64);
-static_assert(STRUCT_OFFSET(FFinareTraceResultV4, LocationY) == 72);
-static_assert(STRUCT_OFFSET(FFinareTraceResultV4, LocationZ) == 80);
-static_assert(STRUCT_OFFSET(FFinareTraceResultV4, ImpactPointX) == 88);
-static_assert(STRUCT_OFFSET(FFinareTraceResultV4, ImpactPointY) == 96);
-static_assert(STRUCT_OFFSET(FFinareTraceResultV4, ImpactPointZ) == 104);
-static_assert(STRUCT_OFFSET(FFinareTraceResultV4, NormalX) == 112);
-static_assert(STRUCT_OFFSET(FFinareTraceResultV4, NormalY) == 120);
-static_assert(STRUCT_OFFSET(FFinareTraceResultV4, NormalZ) == 128);
-static_assert(STRUCT_OFFSET(FFinareTraceResultV4, ImpactNormalX) == 136);
-static_assert(STRUCT_OFFSET(FFinareTraceResultV4, ImpactNormalY) == 144);
-static_assert(STRUCT_OFFSET(FFinareTraceResultV4, ImpactNormalZ) == 152);
-static_assert(STRUCT_OFFSET(FFinareTraceResultV4, Item) == 160);
-static_assert(STRUCT_OFFSET(FFinareTraceResultV4, ElementIndex) == 164);
+static_assert(std::is_standard_layout_v<FFinareTraceResult>);
+static_assert(std::is_trivially_copyable_v<FFinareTraceResult>);
+static_assert(sizeof(FFinareTraceResult) == 168);
+static_assert(STRUCT_OFFSET(FFinareTraceResult, SequenceId) == 0);
+static_assert(STRUCT_OFFSET(FFinareTraceResult, Status) == 8);
+static_assert(STRUCT_OFFSET(FFinareTraceResult, Flags) == 9);
+static_assert(STRUCT_OFFSET(FFinareTraceResult, Reserved) == 10);
+static_assert(STRUCT_OFFSET(FFinareTraceResult, FaceIndex) == 12);
+static_assert(STRUCT_OFFSET(FFinareTraceResult, HitActor) == 16);
+static_assert(STRUCT_OFFSET(FFinareTraceResult, HitComponent) == 32);
+static_assert(STRUCT_OFFSET(FFinareTraceResult, Distance) == 48);
+static_assert(STRUCT_OFFSET(FFinareTraceResult, Time) == 56);
+static_assert(STRUCT_OFFSET(FFinareTraceResult, LocationX) == 64);
+static_assert(STRUCT_OFFSET(FFinareTraceResult, LocationY) == 72);
+static_assert(STRUCT_OFFSET(FFinareTraceResult, LocationZ) == 80);
+static_assert(STRUCT_OFFSET(FFinareTraceResult, ImpactPointX) == 88);
+static_assert(STRUCT_OFFSET(FFinareTraceResult, ImpactPointY) == 96);
+static_assert(STRUCT_OFFSET(FFinareTraceResult, ImpactPointZ) == 104);
+static_assert(STRUCT_OFFSET(FFinareTraceResult, NormalX) == 112);
+static_assert(STRUCT_OFFSET(FFinareTraceResult, NormalY) == 120);
+static_assert(STRUCT_OFFSET(FFinareTraceResult, NormalZ) == 128);
+static_assert(STRUCT_OFFSET(FFinareTraceResult, ImpactNormalX) == 136);
+static_assert(STRUCT_OFFSET(FFinareTraceResult, ImpactNormalY) == 144);
+static_assert(STRUCT_OFFSET(FFinareTraceResult, ImpactNormalZ) == 152);
+static_assert(STRUCT_OFFSET(FFinareTraceResult, Item) == 160);
+static_assert(STRUCT_OFFSET(FFinareTraceResult, ElementIndex) == 164);
 
-static_assert(std::is_standard_layout_v<FFinareTraceResultViewV4>);
-static_assert(std::is_trivially_copyable_v<FFinareTraceResultViewV4>);
-static_assert(sizeof(FFinareTraceResultViewV4) == 64);
-static_assert(STRUCT_OFFSET(FFinareTraceResultViewV4, AbiVersion) == 0);
-static_assert(STRUCT_OFFSET(FFinareTraceResultViewV4, ViewSize) == 4);
-static_assert(STRUCT_OFFSET(FFinareTraceResultViewV4, SchemaId) == 8);
-static_assert(STRUCT_OFFSET(FFinareTraceResultViewV4, WorldHostId) == 16);
-static_assert(STRUCT_OFFSET(FFinareTraceResultViewV4, FrameNumber) == 24);
-static_assert(STRUCT_OFFSET(FFinareTraceResultViewV4, BatchToken) == 32);
-static_assert(STRUCT_OFFSET(FFinareTraceResultViewV4, Results) == 40);
-static_assert(STRUCT_OFFSET(FFinareTraceResultViewV4, ResultCount) == 48);
-static_assert(STRUCT_OFFSET(FFinareTraceResultViewV4, ResultCapacity) == 52);
-static_assert(STRUCT_OFFSET(FFinareTraceResultViewV4, ResultEntrySize) == 56);
-static_assert(STRUCT_OFFSET(FFinareTraceResultViewV4, Flags) == 60);
+static_assert(std::is_standard_layout_v<FFinareTraceResultView>);
+static_assert(std::is_trivially_copyable_v<FFinareTraceResultView>);
+static_assert(sizeof(FFinareTraceResultView) == 64);
+static_assert(STRUCT_OFFSET(FFinareTraceResultView, AbiVersion) == 0);
+static_assert(STRUCT_OFFSET(FFinareTraceResultView, ViewSize) == 4);
+static_assert(STRUCT_OFFSET(FFinareTraceResultView, SchemaId) == 8);
+static_assert(STRUCT_OFFSET(FFinareTraceResultView, WorldHostId) == 16);
+static_assert(STRUCT_OFFSET(FFinareTraceResultView, FrameNumber) == 24);
+static_assert(STRUCT_OFFSET(FFinareTraceResultView, BatchToken) == 32);
+static_assert(STRUCT_OFFSET(FFinareTraceResultView, Results) == 40);
+static_assert(STRUCT_OFFSET(FFinareTraceResultView, ResultCount) == 48);
+static_assert(STRUCT_OFFSET(FFinareTraceResultView, ResultCapacity) == 52);
+static_assert(STRUCT_OFFSET(FFinareTraceResultView, ResultEntrySize) == 56);
+static_assert(STRUCT_OFFSET(FFinareTraceResultView, Flags) == 60);

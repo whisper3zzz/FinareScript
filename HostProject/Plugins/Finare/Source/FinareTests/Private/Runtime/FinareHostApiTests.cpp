@@ -2,7 +2,7 @@
 
 #include "Containers/StringConv.h"
 #include "Fixtures/FinareTestObjects.h"
-#include "FinareHostApiV2.h"
+#include "FinareHostApi.h"
 #include "FinareInvocationBridge.h"
 #include "FinareNativeTransport.h"
 #include "FinareObjectRegistry.h"
@@ -12,21 +12,21 @@
 #if WITH_AUTOMATION_TESTS
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(
-	FFinareHostApiV2Test,
-	"Finare.Unit.Runtime.HostApiV2",
+	FFinareHostApiTest,
+	"Finare.Unit.Runtime.HostApi",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 
-bool FFinareHostApiV2Test::RunTest(const FString& Parameters)
+bool FFinareHostApiTest::RunTest(const FString& Parameters)
 {
-	const FFinareHostApiV2* HostApi = Finare_GetHostApiV2();
-	TestNotNull(TEXT("Finare_GetHostApiV2 returns non-null table"), HostApi);
+	const FFinareHostApi* HostApi = Finare_GetHostApi();
+	TestNotNull(TEXT("Finare_GetHostApi returns non-null table"), HostApi);
 	if (!HostApi)
 	{
 		return false;
 	}
 
 	TestEqual(TEXT("AbiVersion == 2"), HostApi->AbiVersion, 2u);
-	TestEqual(TEXT("HostApi StructSize == 72"), HostApi->StructSize, static_cast<uint32>(sizeof(FFinareHostApiV2)));
+	TestEqual(TEXT("HostApi StructSize == 72"), HostApi->StructSize, static_cast<uint32>(sizeof(FFinareHostApi)));
 	TestNotNull(TEXT("RetainContext present"), reinterpret_cast<const void*>(HostApi->RetainContext));
 	TestNotNull(TEXT("ReleaseContext present"), reinterpret_cast<const void*>(HostApi->ReleaseContext));
 	TestNotNull(TEXT("Dispatch sub-table present"), HostApi->Dispatch);
@@ -61,38 +61,38 @@ bool FFinareHostApiV2Test::RunTest(const FString& Parameters)
 	// 1. WritePropertyByPath & ReadPropertyByPath (Counter)
 	{
 		const FTCHARToUTF8 CounterPath(TEXT("/Script/FinareTests.FinareTestObject:Counter"));
-		FFinareValueV2 Arg{};
-		Arg.Kind = EFinareNativeValueKindV3::Int32;
+		FFinareNativeValue Arg{};
+		Arg.Kind = EFinareNativeValueKind::Int32;
 		Arg.Payload0 = 123;
-		FFinareCallFrameV2 Frame{};
+		FFinareNativeCallFrame Frame{};
 		Frame.Arguments = &Arg;
 		Frame.ArgumentCount = 1;
 		HostApi->Dispatch->WritePropertyByPath(
 			Context, Target.Value, reinterpret_cast<const uint8*>(CounterPath.Get()), CounterPath.Length(), &Frame);
-		TestEqual(TEXT("WritePropertyByPath succeeds"), Frame.Status, EFinareNativeCallStatusV3::Success);
+		TestEqual(TEXT("WritePropertyByPath succeeds"), Frame.Status, EFinareNativeCallStatus::Success);
 		TestEqual(TEXT("UObject Counter updated"), TestObj->Counter, 123);
 	}
 	{
 		const FTCHARToUTF8 CounterPath(TEXT("/Script/FinareTests.FinareTestObject:Counter"));
-		FFinareValueV2 ResultCell{};
-		FFinareCallFrameV2 Frame{};
+		FFinareNativeValue ResultCell{};
+		FFinareNativeCallFrame Frame{};
 		Frame.Results = &ResultCell;
 		Frame.ResultCapacity = 1;
 		Frame.ResultCount = 1;
 		HostApi->Dispatch->ReadPropertyByPath(
 			Context, Target.Value, reinterpret_cast<const uint8*>(CounterPath.Get()), CounterPath.Length(), &Frame);
-		TestEqual(TEXT("ReadPropertyByPath succeeds"), Frame.Status, EFinareNativeCallStatusV3::Success);
-		TestEqual(TEXT("ReadPropertyByPath returns Int32"), ResultCell.Kind, EFinareNativeValueKindV3::Int32);
+		TestEqual(TEXT("ReadPropertyByPath succeeds"), Frame.Status, EFinareNativeCallStatus::Success);
+		TestEqual(TEXT("ReadPropertyByPath returns Int32"), ResultCell.Kind, EFinareNativeValueKind::Int32);
 		TestEqual(TEXT("ReadPropertyByPath value == 123"), static_cast<int32>(ResultCell.Payload0), 123);
 	}
 
 	// 2. BufferTooSmall retry on ReadPropertyByPath (Label) & InvokeByPath (Echo)
-	TestObj->Label = TEXT("HostApiV2-LongLabelPayload-0123456789");
+	TestObj->Label = TEXT("HostApi-LongLabelPayload-0123456789");
 	{
 		const FTCHARToUTF8 LabelPath(TEXT("/Script/FinareTests.FinareTestObject:Label"));
 		uint8 SmallBuf[4] = {};
-		FFinareValueV2 ResultCell{};
-		FFinareCallFrameV2 Frame{};
+		FFinareNativeValue ResultCell{};
+		FFinareNativeCallFrame Frame{};
 		Frame.Results = &ResultCell;
 		Frame.ResultCapacity = 1;
 		Frame.ResultCount = 1;
@@ -100,7 +100,7 @@ bool FFinareHostApiV2Test::RunTest(const FString& Parameters)
 		Frame.ByteCapacity = sizeof(SmallBuf);
 		HostApi->Dispatch->ReadPropertyByPath(
 			Context, Target.Value, reinterpret_cast<const uint8*>(LabelPath.Get()), LabelPath.Length(), &Frame);
-		TestEqual(TEXT("Undersized arena returns BufferTooSmall"), Frame.Status, EFinareNativeCallStatusV3::BufferTooSmall);
+		TestEqual(TEXT("Undersized arena returns BufferTooSmall"), Frame.Status, EFinareNativeCallStatus::BufferTooSmall);
 		TestTrue(TEXT("RequiredByteCapacity reports full size"), Frame.RequiredByteCapacity > sizeof(SmallBuf));
 
 		TArray<uint8> ExactBuf;
@@ -114,7 +114,7 @@ bool FFinareHostApiV2Test::RunTest(const FString& Parameters)
 		Frame.ByteCapacity = ExactBuf.Num();
 		HostApi->Dispatch->ReadPropertyByPath(
 			Context, Target.Value, reinterpret_cast<const uint8*>(LabelPath.Get()), LabelPath.Length(), &Frame);
-		TestEqual(TEXT("Retry ReadPropertyByPath succeeds"), Frame.Status, EFinareNativeCallStatusV3::Success);
+		TestEqual(TEXT("Retry ReadPropertyByPath succeeds"), Frame.Status, EFinareNativeCallStatus::Success);
 		const FUTF8ToTCHAR LabelText(reinterpret_cast<const UTF8CHAR*>(ExactBuf.GetData() + ResultCell.Payload0),
 			static_cast<int32>(ResultCell.Payload1));
 		const FString Decoded(LabelText.Length(), LabelText.Get());
@@ -124,13 +124,13 @@ bool FFinareHostApiV2Test::RunTest(const FString& Parameters)
 	// 3. InvokeByPath (Add)
 	{
 		const FTCHARToUTF8 AddPath(TEXT("/Script/FinareTests.FinareTestObject:Add"));
-		FFinareValueV2 Args[2]{};
-		Args[0].Kind = EFinareNativeValueKindV3::Int32;
+		FFinareNativeValue Args[2]{};
+		Args[0].Kind = EFinareNativeValueKind::Int32;
 		Args[0].Payload0 = 15;
-		Args[1].Kind = EFinareNativeValueKindV3::Int32;
+		Args[1].Kind = EFinareNativeValueKind::Int32;
 		Args[1].Payload0 = 27;
-		FFinareValueV2 ResultCell{};
-		FFinareCallFrameV2 Frame{};
+		FFinareNativeValue ResultCell{};
+		FFinareNativeCallFrame Frame{};
 		Frame.Arguments = Args;
 		Frame.ArgumentCount = 2;
 		Frame.Results = &ResultCell;
@@ -138,31 +138,31 @@ bool FFinareHostApiV2Test::RunTest(const FString& Parameters)
 		Frame.ResultCount = 0;
 		HostApi->Dispatch->InvokeByPath(
 			Context, Target.Value, reinterpret_cast<const uint8*>(AddPath.Get()), AddPath.Length(), &Frame);
-		TestEqual(TEXT("InvokeByPath(Add) succeeds"), Frame.Status, EFinareNativeCallStatusV3::Success);
+		TestEqual(TEXT("InvokeByPath(Add) succeeds"), Frame.Status, EFinareNativeCallStatus::Success);
 		TestEqual(TEXT("InvokeByPath(Add) result == 42"), static_cast<int32>(ResultCell.Payload0), 42);
 	}
 
 	// 4. ReadPropertyById / WritePropertyById
 	{
 		const uint64 CounterId = FinareMemberId("/Script/FinareTests.FinareTestObject:Counter");
-		FFinareValueV2 WriteArg{};
-		WriteArg.Kind = EFinareNativeValueKindV3::Int32;
+		FFinareNativeValue WriteArg{};
+		WriteArg.Kind = EFinareNativeValueKind::Int32;
 		WriteArg.Payload0 = 456;
-		FFinareCallFrameV2 WriteFrame{};
+		FFinareNativeCallFrame WriteFrame{};
 		WriteFrame.Arguments = &WriteArg;
 		WriteFrame.ArgumentCount = 1;
 		HostApi->Dispatch->WritePropertyById(Context, Target.Value, CounterId, &WriteFrame);
-		TestEqual(TEXT("WritePropertyById succeeds"), WriteFrame.Status, EFinareNativeCallStatusV3::Success);
+		TestEqual(TEXT("WritePropertyById succeeds"), WriteFrame.Status, EFinareNativeCallStatus::Success);
 		TestEqual(TEXT("UObject Counter updated by ID"), TestObj->Counter, 456);
 
-		FFinareValueV2 ReadResult{};
-		ReadResult.Kind = EFinareNativeValueKindV3::Int32;
-		FFinareCallFrameV2 ReadFrame{};
+		FFinareNativeValue ReadResult{};
+		ReadResult.Kind = EFinareNativeValueKind::Int32;
+		FFinareNativeCallFrame ReadFrame{};
 		ReadFrame.Results = &ReadResult;
 		ReadFrame.ResultCapacity = 1;
 		ReadFrame.ResultCount = 1;
 		HostApi->Dispatch->ReadPropertyById(Context, Target.Value, CounterId, &ReadFrame);
-		TestEqual(TEXT("ReadPropertyById succeeds"), ReadFrame.Status, EFinareNativeCallStatusV3::Success);
+		TestEqual(TEXT("ReadPropertyById succeeds"), ReadFrame.Status, EFinareNativeCallStatus::Success);
 		TestEqual(TEXT("ReadPropertyById == 456"), static_cast<int32>(ReadResult.Payload0), 456);
 	}
 

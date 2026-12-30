@@ -1,5 +1,5 @@
 #include "FinareNativeObjectTransport.h"
-#include "FinareHostApiV2.h"
+#include "FinareHostApi.h"
 #include "FinareNativeTransport.h"
 
 namespace
@@ -44,8 +44,8 @@ namespace
 	}
 
 	EStatus Invoke(void* Context, uint64 Scope, uint64 Target, uint64 MemberId,
-	               const FFinareNativeValueV3* Arguments, uint32 Count,
-	               FFinareNativeValueV3* OutValue, uint64* OutHandle)
+	               const FFinareNativeValue* Arguments, uint32 Count,
+	               FFinareNativeValue* OutValue, uint64* OutHandle)
 	{
 		if (OutValue)
 		{
@@ -70,7 +70,7 @@ namespace
 	}
 
 	EStatus BeginText(void* Context, uint64 Scope, uint64 Target, uint64 MemberId,
-	                  const FFinareNativeValueV3* Arguments, uint32 Count, const uint8* Input, uint32 InputBytes,
+	                  const FFinareNativeValue* Arguments, uint32 Count, const uint8* Input, uint32 InputBytes,
 	                  uint64* Token, uint32* RequiredBytes)
 	{
 		if (!Token || !RequiredBytes || Count > 16 || InputBytes > 16u * 1024u * 1024u ||
@@ -89,7 +89,7 @@ namespace
 	}
 
 	EStatus ReadText(void* Context, uint64 Scope, uint64 Token, uint8* Output, uint32 Capacity,
-	                 uint32* RequiredBytes, FFinareNativeValueV3* OutValue, uint64* OutHandle)
+	                 uint32* RequiredBytes, FFinareNativeValue* OutValue, uint64* OutHandle)
 	{
 		if (!RequiredBytes || !OutValue || !OutHandle || (Capacity && !Output))
 		{
@@ -119,12 +119,12 @@ namespace
 	}
 }
 
-void UE::Finare::HostAbiV2::Internal::PopulateNativeObjectApiV2(FFinareObjectApiV2& OutApi)
+void UE::Finare::HostAbi::Internal::PopulateNativeObjectApi(FFinareObjectApi& OutApi)
 {
 	OutApi.NativeObjectCapabilities = static_cast<uint64>(
-		EFinareNativeObjectCapabilitiesV2::ObjectArguments |
-		EFinareNativeObjectCapabilitiesV2::TextLane |
-		EFinareNativeObjectCapabilitiesV2::MemoryBorrow);
+		EFinareNativeObjectCapabilities::ObjectArguments |
+		EFinareNativeObjectCapabilities::TextLane |
+		EFinareNativeObjectCapabilities::MemoryBorrow);
 	OutApi.OpenNativeScope = &OpenScope;
 	OutApi.CloseNativeScope = &CloseScope;
 	OutApi.ReleaseNativeObject = &ReleaseObject;

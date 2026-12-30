@@ -41,7 +41,7 @@ public sealed record UnrealCallbackDescriptor(
             p.IsOut ? UnrealParameterDirection.Output : p.ParameterType.IsByRef
                 ? UnrealParameterDirection.InputOutput : UnrealParameterDirection.Input)).ToArray();
         foreach (var valueType in parameters.Select(p => p.Type).Append(invoke.ReturnType).Where(t => t != typeof(void)))
-            if (!UnrealNativeValueCodecV3.TryCreateResultDescriptor(UnrealObjectInvocationAdapter.WireType(valueType), out _, out _))
+            if (!UnrealNativeValueCodec.TryCreateResultDescriptor(UnrealObjectInvocationAdapter.WireType(valueType), out _, out _))
                 throw new NotSupportedException($"Callback value type '{valueType}' has no ABI v3 codec.");
         return new(attribute.SignaturePath, invoke.ReturnType, parameters);
     }

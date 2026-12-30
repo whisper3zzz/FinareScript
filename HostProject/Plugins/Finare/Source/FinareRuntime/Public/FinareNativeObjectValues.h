@@ -67,15 +67,15 @@ namespace UE::Finare::NativeObjectValues
 		return true;
 	}
 
-	inline bool IsTextCell(const FFinareNativeValueV3& Cell)
+	inline bool IsTextCell(const FFinareNativeValue& Cell)
 	{
-		return Cell.Kind == EFinareNativeValueKindV3::String &&
-			Cell.Flags == EFinareNativeValueFlagsV3::ArenaBacked && !Cell.Reserved16 &&
+		return Cell.Kind == EFinareNativeValueKind::String &&
+			Cell.Flags == EFinareNativeValueFlags::ArenaBacked && !Cell.Reserved16 &&
 			!Cell.Auxiliary && !Cell.TypeId && !Cell.Payload2 && !Cell.Payload3;
 	}
 
 	inline EFinareNativeObjectStatus ReadText(TConstArrayView<uint8> Input,
-	                                          const FFinareNativeValueV3& Cell, FString& OutValue)
+	                                          const FFinareNativeValue& Cell, FString& OutValue)
 	{
 		OutValue.Reset();
 		if (!IsTextCell(Cell) || Cell.Payload0 > static_cast<uint64>(Input.Num()) ||
@@ -98,7 +98,7 @@ namespace UE::Finare::NativeObjectValues
 	}
 
 	inline EFinareNativeObjectStatus ReadText(TConstArrayView<uint8> Input,
-	                                          const FFinareNativeValueV3& Cell, std::string& OutValue)
+	                                          const FFinareNativeValue& Cell, std::string& OutValue)
 	{
 		OutValue.clear();
 		if (!IsTextCell(Cell) || Cell.Payload0 > static_cast<uint64>(Input.Num()) ||
@@ -120,7 +120,7 @@ namespace UE::Finare::NativeObjectValues
 	}
 
 	inline bool WriteTextBytes(TConstArrayView<uint8> Bytes, TArray<uint8>& Output,
-	                           FFinareNativeValueV3& OutValue)
+	                           FFinareNativeValue& OutValue)
 	{
 		constexpr int32 MaximumTextBytes = 16 * 1024 * 1024;
 		if (Bytes.Num() > MaximumTextBytes || Output.Num() > MaximumTextBytes - Bytes.Num())
@@ -133,14 +133,14 @@ namespace UE::Finare::NativeObjectValues
 			Output.Append(Bytes.GetData(), Bytes.Num());
 		}
 		OutValue = {};
-		OutValue.Kind = EFinareNativeValueKindV3::String;
-		OutValue.Flags = EFinareNativeValueFlagsV3::ArenaBacked;
+		OutValue.Kind = EFinareNativeValueKind::String;
+		OutValue.Flags = EFinareNativeValueFlags::ArenaBacked;
 		OutValue.Payload0 = static_cast<uint64>(Offset);
 		OutValue.Payload1 = static_cast<uint64>(Bytes.Num());
 		return true;
 	}
 
-	inline bool WriteText(const FString& Value, TArray<uint8>& Output, FFinareNativeValueV3& OutValue)
+	inline bool WriteText(const FString& Value, TArray<uint8>& Output, FFinareNativeValue& OutValue)
 	{
 		constexpr int32 MaximumTextBytes = 16 * 1024 * 1024;
 		if (!Value.Len())
@@ -162,7 +162,7 @@ namespace UE::Finare::NativeObjectValues
 			OutValue);
 	}
 
-	inline bool WriteText(const std::string& Value, TArray<uint8>& Output, FFinareNativeValueV3& OutValue)
+	inline bool WriteText(const std::string& Value, TArray<uint8>& Output, FFinareNativeValue& OutValue)
 	{
 		if (Value.size() > 16 * 1024 * 1024 || Value.size() > static_cast<size_t>(MAX_int32))
 		{
@@ -173,16 +173,16 @@ namespace UE::Finare::NativeObjectValues
 			Output, OutValue);
 	}
 
-	inline bool IsObjectCell(const FFinareNativeValueV3& Cell)
+	inline bool IsObjectCell(const FFinareNativeValue& Cell)
 	{
-		return Cell.Kind == EFinareNativeValueKindV3::NativeObject && Cell.TypeId &&
+		return Cell.Kind == EFinareNativeValueKind::NativeObject && Cell.TypeId &&
 			!Cell.Reserved16 && !Cell.Auxiliary && !Cell.Payload1 && !Cell.Payload2 && !Cell.Payload3 &&
-			((Cell.Flags == EFinareNativeValueFlagsV3::None && Cell.Payload0) ||
-				(Cell.Flags == EFinareNativeValueFlagsV3::Null && !Cell.Payload0));
+			((Cell.Flags == EFinareNativeValueFlags::None && Cell.Payload0) ||
+				(Cell.Flags == EFinareNativeValueFlags::Null && !Cell.Payload0));
 	}
 
 	inline EFinareNativeObjectStatus ReadObject(FFinareNativeObjectRegistry& Registry, uint64 Scope,
-	                                            const FFinareNativeValueV3& Cell, uint64 TypeId, bool bAllowNull,
+	                                            const FFinareNativeValue& Cell, uint64 TypeId, bool bAllowNull,
 	                                            void*& OutPointer)
 	{
 		OutPointer = nullptr;
@@ -202,9 +202,9 @@ namespace UE::Finare::NativeObjectValues
 	}
 
 	template <typename T>
-	constexpr EFinareNativeValueKindV3 Kind()
+	constexpr EFinareNativeValueKind Kind()
 	{
-		using K = EFinareNativeValueKindV3;
+		using K = EFinareNativeValueKind;
 		if constexpr (std::is_same_v<T, bool>)
 		{
 			return K::Boolean;
@@ -268,9 +268,9 @@ namespace UE::Finare::NativeObjectValues
 	}
 
 	template <typename T>
-	bool Read(const FFinareNativeValueV3& Cell, T& Value, uint64 TypeId = 0)
+	bool Read(const FFinareNativeValue& Cell, T& Value, uint64 TypeId = 0)
 	{
-		if (Cell.Kind != Kind<T>() || Cell.TypeId != TypeId || Cell.Flags != EFinareNativeValueFlagsV3::None ||
+		if (Cell.Kind != Kind<T>() || Cell.TypeId != TypeId || Cell.Flags != EFinareNativeValueFlags::None ||
 			Cell.Reserved16 || Cell.Auxiliary)
 		{
 			return false;
@@ -304,9 +304,9 @@ namespace UE::Finare::NativeObjectValues
 	}
 
 	template <typename T>
-	FFinareNativeValueV3 Write(const T& Value, uint64 TypeId = 0)
+	FFinareNativeValue Write(const T& Value, uint64 TypeId = 0)
 	{
-		FFinareNativeValueV3 Cell;
+		FFinareNativeValue Cell;
 		Cell.Kind = Kind<T>();
 		Cell.TypeId = TypeId;
 		if constexpr (std::is_integral_v<T> || std::is_enum_v<T>)

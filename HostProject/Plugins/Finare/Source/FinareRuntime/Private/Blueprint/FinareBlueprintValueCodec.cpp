@@ -15,14 +15,14 @@
 
 namespace UE::Finare::Blueprint::Private
 {
-	bool PackValueV2(
+	bool PackValue(
 		const FProperty& Property,
 		const void* Container,
 		UFinareWorldSubsystem& Host,
 		TArray<uint8, TInlineAllocator<512>>& Arena,
 		const FFinareManagedValueTypeBinding* TypeBinding,
 		TConstArrayView<FName> StructPrefix,
-		FFinareNativeValueV3& OutValue,
+		FFinareNativeValue& OutValue,
 		FString& OutError,
 		bool bDirectValue)
 	{
@@ -43,7 +43,7 @@ namespace UE::Finare::Blueprint::Private
 				                    ? FScriptSetHelper(SetProperty, Value).Num()
 				                    : FScriptMapHelper(MapProperty, Value).Num();
 			const int32 CellsPerEntry = MapProperty ? 2 : 1;
-			const int64 DescriptorBytes = static_cast<int64>(Count) * CellsPerEntry * sizeof(FFinareNativeValueV3);
+			const int64 DescriptorBytes = static_cast<int64>(Count) * CellsPerEntry * sizeof(FFinareNativeValue);
 			if (DescriptorBytes > MaximumManagedFunctionArenaBytes - Arena.Num())
 			{
 				OutError = TEXT("Container arguments exceed the bounded managed function arena.");
@@ -56,8 +56,8 @@ namespace UE::Finare::Blueprint::Private
 				TArray<FName, TInlineAllocator<8>> Prefix;
 				Prefix.Append(StructPrefix.GetData(), StructPrefix.Num());
 				Prefix.Add(FName(Segment));
-				FFinareNativeValueV3 Cell;
-				if (!PackValueV2(ChildProperty, ChildValue, Host, Arena, TypeBinding, Prefix, Cell, OutError, true))
+				FFinareNativeValue Cell;
+				if (!PackValue(ChildProperty, ChildValue, Host, Arena, TypeBinding, Prefix, Cell, OutError, true))
 				{
 					return false;
 				}
@@ -101,17 +101,17 @@ namespace UE::Finare::Blueprint::Private
 				}
 			}
 			OutValue.Kind = ArrayProperty
-				                ? EFinareNativeValueKindV3::Array
+				                ? EFinareNativeValueKind::Array
 				                : SetProperty
-				                ? EFinareNativeValueKindV3::Set
-				                : EFinareNativeValueKindV3::Map;
-			OutValue.Flags = EFinareNativeValueFlagsV3::ArenaBacked;
+				                ? EFinareNativeValueKind::Set
+				                : EFinareNativeValueKind::Map;
+			OutValue.Flags = EFinareNativeValueFlags::ArenaBacked;
 			OutValue.TypeId = UE::Finare::PropertyValueCodec::TypeIdFromPath(
 				UE::Finare::PropertyValueCodec::ContainerValueNativeName(Property));
 			OutValue.Payload0 = Offset;
 			OutValue.Payload1 = DescriptorBytes;
 			OutValue.Payload2 = Count;
-			OutValue.Payload3 = sizeof(FFinareNativeValueV3);
+			OutValue.Payload3 = sizeof(FFinareNativeValue);
 			return OutValue.TypeId != 0;
 		}
 		if (const FSoftObjectProperty* Typed = CastField<FSoftObjectProperty>(&Property))
@@ -128,8 +128,8 @@ namespace UE::Finare::Blueprint::Private
 			{
 				FMemory::Memcpy(Arena.GetData() + Offset, Utf8.Get(), Utf8.Length());
 			}
-			OutValue.Kind = EFinareNativeValueKindV3::String;
-			OutValue.Flags = EFinareNativeValueFlagsV3::ArenaBacked;
+			OutValue.Kind = EFinareNativeValueKind::String;
+			OutValue.Flags = EFinareNativeValueFlags::ArenaBacked;
 			OutValue.Payload0 = Offset;
 			OutValue.Payload1 = Utf8.Length();
 			return true;
@@ -161,39 +161,39 @@ namespace UE::Finare::Blueprint::Private
 					*TypeBinding->UnrealTypePath);
 				return false;
 			}
-			OutValue.Kind = EFinareNativeValueKindV3::Enum;
+			OutValue.Kind = EFinareNativeValueKind::Enum;
 			OutValue.TypeId = UE::Finare::PropertyValueCodec::TypeIdFromPath(TypePath);
 			OutValue.Payload0 = static_cast<uint64>(EnumValue);
 			return OutValue.TypeId != 0;
 		}
 		if (const FBoolProperty* Typed = CastField<FBoolProperty>(&Property))
 		{
-			OutValue.Kind = EFinareNativeValueKindV3::Boolean;
+			OutValue.Kind = EFinareNativeValueKind::Boolean;
 			OutValue.Payload0 = Typed->GetPropertyValue(Value) ? 1 : 0;
 			return true;
 		}
 		if (const FByteProperty* Typed = CastField<FByteProperty>(&Property))
 		{
-			OutValue.Kind = EFinareNativeValueKindV3::UInt8;
+			OutValue.Kind = EFinareNativeValueKind::UInt8;
 			OutValue.Payload0 = Typed->GetPropertyValue(Value);
 			return true;
 		}
 		if (const FIntProperty* Typed = CastField<FIntProperty>(&Property))
 		{
-			OutValue.Kind = EFinareNativeValueKindV3::Int32;
+			OutValue.Kind = EFinareNativeValueKind::Int32;
 			OutValue.Payload0 = static_cast<uint64>(static_cast<int64>(
 				Typed->GetPropertyValue(Value)));
 			return true;
 		}
 		if (const FInt64Property* Typed = CastField<FInt64Property>(&Property))
 		{
-			OutValue.Kind = EFinareNativeValueKindV3::Int64;
+			OutValue.Kind = EFinareNativeValueKind::Int64;
 			OutValue.Payload0 = static_cast<uint64>(Typed->GetPropertyValue(Value));
 			return true;
 		}
 		if (const FFloatProperty* Typed = CastField<FFloatProperty>(&Property))
 		{
-			OutValue.Kind = EFinareNativeValueKindV3::Float32;
+			OutValue.Kind = EFinareNativeValueKind::Float32;
 			const float Scalar = Typed->GetPropertyValue(Value);
 			uint32 Bits = 0;
 			FMemory::Memcpy(&Bits, &Scalar, sizeof(Bits));
@@ -202,7 +202,7 @@ namespace UE::Finare::Blueprint::Private
 		}
 		if (const FDoubleProperty* Typed = CastField<FDoubleProperty>(&Property))
 		{
-			OutValue.Kind = EFinareNativeValueKindV3::Float64;
+			OutValue.Kind = EFinareNativeValueKind::Float64;
 			OutValue.Payload0 = DoubleBits(Typed->GetPropertyValue(Value));
 			return true;
 		}
@@ -224,8 +224,8 @@ namespace UE::Finare::Blueprint::Private
 				const int32 AddedOffset = Arena.AddUninitialized(Utf8.Length());
 				FMemory::Memcpy(Arena.GetData() + AddedOffset, Utf8.Get(), Utf8.Length());
 			}
-			OutValue.Kind = EFinareNativeValueKindV3::String;
-			OutValue.Flags = EFinareNativeValueFlagsV3::ArenaBacked;
+			OutValue.Kind = EFinareNativeValueKind::String;
+			OutValue.Flags = EFinareNativeValueFlags::ArenaBacked;
 			OutValue.Payload0 = static_cast<uint64>(Offset);
 			OutValue.Payload1 = static_cast<uint64>(Utf8.Length());
 			return true;
@@ -248,8 +248,8 @@ namespace UE::Finare::Blueprint::Private
 				const int32 AddedOffset = Arena.AddUninitialized(Utf8.Length());
 				FMemory::Memcpy(Arena.GetData() + AddedOffset, Utf8.Get(), Utf8.Length());
 			}
-			OutValue.Kind = EFinareNativeValueKindV3::Name;
-			OutValue.Flags = EFinareNativeValueFlagsV3::ArenaBacked;
+			OutValue.Kind = EFinareNativeValueKind::Name;
+			OutValue.Flags = EFinareNativeValueFlags::ArenaBacked;
 			OutValue.Payload0 = static_cast<uint64>(Offset);
 			OutValue.Payload1 = static_cast<uint64>(Utf8.Length());
 			return true;
@@ -272,8 +272,8 @@ namespace UE::Finare::Blueprint::Private
 				const int32 AddedOffset = Arena.AddUninitialized(Utf8.Length());
 				FMemory::Memcpy(Arena.GetData() + AddedOffset, Utf8.Get(), Utf8.Length());
 			}
-			OutValue.Kind = EFinareNativeValueKindV3::Text;
-			OutValue.Flags = EFinareNativeValueFlagsV3::ArenaBacked;
+			OutValue.Kind = EFinareNativeValueKind::Text;
+			OutValue.Flags = EFinareNativeValueFlags::ArenaBacked;
 			OutValue.Payload0 = static_cast<uint64>(Offset);
 			OutValue.Payload1 = static_cast<uint64>(Utf8.Length());
 			return true;
@@ -282,11 +282,11 @@ namespace UE::Finare::Blueprint::Private
 		{
 			UObject* Object = Typed->GetObjectPropertyValue(Value);
 			OutValue.Kind = CastField<FClassProperty>(&Property) != nullptr
-				                ? EFinareNativeValueKindV3::Class
-				                : EFinareNativeValueKindV3::Object;
+				                ? EFinareNativeValueKind::Class
+				                : EFinareNativeValueKind::Object;
 			if (Object == nullptr)
 			{
-				OutValue.Flags = EFinareNativeValueFlagsV3::Null;
+				OutValue.Flags = EFinareNativeValueFlags::Null;
 				return true;
 			}
 			FFinareObjectHandleResult HandleResult;
@@ -303,7 +303,7 @@ namespace UE::Finare::Blueprint::Private
 			Typed != nullptr && Typed->Struct->IsChildOf(TBaseStructure<FVector>::Get()))
 		{
 			const FVector& Vector = *static_cast<const FVector*>(Value);
-			OutValue.Kind = EFinareNativeValueKindV3::Vector3;
+			OutValue.Kind = EFinareNativeValueKind::Vector3;
 			OutValue.Payload0 = DoubleBits(Vector.X);
 			OutValue.Payload1 = DoubleBits(Vector.Y);
 			OutValue.Payload2 = DoubleBits(Vector.Z);
@@ -313,7 +313,7 @@ namespace UE::Finare::Blueprint::Private
 			Typed != nullptr && Typed->Struct == TBaseStructure<FRotator>::Get())
 		{
 			const FRotator& Rotator = *static_cast<const FRotator*>(Value);
-			OutValue.Kind = EFinareNativeValueKindV3::Rotator3;
+			OutValue.Kind = EFinareNativeValueKind::Rotator3;
 			OutValue.Payload0 = DoubleBits(Rotator.Pitch);
 			OutValue.Payload1 = DoubleBits(Rotator.Yaw);
 			OutValue.Payload2 = DoubleBits(Rotator.Roll);
@@ -342,8 +342,8 @@ namespace UE::Finare::Blueprint::Private
 			};
 			const int32 Offset = Arena.AddUninitialized(TransformByteSize);
 			FMemory::Memcpy(Arena.GetData() + Offset, Components, TransformByteSize);
-			OutValue.Kind = EFinareNativeValueKindV3::Transform;
-			OutValue.Flags = EFinareNativeValueFlagsV3::ArenaBacked;
+			OutValue.Kind = EFinareNativeValueKind::Transform;
+			OutValue.Flags = EFinareNativeValueFlags::ArenaBacked;
 			OutValue.Payload0 = static_cast<uint64>(Offset);
 			OutValue.Payload1 = TransformByteSize;
 			return true;
@@ -371,7 +371,7 @@ namespace UE::Finare::Blueprint::Private
 			TArray<FName, TInlineAllocator<32>> FieldNames;
 			CollectDirectStructFields(*TypeBinding, StructPrefix, FieldNames);
 			const int64 DescriptorBytes =
-				static_cast<int64>(FieldNames.Num()) * sizeof(FFinareNativeValueV3);
+				static_cast<int64>(FieldNames.Num()) * sizeof(FFinareNativeValue);
 			if (DescriptorBytes > MaximumManagedFunctionArenaBytes - Arena.Num())
 			{
 				OutError = FString::Printf(
@@ -395,8 +395,8 @@ namespace UE::Finare::Blueprint::Private
 				TArray<FName, TInlineAllocator<8>> ChildPrefix;
 				ChildPrefix.Append(StructPrefix.GetData(), StructPrefix.Num());
 				ChildPrefix.Add(FieldNames[Index]);
-				FFinareNativeValueV3 Cell;
-				if (!PackValueV2(
+				FFinareNativeValue Cell;
+				if (!PackValue(
 					*Field,
 					Value,
 					Host,
@@ -410,17 +410,17 @@ namespace UE::Finare::Blueprint::Private
 				}
 				FMemory::Memcpy(
 					Arena.GetData() + DescriptorOffset +
-					Index * sizeof(FFinareNativeValueV3),
+					Index * sizeof(FFinareNativeValue),
 					&Cell,
 					sizeof(Cell));
 			}
-			OutValue.Kind = EFinareNativeValueKindV3::Struct;
-			OutValue.Flags = EFinareNativeValueFlagsV3::ArenaBacked;
+			OutValue.Kind = EFinareNativeValueKind::Struct;
+			OutValue.Flags = EFinareNativeValueFlags::ArenaBacked;
 			OutValue.TypeId = UE::Finare::PropertyValueCodec::TypeIdFromPath(TypePath);
 			OutValue.Payload0 = DescriptorOffset;
 			OutValue.Payload1 = DescriptorBytes;
 			OutValue.Payload2 = FieldNames.Num();
-			OutValue.Payload3 = sizeof(FFinareNativeValueV3);
+			OutValue.Payload3 = sizeof(FFinareNativeValue);
 			return OutValue.TypeId != 0;
 		}
 		OutError = FString::Printf(
@@ -430,9 +430,9 @@ namespace UE::Finare::Blueprint::Private
 		return false;
 	}
 
-	bool UnpackReturnValueV2(
+	bool UnpackReturnValue(
 		const FProperty& Property,
-		const FFinareNativeValueV3& Value,
+		const FFinareNativeValue& Value,
 		TConstArrayView<uint8> Arena,
 		uint32 ByteCount,
 		UFinareWorldSubsystem& Host,
@@ -451,18 +451,18 @@ namespace UE::Finare::Blueprint::Private
 		const FMapProperty* MapProperty = CastField<FMapProperty>(&Property);
 		if (ArrayProperty || SetProperty || MapProperty)
 		{
-			const EFinareNativeValueKindV3 Kind = ArrayProperty
-				                                      ? EFinareNativeValueKindV3::Array
+			const EFinareNativeValueKind Kind = ArrayProperty
+				                                      ? EFinareNativeValueKind::Array
 				                                      : SetProperty
-				                                      ? EFinareNativeValueKindV3::Set
-				                                      : EFinareNativeValueKindV3::Map;
+				                                      ? EFinareNativeValueKind::Set
+				                                      : EFinareNativeValueKind::Map;
 			const uint64 CellsPerEntry = MapProperty ? 2 : 1;
-			if (Value.Kind != Kind || Value.Flags != EFinareNativeValueFlagsV3::ArenaBacked ||
+			if (Value.Kind != Kind || Value.Flags != EFinareNativeValueFlags::ArenaBacked ||
 				Value.TypeId != UE::Finare::PropertyValueCodec::TypeIdFromPath(
 					UE::Finare::PropertyValueCodec::ContainerValueNativeName(Property)) ||
-				Value.Payload2 > MaximumManagedFunctionArenaBytes / (CellsPerEntry * sizeof(FFinareNativeValueV3)) ||
-				Value.Payload3 != sizeof(FFinareNativeValueV3) ||
-				Value.Payload1 != Value.Payload2 * CellsPerEntry * sizeof(FFinareNativeValueV3) ||
+				Value.Payload2 > MaximumManagedFunctionArenaBytes / (CellsPerEntry * sizeof(FFinareNativeValue)) ||
+				Value.Payload3 != sizeof(FFinareNativeValue) ||
+				Value.Payload1 != Value.Payload2 * CellsPerEntry * sizeof(FFinareNativeValue) ||
 				Value.Payload0 > ByteCount || Value.Payload1 > ByteCount - Value.Payload0)
 			{
 				OutError = TEXT("Managed container result has invalid kind, type identity, count, or bounds.");
@@ -475,9 +475,9 @@ namespace UE::Finare::Blueprint::Private
 				TArray<FName, TInlineAllocator<8>> Prefix;
 				Prefix.Append(StructPrefix.GetData(), StructPrefix.Num());
 				Prefix.Add(FName(Segment));
-				FFinareNativeValueV3 Cell;
+				FFinareNativeValue Cell;
 				FMemory::Memcpy(&Cell, Arena.GetData() + Value.Payload0 + CellIndex++ * sizeof(Cell), sizeof(Cell));
-				return UnpackReturnValueV2(ChildProperty, Cell, Arena, ByteCount, Host, TypeBinding, Prefix, ChildValue,
+				return UnpackReturnValue(ChildProperty, Cell, Arena, ByteCount, Host, TypeBinding, Prefix, ChildValue,
 				                           OutError);
 			};
 			if (ArrayProperty)
@@ -525,8 +525,8 @@ namespace UE::Finare::Blueprint::Private
 		}
 		if (const FSoftObjectProperty* Typed = CastField<FSoftObjectProperty>(&Property))
 		{
-			if (Value.Kind != EFinareNativeValueKindV3::String ||
-				Value.Flags != EFinareNativeValueFlagsV3::ArenaBacked || Value.TypeId != 0 ||
+			if (Value.Kind != EFinareNativeValueKind::String ||
+				Value.Flags != EFinareNativeValueFlags::ArenaBacked || Value.TypeId != 0 ||
 				Value.Payload0 > ByteCount || Value.Payload1 > ByteCount - Value.Payload0)
 			{
 				OutError = TEXT("Managed Soft Reference result has an invalid path cell.");
@@ -560,8 +560,8 @@ namespace UE::Finare::Blueprint::Private
 		if (Enum != nullptr)
 		{
 			const FString TypePath = Enum->GetPathName();
-			if (Value.Kind != EFinareNativeValueKindV3::Enum ||
-				Value.Flags != EFinareNativeValueFlagsV3::None ||
+			if (Value.Kind != EFinareNativeValueKind::Enum ||
+				Value.Flags != EFinareNativeValueFlags::None ||
 				Value.TypeId != UE::Finare::PropertyValueCodec::TypeIdFromPath(TypePath) ||
 				(StructPrefix.IsEmpty() && TypeBinding != nullptr &&
 					!TypeBinding->UnrealTypePath.IsEmpty() &&
@@ -576,33 +576,33 @@ namespace UE::Finare::Blueprint::Private
 			return true;
 		}
 		if (const FBoolProperty* Typed = CastField<FBoolProperty>(&Property);
-			Typed != nullptr && Value.Kind == EFinareNativeValueKindV3::Boolean &&
+			Typed != nullptr && Value.Kind == EFinareNativeValueKind::Boolean &&
 			Value.Payload0 <= 1)
 		{
 			Typed->SetPropertyValue(Result, Value.Payload0 != 0);
 			return true;
 		}
 		if (const FByteProperty* Typed = CastField<FByteProperty>(&Property);
-			Typed != nullptr && Value.Kind == EFinareNativeValueKindV3::UInt8 &&
+			Typed != nullptr && Value.Kind == EFinareNativeValueKind::UInt8 &&
 			Value.Payload0 <= MAX_uint8)
 		{
 			Typed->SetPropertyValue(Result, static_cast<uint8>(Value.Payload0));
 			return true;
 		}
 		if (const FIntProperty* Typed = CastField<FIntProperty>(&Property);
-			Typed != nullptr && Value.Kind == EFinareNativeValueKindV3::Int32)
+			Typed != nullptr && Value.Kind == EFinareNativeValueKind::Int32)
 		{
 			Typed->SetPropertyValue(Result, static_cast<int32>(Value.Payload0));
 			return true;
 		}
 		if (const FInt64Property* Typed = CastField<FInt64Property>(&Property);
-			Typed != nullptr && Value.Kind == EFinareNativeValueKindV3::Int64)
+			Typed != nullptr && Value.Kind == EFinareNativeValueKind::Int64)
 		{
 			Typed->SetPropertyValue(Result, static_cast<int64>(Value.Payload0));
 			return true;
 		}
 		if (const FFloatProperty* Typed = CastField<FFloatProperty>(&Property);
-			Typed != nullptr && Value.Kind == EFinareNativeValueKindV3::Float32)
+			Typed != nullptr && Value.Kind == EFinareNativeValueKind::Float32)
 		{
 			const uint32 Bits = static_cast<uint32>(Value.Payload0);
 			float Scalar = 0.0f;
@@ -611,14 +611,14 @@ namespace UE::Finare::Blueprint::Private
 			return true;
 		}
 		if (const FDoubleProperty* Typed = CastField<FDoubleProperty>(&Property);
-			Typed != nullptr && Value.Kind == EFinareNativeValueKindV3::Float64)
+			Typed != nullptr && Value.Kind == EFinareNativeValueKind::Float64)
 		{
 			Typed->SetPropertyValue(Result, BitsDouble(Value.Payload0));
 			return true;
 		}
 		if (const FStrProperty* Typed = CastField<FStrProperty>(&Property);
-			Typed != nullptr && Value.Kind == EFinareNativeValueKindV3::String &&
-			Value.Flags == EFinareNativeValueFlagsV3::ArenaBacked &&
+			Typed != nullptr && Value.Kind == EFinareNativeValueKind::String &&
+			Value.Flags == EFinareNativeValueFlags::ArenaBacked &&
 			Value.Payload0 <= ByteCount && Value.Payload1 <= ByteCount - Value.Payload0)
 		{
 			const int32 Offset = static_cast<int32>(Value.Payload0);
@@ -630,8 +630,8 @@ namespace UE::Finare::Blueprint::Private
 			return true;
 		}
 		if (const FNameProperty* Typed = CastField<FNameProperty>(&Property);
-			Typed != nullptr && Value.Kind == EFinareNativeValueKindV3::Name &&
-			Value.Flags == EFinareNativeValueFlagsV3::ArenaBacked &&
+			Typed != nullptr && Value.Kind == EFinareNativeValueKind::Name &&
+			Value.Flags == EFinareNativeValueFlags::ArenaBacked &&
 			Value.Payload0 <= ByteCount && Value.Payload1 <= ByteCount - Value.Payload0)
 		{
 			const int32 Offset = static_cast<int32>(Value.Payload0);
@@ -645,8 +645,8 @@ namespace UE::Finare::Blueprint::Private
 			return true;
 		}
 		if (const FTextProperty* Typed = CastField<FTextProperty>(&Property);
-			Typed != nullptr && Value.Kind == EFinareNativeValueKindV3::Text &&
-			Value.Flags == EFinareNativeValueFlagsV3::ArenaBacked &&
+			Typed != nullptr && Value.Kind == EFinareNativeValueKind::Text &&
+			Value.Flags == EFinareNativeValueFlags::ArenaBacked &&
 			Value.Payload0 <= ByteCount && Value.Payload1 <= ByteCount - Value.Payload0)
 		{
 			const int32 Offset = static_cast<int32>(Value.Payload0);
@@ -662,8 +662,8 @@ namespace UE::Finare::Blueprint::Private
 		if (const FObjectPropertyBase* Typed = CastField<FObjectPropertyBase>(&Property);
 			Typed != nullptr && Value.Kind ==
 			(CastField<FClassProperty>(&Property) != nullptr
-				 ? EFinareNativeValueKindV3::Class
-				 : EFinareNativeValueKindV3::Object))
+				 ? EFinareNativeValueKind::Class
+				 : EFinareNativeValueKind::Object))
 		{
 			if (Value.Payload0 == 0)
 			{
@@ -688,7 +688,7 @@ namespace UE::Finare::Blueprint::Private
 		}
 		if (const FStructProperty* Typed = CastField<FStructProperty>(&Property);
 			Typed != nullptr && Typed->Struct == TBaseStructure<FRotator>::Get() &&
-			Value.Kind == EFinareNativeValueKindV3::Rotator3)
+			Value.Kind == EFinareNativeValueKind::Rotator3)
 		{
 			*static_cast<FRotator*>(Result) = FRotator(
 				BitsDouble(Value.Payload0),
@@ -698,8 +698,8 @@ namespace UE::Finare::Blueprint::Private
 		}
 		if (const FStructProperty* Typed = CastField<FStructProperty>(&Property);
 			Typed != nullptr && Typed->Struct == TBaseStructure<FTransform>::Get() &&
-			Value.Kind == EFinareNativeValueKindV3::Transform &&
-			Value.Flags == EFinareNativeValueFlagsV3::ArenaBacked &&
+			Value.Kind == EFinareNativeValueKind::Transform &&
+			Value.Flags == EFinareNativeValueFlags::ArenaBacked &&
 			Value.Payload1 == 10 * sizeof(double) && Value.Payload0 <= ByteCount &&
 			Value.Payload1 <= ByteCount - Value.Payload0)
 		{
@@ -716,7 +716,7 @@ namespace UE::Finare::Blueprint::Private
 		}
 		if (const FStructProperty* Typed = CastField<FStructProperty>(&Property);
 			Typed != nullptr && Typed->Struct->IsChildOf(TBaseStructure<FVector>::Get()) &&
-			Value.Kind == EFinareNativeValueKindV3::Vector3)
+			Value.Kind == EFinareNativeValueKind::Vector3)
 		{
 			*static_cast<FVector*>(Result) = FVector(
 				BitsDouble(Value.Payload0),
@@ -737,13 +737,13 @@ namespace UE::Finare::Blueprint::Private
 			TArray<FName, TInlineAllocator<32>> FieldNames;
 			CollectDirectStructFields(*TypeBinding, StructPrefix, FieldNames);
 			const uint64 DescriptorBytes =
-				static_cast<uint64>(FieldNames.Num()) * sizeof(FFinareNativeValueV3);
-			if (Value.Kind != EFinareNativeValueKindV3::Struct ||
-				Value.Flags != EFinareNativeValueFlagsV3::ArenaBacked ||
+				static_cast<uint64>(FieldNames.Num()) * sizeof(FFinareNativeValue);
+			if (Value.Kind != EFinareNativeValueKind::Struct ||
+				Value.Flags != EFinareNativeValueFlags::ArenaBacked ||
 				Value.TypeId != UE::Finare::PropertyValueCodec::TypeIdFromPath(TypePath) ||
 				Value.Payload1 != DescriptorBytes ||
 				Value.Payload2 != static_cast<uint64>(FieldNames.Num()) ||
-				Value.Payload3 != sizeof(FFinareNativeValueV3) ||
+				Value.Payload3 != sizeof(FFinareNativeValue) ||
 				Value.Payload0 > ByteCount || Value.Payload1 > ByteCount - Value.Payload0 ||
 				(StructPrefix.IsEmpty() && !TypeBinding->UnrealTypePath.IsEmpty() &&
 					TypeBinding->UnrealTypePath != TypePath))
@@ -765,17 +765,17 @@ namespace UE::Finare::Blueprint::Private
 						*FieldNames[Index].ToString());
 					return false;
 				}
-				FFinareNativeValueV3 Cell;
+				FFinareNativeValue Cell;
 				FMemory::Memcpy(
 					&Cell,
 					Arena.GetData() + DescriptorOffset +
-					Index * sizeof(FFinareNativeValueV3),
+					Index * sizeof(FFinareNativeValue),
 					sizeof(Cell));
 				TArray<FName, TInlineAllocator<8>> ChildPrefix;
 				ChildPrefix.Append(StructPrefix.GetData(), StructPrefix.Num());
 				ChildPrefix.Add(FieldNames[Index]);
 				void* FieldValue = Field->ContainerPtrToValuePtr<void>(Result);
-				if (!UnpackReturnValueV2(
+				if (!UnpackReturnValue(
 					*Field,
 					Cell,
 					Arena,

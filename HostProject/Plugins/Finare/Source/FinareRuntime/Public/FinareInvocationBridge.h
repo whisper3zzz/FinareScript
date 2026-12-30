@@ -9,8 +9,8 @@
 #include <atomic>
 
 class FMulticastDelegateProperty;
-struct FFinareNativeValueV3;
-struct FFinareNativeCallFrameV3;
+struct FFinareNativeValue;
+struct FFinareNativeCallFrame;
 
 /** Native parent result retained across a correlated BufferTooSmall retry. */
 struct FINARERUNTIME_API FFinareParentCallResult
@@ -296,7 +296,7 @@ public:
 	bool InvokeParentById(
 		FFinareObjectHandle Host,
 		uint64 MemberId,
-		const FFinareNativeCallFrameV3& InputFrame,
+		const FFinareNativeCallFrame& InputFrame,
 		uint32 EntryByteCount,
 		FFinareParentCallResult& OutParentResult,
 		FFinareInvocationResult& OutResult);
@@ -312,75 +312,75 @@ public:
 	bool InvokeFixedById(
 		FFinareObjectHandle Target,
 		uint64 MemberId,
-		TConstArrayView<FFinareNativeValueV3> Arguments,
-		FFinareNativeValueV3* OutReturnValue,
+		TConstArrayView<FFinareNativeValue> Arguments,
+		FFinareNativeValue* OutReturnValue,
 		FFinareInvocationResult& OutResult);
 
-	bool TryReadPropertyByPathFastV2(
+	bool TryReadPropertyByPathFast(
 		FFinareObjectHandle Target,
 		const uint8* PathData,
 		int32 PathLength,
-		FFinareNativeValueV3& OutCell,
+		FFinareNativeValue& OutCell,
 		bool& bOutHandled,
 		FFinareInvocationResult& OutResult);
-	bool TryWritePropertyByPathFastV2(
+	bool TryWritePropertyByPathFast(
 		FFinareObjectHandle Target,
 		const uint8* PathData,
 		int32 PathLength,
-		const FFinareNativeValueV3& ArgCell,
+		const FFinareNativeValue& ArgCell,
 		bool& bOutHandled,
 		FFinareInvocationResult& OutResult);
-	bool TryInvokeByPathFastV2(
+	bool TryInvokeByPathFast(
 		FFinareObjectHandle Target,
 		const uint8* PathData,
 		int32 PathLength,
-		const FFinareNativeValueV3* Args,
+		const FFinareNativeValue* Args,
 		uint32 ArgCount,
-		FFinareNativeValueV3* Results,
+		FFinareNativeValue* Results,
 		uint32 ResultCapacity,
 		uint32& OutResultCount,
 		bool& bOutHandled,
 		FFinareInvocationResult& OutResult);
-	bool TryReadPropertyByIdFastV2(
+	bool TryReadPropertyByIdFast(
 		FFinareObjectHandle Target,
 		uint64 MemberId,
-		FFinareNativeValueV3& OutCell,
+		FFinareNativeValue& OutCell,
 		bool& bOutHandled,
 		FFinareInvocationResult& OutResult);
-	bool TryReadPropertyByIdFastV2(
+	bool TryReadPropertyByIdFast(
 		FFinareObjectHandle Target,
 		uint64 MemberId,
-		FFinareNativeCallFrameV3& Frame,
+		FFinareNativeCallFrame& Frame,
 		uint32 EntryByteCount,
 		bool& bOutHandled,
 		FFinareInvocationResult& OutResult);
-	bool TryWritePropertyByIdFastV2(
+	bool TryWritePropertyByIdFast(
 		FFinareObjectHandle Target,
 		uint64 MemberId,
-		const FFinareNativeValueV3& ArgCell,
+		const FFinareNativeValue& ArgCell,
 		bool& bOutHandled,
 		FFinareInvocationResult& OutResult);
-	bool TryWritePropertyByIdFastV2(
+	bool TryWritePropertyByIdFast(
 		FFinareObjectHandle Target,
 		uint64 MemberId,
-		const FFinareNativeCallFrameV3& Frame,
+		const FFinareNativeCallFrame& Frame,
 		uint32 EntryByteCount,
 		bool& bOutHandled,
 		FFinareInvocationResult& OutResult);
-	bool TryInvokeByIdFastV2(
+	bool TryInvokeByIdFast(
 		FFinareObjectHandle Target,
 		uint64 MemberId,
-		const FFinareNativeValueV3* Args,
+		const FFinareNativeValue* Args,
 		uint32 ArgCount,
-		FFinareNativeValueV3* Results,
+		FFinareNativeValue* Results,
 		uint32 ResultCapacity,
 		uint32& OutResultCount,
 		bool& bOutHandled,
 		FFinareInvocationResult& OutResult);
-	bool TryInvokeCallFrameByIdFastV2(
+	bool TryInvokeCallFrameByIdFast(
 		FFinareObjectHandle Target,
 		uint64 MemberId,
-		FFinareNativeCallFrameV3& Frame,
+		FFinareNativeCallFrame& Frame,
 		uint32 EntryByteCount,
 		bool& bOutHandled,
 		bool& bOutBufferTooSmall,

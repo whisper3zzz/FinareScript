@@ -53,15 +53,15 @@ namespace UE::Finare::GameplayData::Private
 		return Result == 0 ? Next++ : Result;
 	}
 
-	EFinareCommandStatusV4 MapHandleError(
+	EFinareCommandStatus MapHandleError(
 		EFinareObjectHandleError Error)
 	{
 		return Error == EFinareObjectHandleError::WorldMismatch
-			       ? EFinareCommandStatusV4::WorldMismatch
-			       : EFinareCommandStatusV4::StaleHandle;
+			       ? EFinareCommandStatus::WorldMismatch
+			       : EFinareCommandStatus::StaleHandle;
 	}
 
-	FTransform DecodeTransform(const FFinareCommandV4& Command)
+	FTransform DecodeTransform(const FFinareCommand& Command)
 	{
 		return FTransform(
 			FQuat(
@@ -73,13 +73,13 @@ namespace UE::Finare::GameplayData::Private
 			FVector(Command.Vector2X, Command.Vector2Y, Command.Vector2Z));
 	}
 
-	FFinareGameplayEventV4 MakeCommandEvent(
-		const FFinareCommandV4& Command,
+	FFinareGameplayEvent MakeCommandEvent(
+		const FFinareCommand& Command,
 		uint64 FrameNumber)
 	{
-		FFinareGameplayEventV4 Event;
+		FFinareGameplayEvent Event;
 		Event.SequenceId = Command.SequenceId;
-		Event.Kind = EFinareGameplayEventKindV4::CommandCompleted;
+		Event.Kind = EFinareGameplayEventKind::CommandCompleted;
 		Event.CommandType = Command.Type;
 		Event.Source = Command.Target;
 		Event.FrameNumber = FrameNumber;
@@ -129,12 +129,12 @@ void FFinareGameplayDataPlane::BeginFrame()
 	{
 		return;
 	}
-	if (Phase == EFinareGameplayDataPhaseV4::ManagedTick)
+	if (Phase == EFinareGameplayDataPhase::ManagedTick)
 	{
 		EndFrame();
 	}
 	const uint64 PreActorTickStartedCycles = FPlatformTime::Cycles64();
-	Phase = EFinareGameplayDataPhaseV4::NativePreActorTick;
+	Phase = EFinareGameplayDataPhase::NativePreActorTick;
 	++FrameNumber;
 	if (FrameNumber == 0)
 	{
@@ -153,14 +153,14 @@ void FFinareGameplayDataPlane::BeginFrame()
 		FPlatformTime::Cycles64(),
 		NativePreActorTickCount,
 		NativePreActorTickNanoseconds);
-	Phase = EFinareGameplayDataPhaseV4::ManagedTick;
+	Phase = EFinareGameplayDataPhase::ManagedTick;
 	ManagedTickStartedCycles = FPlatformTime::Cycles64();
 }
 
 void FFinareGameplayDataPlane::EndFrame()
 {
 	check(IsInGameThread());
-	if (bShutdown || Phase != EFinareGameplayDataPhaseV4::ManagedTick)
+	if (bShutdown || Phase != EFinareGameplayDataPhase::ManagedTick)
 	{
 		return;
 	}
@@ -171,7 +171,7 @@ void FFinareGameplayDataPlane::EndFrame()
 		ManagedTickCount,
 		ManagedTickNanoseconds);
 	ManagedTickStartedCycles = 0;
-	Phase = EFinareGameplayDataPhaseV4::NativePostActorTick;
+	Phase = EFinareGameplayDataPhase::NativePostActorTick;
 	const uint64 PostActorTickStartedCycles = FPlatformTime::Cycles64();
 	ExecuteCommittedCommands();
 	ActiveTraceBatchToken = 0;
@@ -181,12 +181,12 @@ void FFinareGameplayDataPlane::EndFrame()
 		FPlatformTime::Cycles64(),
 		NativePostActorTickCount,
 		NativePostActorTickNanoseconds);
-	Phase = EFinareGameplayDataPhaseV4::Idle;
+	Phase = EFinareGameplayDataPhase::Idle;
 }
 
 bool FFinareGameplayDataPlane::BeginCommandBatch(
 	uint32 Capacity,
-	FFinareCommandBatchViewV4& OutView)
+	FFinareCommandBatchView& OutView)
 {
 	check(IsInGameThread());
 	OutView = {};
@@ -220,7 +220,7 @@ bool FFinareGameplayDataPlane::BeginCommandBatch(
 
 	OutView = {
 		UE::Finare::GameplayData::AbiVersion,
-		sizeof(FFinareCommandBatchViewV4),
+		sizeof(FFinareCommandBatchView),
 		UE::Finare::GameplayData::CommandSchemaId,
 		WorldHostId,
 		FrameNumber,
@@ -228,7 +228,7 @@ bool FFinareGameplayDataPlane::BeginCommandBatch(
 		Reservation.FirstSequenceId,
 		Commands.GetData() + Offset,
 		Capacity,
-		sizeof(FFinareCommandV4),
+		sizeof(FFinareCommand),
 		0,
 		0,
 	};
@@ -272,7 +272,7 @@ bool FFinareGameplayDataPlane::CommitCommandBatch(
 }
 
 bool FFinareGameplayDataPlane::AcquireEvents(
-	FFinareGameplayEventViewV4& OutView) const
+	FFinareGameplayEventView& OutView) const
 {
 	check(IsInGameThread());
 	if (bShutdown || WorldHostId == 0)
@@ -280,18 +280,18 @@ bool FFinareGameplayDataPlane::AcquireEvents(
 		OutView = {};
 		return false;
 	}
-	const TArray<FFinareGameplayEventV4>& ActiveEvents =
+	const TArray<FFinareGameplayEvent>& ActiveEvents =
 		EventBuffers[ActiveEventBufferIndex];
 	OutView = {
 		UE::Finare::GameplayData::AbiVersion,
-		sizeof(FFinareGameplayEventViewV4),
+		sizeof(FFinareGameplayEventView),
 		UE::Finare::GameplayData::EventSchemaId,
 		WorldHostId,
 		FrameNumber,
 		ActiveEvents.GetData(),
 		static_cast<uint32>(ActiveEvents.Num()),
 		static_cast<uint32>(ActiveEvents.Max()),
-		sizeof(FFinareGameplayEventV4),
+		sizeof(FFinareGameplayEvent),
 		0,
 		DroppedEventCount,
 	};
@@ -352,7 +352,7 @@ bool FFinareGameplayDataPlane::QueueGeneratedEvents(
 bool FFinareGameplayDataPlane::AcquireGeneratedEvents(
 	uint64 SchemaId,
 	uint32 EntrySize,
-	FFinareGeneratedDataViewV1& OutView) const
+	FFinareGeneratedDataView& OutView) const
 {
 	check(IsInGameThread());
 	const FGeneratedEventChannel* Channel = GeneratedEventChannels.Find(SchemaId);
@@ -367,7 +367,7 @@ bool FFinareGameplayDataPlane::AcquireGeneratedEvents(
 	const TArray<uint8>& ActiveBuffer = Channel->Buffers[Channel->ActiveBufferIndex];
 	OutView = {
 		UE::Finare::GameplayData::AbiVersion,
-		sizeof(FFinareGeneratedDataViewV1),
+		sizeof(FFinareGeneratedDataView),
 		SchemaId,
 		WorldHostId,
 		Channel->PublicationId,
@@ -375,7 +375,7 @@ bool FFinareGameplayDataPlane::AcquireGeneratedEvents(
 		Channel->EntryCounts[Channel->ActiveBufferIndex],
 		Channel->EntryCounts[Channel->ActiveBufferIndex],
 		EntrySize,
-		static_cast<EFinareGeneratedDataFlagsV1>(5u),
+		static_cast<EFinareGeneratedDataFlags>(5u),
 		Channel->DroppedEntryCount,
 	};
 	return true;
@@ -383,7 +383,7 @@ bool FFinareGameplayDataPlane::AcquireGeneratedEvents(
 
 bool FFinareGameplayDataPlane::BeginTraceBatch(
 	uint32 Capacity,
-	FFinareTraceRequestViewV4& OutView)
+	FFinareTraceRequestView& OutView)
 {
 	check(IsInGameThread());
 	OutView = {};
@@ -411,14 +411,14 @@ bool FFinareGameplayDataPlane::BeginTraceBatch(
 		UE::Finare::GameplayData::Private::AllocateNonZero(NextBatchToken);
 	OutView = {
 		UE::Finare::GameplayData::AbiVersion,
-		sizeof(FFinareTraceRequestViewV4),
+		sizeof(FFinareTraceRequestView),
 		UE::Finare::GameplayData::TraceRequestSchemaId,
 		WorldHostId,
 		FrameNumber,
 		ActiveTraceBatchToken,
 		TraceRequests.GetData(),
 		Capacity,
-		sizeof(FFinareTraceRequestV4),
+		sizeof(FFinareTraceRequest),
 		0,
 		0,
 	};
@@ -428,7 +428,7 @@ bool FFinareGameplayDataPlane::BeginTraceBatch(
 bool FFinareGameplayDataPlane::ExecuteTraceBatch(
 	uint64 BatchToken,
 	uint32 RequestCount,
-	FFinareTraceResultViewV4& OutView)
+	FFinareTraceResultView& OutView)
 {
 	check(IsInGameThread());
 	OutView = {};
@@ -442,7 +442,7 @@ bool FFinareGameplayDataPlane::ExecuteTraceBatch(
 	TraceResults.Reserve(static_cast<int32>(RequestCount));
 	for (uint32 Index = 0; Index < RequestCount; ++Index)
 	{
-		FFinareTraceRequestV4& Request = TraceRequests[static_cast<int32>(Index)];
+		FFinareTraceRequest& Request = TraceRequests[static_cast<int32>(Index)];
 		if (Request.SequenceId == 0)
 		{
 			Request.SequenceId =
@@ -454,7 +454,7 @@ bool FFinareGameplayDataPlane::ExecuteTraceBatch(
 	ActiveTraceBatchToken = 0;
 	OutView = {
 		UE::Finare::GameplayData::AbiVersion,
-		sizeof(FFinareTraceResultViewV4),
+		sizeof(FFinareTraceResultView),
 		UE::Finare::GameplayData::TraceResultSchemaId,
 		WorldHostId,
 		FrameNumber,
@@ -462,7 +462,7 @@ bool FFinareGameplayDataPlane::ExecuteTraceBatch(
 		TraceResults.GetData(),
 		static_cast<uint32>(TraceResults.Num()),
 		static_cast<uint32>(TraceResults.Max()),
-		sizeof(FFinareTraceResultV4),
+		sizeof(FFinareTraceResult),
 		0,
 	};
 	return true;
@@ -479,7 +479,7 @@ void FFinareGameplayDataPlane::CancelTraceBatch(uint64 BatchToken)
 
 bool FFinareGameplayDataPlane::BeginOverlapBatch(
 	uint32 Capacity,
-	FFinareOverlapRequestViewV1& OutView)
+	FFinareOverlapRequestView& OutView)
 {
 	check(IsInGameThread());
 	OutView = {};
@@ -507,14 +507,14 @@ bool FFinareGameplayDataPlane::BeginOverlapBatch(
 		UE::Finare::GameplayData::Private::AllocateNonZero(NextBatchToken);
 	OutView = {
 		UE::Finare::GameplayData::AbiVersion,
-		sizeof(FFinareOverlapRequestViewV1),
+		sizeof(FFinareOverlapRequestView),
 		UE::Finare::GameplayData::OverlapRequestSchemaId,
 		WorldHostId,
 		FrameNumber,
 		ActiveOverlapBatchToken,
 		OverlapRequests.GetData(),
 		Capacity,
-		sizeof(FFinareOverlapRequestV1),
+		sizeof(FFinareOverlapRequest),
 		0,
 		0,
 	};
@@ -524,7 +524,7 @@ bool FFinareGameplayDataPlane::BeginOverlapBatch(
 bool FFinareGameplayDataPlane::ExecuteOverlapBatch(
 	uint64 BatchToken,
 	uint32 RequestCount,
-	FFinareOverlapResultViewV1& OutView)
+	FFinareOverlapResultView& OutView)
 {
 	check(IsInGameThread());
 	OutView = {};
@@ -538,7 +538,7 @@ bool FFinareGameplayDataPlane::ExecuteOverlapBatch(
 	OverlapResults.Reserve(static_cast<int32>(RequestCount));
 	for (uint32 Index = 0; Index < RequestCount; ++Index)
 	{
-		FFinareOverlapRequestV1& Request =
+		FFinareOverlapRequest& Request =
 			OverlapRequests[static_cast<int32>(Index)];
 		if (Request.SequenceId == 0)
 		{
@@ -552,7 +552,7 @@ bool FFinareGameplayDataPlane::ExecuteOverlapBatch(
 	ActiveOverlapBatchToken = 0;
 	OutView = {
 		UE::Finare::GameplayData::AbiVersion,
-		sizeof(FFinareOverlapResultViewV1),
+		sizeof(FFinareOverlapResultView),
 		UE::Finare::GameplayData::OverlapResultSchemaId,
 		WorldHostId,
 		FrameNumber,
@@ -560,7 +560,7 @@ bool FFinareGameplayDataPlane::ExecuteOverlapBatch(
 		OverlapResults.GetData(),
 		static_cast<uint32>(OverlapResults.Num()),
 		static_cast<uint32>(OverlapResults.Max()),
-		sizeof(FFinareOverlapResultV1),
+		sizeof(FFinareOverlapResult),
 		0,
 	};
 	return true;
@@ -575,7 +575,7 @@ void FFinareGameplayDataPlane::CancelOverlapBatch(uint64 BatchToken)
 	}
 }
 
-EFinareGameplayDataPhaseV4 FFinareGameplayDataPlane::GetPhase() const
+EFinareGameplayDataPhase FFinareGameplayDataPlane::GetPhase() const
 {
 	return Phase;
 }
@@ -586,7 +586,7 @@ uint64 FFinareGameplayDataPlane::GetFrameNumber() const
 }
 
 bool FFinareGameplayDataPlane::GetTelemetry(
-	FFinareGameplayDataTelemetryV1& OutTelemetry) const
+	FFinareGameplayDataTelemetry& OutTelemetry) const
 {
 	check(IsInGameThread());
 	if (bShutdown || WorldHostId == 0)
@@ -596,7 +596,7 @@ bool FFinareGameplayDataPlane::GetTelemetry(
 	}
 	OutTelemetry = {
 		UE::Finare::DataPlaneSchema::Revision,
-		sizeof(FFinareGameplayDataTelemetryV1),
+		sizeof(FFinareGameplayDataTelemetry),
 		UE::Finare::DataPlaneSchema::CompatibilityId,
 		WorldHostId,
 		FrameNumber,
@@ -628,7 +628,7 @@ bool FFinareGameplayDataPlane::GetTelemetry(
 
 bool FFinareGameplayDataPlane::IsManagedPhase() const
 {
-	return !bShutdown && Phase == EFinareGameplayDataPhaseV4::ManagedTick &&
+	return !bShutdown && Phase == EFinareGameplayDataPhase::ManagedTick &&
 		World.IsValid() && ObjectRegistry != nullptr;
 }
 
@@ -683,15 +683,15 @@ void FFinareGameplayDataPlane::ExecuteCommittedCommands()
 		}
 		for (uint32 Index = 0; Index < Reservation.Count; ++Index)
 		{
-			FFinareCommandV4& Command =
+			FFinareCommand& Command =
 				Commands[static_cast<int32>(Reservation.Offset + Index)];
-			const FFinareGameplayEventV4 Event = ExecuteCommand(Command);
+			const FFinareGameplayEvent Event = ExecuteCommand(Command);
 			++TotalExecutedCommandCount;
 			LastExecutedSequenceId = Command.SequenceId;
 			const bool bOwnsArgument =
-				Event.Status == EFinareCommandStatusV4::Success &&
-				(Event.Kind == EFinareGameplayEventKindV4::ActorSpawned ||
-					Event.Kind == EFinareGameplayEventKindV4::EffectSpawned) &&
+				Event.Status == EFinareCommandStatus::Success &&
+				(Event.Kind == EFinareGameplayEventKind::ActorSpawned ||
+					Event.Kind == EFinareGameplayEventKind::EffectSpawned) &&
 				Event.Argument.ObjectHandle != 0;
 			QueueEvent(
 				Event,
@@ -702,27 +702,27 @@ void FFinareGameplayDataPlane::ExecuteCommittedCommands()
 	}
 }
 
-FFinareGameplayEventV4 FFinareGameplayDataPlane::ExecuteCommand(
-	FFinareCommandV4& Command)
+FFinareGameplayEvent FFinareGameplayDataPlane::ExecuteCommand(
+	FFinareCommand& Command)
 {
 	using namespace UE::Finare::GameplayData::Private;
-	FFinareGameplayEventV4 Event = MakeCommandEvent(Command, FrameNumber);
+	FFinareGameplayEvent Event = MakeCommandEvent(Command, FrameNumber);
 	UWorld* CurrentWorld = World.Get();
 	if (CurrentWorld == nullptr)
 	{
-		Event.Status = EFinareCommandStatusV4::ExecutionFailed;
+		Event.Status = EFinareCommandStatus::ExecutionFailed;
 		return Event;
 	}
 
 	UObject* TargetObject = nullptr;
-	EFinareCommandStatusV4 Status = EFinareCommandStatusV4::Success;
+	EFinareCommandStatus Status = EFinareCommandStatus::Success;
 	switch (Command.Type)
 	{
-	case EFinareCommandTypeV4::SetActorTransform:
+	case EFinareCommandType::SetActorTransform:
 		{
 			Status = ResolveObject(Command.Target, AActor::StaticClass(), TargetObject);
 			AActor* Actor = Cast<AActor>(TargetObject);
-			if (Status == EFinareCommandStatusV4::Success &&
+			if (Status == EFinareCommandStatus::Success &&
 				!Actor->SetActorTransform(
 					DecodeTransform(Command),
 					(Command.Flags & 1u) != 0,
@@ -731,35 +731,35 @@ FFinareGameplayEventV4 FFinareGameplayDataPlane::ExecuteCommand(
 						? ETeleportType::TeleportPhysics
 						: ETeleportType::None))
 			{
-				Status = EFinareCommandStatusV4::ExecutionFailed;
+				Status = EFinareCommandStatus::ExecutionFailed;
 			}
 			break;
 		}
-	case EFinareCommandTypeV4::SetActorVelocity:
+	case EFinareCommandType::SetActorVelocity:
 		{
 			Status = ResolveObject(Command.Target, AActor::StaticClass(), TargetObject);
 			AActor* Actor = Cast<AActor>(TargetObject);
 			UPrimitiveComponent* Root = Actor != nullptr
 				                            ? Cast<UPrimitiveComponent>(Actor->GetRootComponent())
 				                            : nullptr;
-			if (Status == EFinareCommandStatusV4::Success && Root == nullptr)
+			if (Status == EFinareCommandStatus::Success && Root == nullptr)
 			{
-				Status = EFinareCommandStatusV4::TypeMismatch;
+				Status = EFinareCommandStatus::TypeMismatch;
 			}
-			if (Status == EFinareCommandStatusV4::Success)
+			if (Status == EFinareCommandStatus::Success)
 			{
 				Root->SetPhysicsLinearVelocity(
 					FVector(Command.Vector0X, Command.Vector0Y, Command.Vector0Z));
 			}
 			break;
 		}
-	case EFinareCommandTypeV4::ApplyDamage:
+	case EFinareCommandType::ApplyDamage:
 		{
 			Status = ResolveObject(Command.Target, AActor::StaticClass(), TargetObject);
 			UObject* InstigatorObject = nullptr;
 			UObject* CauserObject = nullptr;
 			UObject* DamageTypeObject = nullptr;
-			if (Status == EFinareCommandStatusV4::Success)
+			if (Status == EFinareCommandStatus::Success)
 			{
 				Status = ResolveObject(
 					Command.Argument0,
@@ -767,7 +767,7 @@ FFinareGameplayEventV4 FFinareGameplayDataPlane::ExecuteCommand(
 					InstigatorObject,
 					true);
 			}
-			if (Status == EFinareCommandStatusV4::Success)
+			if (Status == EFinareCommandStatus::Success)
 			{
 				Status = ResolveObject(
 					Command.Argument1,
@@ -775,7 +775,7 @@ FFinareGameplayEventV4 FFinareGameplayDataPlane::ExecuteCommand(
 					CauserObject,
 					true);
 			}
-			if (Status == EFinareCommandStatusV4::Success)
+			if (Status == EFinareCommandStatus::Success)
 			{
 				Status = ResolveObject(
 					Command.Argument2,
@@ -783,7 +783,7 @@ FFinareGameplayEventV4 FFinareGameplayDataPlane::ExecuteCommand(
 					DamageTypeObject,
 					true);
 			}
-			if (Status == EFinareCommandStatusV4::Success)
+			if (Status == EFinareCommandStatus::Success)
 			{
 				Event.Value0 = UGameplayStatics::ApplyDamage(
 					CastChecked<AActor>(TargetObject),
@@ -791,11 +791,11 @@ FFinareGameplayEventV4 FFinareGameplayDataPlane::ExecuteCommand(
 					Cast<AController>(InstigatorObject),
 					Cast<AActor>(CauserObject),
 					Cast<UClass>(DamageTypeObject));
-				Event.Kind = EFinareGameplayEventKindV4::DamageApplied;
+				Event.Kind = EFinareGameplayEventKind::DamageApplied;
 			}
 			break;
 		}
-	case EFinareCommandTypeV4::SpawnActor:
+	case EFinareCommandType::SpawnActor:
 		{
 			UObject* ClassObject = nullptr;
 			Status = ResolveObject(
@@ -803,51 +803,51 @@ FFinareGameplayEventV4 FFinareGameplayDataPlane::ExecuteCommand(
 				UClass::StaticClass(),
 				ClassObject);
 			UClass* ActorClass = Cast<UClass>(ClassObject);
-			if (Status == EFinareCommandStatusV4::Success &&
+			if (Status == EFinareCommandStatus::Success &&
 				(ActorClass == nullptr || !ActorClass->IsChildOf(AActor::StaticClass())))
 			{
-				Status = EFinareCommandStatusV4::TypeMismatch;
+				Status = EFinareCommandStatus::TypeMismatch;
 			}
-			if (Status == EFinareCommandStatusV4::Success)
+			if (Status == EFinareCommandStatus::Success)
 			{
 				AActor* Spawned = CurrentWorld->SpawnActor<AActor>(
 					ActorClass,
 					DecodeTransform(Command));
 				if (Spawned == nullptr)
 				{
-					Status = EFinareCommandStatusV4::ExecutionFailed;
+					Status = EFinareCommandStatus::ExecutionFailed;
 				}
 				else
 				{
 					FFinareObjectHandle OwnedHandle;
 					Event.Argument = RegisterEventObject(Spawned, OwnedHandle);
-					Event.Kind = EFinareGameplayEventKindV4::ActorSpawned;
+					Event.Kind = EFinareGameplayEventKind::ActorSpawned;
 				}
 			}
 			break;
 		}
-	case EFinareCommandTypeV4::DestroyActor:
+	case EFinareCommandType::DestroyActor:
 		{
 			Status = ResolveObject(Command.Target, AActor::StaticClass(), TargetObject);
-			if (Status == EFinareCommandStatusV4::Success &&
+			if (Status == EFinareCommandStatus::Success &&
 				!CastChecked<AActor>(TargetObject)->Destroy())
 			{
-				Status = EFinareCommandStatusV4::ExecutionFailed;
+				Status = EFinareCommandStatus::ExecutionFailed;
 			}
-			if (Status == EFinareCommandStatusV4::Success)
+			if (Status == EFinareCommandStatus::Success)
 			{
-				Event.Kind = EFinareGameplayEventKindV4::ActorDestroyed;
+				Event.Kind = EFinareGameplayEventKind::ActorDestroyed;
 			}
 			break;
 		}
-	case EFinareCommandTypeV4::SpawnEmitter:
+	case EFinareCommandType::SpawnEmitter:
 		{
 			UObject* ParticleObject = nullptr;
 			Status = ResolveObject(
 				Command.Argument0,
 				UParticleSystem::StaticClass(),
 				ParticleObject);
-			if (Status == EFinareCommandStatusV4::Success)
+			if (Status == EFinareCommandStatus::Success)
 			{
 				UParticleSystemComponent* Component =
 					UGameplayStatics::SpawnEmitterAtLocation(
@@ -860,25 +860,25 @@ FFinareGameplayEventV4 FFinareGameplayDataPlane::ExecuteCommand(
 					if (FApp::CanEverRender() &&
 						!CurrentWorld->IsNetMode(NM_DedicatedServer))
 					{
-						Status = EFinareCommandStatusV4::ExecutionFailed;
+						Status = EFinareCommandStatus::ExecutionFailed;
 					}
 					else
 					{
-						Event.Kind = EFinareGameplayEventKindV4::EffectSpawned;
+						Event.Kind = EFinareGameplayEventKind::EffectSpawned;
 					}
 				}
 				else
 				{
 					FFinareObjectHandle OwnedHandle;
 					Event.Argument = RegisterEventObject(Component, OwnedHandle);
-					Event.Kind = EFinareGameplayEventKindV4::EffectSpawned;
+					Event.Kind = EFinareGameplayEventKind::EffectSpawned;
 				}
 			}
 			break;
 		}
-	case EFinareCommandTypeV4::None:
+	case EFinareCommandType::None:
 	default:
-		Status = EFinareCommandStatusV4::InvalidCommand;
+		Status = EFinareCommandStatus::InvalidCommand;
 		break;
 	}
 	Event.Status = Status;
@@ -886,7 +886,7 @@ FFinareGameplayEventV4 FFinareGameplayDataPlane::ExecuteCommand(
 }
 
 void FFinareGameplayDataPlane::QueueEvent(
-	const FFinareGameplayEventV4& Event,
+	const FFinareGameplayEvent& Event,
 	FFinareObjectHandle OwnedArgument)
 {
 	if (PendingEvents.Num() >=
@@ -907,8 +907,8 @@ void FFinareGameplayDataPlane::QueueEvent(
 	}
 }
 
-EFinareCommandStatusV4 FFinareGameplayDataPlane::ResolveObject(
-	const FFinareSharedObjectHandleV4& Handle,
+EFinareCommandStatus FFinareGameplayDataPlane::ResolveObject(
+	const FFinareSharedObjectHandle& Handle,
 	UClass* ExpectedClass,
 	UObject*& OutObject,
 	bool bAllowNull) const
@@ -917,16 +917,16 @@ EFinareCommandStatusV4 FFinareGameplayDataPlane::ResolveObject(
 	if (Handle.ObjectHandle == 0)
 	{
 		return bAllowNull
-			       ? EFinareCommandStatusV4::Success
-			       : EFinareCommandStatusV4::StaleHandle;
+			       ? EFinareCommandStatus::Success
+			       : EFinareCommandStatus::StaleHandle;
 	}
 	if (Handle.WorldHostId != WorldHostId)
 	{
-		return EFinareCommandStatusV4::WorldMismatch;
+		return EFinareCommandStatus::WorldMismatch;
 	}
 	if (ObjectRegistry == nullptr)
 	{
-		return EFinareCommandStatusV4::StaleHandle;
+		return EFinareCommandStatus::StaleHandle;
 	}
 	FFinareObjectHandleResult Result;
 	OutObject = ObjectRegistry->ResolveObject({Handle.ObjectHandle}, Result);
@@ -937,12 +937,12 @@ EFinareCommandStatusV4 FFinareGameplayDataPlane::ResolveObject(
 	if (ExpectedClass != nullptr && !OutObject->IsA(ExpectedClass))
 	{
 		OutObject = nullptr;
-		return EFinareCommandStatusV4::TypeMismatch;
+		return EFinareCommandStatus::TypeMismatch;
 	}
-	return EFinareCommandStatusV4::Success;
+	return EFinareCommandStatus::Success;
 }
 
-FFinareSharedObjectHandleV4
+FFinareSharedObjectHandle
 FFinareGameplayDataPlane::RegisterEventObject(
 	UObject* Object,
 	FFinareObjectHandle& OutOwnedHandle)
@@ -955,17 +955,17 @@ FFinareGameplayDataPlane::RegisterEventObject(
 	FFinareObjectHandleResult Result;
 	OutOwnedHandle = ObjectRegistry->RegisterObject(Object, Result);
 	return Result.IsSuccess()
-		       ? FFinareSharedObjectHandleV4{WorldHostId, OutOwnedHandle.Value}
-		       : FFinareSharedObjectHandleV4{};
+		       ? FFinareSharedObjectHandle{WorldHostId, OutOwnedHandle.Value}
+		       : FFinareSharedObjectHandle{};
 }
 
-FFinareTraceResultV4 FFinareGameplayDataPlane::ExecuteTrace(
-	const FFinareTraceRequestV4& Request)
+FFinareTraceResult FFinareGameplayDataPlane::ExecuteTrace(
+	const FFinareTraceRequest& Request)
 {
-	FFinareTraceResultV4 Result;
+	FFinareTraceResult Result;
 	Result.SequenceId = Request.SequenceId;
 	UWorld* CurrentWorld = World.Get();
-	const FFinareSharedObjectHandleV4 IgnoredActors[] = {
+	const FFinareSharedObjectHandle IgnoredActors[] = {
 		Request.IgnoreActor0,
 		Request.IgnoreActor1,
 		Request.IgnoreActor2,
@@ -974,7 +974,7 @@ FFinareTraceResultV4 FFinareGameplayDataPlane::ExecuteTrace(
 	if (CurrentWorld == nullptr || Request.CollisionChannel >= ECC_MAX ||
 		Request.IgnoreActorCount > UE_ARRAY_COUNT(IgnoredActors))
 	{
-		Result.Status = EFinareTraceStatusV4::InvalidRequest;
+		Result.Status = EFinareTraceStatus::InvalidRequest;
 		return Result;
 	}
 
@@ -982,15 +982,15 @@ FFinareTraceResultV4 FFinareGameplayDataPlane::ExecuteTrace(
 	for (uint8 Index = 0; Index < Request.IgnoreActorCount; ++Index)
 	{
 		UObject* IgnoredObject = nullptr;
-		const EFinareCommandStatusV4 ResolveStatus = ResolveObject(
+		const EFinareCommandStatus ResolveStatus = ResolveObject(
 			IgnoredActors[Index],
 			AActor::StaticClass(),
 			IgnoredObject);
-		if (ResolveStatus != EFinareCommandStatusV4::Success)
+		if (ResolveStatus != EFinareCommandStatus::Success)
 		{
-			Result.Status = ResolveStatus == EFinareCommandStatusV4::WorldMismatch
-				                ? EFinareTraceStatusV4::WorldMismatch
-				                : EFinareTraceStatusV4::StaleHandle;
+			Result.Status = ResolveStatus == EFinareCommandStatus::WorldMismatch
+				                ? EFinareTraceStatus::WorldMismatch
+				                : EFinareTraceStatus::StaleHandle;
 			return Result;
 		}
 		QueryParams.AddIgnoredActor(CastChecked<AActor>(IgnoredObject));
@@ -1004,14 +1004,14 @@ FFinareTraceResultV4 FFinareGameplayDataPlane::ExecuteTrace(
 		static_cast<ECollisionChannel>(Request.CollisionChannel);
 	switch (Request.Shape)
 	{
-	case EFinareTraceShapeV4::Line:
+	case EFinareTraceShape::Line:
 		bHit = CurrentWorld->LineTraceSingleByChannel(
 			Hit, Start, End, Channel, QueryParams);
 		break;
-	case EFinareTraceShapeV4::Sphere:
+	case EFinareTraceShape::Sphere:
 		if (Request.ExtentX <= 0.0)
 		{
-			Result.Status = EFinareTraceStatusV4::InvalidRequest;
+			Result.Status = EFinareTraceStatus::InvalidRequest;
 			return Result;
 		}
 		bHit = CurrentWorld->SweepSingleByChannel(
@@ -1023,11 +1023,11 @@ FFinareTraceResultV4 FFinareGameplayDataPlane::ExecuteTrace(
 			FCollisionShape::MakeSphere(Request.ExtentX),
 			QueryParams);
 		break;
-	case EFinareTraceShapeV4::Box:
+	case EFinareTraceShape::Box:
 		if (Request.ExtentX <= 0.0 || Request.ExtentY <= 0.0 ||
 			Request.ExtentZ <= 0.0)
 		{
-			Result.Status = EFinareTraceStatusV4::InvalidRequest;
+			Result.Status = EFinareTraceStatus::InvalidRequest;
 			return Result;
 		}
 		bHit = CurrentWorld->SweepSingleByChannel(
@@ -1045,21 +1045,21 @@ FFinareTraceResultV4 FFinareGameplayDataPlane::ExecuteTrace(
 			QueryParams);
 		break;
 	default:
-		Result.Status = EFinareTraceStatusV4::InvalidRequest;
+		Result.Status = EFinareTraceStatus::InvalidRequest;
 		return Result;
 	}
 
-	Result.Status = EFinareTraceStatusV4::Success;
+	Result.Status = EFinareTraceStatus::Success;
 	if (!bHit)
 	{
 		return Result;
 	}
-	Result.Flags = EFinareTraceResultFlagsV4::BlockingHit;
+	Result.Flags = EFinareTraceResultFlags::BlockingHit;
 	if (Hit.bStartPenetrating)
 	{
-		Result.Flags = static_cast<EFinareTraceResultFlagsV4>(
+		Result.Flags = static_cast<EFinareTraceResultFlags>(
 			static_cast<uint8>(Result.Flags) |
-			static_cast<uint8>(EFinareTraceResultFlagsV4::StartPenetrating));
+			static_cast<uint8>(EFinareTraceResultFlags::StartPenetrating));
 	}
 	Result.FaceIndex = Hit.FaceIndex;
 	Result.Distance = Hit.Distance;
@@ -1094,13 +1094,13 @@ FFinareTraceResultV4 FFinareGameplayDataPlane::ExecuteTrace(
 	return Result;
 }
 
-FFinareOverlapResultV1 FFinareGameplayDataPlane::ExecuteOverlap(
-	const FFinareOverlapRequestV1& Request)
+FFinareOverlapResult FFinareGameplayDataPlane::ExecuteOverlap(
+	const FFinareOverlapRequest& Request)
 {
-	FFinareOverlapResultV1 Result;
+	FFinareOverlapResult Result;
 	Result.SequenceId = Request.SequenceId;
 	UWorld* CurrentWorld = World.Get();
-	const FFinareSharedObjectHandleV4 IgnoredActors[] = {
+	const FFinareSharedObjectHandle IgnoredActors[] = {
 		Request.IgnoreActor0,
 		Request.IgnoreActor1,
 		Request.IgnoreActor2,
@@ -1109,7 +1109,7 @@ FFinareOverlapResultV1 FFinareGameplayDataPlane::ExecuteOverlap(
 	if (CurrentWorld == nullptr || Request.CollisionChannel >= ECC_MAX ||
 		Request.IgnoreActorCount > UE_ARRAY_COUNT(IgnoredActors))
 	{
-		Result.Status = EFinareTraceStatusV4::InvalidRequest;
+		Result.Status = EFinareTraceStatus::InvalidRequest;
 		return Result;
 	}
 
@@ -1118,16 +1118,16 @@ FFinareOverlapResultV1 FFinareGameplayDataPlane::ExecuteOverlap(
 	for (uint8 Index = 0; Index < Request.IgnoreActorCount; ++Index)
 	{
 		UObject* IgnoredObject = nullptr;
-		const EFinareCommandStatusV4 ResolveStatus = ResolveObject(
+		const EFinareCommandStatus ResolveStatus = ResolveObject(
 			IgnoredActors[Index],
 			AActor::StaticClass(),
 			IgnoredObject);
-		if (ResolveStatus != EFinareCommandStatusV4::Success)
+		if (ResolveStatus != EFinareCommandStatus::Success)
 		{
 			Result.Status = ResolveStatus ==
-			                EFinareCommandStatusV4::WorldMismatch
-				                ? EFinareTraceStatusV4::WorldMismatch
-				                : EFinareTraceStatusV4::StaleHandle;
+			                EFinareCommandStatus::WorldMismatch
+				                ? EFinareTraceStatus::WorldMismatch
+				                : EFinareTraceStatus::StaleHandle;
 			return Result;
 		}
 		QueryParams.AddIgnoredActor(CastChecked<AActor>(IgnoredObject));
@@ -1137,19 +1137,19 @@ FFinareOverlapResultV1 FFinareGameplayDataPlane::ExecuteOverlap(
 	FQuat Rotation = FQuat::Identity;
 	switch (Request.Shape)
 	{
-	case EFinareTraceShapeV4::Sphere:
+	case EFinareTraceShape::Sphere:
 		if (Request.ExtentX <= 0.0)
 		{
-			Result.Status = EFinareTraceStatusV4::InvalidRequest;
+			Result.Status = EFinareTraceStatus::InvalidRequest;
 			return Result;
 		}
 		Shape = FCollisionShape::MakeSphere(Request.ExtentX);
 		break;
-	case EFinareTraceShapeV4::Box:
+	case EFinareTraceShape::Box:
 		if (Request.ExtentX <= 0.0 || Request.ExtentY <= 0.0 ||
 			Request.ExtentZ <= 0.0)
 		{
-			Result.Status = EFinareTraceStatusV4::InvalidRequest;
+			Result.Status = EFinareTraceStatus::InvalidRequest;
 			return Result;
 		}
 		Shape = FCollisionShape::MakeBox(
@@ -1161,7 +1161,7 @@ FFinareOverlapResultV1 FFinareGameplayDataPlane::ExecuteOverlap(
 			Request.RotationW).GetNormalized();
 		break;
 	default:
-		Result.Status = EFinareTraceStatusV4::InvalidRequest;
+		Result.Status = EFinareTraceStatus::InvalidRequest;
 		return Result;
 	}
 
@@ -1173,7 +1173,7 @@ FFinareOverlapResultV1 FFinareGameplayDataPlane::ExecuteOverlap(
 		static_cast<ECollisionChannel>(Request.CollisionChannel),
 		Shape,
 		QueryParams);
-	Result.Status = EFinareTraceStatusV4::Success;
+	Result.Status = EFinareTraceStatus::Success;
 	for (const FOverlapResult& Overlap : Overlaps)
 	{
 		AActor* Actor = Overlap.GetActor();
@@ -1182,7 +1182,7 @@ FFinareOverlapResultV1 FFinareGameplayDataPlane::ExecuteOverlap(
 		{
 			continue;
 		}
-		Result.Flags = EFinareOverlapResultFlagsV1::HasOverlap;
+		Result.Flags = EFinareOverlapResultFlags::HasOverlap;
 		FFinareObjectHandle OwnedActorHandle;
 		Result.HitActor = RegisterEventObject(Actor, OwnedActorHandle);
 		if (!OwnedActorHandle.IsNull())
@@ -1208,7 +1208,7 @@ void FFinareGameplayDataPlane::Shutdown()
 		return;
 	}
 	bShutdown = true;
-	Phase = EFinareGameplayDataPhaseV4::ShuttingDown;
+	Phase = EFinareGameplayDataPhase::ShuttingDown;
 	if (ObjectRegistry != nullptr)
 	{
 		auto ReleaseHandles = [this](TArray<FFinareObjectHandle>& Handles)

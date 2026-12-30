@@ -59,19 +59,19 @@ public sealed class UnrealCompiledCodecTests
         // Arity 1
         var s1 = new Struct1(42);
         int bytes = 0;
-        Assert.True(UnrealNativeValueCodecV3.TryEncode(s1, arena, ref bytes, out UnrealNativeValueV3 c1, out var cap1));
-        Assert.Equal(UnrealNativeCapabilitiesV3.FixedScalars | UnrealNativeCapabilitiesV3.Structs, cap1);
-        Assert.True(UnrealNativeValueCodecV3.TryDecode(c1, arena, bytes, out Struct1 d1));
+        Assert.True(UnrealNativeValueCodec.TryEncode(s1, arena, ref bytes, out UnrealNativeValue c1, out var cap1));
+        Assert.Equal(UnrealNativeCapabilities.FixedScalars | UnrealNativeCapabilities.Structs, cap1);
+        Assert.True(UnrealNativeValueCodec.TryDecode(c1, arena, bytes, out Struct1 d1));
         Assert.Equal(s1, d1);
 
         // Arity 3 with nested array + string + int (matches PuertsTestStruct shape)
         var s3 = new Struct3([1, 2, 3], "hello-wave3", 99);
         bytes = 0;
-        Assert.True(UnrealNativeValueCodecV3.TryEncode(s3, arena, ref bytes, out UnrealNativeValueV3 c3, out var cap3));
-        Assert.True(cap3.HasFlag(UnrealNativeCapabilitiesV3.Structs));
-        Assert.True(cap3.HasFlag(UnrealNativeCapabilitiesV3.Containers));
-        Assert.True(cap3.HasFlag(UnrealNativeCapabilitiesV3.Utf8Text));
-        Assert.True(UnrealNativeValueCodecV3.TryDecode(c3, arena, bytes, out Struct3 d3));
+        Assert.True(UnrealNativeValueCodec.TryEncode(s3, arena, ref bytes, out UnrealNativeValue c3, out var cap3));
+        Assert.True(cap3.HasFlag(UnrealNativeCapabilities.Structs));
+        Assert.True(cap3.HasFlag(UnrealNativeCapabilities.Containers));
+        Assert.True(cap3.HasFlag(UnrealNativeCapabilities.Utf8Text));
+        Assert.True(UnrealNativeValueCodec.TryDecode(c3, arena, bytes, out Struct3 d3));
         Assert.Equal(s3.X, d3.X);
         Assert.Equal(s3.S, d3.S);
         Assert.Equal(s3.Arr, d3.Arr);
@@ -79,15 +79,15 @@ public sealed class UnrealCompiledCodecTests
         // Arity 4 POD floats
         var s4 = new Struct4Pod(1.25f, -2.5f, 3.75f, 4.0f);
         bytes = 0;
-        Assert.True(UnrealNativeValueCodecV3.TryEncode(s4, arena, ref bytes, out UnrealNativeValueV3 c4, out _));
-        Assert.True(UnrealNativeValueCodecV3.TryDecode(c4, arena, bytes, out Struct4Pod d4));
+        Assert.True(UnrealNativeValueCodec.TryEncode(s4, arena, ref bytes, out UnrealNativeValue c4, out _));
+        Assert.True(UnrealNativeValueCodec.TryDecode(c4, arena, bytes, out Struct4Pod d4));
         Assert.Equal(s4, d4);
 
         // Nested struct + enum
         var nested = new StructNested(s3, new TestCodecEnum(7));
         bytes = 0;
-        Assert.True(UnrealNativeValueCodecV3.TryEncode(nested, arena, ref bytes, out UnrealNativeValueV3 cn, out _));
-        Assert.True(UnrealNativeValueCodecV3.TryDecode(cn, arena, bytes, out StructNested dn));
+        Assert.True(UnrealNativeValueCodec.TryEncode(nested, arena, ref bytes, out UnrealNativeValue cn, out _));
+        Assert.True(UnrealNativeValueCodec.TryDecode(cn, arena, bytes, out StructNested dn));
         Assert.Equal(nested.Tag, dn.Tag);
         Assert.Equal(nested.Inner.S, dn.Inner.S);
         Assert.Equal(nested.Inner.Arr, dn.Inner.Arr);
@@ -95,8 +95,8 @@ public sealed class UnrealCompiledCodecTests
         // Arity 9 (>8 GeneralStructCodec fallback)
         var s9 = new Struct9(0, 1, 2, 3, 4, 5, 6, 7, "nine");
         bytes = 0;
-        Assert.True(UnrealNativeValueCodecV3.TryEncode(s9, arena, ref bytes, out UnrealNativeValueV3 c9, out _));
-        Assert.True(UnrealNativeValueCodecV3.TryDecode(c9, arena, bytes, out Struct9 d9));
+        Assert.True(UnrealNativeValueCodec.TryEncode(s9, arena, ref bytes, out UnrealNativeValue c9, out _));
+        Assert.True(UnrealNativeValueCodec.TryDecode(c9, arena, bytes, out Struct9 d9));
         Assert.Equal(s9, d9);
     }
 
@@ -108,41 +108,41 @@ public sealed class UnrealCompiledCodecTests
         // Set<UnrealName>
         IReadOnlySet<UnrealName> names = new HashSet<UnrealName> { new("Alpha"), new("Beta") };
         int bytes = 0;
-        Assert.True(UnrealNativeValueCodecV3.TryEncode(names, arena, ref bytes, out UnrealNativeValueV3 setCell, out _));
-        Assert.True(UnrealNativeValueCodecV3.TryDecode(setCell, arena, bytes, out IReadOnlySet<UnrealName> decodedNames));
+        Assert.True(UnrealNativeValueCodec.TryEncode(names, arena, ref bytes, out UnrealNativeValue setCell, out _));
+        Assert.True(UnrealNativeValueCodec.TryDecode(setCell, arena, bytes, out IReadOnlySet<UnrealName> decodedNames));
         Assert.Equal(2, decodedNames.Count);
         Assert.Contains(new UnrealName("Alpha"), decodedNames);
 
         // Dictionary<string, int>
         IReadOnlyDictionary<string, int> map = new Dictionary<string, int> { ["k1"] = 10, ["k2"] = 20 };
         bytes = 0;
-        Assert.True(UnrealNativeValueCodecV3.TryEncode(map, arena, ref bytes, out UnrealNativeValueV3 mapCell, out _));
-        Assert.True(UnrealNativeValueCodecV3.TryDecode(mapCell, arena, bytes, out IReadOnlyDictionary<string, int> decodedMap));
+        Assert.True(UnrealNativeValueCodec.TryEncode(map, arena, ref bytes, out UnrealNativeValue mapCell, out _));
+        Assert.True(UnrealNativeValueCodec.TryDecode(mapCell, arena, bytes, out IReadOnlyDictionary<string, int> decodedMap));
         Assert.Equal(20, decodedMap["k2"]);
 
         // Vector, Rotator, Transform
         var vec = new UnrealVector(1.0, 2.0, 3.0);
-        Assert.True(UnrealNativeFixedValueCodecV3.TryEncode(vec, out UnrealNativeValueV3 fixedVec));
-        Assert.True(UnrealNativeFixedValueCodecV3.TryDecode(fixedVec, out UnrealVector decodedVec));
+        Assert.True(UnrealNativeFixedValueCodec.TryEncode(vec, out UnrealNativeValue fixedVec));
+        Assert.True(UnrealNativeFixedValueCodec.TryDecode(fixedVec, out UnrealVector decodedVec));
         Assert.Equal(vec, decodedVec);
 
         var rot = new UnrealRotator(10.0, 20.0, 30.0);
-        Assert.True(UnrealNativeFixedValueCodecV3.TryEncode(rot, out UnrealNativeValueV3 fixedRot));
-        Assert.True(UnrealNativeFixedValueCodecV3.TryDecode(fixedRot, out UnrealRotator decodedRot));
+        Assert.True(UnrealNativeFixedValueCodec.TryEncode(rot, out UnrealNativeValue fixedRot));
+        Assert.True(UnrealNativeFixedValueCodec.TryDecode(fixedRot, out UnrealRotator decodedRot));
         Assert.Equal(rot, decodedRot);
 
         var xform = new UnrealTransform(new UnrealQuaternion(0, 0, 0, 1), vec, new UnrealVector(2, 2, 2));
         bytes = 0;
-        Assert.True(UnrealNativeValueCodecV3.TryEncode(xform, arena, ref bytes, out UnrealNativeValueV3 xfCell, out _));
-        Assert.True(UnrealNativeValueCodecV3.TryDecode(xfCell, arena, bytes, out UnrealTransform decodedXf));
+        Assert.True(UnrealNativeValueCodec.TryEncode(xform, arena, ref bytes, out UnrealNativeValue xfCell, out _));
+        Assert.True(UnrealNativeValueCodec.TryDecode(xfCell, arena, bytes, out UnrealTransform decodedXf));
         Assert.Equal(xform, decodedXf);
 
         // Inline scalars in fixed codec
-        Assert.True(UnrealNativeFixedValueCodecV3.TryEncode(123L, out UnrealNativeValueV3 fixedI64));
-        Assert.True(UnrealNativeFixedValueCodecV3.TryDecode(fixedI64, out long dI64));
+        Assert.True(UnrealNativeFixedValueCodec.TryEncode(123L, out UnrealNativeValue fixedI64));
+        Assert.True(UnrealNativeFixedValueCodec.TryDecode(fixedI64, out long dI64));
         Assert.Equal(123L, dI64);
-        Assert.True(UnrealNativeFixedValueCodecV3.TryEncode(2.5, out UnrealNativeValueV3 fixedF64));
-        Assert.True(UnrealNativeFixedValueCodecV3.TryDecode(fixedF64, out double dF64));
+        Assert.True(UnrealNativeFixedValueCodec.TryEncode(2.5, out UnrealNativeValue fixedF64));
+        Assert.True(UnrealNativeFixedValueCodec.TryDecode(fixedF64, out double dF64));
         Assert.Equal(2.5, dF64);
     }
 
@@ -154,29 +154,29 @@ public sealed class UnrealCompiledCodecTests
         // Wrong TypeId & wrong field count
         int bytes = 0;
         var s1 = new Struct1(5);
-        Assert.True(UnrealNativeValueCodecV3.TryEncode(s1, arena, ref bytes, out UnrealNativeValueV3 cell, out _));
+        Assert.True(UnrealNativeValueCodec.TryEncode(s1, arena, ref bytes, out UnrealNativeValue cell, out _));
         var badTypeId = cell;
         badTypeId.TypeId ^= 1;
-        Assert.False(UnrealNativeValueCodecV3.TryDecode(badTypeId, arena, bytes, out Struct1 _));
+        Assert.False(UnrealNativeValueCodec.TryDecode(badTypeId, arena, bytes, out Struct1 _));
         var badCount = cell;
         badCount.Payload2 = 2;
-        Assert.False(UnrealNativeValueCodecV3.TryDecode(badCount, arena, bytes, out Struct1 _));
+        Assert.False(UnrealNativeValueCodec.TryDecode(badCount, arena, bytes, out Struct1 _));
 
         // Out-of-bounds / truncated arena
-        Assert.False(UnrealNativeValueCodecV3.TryDecode(cell, arena, bytes - 1, out Struct1 _));
+        Assert.False(UnrealNativeValueCodec.TryDecode(cell, arena, bytes - 1, out Struct1 _));
         Span<byte> tiny = stackalloc byte[8];
         int tinyBytes = 0;
-        Assert.False(UnrealNativeValueCodecV3.TryEncode(s1, tiny, ref tinyBytes, out _, out _));
+        Assert.False(UnrealNativeValueCodec.TryEncode(s1, tiny, ref tinyBytes, out _, out _));
 
         // Null array element rejected
         IReadOnlyList<string> withNull = ["ok", null!];
         bytes = 0;
-        Assert.False(UnrealNativeValueCodecV3.TryEncode(withNull, arena, ref bytes, out _, out _));
+        Assert.False(UnrealNativeValueCodec.TryEncode(withNull, arena, ref bytes, out _, out _));
 
         // Duplicate UnrealName in Set ("None" == "") rejected
         IReadOnlySet<UnrealName> dupNames = new HashSet<UnrealName> { new("None"), new("") };
         bytes = 0;
-        Assert.False(UnrealNativeValueCodecV3.TryEncode(dupNames, arena, ref bytes, out _, out _));
+        Assert.False(UnrealNativeValueCodec.TryEncode(dupNames, arena, ref bytes, out _, out _));
 
         // Recursion depth > 16 rejected on decode
         var node = new RecursiveNode([]);
@@ -186,8 +186,8 @@ public sealed class UnrealCompiledCodecTests
         }
         byte[] largeArena = new byte[128 * 1024];
         bytes = 0;
-        Assert.True(UnrealNativeValueCodecV3.TryEncode(node, largeArena, ref bytes, out UnrealNativeValueV3 deepCell, out _));
-        Assert.False(UnrealNativeValueCodecV3.TryDecode(deepCell, largeArena, bytes, out RecursiveNode _));
+        Assert.True(UnrealNativeValueCodec.TryEncode(node, largeArena, ref bytes, out UnrealNativeValue deepCell, out _));
+        Assert.False(UnrealNativeValueCodec.TryDecode(deepCell, largeArena, bytes, out RecursiveNode _));
     }
 
     [Fact]
@@ -217,15 +217,15 @@ public sealed class UnrealCompiledCodecTests
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void ExerciseDynamicStruct(Type structType)
     {
-        Assert.True(UnrealNativeValueCodecV3.TryCreateResultDescriptor(structType, out _, out _));
+        Assert.True(UnrealNativeValueCodec.TryCreateResultDescriptor(structType, out _, out _));
         object instance = Activator.CreateInstance(structType, 77)!;
         Span<byte> arena = stackalloc byte[512];
         int bytes = 0;
-        Assert.True(UnrealNativeValueCodecV3.TryEncodeObject(instance, structType, arena, ref bytes, out UnrealNativeValueV3 cell, out _));
-        Assert.True(UnrealNativeValueCodecV3.TryDecodeObject(structType, cell, arena, bytes, out object? decoded));
+        Assert.True(UnrealNativeValueCodec.TryEncodeObject(instance, structType, arena, ref bytes, out UnrealNativeValue cell, out _));
+        Assert.True(UnrealNativeValueCodec.TryDecodeObject(structType, cell, arena, bytes, out object? decoded));
         Assert.Equal(77, structType.GetProperty("Value")!.GetValue(decoded));
 
-        MethodInfo genericDesc = typeof(UnrealNativeValueCodecV3)
+        MethodInfo genericDesc = typeof(UnrealNativeValueCodec)
             .GetMethods(BindingFlags.Public | BindingFlags.Static)
             .First(m => m.Name == "TryCreateResultDescriptor" && m.IsGenericMethodDefinition)
             .MakeGenericMethod(structType);
@@ -243,8 +243,8 @@ public sealed class UnrealCompiledCodecTests
     {
         Span<byte> arena = stackalloc byte[512];
         int bytes = 0;
-        Assert.True(UnrealNativeValueCodecV3.TryEncode(value, arena, ref bytes, out UnrealNativeValueV3 cell, out _));
-        Assert.True(UnrealNativeValueCodecV3.TryDecode(cell, arena, bytes, out T decoded));
+        Assert.True(UnrealNativeValueCodec.TryEncode(value, arena, ref bytes, out UnrealNativeValue cell, out _));
+        Assert.True(UnrealNativeValueCodec.TryDecode(cell, arena, bytes, out T decoded));
         Assert.Equal(value, decoded);
     }
 

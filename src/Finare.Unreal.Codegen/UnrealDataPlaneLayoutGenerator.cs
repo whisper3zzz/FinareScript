@@ -224,16 +224,16 @@ public sealed class UnrealDataPlaneLayoutGenerator
         source.AppendLine();
         source.AppendLine("namespace Finare.Unreal;");
         source.AppendLine();
-        source.AppendLine("public static class UnrealDataPlaneLayoutV1");
+        source.AppendLine("public static class UnrealDataPlaneLayout");
         source.AppendLine("{");
         source.AppendLine($"    public const uint Revision = {schema.Revision}U;");
         source.AppendLine($"    public const ulong CompatibilityId = {Hex(compatibilityId, "UL")};");
         source.AppendLine($"    public const ulong SchemaFingerprint = {Hex(fingerprint, "UL")};");
         source.AppendLine("}");
         source.AppendLine();
-        EmitManagedConstants(source, schema, structs, "shared", "UnrealSharedDataAbiV4");
+        EmitManagedConstants(source, schema, structs, "shared", "UnrealSharedDataAbi");
         source.AppendLine();
-        EmitManagedConstants(source, schema, structs, "gameplay", "UnrealGameplayDataAbiV4");
+        EmitManagedConstants(source, schema, structs, "gameplay", "UnrealGameplayDataAbi");
 
         foreach (UnrealDataPlaneEnum item in schema.Enums)
         {

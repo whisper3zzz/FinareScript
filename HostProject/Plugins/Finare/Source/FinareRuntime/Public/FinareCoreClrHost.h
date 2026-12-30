@@ -1,7 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "FinareHostApiV2.h"
+#include "FinareHostApi.h"
 
 class FFinareNativeBridgeContext;
 
@@ -20,7 +20,7 @@ public:
 
 	bool Initialize();
 	bool HasManagedConstruction(const FString& Program, const FString& Type, bool& OutHasHook, FString& OutDigest, FString& OutError);
-	bool ConstructManagedObject(void* Context, const FFinareHostApiV2* HostApi,
+	bool ConstructManagedObject(void* Context, const FFinareHostApi* HostApi,
 		const void* Operations, uint64 Host, bool bIsCDO, const FString& Program,
 		const FString& Type, FString& OutError);
 	void Shutdown();
@@ -31,7 +31,7 @@ public:
 	bool CreateManagedWorld(
 		uint64 WorldHostId,
 		FFinareNativeBridgeContext* Context,
-		const FFinareHostApiV2* HostApi,
+		const FFinareHostApi* HostApi,
 		FString& OutError);
 	bool DestroyManagedWorld(uint64 WorldHostId, FString& OutError);
 	bool CreateManagedScript(
@@ -109,13 +109,13 @@ public:
 		uint64 Source,
 		uint64 Argument,
 		FString& OutError);
-	bool InvokeManagedScriptFunctionV2(
+	bool InvokeManagedScriptFunction(
 		uint64 WorldHostId,
 		uint64 InstanceId,
 		const FString& AssemblyPath,
 		const FString& TypeName,
 		const FString& FunctionName,
-		FFinareNativeCallFrameV3& Frame,
+		FFinareNativeCallFrame& Frame,
 		FString& OutError);
 	bool ReloadManagedScript(
 		uint64 WorldHostId,
@@ -199,7 +199,7 @@ private:
 	EFinareCoreClrHostState State = EFinareCoreClrHostState::Stopped;
 	void* HostFxrLibrary = nullptr;
 	void* LoadAssemblyAndGetFunctionPointer = nullptr;
-	FFinareManagedEntryApiV2 ManagedEntryApi = {};
+	FFinareManagedEntryApi ManagedEntryApi = {};
 	FString LoadedHostFxrPath;
 	FString LastError;
 };

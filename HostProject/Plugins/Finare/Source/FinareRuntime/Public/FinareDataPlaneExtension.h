@@ -57,7 +57,7 @@ public:
 		const FFinareDataPlaneExtensionDescriptor& Extension,
 		const FFinareDataPlaneExtensionChannelDescriptor& Channel,
 		EFinareDataPlaneExtensionChannelKind ExpectedKind,
-		EFinareGameplayDataPhaseV4 CurrentPhase,
+		EFinareGameplayDataPhase CurrentPhase,
 		uint32 EntrySize,
 		const void* Entries,
 		uint32 EntryCount,

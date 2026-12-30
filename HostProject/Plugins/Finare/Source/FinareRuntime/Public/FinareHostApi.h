@@ -11,17 +11,14 @@
 #define FINARE_ABI_CALL
 #endif
 
-struct FFinareHostApiV2;
+struct FFinareHostApi;
 
-using FFinareValueV2 = FFinareNativeValueV3;
-using FFinareCallFrameV2 = FFinareNativeCallFrameV3;
-
-namespace UE::Finare::HostAbiV2
+namespace UE::Finare::HostAbi
 {
 	inline constexpr uint32 AbiVersion = 2;
 }
 
-enum class EFinareHostCapabilitiesV2 : uint64
+enum class EFinareHostCapabilities : uint64
 {
 	None = 0,
 	Dispatch = 1ull << 0,
@@ -31,9 +28,9 @@ enum class EFinareHostCapabilitiesV2 : uint64
 	ManagedEntry = 1ull << 4,
 };
 
-ENUM_CLASS_FLAGS(EFinareHostCapabilitiesV2);
+ENUM_CLASS_FLAGS(EFinareHostCapabilities);
 
-enum class EFinareNativeObjectCapabilitiesV2 : uint64
+enum class EFinareNativeObjectCapabilities : uint64
 {
 	None = 0,
 	ObjectArguments = 1ull << 0,
@@ -41,24 +38,24 @@ enum class EFinareNativeObjectCapabilitiesV2 : uint64
 	MemoryBorrow = 1ull << 2,
 };
 
-ENUM_CLASS_FLAGS(EFinareNativeObjectCapabilitiesV2);
+ENUM_CLASS_FLAGS(EFinareNativeObjectCapabilities);
 
-using FFinareExecuteByPathV2 = void (FINARE_ABI_CALL *)(
+using FFinareExecuteByPath = void (FINARE_ABI_CALL *)(
 	void* Context,
 	uint64 Target,
 	const uint8* PathData,
 	int32 PathLength,
-	FFinareCallFrameV2* Frame);
+	FFinareNativeCallFrame* Frame);
 
-using FFinareExecuteNativeDataV2 = void (FINARE_ABI_CALL *)(
+using FFinareExecuteNativeData = void (FINARE_ABI_CALL *)(
 	void* Context,
 	uint64 Target,
 	const uint8* PathData,
 	int32 PathLength,
 	uint8 Operation,
-	FFinareCallFrameV2* Frame);
+	FFinareNativeCallFrame* Frame);
 
-using FFinareBorrowNativeDataV2 = uint8 (FINARE_ABI_CALL *)(
+using FFinareBorrowNativeData = uint8 (FINARE_ABI_CALL *)(
 	void* Context,
 	uint64 Target,
 	const uint8* PathData,
@@ -71,30 +68,30 @@ using FFinareBorrowNativeDataV2 = uint8 (FINARE_ABI_CALL *)(
 	uint8* ErrorBuffer,
 	int32 ErrorCapacity);
 
-using FFinareOpenNativeObjectScopeV2 = EFinareNativeObjectStatus (FINARE_ABI_CALL *)(
+using FFinareOpenNativeObjectScope = EFinareNativeObjectStatus (FINARE_ABI_CALL *)(
 	void* Context,
 	uint64* OutScope);
 
-using FFinareCloseNativeObjectScopeV2 = EFinareNativeObjectStatus (FINARE_ABI_CALL *)(
+using FFinareCloseNativeObjectScope = EFinareNativeObjectStatus (FINARE_ABI_CALL *)(
 	void* Context,
 	uint64 Scope);
 
-using FFinareReleaseNativeObjectV2 = EFinareNativeObjectStatus (FINARE_ABI_CALL *)(
+using FFinareReleaseNativeObject = EFinareNativeObjectStatus (FINARE_ABI_CALL *)(
 	void* Context,
 	uint64 Scope,
 	uint64 Handle);
 
-using FFinareInvokeNativeObjectV2 = EFinareNativeObjectStatus (FINARE_ABI_CALL *)(
+using FFinareInvokeNativeObject = EFinareNativeObjectStatus (FINARE_ABI_CALL *)(
 	void* Context,
 	uint64 Scope,
 	uint64 Target,
 	uint64 MemberId,
-	const FFinareValueV2* Arguments,
+	const FFinareNativeValue* Arguments,
 	uint32 ArgumentCount,
-	FFinareValueV2* OutResult,
+	FFinareNativeValue* OutResult,
 	uint64* OutHandle);
 
-using FFinareBorrowNativeObjectMemoryV2 = EFinareNativeObjectStatus (FINARE_ABI_CALL *)(
+using FFinareBorrowNativeObjectMemory = EFinareNativeObjectStatus (FINARE_ABI_CALL *)(
 	void* Context,
 	uint64 Scope,
 	uint64 Target,
@@ -105,42 +102,42 @@ using FFinareBorrowNativeObjectMemoryV2 = EFinareNativeObjectStatus (FINARE_ABI_
 	FFinareMemoryCallback Callback,
 	void* UserData);
 
-using FFinareBeginNativeObjectTextV2 = EFinareNativeObjectStatus (FINARE_ABI_CALL *)(
+using FFinareBeginNativeObjectText = EFinareNativeObjectStatus (FINARE_ABI_CALL *)(
 	void* Context,
 	uint64 Scope,
 	uint64 Target,
 	uint64 MemberId,
-	const FFinareValueV2* Arguments,
+	const FFinareNativeValue* Arguments,
 	uint32 ArgumentCount,
 	const uint8* InputData,
 	uint32 InputLength,
 	uint64* OutToken,
 	uint32* OutRequiredBytes);
 
-using FFinareReadNativeObjectTextV2 = EFinareNativeObjectStatus (FINARE_ABI_CALL *)(
+using FFinareReadNativeObjectText = EFinareNativeObjectStatus (FINARE_ABI_CALL *)(
 	void* Context,
 	uint64 Scope,
 	uint64 Token,
 	uint8* OutputBuffer,
 	uint32 OutputCapacity,
 	uint32* OutRequiredBytes,
-	FFinareValueV2* OutResult,
+	FFinareNativeValue* OutResult,
 	uint64* OutHandle);
 
-using FFinareDiscardNativeObjectTextV2 = EFinareNativeObjectStatus (FINARE_ABI_CALL *)(
+using FFinareDiscardNativeObjectText = EFinareNativeObjectStatus (FINARE_ABI_CALL *)(
 	void* Context,
 	uint64 Scope,
 	uint64 Token);
 
-using FFinareOpenCallbackScopeV2 = EFinareCallbackStatus (FINARE_ABI_CALL *)(
+using FFinareOpenCallbackScope = EFinareCallbackStatus (FINARE_ABI_CALL *)(
 	void* Context,
 	uint64* OutScope);
 
-using FFinareCloseCallbackScopeV2 = EFinareCallbackStatus (FINARE_ABI_CALL *)(
+using FFinareCloseCallbackScope = EFinareCallbackStatus (FINARE_ABI_CALL *)(
 	void* Context,
 	uint64 Scope);
 
-using FFinareRegisterCallbackV2 = EFinareCallbackStatus (FINARE_ABI_CALL *)(
+using FFinareRegisterCallback = EFinareCallbackStatus (FINARE_ABI_CALL *)(
 	void* Context,
 	uint64 Scope,
 	const uint8* SignaturePathData,
@@ -149,91 +146,91 @@ using FFinareRegisterCallbackV2 = EFinareCallbackStatus (FINARE_ABI_CALL *)(
 	void* UserData,
 	uint64* OutToken);
 
-using FFinareReleaseCallbackV2 = EFinareCallbackStatus (FINARE_ABI_CALL *)(
+using FFinareReleaseCallback = EFinareCallbackStatus (FINARE_ABI_CALL *)(
 	void* Context,
 	uint64 Scope,
 	uint64 Token);
 
 /** Sub-table 1: Unified property, function, fast-scalar, correlated, and NativeData dispatch. */
-struct alignas(8) FFinareDispatchApiV2
+struct alignas(8) FFinareDispatchApi
 {
-	uint32 StructSize = sizeof(FFinareDispatchApiV2);
-	uint32 ValueSize = sizeof(FFinareValueV2);
-	uint32 CallFrameSize = sizeof(FFinareCallFrameV2);
+	uint32 StructSize = sizeof(FFinareDispatchApi);
+	uint32 ValueSize = sizeof(FFinareNativeValue);
+	uint32 CallFrameSize = sizeof(FFinareNativeCallFrame);
 	uint32 Reserved = 0;
 	uint64 Capabilities = 0;
-	FFinareExecuteByPathV2 ReadPropertyByPath = nullptr;
-	FFinareExecuteByPathV2 WritePropertyByPath = nullptr;
-	FFinareExecuteByPathV2 InvokeByPath = nullptr;
-	FFinareNativeExecuteByIdV3 ReadPropertyById = nullptr;
-	FFinareNativeExecuteByIdV3 WritePropertyById = nullptr;
-	FFinareNativeExecuteByIdV3 InvokeById = nullptr;
-	FFinareNativeInvokeInt32x2ByIdV3 InvokeInt32x2ById = nullptr;
-	FFinareNativeInvokeFixedByIdV3 InvokeFixedById = nullptr;
-	FFinareNativeInvokeCorrelatedByIdV3 InvokeCorrelatedById = nullptr;
-	FFinareNativeReleaseCorrelatedResultV3 ReleaseCorrelatedResult = nullptr;
-	FFinareExecuteNativeDataV2 ExecuteNativeData = nullptr;
-	FFinareBorrowNativeDataV2 BorrowNativeData = nullptr;
+	FFinareExecuteByPath ReadPropertyByPath = nullptr;
+	FFinareExecuteByPath WritePropertyByPath = nullptr;
+	FFinareExecuteByPath InvokeByPath = nullptr;
+	FFinareNativeExecuteById ReadPropertyById = nullptr;
+	FFinareNativeExecuteById WritePropertyById = nullptr;
+	FFinareNativeExecuteById InvokeById = nullptr;
+	FFinareNativeInvokeInt32x2ById InvokeInt32x2ById = nullptr;
+	FFinareNativeInvokeFixedById InvokeFixedById = nullptr;
+	FFinareNativeInvokeCorrelatedById InvokeCorrelatedById = nullptr;
+	FFinareNativeReleaseCorrelatedResult ReleaseCorrelatedResult = nullptr;
+	FFinareExecuteNativeData ExecuteNativeData = nullptr;
+	FFinareBorrowNativeData BorrowNativeData = nullptr;
 };
 
 /** Sub-table 2: Unified UObject reference leases and non-UObject native objects. */
-struct alignas(8) FFinareObjectApiV2
+struct alignas(8) FFinareObjectApi
 {
-	uint32 StructSize = sizeof(FFinareObjectApiV2);
-	uint32 ValueSize = sizeof(FFinareValueV2);
+	uint32 StructSize = sizeof(FFinareObjectApi);
+	uint32 ValueSize = sizeof(FFinareNativeValue);
 	uint64 NativeObjectCapabilities = 0;
 	FFinareOpenUObjectReferenceScope OpenUObjectScope = nullptr;
 	FFinareCloseUObjectReferenceScope CloseUObjectScope = nullptr;
 	FFinareRetainUObjectReference RetainUObject = nullptr;
 	FFinareReleaseUObjectReference ReleaseUObject = nullptr;
-	FFinareOpenNativeObjectScopeV2 OpenNativeScope = nullptr;
-	FFinareCloseNativeObjectScopeV2 CloseNativeScope = nullptr;
-	FFinareReleaseNativeObjectV2 ReleaseNativeObject = nullptr;
-	FFinareInvokeNativeObjectV2 InvokeNativeObject = nullptr;
-	FFinareBorrowNativeObjectMemoryV2 BorrowNativeObjectMemory = nullptr;
+	FFinareOpenNativeObjectScope OpenNativeScope = nullptr;
+	FFinareCloseNativeObjectScope CloseNativeScope = nullptr;
+	FFinareReleaseNativeObject ReleaseNativeObject = nullptr;
+	FFinareInvokeNativeObject InvokeNativeObject = nullptr;
+	FFinareBorrowNativeObjectMemory BorrowNativeObjectMemory = nullptr;
 	uint32 MaxTextInputBytes = 0;
 	uint32 MaxTextOutputBytes = 0;
 	uint32 MaxTextPendingBytes = 0;
 	uint32 MaxTextPendingCount = 0;
-	FFinareBeginNativeObjectTextV2 BeginNativeText = nullptr;
-	FFinareReadNativeObjectTextV2 ReadNativeText = nullptr;
-	FFinareDiscardNativeObjectTextV2 DiscardNativeText = nullptr;
+	FFinareBeginNativeObjectText BeginNativeText = nullptr;
+	FFinareReadNativeObjectText ReadNativeText = nullptr;
+	FFinareDiscardNativeObjectText DiscardNativeText = nullptr;
 };
 
 /** Sub-table 3: Unified reflected event subscriptions and callback scopes. */
-struct alignas(8) FFinareCallbackApiV2
+struct alignas(8) FFinareCallbackApi
 {
-	uint32 StructSize = sizeof(FFinareCallbackApiV2);
-	uint32 EventFrameSize = sizeof(FFinareNativeEventFrameV4);
+	uint32 StructSize = sizeof(FFinareCallbackApi);
+	uint32 EventFrameSize = sizeof(FFinareNativeEventFrame);
 	uint32 CallbackRequestSize = sizeof(FFinareCallbackRequest);
 	uint32 CallbackResponseSize = sizeof(FFinareCallbackResponse);
-	FFinareNativeSubscribeEventV4 SubscribeEvent = nullptr;
-	FFinareNativeUnsubscribeEventV4 UnsubscribeEvent = nullptr;
-	FFinareOpenCallbackScopeV2 OpenCallbackScope = nullptr;
-	FFinareCloseCallbackScopeV2 CloseCallbackScope = nullptr;
-	FFinareRegisterCallbackV2 RegisterCallback = nullptr;
-	FFinareReleaseCallbackV2 ReleaseCallback = nullptr;
+	FFinareNativeSubscribeEvent SubscribeEvent = nullptr;
+	FFinareNativeUnsubscribeEvent UnsubscribeEvent = nullptr;
+	FFinareOpenCallbackScope OpenCallbackScope = nullptr;
+	FFinareCloseCallbackScope CloseCallbackScope = nullptr;
+	FFinareRegisterCallback RegisterCallback = nullptr;
+	FFinareReleaseCallback ReleaseCallback = nullptr;
 };
 
 /** Sub-table 4: Data-plane and async/latent World service sub-tables. */
-struct alignas(8) FFinareServiceApiV2
+struct alignas(8) FFinareServiceApi
 {
-	uint32 StructSize = sizeof(FFinareServiceApiV2);
+	uint32 StructSize = sizeof(FFinareServiceApi);
 	uint32 Reserved = 0;
-	const FFinareSharedDataTransportV4* SharedData = nullptr;
-	const FFinareGameplayDataTransportV4* GameplayData = nullptr;
-	const FFinareAsyncTransportV5* Async = nullptr;
+	const FFinareSharedDataTransport* SharedData = nullptr;
+	const FFinareGameplayDataTransport* GameplayData = nullptr;
+	const FFinareAsyncTransport* Async = nullptr;
 };
 
 /** Sub-table 5: Single-bootstrap native-to-managed entry point table populated by CoreCLR. */
-struct alignas(8) FFinareManagedEntryApiV2
+struct alignas(8) FFinareManagedEntryApi
 {
-	uint32 AbiVersion = UE::Finare::HostAbiV2::AbiVersion;
-	uint32 StructSize = sizeof(FFinareManagedEntryApiV2);
-	uint32 ValueSize = sizeof(FFinareValueV2);
-	uint32 CallFrameSize = sizeof(FFinareCallFrameV2);
+	uint32 AbiVersion = UE::Finare::HostAbi::AbiVersion;
+	uint32 StructSize = sizeof(FFinareManagedEntryApi);
+	uint32 ValueSize = sizeof(FFinareNativeValue);
+	uint32 CallFrameSize = sizeof(FFinareNativeCallFrame);
 
-	int32 (FINARE_ABI_CALL *CreateWorld)(uint64 WorldHostId, void* Context, const FFinareHostApiV2* HostApi) = nullptr;
+	int32 (FINARE_ABI_CALL *CreateWorld)(uint64 WorldHostId, void* Context, const FFinareHostApi* HostApi) = nullptr;
 	int32 (FINARE_ABI_CALL *DestroyWorld)(uint64 WorldHostId) = nullptr;
 	int32 (FINARE_ABI_CALL *GetWorldCount)() = nullptr;
 	int32 (FINARE_ABI_CALL *CollectRetiredLoadContexts)() = nullptr;
@@ -263,12 +260,12 @@ struct alignas(8) FFinareManagedEntryApiV2
 	int32 (FINARE_ABI_CALL *IsScriptDebugActive)(uint64 WorldHostId, uint64 InstanceId) = nullptr;
 	int32 (FINARE_ABI_CALL *DispatchEvent)(
 		uint64 WorldHostId, uint64 InstanceId, int32 EventKind, uint64 Source, uint64 Argument) = nullptr;
-	int32 (FINARE_ABI_CALL *InvokeScriptFunctionV2)(
+	int32 (FINARE_ABI_CALL *InvokeScriptFunction)(
 		uint64 WorldHostId, uint64 InstanceId,
 		const uint8* AssemblyPathData, int32 AssemblyPathLength,
 		const uint8* TypeNameData, int32 TypeNameLength,
 		const uint8* FunctionNameData, int32 FunctionNameLength,
-		FFinareCallFrameV2* Frame) = nullptr;
+		FFinareNativeCallFrame* Frame) = nullptr;
 	int32 (FINARE_ABI_CALL *ReloadScript)(
 		uint64 WorldHostId, uint64 InstanceId,
 		const uint8* AssemblyPathData, int32 AssemblyPathLength,
@@ -309,7 +306,7 @@ struct alignas(8) FFinareManagedEntryApiV2
 		const uint8* TypeData, int32 TypeLength,
 		uint8* ErrorBuffer, int32 ErrorCapacity) = nullptr;
 	int32 (FINARE_ABI_CALL *ConstructScript)(
-		void* Context, const FFinareHostApiV2* HostApi, const void* Operations,
+		void* Context, const FFinareHostApi* HostApi, const void* Operations,
 		uint64 Host, int32 bIsCDO,
 		const uint8* ProgramData, int32 ProgramLength,
 		const uint8* TypeData, int32 TypeLength,
@@ -317,69 +314,69 @@ struct alignas(8) FFinareManagedEntryApiV2
 };
 
 /** Root unified ABI v2.0 contract connecting UE C++ host and managed CoreCLR runtime. */
-struct alignas(8) FFinareHostApiV2
+struct alignas(8) FFinareHostApi
 {
-	uint32 AbiVersion = UE::Finare::HostAbiV2::AbiVersion;
-	uint32 StructSize = sizeof(FFinareHostApiV2);
+	uint32 AbiVersion = UE::Finare::HostAbi::AbiVersion;
+	uint32 StructSize = sizeof(FFinareHostApi);
 	uint64 Capabilities = 0;
 	uint8 (FINARE_ABI_CALL *RetainContext)(void* Context) = nullptr;
 	void (FINARE_ABI_CALL *ReleaseContext)(void* Context) = nullptr;
-	const FFinareDispatchApiV2* Dispatch = nullptr;
-	const FFinareObjectApiV2* Objects = nullptr;
-	const FFinareCallbackApiV2* Callbacks = nullptr;
-	const FFinareServiceApiV2* Services = nullptr;
-	const FFinareManagedEntryApiV2* ManagedEntry = nullptr;
+	const FFinareDispatchApi* Dispatch = nullptr;
+	const FFinareObjectApi* Objects = nullptr;
+	const FFinareCallbackApi* Callbacks = nullptr;
+	const FFinareServiceApi* Services = nullptr;
+	const FFinareManagedEntryApi* ManagedEntry = nullptr;
 };
 
-static_assert(std::is_standard_layout_v<FFinareDispatchApiV2>);
-static_assert(std::is_trivially_copyable_v<FFinareDispatchApiV2>);
-static_assert(sizeof(FFinareDispatchApiV2) == 120);
-static_assert(alignof(FFinareDispatchApiV2) == 8);
-static_assert(STRUCT_OFFSET(FFinareDispatchApiV2, Capabilities) == 16);
-static_assert(STRUCT_OFFSET(FFinareDispatchApiV2, ReadPropertyByPath) == 24);
-static_assert(STRUCT_OFFSET(FFinareDispatchApiV2, ReadPropertyById) == 48);
-static_assert(STRUCT_OFFSET(FFinareDispatchApiV2, ExecuteNativeData) == 104);
-static_assert(STRUCT_OFFSET(FFinareDispatchApiV2, BorrowNativeData) == 112);
+static_assert(std::is_standard_layout_v<FFinareDispatchApi>);
+static_assert(std::is_trivially_copyable_v<FFinareDispatchApi>);
+static_assert(sizeof(FFinareDispatchApi) == 120);
+static_assert(alignof(FFinareDispatchApi) == 8);
+static_assert(STRUCT_OFFSET(FFinareDispatchApi, Capabilities) == 16);
+static_assert(STRUCT_OFFSET(FFinareDispatchApi, ReadPropertyByPath) == 24);
+static_assert(STRUCT_OFFSET(FFinareDispatchApi, ReadPropertyById) == 48);
+static_assert(STRUCT_OFFSET(FFinareDispatchApi, ExecuteNativeData) == 104);
+static_assert(STRUCT_OFFSET(FFinareDispatchApi, BorrowNativeData) == 112);
 
-static_assert(std::is_standard_layout_v<FFinareObjectApiV2>);
-static_assert(std::is_trivially_copyable_v<FFinareObjectApiV2>);
-static_assert(sizeof(FFinareObjectApiV2) == 128);
-static_assert(alignof(FFinareObjectApiV2) == 8);
-static_assert(STRUCT_OFFSET(FFinareObjectApiV2, NativeObjectCapabilities) == 8);
-static_assert(STRUCT_OFFSET(FFinareObjectApiV2, OpenUObjectScope) == 16);
-static_assert(STRUCT_OFFSET(FFinareObjectApiV2, OpenNativeScope) == 48);
-static_assert(STRUCT_OFFSET(FFinareObjectApiV2, MaxTextInputBytes) == 88);
-static_assert(STRUCT_OFFSET(FFinareObjectApiV2, BeginNativeText) == 104);
+static_assert(std::is_standard_layout_v<FFinareObjectApi>);
+static_assert(std::is_trivially_copyable_v<FFinareObjectApi>);
+static_assert(sizeof(FFinareObjectApi) == 128);
+static_assert(alignof(FFinareObjectApi) == 8);
+static_assert(STRUCT_OFFSET(FFinareObjectApi, NativeObjectCapabilities) == 8);
+static_assert(STRUCT_OFFSET(FFinareObjectApi, OpenUObjectScope) == 16);
+static_assert(STRUCT_OFFSET(FFinareObjectApi, OpenNativeScope) == 48);
+static_assert(STRUCT_OFFSET(FFinareObjectApi, MaxTextInputBytes) == 88);
+static_assert(STRUCT_OFFSET(FFinareObjectApi, BeginNativeText) == 104);
 
-static_assert(std::is_standard_layout_v<FFinareCallbackApiV2>);
-static_assert(std::is_trivially_copyable_v<FFinareCallbackApiV2>);
-static_assert(sizeof(FFinareCallbackApiV2) == 64);
-static_assert(alignof(FFinareCallbackApiV2) == 8);
-static_assert(STRUCT_OFFSET(FFinareCallbackApiV2, SubscribeEvent) == 16);
-static_assert(STRUCT_OFFSET(FFinareCallbackApiV2, OpenCallbackScope) == 32);
+static_assert(std::is_standard_layout_v<FFinareCallbackApi>);
+static_assert(std::is_trivially_copyable_v<FFinareCallbackApi>);
+static_assert(sizeof(FFinareCallbackApi) == 64);
+static_assert(alignof(FFinareCallbackApi) == 8);
+static_assert(STRUCT_OFFSET(FFinareCallbackApi, SubscribeEvent) == 16);
+static_assert(STRUCT_OFFSET(FFinareCallbackApi, OpenCallbackScope) == 32);
 
-static_assert(std::is_standard_layout_v<FFinareServiceApiV2>);
-static_assert(std::is_trivially_copyable_v<FFinareServiceApiV2>);
-static_assert(sizeof(FFinareServiceApiV2) == 32);
-static_assert(alignof(FFinareServiceApiV2) == 8);
-static_assert(STRUCT_OFFSET(FFinareServiceApiV2, SharedData) == 8);
-static_assert(STRUCT_OFFSET(FFinareServiceApiV2, Async) == 24);
+static_assert(std::is_standard_layout_v<FFinareServiceApi>);
+static_assert(std::is_trivially_copyable_v<FFinareServiceApi>);
+static_assert(sizeof(FFinareServiceApi) == 32);
+static_assert(alignof(FFinareServiceApi) == 8);
+static_assert(STRUCT_OFFSET(FFinareServiceApi, SharedData) == 8);
+static_assert(STRUCT_OFFSET(FFinareServiceApi, Async) == 24);
 
-static_assert(std::is_standard_layout_v<FFinareManagedEntryApiV2>);
-static_assert(std::is_trivially_copyable_v<FFinareManagedEntryApiV2>);
-static_assert(sizeof(FFinareManagedEntryApiV2) == 280);
-static_assert(alignof(FFinareManagedEntryApiV2) == 8);
-static_assert(STRUCT_OFFSET(FFinareManagedEntryApiV2, CreateWorld) == 16);
-static_assert(STRUCT_OFFSET(FFinareManagedEntryApiV2, InvokeScriptFunctionV2) == 152);
-static_assert(STRUCT_OFFSET(FFinareManagedEntryApiV2, ConstructScript) == 272);
+static_assert(std::is_standard_layout_v<FFinareManagedEntryApi>);
+static_assert(std::is_trivially_copyable_v<FFinareManagedEntryApi>);
+static_assert(sizeof(FFinareManagedEntryApi) == 280);
+static_assert(alignof(FFinareManagedEntryApi) == 8);
+static_assert(STRUCT_OFFSET(FFinareManagedEntryApi, CreateWorld) == 16);
+static_assert(STRUCT_OFFSET(FFinareManagedEntryApi, InvokeScriptFunction) == 152);
+static_assert(STRUCT_OFFSET(FFinareManagedEntryApi, ConstructScript) == 272);
 
-static_assert(std::is_standard_layout_v<FFinareHostApiV2>);
-static_assert(std::is_trivially_copyable_v<FFinareHostApiV2>);
-static_assert(sizeof(FFinareHostApiV2) == 72);
-static_assert(alignof(FFinareHostApiV2) == 8);
-static_assert(STRUCT_OFFSET(FFinareHostApiV2, Capabilities) == 8);
-static_assert(STRUCT_OFFSET(FFinareHostApiV2, RetainContext) == 16);
-static_assert(STRUCT_OFFSET(FFinareHostApiV2, Dispatch) == 32);
-static_assert(STRUCT_OFFSET(FFinareHostApiV2, ManagedEntry) == 64);
+static_assert(std::is_standard_layout_v<FFinareHostApi>);
+static_assert(std::is_trivially_copyable_v<FFinareHostApi>);
+static_assert(sizeof(FFinareHostApi) == 72);
+static_assert(alignof(FFinareHostApi) == 8);
+static_assert(STRUCT_OFFSET(FFinareHostApi, Capabilities) == 8);
+static_assert(STRUCT_OFFSET(FFinareHostApi, RetainContext) == 16);
+static_assert(STRUCT_OFFSET(FFinareHostApi, Dispatch) == 32);
+static_assert(STRUCT_OFFSET(FFinareHostApi, ManagedEntry) == 64);
 
-extern "C" FINARERUNTIME_API const FFinareHostApiV2* Finare_GetHostApiV2();
+extern "C" FINARERUNTIME_API const FFinareHostApi* Finare_GetHostApi();

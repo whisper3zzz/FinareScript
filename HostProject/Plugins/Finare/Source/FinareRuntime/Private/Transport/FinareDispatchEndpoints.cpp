@@ -4,8 +4,8 @@
 
 namespace UE::Finare::NativeTransport::Private
 {
-	bool PreflightResultV3(
-		FFinareNativeCallFrameV3& Frame,
+	bool PreflightCallFrameResult(
+		FFinareNativeCallFrame& Frame,
 		uint32 EntryByteCount,
 		EFinareValueKind ExpectedKind,
 		uint64 ExpectedTypeId)
@@ -16,39 +16,39 @@ namespace UE::Finare::NativeTransport::Private
 			Frame.ResultCapacity < ExpectedResultCount ||
 			(ExpectedResultCount > 0 && Frame.Results == nullptr))
 		{
-			InvalidFrameV3(&Frame, EntryByteCount);
+			FailInvalidCallFrame(&Frame, EntryByteCount);
 			return false;
 		}
 		if (ExpectedResultCount == 0)
 		{
 			return true;
 		}
-		if (!ValidateResultDescriptorV3(Frame.Results[0], ExpectedKind, ExpectedTypeId))
+		if (!ValidateCallFrameResultDescriptor(Frame.Results[0], ExpectedKind, ExpectedTypeId))
 		{
-			InvalidFrameV3(&Frame, EntryByteCount);
+			FailInvalidCallFrame(&Frame, EntryByteCount);
 			return false;
 		}
 		const uint32 RequiredBytes = EntryByteCount +
-			(ExpectedKind == EFinareValueKind::Transform ? V3TransformByteSize : 0u);
+			(ExpectedKind == EFinareValueKind::Transform ? NativeTransformByteSize : 0u);
 		if (RequiredBytes > Frame.ByteCapacity)
 		{
-			ResetV3Output(Frame, EntryByteCount);
+			ResetCallFrameOutput(Frame, EntryByteCount);
 			Frame.RequiredResultCapacity = ExpectedResultCount;
 			Frame.RequiredByteCapacity = RequiredBytes;
-			Frame.Status = EFinareNativeCallStatusV3::BufferTooSmall;
+			Frame.Status = EFinareNativeCallStatus::BufferTooSmall;
 			return false;
 		}
 		return true;
 	}
 
-	void ReadPropertyByIdV3(
+	void DispatchReadPropertyById(
 		void* Context,
 		uint64 Target,
 		uint64 MemberId,
-		FFinareNativeCallFrameV3* Frame)
+		FFinareNativeCallFrame* Frame)
 	{
 		uint32 EntryByteCount = Frame != nullptr ? Frame->ByteCount : 0;
-		if (!ValidateFrameV3(Frame, 0, 1, EntryByteCount))
+		if (!ValidateCallFrame(Frame, 0, 1, EntryByteCount))
 		{
 			return;
 		}
@@ -68,7 +68,7 @@ namespace UE::Finare::NativeTransport::Private
 					{
 						if (Frame->ResultCount == 1 && Frame->ResultCapacity >= 1 && Frame->Results != nullptr)
 						{
-							bFastSucceeded = Bridge.TryReadPropertyByIdFastV2(
+							bFastSucceeded = Bridge.TryReadPropertyByIdFast(
 								{Target}, MemberId, *Frame, EntryByteCount, bFastHandled, FastResult);
 							if (bFastHandled)
 							{
@@ -79,15 +79,15 @@ namespace UE::Finare::NativeTransport::Private
 					});
 			if (!bExecuted)
 			{
-				ResetV3Output(*Frame, EntryByteCount);
-				Frame->Status = EFinareNativeCallStatusV3::TransportUnavailable;
+				ResetCallFrameOutput(*Frame, EntryByteCount);
+				Frame->Status = EFinareNativeCallStatus::TransportUnavailable;
 				return;
 			}
 			if (bFastHandled)
 			{
 				if (!bFastSucceeded)
 				{
-					InvocationFailureV3(*Frame, EntryByteCount, FastResult);
+					FailCallFrameInvocation(*Frame, EntryByteCount, FastResult);
 					return;
 				}
 				Frame->RequiredResultCapacity = 0;
@@ -97,60 +97,60 @@ namespace UE::Finare::NativeTransport::Private
 				Frame->ErrorMessageOffset = 0;
 				Frame->ErrorMessageLength = 0;
 				Frame->ResultCount = 1;
-				Frame->Status = EFinareNativeCallStatusV3::Success;
+				Frame->Status = EFinareNativeCallStatus::Success;
 				return;
 			}
 			if (!bReflectedRead)
 			{
-				InvocationFailureV3(*Frame, EntryByteCount, FastResult);
+				FailCallFrameInvocation(*Frame, EntryByteCount, FastResult);
 				return;
 			}
 			NormalizeReflectedFrameValue(ReflectedValue);
 			ExpectedKind = ReflectedValue.Kind;
 			ExpectedTypeId = ReflectedValue.TypeIdValue;
-			EFinareNativeValueKindV3 SupportedKind;
-			if (!ToNativeKindV3(ExpectedKind, SupportedKind))
+			EFinareNativeValueKind SupportedKind;
+			if (!ToNativeValueKind(ExpectedKind, SupportedKind))
 			{
-				UnsupportedValueV3(*Frame, EntryByteCount);
+				FailCallFrameUnsupportedValue(*Frame, EntryByteCount);
 				return;
 			}
-			if (!PreflightResultV3(*Frame, EntryByteCount, ExpectedKind, ExpectedTypeId))
+			if (!PreflightCallFrameResult(*Frame, EntryByteCount, ExpectedKind, ExpectedTypeId))
 			{
 				return;
 			}
 			uint32 RequiredByteCapacity = EntryByteCount;
-			if (!MeasureValueV3(ReflectedValue, RequiredByteCapacity))
+			if (!MeasureNativeValue(ReflectedValue, RequiredByteCapacity))
 			{
-				UnsupportedValueV3(*Frame, EntryByteCount);
+				FailCallFrameUnsupportedValue(*Frame, EntryByteCount);
 				return;
 			}
 			if (RequiredByteCapacity > Frame->ByteCapacity)
 			{
-				ResetV3Output(*Frame, EntryByteCount);
+				ResetCallFrameOutput(*Frame, EntryByteCount);
 				Frame->RequiredResultCapacity = 1;
 				Frame->RequiredByteCapacity = RequiredByteCapacity;
-				Frame->Status = EFinareNativeCallStatusV3::BufferTooSmall;
+				Frame->Status = EFinareNativeCallStatus::BufferTooSmall;
 				return;
 			}
-			ResetV3Output(*Frame, EntryByteCount);
+			ResetCallFrameOutput(*Frame, EntryByteCount);
 			uint32 ByteCursor = EntryByteCount;
-			if (!EncodeValueV3(ReflectedValue, *Frame, Frame->Results[0], ByteCursor))
+			if (!EncodeNativeValue(ReflectedValue, *Frame, Frame->Results[0], ByteCursor))
 			{
-				UnsupportedValueV3(*Frame, EntryByteCount);
+				FailCallFrameUnsupportedValue(*Frame, EntryByteCount);
 				return;
 			}
 			Frame->ResultCount = 1;
 			Frame->ByteCount = ByteCursor;
-			Frame->Status = EFinareNativeCallStatusV3::Success;
+			Frame->Status = EFinareNativeCallStatus::Success;
 			return;
 		}
-		EFinareNativeValueKindV3 SupportedKind;
-		if (!ToNativeKindV3(ExpectedKind, SupportedKind))
+		EFinareNativeValueKind SupportedKind;
+		if (!ToNativeValueKind(ExpectedKind, SupportedKind))
 		{
-			UnsupportedValueV3(*Frame, EntryByteCount);
+			FailCallFrameUnsupportedValue(*Frame, EntryByteCount);
 			return;
 		}
-		if (!PreflightResultV3(*Frame, EntryByteCount, ExpectedKind, ExpectedTypeId))
+		if (!PreflightCallFrameResult(*Frame, EntryByteCount, ExpectedKind, ExpectedTypeId))
 		{
 			return;
 		}
@@ -162,49 +162,49 @@ namespace UE::Finare::NativeTransport::Private
 					FFinareInvocationResult Result;
 					if (!Bridge.ReadPropertyById({Target}, MemberId, Value, Result))
 					{
-						InvocationFailureV3(*Frame, EntryByteCount, Result);
+						FailCallFrameInvocation(*Frame, EntryByteCount, Result);
 						return;
 					}
 					uint32 RequiredByteCapacity = EntryByteCount;
-					if (!MeasureValueV3(Value, RequiredByteCapacity))
+					if (!MeasureNativeValue(Value, RequiredByteCapacity))
 					{
-						UnsupportedValueV3(*Frame, EntryByteCount);
+						FailCallFrameUnsupportedValue(*Frame, EntryByteCount);
 						return;
 					}
 					if (RequiredByteCapacity > Frame->ByteCapacity)
 					{
-						ResetV3Output(*Frame, EntryByteCount);
+						ResetCallFrameOutput(*Frame, EntryByteCount);
 						Frame->RequiredResultCapacity = 1;
 						Frame->RequiredByteCapacity = RequiredByteCapacity;
-						Frame->Status = EFinareNativeCallStatusV3::BufferTooSmall;
+						Frame->Status = EFinareNativeCallStatus::BufferTooSmall;
 						return;
 					}
-					ResetV3Output(*Frame, EntryByteCount);
+					ResetCallFrameOutput(*Frame, EntryByteCount);
 					uint32 ByteCursor = EntryByteCount;
-					if (!EncodeValueV3(Value, *Frame, Frame->Results[0], ByteCursor))
+					if (!EncodeNativeValue(Value, *Frame, Frame->Results[0], ByteCursor))
 					{
-						UnsupportedValueV3(*Frame, EntryByteCount);
+						FailCallFrameUnsupportedValue(*Frame, EntryByteCount);
 						return;
 					}
 					Frame->ResultCount = 1;
 					Frame->ByteCount = ByteCursor;
-					Frame->Status = EFinareNativeCallStatusV3::Success;
+					Frame->Status = EFinareNativeCallStatus::Success;
 				});
 		if (!bExecuted)
 		{
-			ResetV3Output(*Frame, EntryByteCount);
-			Frame->Status = EFinareNativeCallStatusV3::TransportUnavailable;
+			ResetCallFrameOutput(*Frame, EntryByteCount);
+			Frame->Status = EFinareNativeCallStatus::TransportUnavailable;
 		}
 	}
 
-	void WritePropertyByIdV3(
+	void DispatchWritePropertyById(
 		void* Context,
 		uint64 Target,
 		uint64 MemberId,
-		FFinareNativeCallFrameV3* Frame)
+		FFinareNativeCallFrame* Frame)
 	{
 		uint32 EntryByteCount = Frame != nullptr ? Frame->ByteCount : 0;
-		if (!ValidateFrameV3(Frame, 1, 0, EntryByteCount))
+		if (!ValidateCallFrame(Frame, 1, 0, EntryByteCount))
 		{
 			return;
 		}
@@ -220,20 +220,20 @@ namespace UE::Finare::NativeTransport::Private
 					static_cast<FFinareNativeBridgeContext*>(Context)->ExecuteOwnerThreadFast(
 						[&](FFinareInvocationBridge& Bridge)
 						{
-							bFastSucceeded = Bridge.TryWritePropertyByIdFastV2(
+							bFastSucceeded = Bridge.TryWritePropertyByIdFast(
 								{Target}, MemberId, *Frame, EntryByteCount, bFastHandled, FastResult);
 						});
 				if (!bExecuted)
 				{
-					ResetV3Output(*Frame, EntryByteCount);
-					Frame->Status = EFinareNativeCallStatusV3::TransportUnavailable;
+					ResetCallFrameOutput(*Frame, EntryByteCount);
+					Frame->Status = EFinareNativeCallStatus::TransportUnavailable;
 					return;
 				}
 				if (bFastHandled)
 				{
 					if (!bFastSucceeded)
 					{
-						InvocationFailureV3(*Frame, EntryByteCount, FastResult);
+						FailCallFrameInvocation(*Frame, EntryByteCount, FastResult);
 						return;
 					}
 					Frame->RequiredResultCapacity = 0;
@@ -243,15 +243,15 @@ namespace UE::Finare::NativeTransport::Private
 					Frame->ErrorMessageOffset = 0;
 					Frame->ErrorMessageLength = 0;
 					Frame->ByteCount = EntryByteCount;
-					Frame->Status = EFinareNativeCallStatusV3::Success;
+					Frame->Status = EFinareNativeCallStatus::Success;
 					return;
 				}
 			}
 		}
 		FFinareValue Value;
-		if (!DecodeValueV3(Frame->Arguments[0], *Frame, EntryByteCount, Value))
+		if (!DecodeNativeValue(Frame->Arguments[0], *Frame, EntryByteCount, Value))
 		{
-			InvalidFrameV3(Frame, EntryByteCount);
+			FailInvalidCallFrame(Frame, EntryByteCount);
 			return;
 		}
 		const bool bExecuted = Context != nullptr &&
@@ -261,38 +261,38 @@ namespace UE::Finare::NativeTransport::Private
 					FFinareInvocationResult Result;
 					if (!Bridge.WritePropertyById({Target}, MemberId, Value, Result))
 					{
-						InvocationFailureV3(*Frame, EntryByteCount, Result);
+						FailCallFrameInvocation(*Frame, EntryByteCount, Result);
 						return;
 					}
-					ResetV3Output(*Frame, EntryByteCount);
-					Frame->Status = EFinareNativeCallStatusV3::Success;
+					ResetCallFrameOutput(*Frame, EntryByteCount);
+					Frame->Status = EFinareNativeCallStatus::Success;
 				});
 		if (!bExecuted)
 		{
-			ResetV3Output(*Frame, EntryByteCount);
-			Frame->Status = EFinareNativeCallStatusV3::TransportUnavailable;
+			ResetCallFrameOutput(*Frame, EntryByteCount);
+			Frame->Status = EFinareNativeCallStatus::TransportUnavailable;
 		}
 	}
 
-	void InvokeByIdV3Core(
+	void DispatchInvokeByIdCore(
 		void* Context,
 		uint64 Target,
 		uint64 MemberId,
-		FFinareNativeCallFrameV3* Frame,
+		FFinareNativeCallFrame* Frame,
 		uint64 CorrelationId)
 	{
 		uint32 EntryByteCount = Frame != nullptr ? Frame->ByteCount : 0;
 		if (Frame == nullptr || Frame->ArgumentCount > 64)
 		{
-			InvalidFrameV3(Frame, EntryByteCount);
+			FailInvalidCallFrame(Frame, EntryByteCount);
 			return;
 		}
 		const uint32 ParentFlag =
-			static_cast<uint32>(EFinareNativeCallFrameFlagsV3::BlueprintParent);
+			static_cast<uint32>(EFinareNativeCallFrameFlags::BlueprintParent);
 		const bool bParentCall = Frame->Flags == ParentFlag;
 		if (Frame->Flags != 0 && Frame->Flags != ParentFlag)
 		{
-			InvalidFrameV3(Frame, EntryByteCount);
+			FailInvalidCallFrame(Frame, EntryByteCount);
 			return;
 		}
 		if (bParentCall && CorrelationId == 0)
@@ -300,7 +300,7 @@ namespace UE::Finare::NativeTransport::Private
 			FFinareInvocationResult Result;
 			Result.Error = EFinareInvocationError::FunctionNotCallable;
 			Result.Message = TEXT("Blueprint parent calls require a correlated ABI v3 invocation.");
-			InvocationFailureV3(*Frame, EntryByteCount, Result);
+			FailCallFrameInvocation(*Frame, EntryByteCount, Result);
 			return;
 		}
 		TArray<FFinareValue> ReflectedDescriptors;
@@ -314,7 +314,7 @@ namespace UE::Finare::NativeTransport::Private
 		{
 			if ((CorrelationId == 0 ||
 					(Context != nullptr && !static_cast<FFinareNativeBridgeContext*>(Context)->HasPendingCallFrameResult(CorrelationId))) &&
-				ValidateFrameV3(Frame, Frame->ArgumentCount, Frame->ResultCount, EntryByteCount))
+				ValidateCallFrame(Frame, Frame->ArgumentCount, Frame->ResultCount, EntryByteCount))
 			{
 				bool bFastHandled = false;
 				bool bFastSucceeded = false;
@@ -326,7 +326,7 @@ namespace UE::Finare::NativeTransport::Private
 						[&](FFinareInvocationBridge& Bridge,
 						    FFinareNativeBridgeContext::FPendingCallFrameResult& Pending)
 						{
-							bFastSucceeded = Bridge.TryInvokeCallFrameByIdFastV2(
+							bFastSucceeded = Bridge.TryInvokeCallFrameByIdFast(
 								{Target},
 								MemberId,
 								*Frame,
@@ -341,16 +341,16 @@ namespace UE::Finare::NativeTransport::Private
 							}
 							if (!bFastSucceeded)
 							{
-								InvocationFailureV3(*Frame, EntryByteCount, FastResult);
+								FailCallFrameInvocation(*Frame, EntryByteCount, FastResult);
 								return;
 							}
 							if (bFastOverflow)
 							{
 								uint32 MeasuredByteCapacity = EntryByteCount;
-								if (!MeasureValueV3(OverflowReturnValue, MeasuredByteCapacity))
+								if (!MeasureNativeValue(OverflowReturnValue, MeasuredByteCapacity))
 								{
 									Pending.Reset();
-									UnsupportedValueV3(*Frame, EntryByteCount);
+									FailCallFrameUnsupportedValue(*Frame, EntryByteCount);
 									return;
 								}
 								if (MeasuredByteCapacity > Frame->ByteCapacity)
@@ -359,28 +359,28 @@ namespace UE::Finare::NativeTransport::Private
 									Pending.Operation = 2;
 									Pending.Target = Target;
 									Pending.MemberId = MemberId;
-									Pending.RequestHash = HashRequestV3(*Frame, EntryByteCount);
+									Pending.RequestHash = HashCallFrameRequest(*Frame, EntryByteCount);
 									Pending.EncodedByteCount = MeasuredByteCapacity;
 									Pending.ReturnValue = MoveTemp(OverflowReturnValue);
 									Pending.OutputValues.Reset();
-									ResetV3Output(*Frame, EntryByteCount);
+									ResetCallFrameOutput(*Frame, EntryByteCount);
 									Frame->RequiredResultCapacity = 1;
 									Frame->RequiredByteCapacity = MeasuredByteCapacity;
-									Frame->Status = EFinareNativeCallStatusV3::BufferTooSmall;
+									Frame->Status = EFinareNativeCallStatus::BufferTooSmall;
 									return;
 								}
-								ResetV3Output(*Frame, EntryByteCount);
+								ResetCallFrameOutput(*Frame, EntryByteCount);
 								uint32 ByteCursor = EntryByteCount;
-								if (!EncodeValueV3(OverflowReturnValue, *Frame, Frame->Results[0], ByteCursor))
+								if (!EncodeNativeValue(OverflowReturnValue, *Frame, Frame->Results[0], ByteCursor))
 								{
 									Pending.Reset();
-									UnsupportedValueV3(*Frame, EntryByteCount);
+									FailCallFrameUnsupportedValue(*Frame, EntryByteCount);
 									return;
 								}
 								Pending.Reset();
 								Frame->ResultCount = 1;
 								Frame->ByteCount = ByteCursor;
-								Frame->Status = EFinareNativeCallStatusV3::Success;
+								Frame->Status = EFinareNativeCallStatus::Success;
 								return;
 							}
 							Pending.Reset();
@@ -390,13 +390,13 @@ namespace UE::Finare::NativeTransport::Private
 							Frame->HandleError = 0;
 							Frame->ErrorMessageOffset = 0;
 							Frame->ErrorMessageLength = 0;
-							Frame->Status = EFinareNativeCallStatusV3::Success;
+							Frame->Status = EFinareNativeCallStatus::Success;
 						},
 						CorrelationId);
 				if (!bFastExecuted)
 				{
-					ResetV3Output(*Frame, EntryByteCount);
-					Frame->Status = EFinareNativeCallStatusV3::TransportUnavailable;
+					ResetCallFrameOutput(*Frame, EntryByteCount);
+					Frame->Status = EFinareNativeCallStatus::TransportUnavailable;
 					return;
 				}
 				if (bFastHandled)
@@ -413,7 +413,7 @@ namespace UE::Finare::NativeTransport::Private
 			if (!bExecuted || !bReflected)
 			{
 				if (!bExecuted) Result.Error = EFinareInvocationError::InvalidMemberPath;
-				InvocationFailureV3(*Frame, EntryByteCount, Result);
+				FailCallFrameInvocation(*Frame, EntryByteCount, Result);
 				return;
 			}
 			ExpectedResultCount = ReflectedDescriptors.Num();
@@ -422,17 +422,17 @@ namespace UE::Finare::NativeTransport::Private
 		{
 			FFinareInvocationResult Result;
 			Result.Error = EFinareInvocationError::InvalidMemberPath;
-			InvocationFailureV3(*Frame, EntryByteCount, Result);
+			FailCallFrameInvocation(*Frame, EntryByteCount, Result);
 			return;
 		}
-		if (!ValidateFrameV3(
+		if (!ValidateCallFrame(
 			Frame,
 			Frame->ArgumentCount,
 			ExpectedResultCount,
 			EntryByteCount,
 			bParentCall
-				? EFinareNativeCallFrameFlagsV3::BlueprintParent
-				: EFinareNativeCallFrameFlagsV3::None))
+				? EFinareNativeCallFrameFlags::BlueprintParent
+				: EFinareNativeCallFrameFlags::None))
 		{
 			return;
 		}
@@ -443,7 +443,7 @@ namespace UE::Finare::NativeTransport::Private
 		for (uint32 Index = 0; Index < Frame->ArgumentCount; ++Index)
 		{
 			const auto& Argument = Frame->Arguments[Index];
-			if (Argument.Kind != EFinareNativeValueKindV3::ByteBuffer)
+			if (Argument.Kind != EFinareNativeValueKind::ByteBuffer)
 			{
 				continue;
 			}
@@ -453,7 +453,7 @@ namespace UE::Finare::NativeTransport::Private
 				EntryByteCount > FFinareByteBuffer::MaximumCallBytes ||
 				BinaryInputBytes + Argument.Payload1 > FFinareByteBuffer::MaximumCallBytes)
 			{
-				InvalidFrameV3(Frame, EntryByteCount);
+				FailInvalidCallFrame(Frame, EntryByteCount);
 				return;
 			}
 			BinaryInputBytes += Argument.Payload1;
@@ -472,30 +472,30 @@ namespace UE::Finare::NativeTransport::Private
 			else if (!FFinareGeneratedThunkRegistry::DescribeInvokeResult(
 				MemberId, ResultIndex, ExpectedKind, ExpectedTypeId))
 			{
-				InvalidFrameV3(Frame, EntryByteCount);
+				FailInvalidCallFrame(Frame, EntryByteCount);
 				return;
 			}
-			EFinareNativeValueKindV3 SupportedKind;
-			if (!ToNativeKindV3(ExpectedKind, SupportedKind))
+			EFinareNativeValueKind SupportedKind;
+			if (!ToNativeValueKind(ExpectedKind, SupportedKind))
 			{
-				UnsupportedValueV3(*Frame, EntryByteCount);
+				FailCallFrameUnsupportedValue(*Frame, EntryByteCount);
 				return;
 			}
-			if (!ValidateResultDescriptorV3(
+			if (!ValidateCallFrameResultDescriptor(
 				Frame->Results[ResultIndex], ExpectedKind, ExpectedTypeId))
 			{
-				InvalidFrameV3(Frame, EntryByteCount);
+				FailInvalidCallFrame(Frame, EntryByteCount);
 				return;
 			}
 			bHasBinaryPayload |= ExpectedKind == EFinareValueKind::ByteBuffer;
 			if (ExpectedKind == EFinareValueKind::Transform)
 			{
-				if (RequiredByteCapacity > MAX_uint32 - V3TransformByteSize)
+				if (RequiredByteCapacity > MAX_uint32 - NativeTransformByteSize)
 				{
-					InvalidFrameV3(Frame, EntryByteCount);
+					FailInvalidCallFrame(Frame, EntryByteCount);
 					return;
 				}
-				RequiredByteCapacity += V3TransformByteSize;
+				RequiredByteCapacity += NativeTransformByteSize;
 			}
 			else if (
 				ExpectedKind == EFinareValueKind::Name ||
@@ -512,10 +512,10 @@ namespace UE::Finare::NativeTransport::Private
 		}
 		if (RequiredByteCapacity > Frame->ByteCapacity)
 		{
-			ResetV3Output(*Frame, EntryByteCount);
+			ResetCallFrameOutput(*Frame, EntryByteCount);
 			Frame->RequiredResultCapacity = ExpectedResultCount;
 			Frame->RequiredByteCapacity = RequiredByteCapacity;
-			Frame->Status = EFinareNativeCallStatusV3::BufferTooSmall;
+			Frame->Status = EFinareNativeCallStatus::BufferTooSmall;
 			return;
 		}
 		TArray<FFinareValue, TInlineAllocator<8>> Arguments;
@@ -523,15 +523,15 @@ namespace UE::Finare::NativeTransport::Private
 		for (uint32 Index = 0; Index < Frame->ArgumentCount && !bParentCall; ++Index)
 		{
 			FFinareValue Value;
-			if (!DecodeValueV3(Frame->Arguments[Index], *Frame, EntryByteCount, Value))
+			if (!DecodeNativeValue(Frame->Arguments[Index], *Frame, EntryByteCount, Value))
 			{
-				InvalidFrameV3(Frame, EntryByteCount);
+				FailInvalidCallFrame(Frame, EntryByteCount);
 				return;
 			}
 			Arguments.Add(MoveTemp(Value));
 		}
 		const uint64 RequestHash = bParentCall || bRequiresRequestHash
-			                           ? HashRequestV3(*Frame, EntryByteCount)
+			                           ? HashCallFrameRequest(*Frame, EntryByteCount)
 			                           : 0;
 		const bool bExecuted = Context != nullptr &&
 			static_cast<FFinareNativeBridgeContext*>(Context)->ExecuteCallFrame(
@@ -548,7 +548,7 @@ namespace UE::Finare::NativeTransport::Private
 						Pending.RequestHash == RequestHash;
 					if (CorrelationId != 0 && Pending.bValid && !bUsePending)
 					{
-						InvalidFrameV3(Frame, EntryByteCount);
+						FailInvalidCallFrame(Frame, EntryByteCount);
 						return; // An identity cannot be reused for a different pending request.
 					}
 					if (bParentCall)
@@ -558,13 +558,13 @@ namespace UE::Finare::NativeTransport::Private
 							const TArray<uint8>& Arena)
 						{
 							const uint32 CellBytes = ExpectedResultCount *
-								sizeof(FFinareNativeValueV3);
+								sizeof(FFinareNativeValue);
 							if (ResultCells.Num() != static_cast<int32>(CellBytes) ||
 								Arena.Num() < static_cast<int32>(EntryByteCount) ||
 								Arena.Num() > static_cast<int32>(FFinareByteBuffer::MaximumCallBytes))
 							{
 								Pending.Reset();
-								UnsupportedValueV3(*Frame, EntryByteCount);
+								FailCallFrameUnsupportedValue(*Frame, EntryByteCount);
 								return;
 							}
 							if (CellBytes > 0)
@@ -583,20 +583,20 @@ namespace UE::Finare::NativeTransport::Private
 									PublishedByteCount);
 							}
 							Pending.Reset();
-							ResetV3Output(*Frame, EntryByteCount);
+							ResetCallFrameOutput(*Frame, EntryByteCount);
 							Frame->ResultCount = ExpectedResultCount;
 							Frame->ByteCount = PublishedByteCount;
-							Frame->Status = EFinareNativeCallStatusV3::Success;
+							Frame->Status = EFinareNativeCallStatus::Success;
 						};
 
 						if (bUsePending)
 						{
 							if (Pending.ParentArena.Num() > static_cast<int32>(Frame->ByteCapacity))
 							{
-								ResetV3Output(*Frame, EntryByteCount);
+								ResetCallFrameOutput(*Frame, EntryByteCount);
 								Frame->RequiredResultCapacity = ExpectedResultCount;
 								Frame->RequiredByteCapacity = Pending.ParentArena.Num();
-								Frame->Status = EFinareNativeCallStatusV3::BufferTooSmall;
+								Frame->Status = EFinareNativeCallStatus::BufferTooSmall;
 								return;
 							}
 							PublishParentResult(Pending.ParentResultCells, Pending.ParentArena);
@@ -613,14 +613,14 @@ namespace UE::Finare::NativeTransport::Private
 							ParentResult,
 							Result))
 						{
-							InvocationFailureV3(*Frame, EntryByteCount, Result);
+							FailCallFrameInvocation(*Frame, EntryByteCount, Result);
 							return;
 						}
 						if (ParentResult.ResultCells.Num() != static_cast<int32>(
-								ExpectedResultCount * sizeof(FFinareNativeValueV3)) ||
+								ExpectedResultCount * sizeof(FFinareNativeValue)) ||
 							ParentResult.Arena.Num() < static_cast<int32>(EntryByteCount))
 						{
-							UnsupportedValueV3(*Frame, EntryByteCount);
+							FailCallFrameUnsupportedValue(*Frame, EntryByteCount);
 							return;
 						}
 						if (ParentResult.Arena.Num() > static_cast<int32>(Frame->ByteCapacity))
@@ -633,10 +633,10 @@ namespace UE::Finare::NativeTransport::Private
 							Pending.EncodedByteCount = ParentResult.Arena.Num();
 							Pending.ParentResultCells = MoveTemp(ParentResult.ResultCells);
 							Pending.ParentArena = MoveTemp(ParentResult.Arena);
-							ResetV3Output(*Frame, EntryByteCount);
+							ResetCallFrameOutput(*Frame, EntryByteCount);
 							Frame->RequiredResultCapacity = ExpectedResultCount;
 							Frame->RequiredByteCapacity = Pending.EncodedByteCount;
-							Frame->Status = EFinareNativeCallStatusV3::BufferTooSmall;
+							Frame->Status = EFinareNativeCallStatus::BufferTooSmall;
 							return;
 						}
 						PublishParentResult(ParentResult.ResultCells, ParentResult.Arena);
@@ -658,7 +658,7 @@ namespace UE::Finare::NativeTransport::Private
 							OutputValues,
 							Result))
 						{
-							InvocationFailureV3(*Frame, EntryByteCount, Result);
+							FailCallFrameInvocation(*Frame, EntryByteCount, Result);
 							return;
 						}
 					}
@@ -675,21 +675,21 @@ namespace UE::Finare::NativeTransport::Private
 					{
 						Pending.Reset();
 						Result.Error = EFinareInvocationError::UnsupportedParameter;
-						InvocationFailureV3(*Frame, EntryByteCount, Result);
+						FailCallFrameInvocation(*Frame, EntryByteCount, Result);
 						return;
 					}
 					uint32 MeasuredByteCapacity = EntryByteCount;
 					bool bMeasured = ReturnValue.Kind == EFinareValueKind::Void ||
-						MeasureValueV3(ReturnValue, MeasuredByteCapacity);
+						MeasureNativeValue(ReturnValue, MeasuredByteCapacity);
 					for (const FFinareValue& OutputValue : OutputValues)
 					{
 						bMeasured = bMeasured &&
-							MeasureValueV3(OutputValue, MeasuredByteCapacity);
+							MeasureNativeValue(OutputValue, MeasuredByteCapacity);
 					}
 					if (!bMeasured || (bHasBinaryPayload && MeasuredByteCapacity > FFinareByteBuffer::MaximumCallBytes))
 					{
 						Pending.Reset();
-						UnsupportedValueV3(*Frame, EntryByteCount);
+						FailCallFrameUnsupportedValue(*Frame, EntryByteCount);
 						return;
 					}
 					if (MeasuredByteCapacity > Frame->ByteCapacity)
@@ -702,66 +702,66 @@ namespace UE::Finare::NativeTransport::Private
 						Pending.EncodedByteCount = MeasuredByteCapacity;
 						Pending.ReturnValue = ReturnValue;
 						Pending.OutputValues = OutputValues;
-						ResetV3Output(*Frame, EntryByteCount);
+						ResetCallFrameOutput(*Frame, EntryByteCount);
 						Frame->RequiredResultCapacity = ExpectedResultCount;
 						Frame->RequiredByteCapacity = MeasuredByteCapacity;
-						Frame->Status = EFinareNativeCallStatusV3::BufferTooSmall;
+						Frame->Status = EFinareNativeCallStatus::BufferTooSmall;
 						return;
 					}
 					Pending.Reset();
-					ResetV3Output(*Frame, EntryByteCount);
+					ResetCallFrameOutput(*Frame, EntryByteCount);
 					uint32 ResultIndex = 0;
 					uint32 ByteCursor = EntryByteCount;
 					if (ReturnValue.Kind != EFinareValueKind::Void &&
-						!EncodeValueV3(
+						!EncodeNativeValue(
 							ReturnValue,
 							*Frame,
 							Frame->Results[ResultIndex++],
 							ByteCursor))
 					{
-						UnsupportedValueV3(*Frame, EntryByteCount);
+						FailCallFrameUnsupportedValue(*Frame, EntryByteCount);
 						return;
 					}
 					for (const FFinareValue& OutputValue : OutputValues)
 					{
-						if (!EncodeValueV3(
+						if (!EncodeNativeValue(
 							OutputValue,
 							*Frame,
 							Frame->Results[ResultIndex++],
 							ByteCursor))
 						{
-							UnsupportedValueV3(*Frame, EntryByteCount);
+							FailCallFrameUnsupportedValue(*Frame, EntryByteCount);
 							return;
 						}
 					}
 					Frame->ResultCount = ResultIndex;
 					Frame->ByteCount = ByteCursor;
-					Frame->Status = EFinareNativeCallStatusV3::Success;
+					Frame->Status = EFinareNativeCallStatus::Success;
 				}, CorrelationId);
 		if (!bExecuted)
 		{
-			ResetV3Output(*Frame, EntryByteCount);
-			Frame->Status = EFinareNativeCallStatusV3::TransportUnavailable;
+			ResetCallFrameOutput(*Frame, EntryByteCount);
+			Frame->Status = EFinareNativeCallStatus::TransportUnavailable;
 		}
 	}
 
-	void InvokeByIdV3(void* Context, uint64 Target, uint64 MemberId, FFinareNativeCallFrameV3* Frame)
+	void DispatchInvokeById(void* Context, uint64 Target, uint64 MemberId, FFinareNativeCallFrame* Frame)
 	{
-		InvokeByIdV3Core(Context, Target, MemberId, Frame, 0);
+		DispatchInvokeByIdCore(Context, Target, MemberId, Frame, 0);
 	}
 
-	void InvokeCorrelatedByIdV3(void* Context, uint64 CorrelationId, uint64 Target,
-	                            uint64 MemberId, FFinareNativeCallFrameV3* Frame)
+	void DispatchInvokeCorrelatedById(void* Context, uint64 CorrelationId, uint64 Target,
+	                            uint64 MemberId, FFinareNativeCallFrame* Frame)
 	{
 		if (CorrelationId == 0)
 		{
-			InvalidFrameV3(Frame, Frame ? Frame->ByteCount : 0);
+			FailInvalidCallFrame(Frame, Frame ? Frame->ByteCount : 0);
 			return;
 		}
-		InvokeByIdV3Core(Context, Target, MemberId, Frame, CorrelationId);
+		DispatchInvokeByIdCore(Context, Target, MemberId, Frame, CorrelationId);
 	}
 
-	void ReleaseCorrelatedResultV3(void* Context, uint64 CorrelationId)
+	void DispatchReleaseCorrelatedResult(void* Context, uint64 CorrelationId)
 	{
 		if (Context && CorrelationId != 0)
 		{
@@ -769,7 +769,7 @@ namespace UE::Finare::NativeTransport::Private
 		}
 	}
 
-	uint8 InvokeInt32x2ByIdV3(
+	uint8 DispatchInvokeInt32x2ById(
 		void* Context,
 		uint64 Target,
 		uint64 MemberId,
@@ -782,14 +782,14 @@ namespace UE::Finare::NativeTransport::Private
 		if (OutReturnValue == nullptr || OutInvocationError == nullptr ||
 			OutHandleError == nullptr)
 		{
-			return static_cast<uint8>(EFinareNativeCallStatusV3::InvalidFrame);
+			return static_cast<uint8>(EFinareNativeCallStatus::InvalidFrame);
 		}
 
 		*OutReturnValue = 0;
 		*OutInvocationError = 0;
 		*OutHandleError = 0;
-		EFinareNativeCallStatusV3 Status =
-			EFinareNativeCallStatusV3::TransportUnavailable;
+		EFinareNativeCallStatus Status =
+			EFinareNativeCallStatus::TransportUnavailable;
 		const bool bExecuted = Context != nullptr &&
 			static_cast<FFinareNativeBridgeContext*>(Context)->ExecuteGameThreadFast(
 				[&](FFinareInvocationBridge& Bridge)
@@ -805,22 +805,22 @@ namespace UE::Finare::NativeTransport::Private
 					{
 						*OutInvocationError = static_cast<uint8>(Result.Error);
 						*OutHandleError = static_cast<uint8>(Result.HandleError);
-						Status = EFinareNativeCallStatusV3::InvocationFailure;
+						Status = EFinareNativeCallStatus::InvocationFailure;
 						return;
 					}
-					Status = EFinareNativeCallStatusV3::Success;
+					Status = EFinareNativeCallStatus::Success;
 				});
 		return static_cast<uint8>(
-			bExecuted ? Status : EFinareNativeCallStatusV3::TransportUnavailable);
+			bExecuted ? Status : EFinareNativeCallStatus::TransportUnavailable);
 	}
 
-	uint8 InvokeFixedByIdV3(
+	uint8 DispatchInvokeFixedById(
 		void* Context,
 		uint64 Target,
 		uint64 MemberId,
-		const FFinareNativeValueV3* Arguments,
+		const FFinareNativeValue* Arguments,
 		uint32 ArgumentCount,
-		FFinareNativeValueV3* OutReturnValue,
+		FFinareNativeValue* OutReturnValue,
 		uint8* OutInvocationError,
 		uint8* OutHandleError)
 	{
@@ -829,13 +829,13 @@ namespace UE::Finare::NativeTransport::Private
 			ArgumentCount > MaximumArgumentCount ||
 			(ArgumentCount > 0 && Arguments == nullptr))
 		{
-			return static_cast<uint8>(EFinareNativeCallStatusV3::InvalidFrame);
+			return static_cast<uint8>(EFinareNativeCallStatus::InvalidFrame);
 		}
 
 		*OutInvocationError = 0;
 		*OutHandleError = 0;
-		EFinareNativeCallStatusV3 Status =
-			EFinareNativeCallStatusV3::TransportUnavailable;
+		EFinareNativeCallStatus Status =
+			EFinareNativeCallStatus::TransportUnavailable;
 		const bool bExecuted = Context != nullptr &&
 			static_cast<FFinareNativeBridgeContext*>(Context)->ExecuteGameThreadFast(
 				[&](FFinareInvocationBridge& Bridge)
@@ -850,17 +850,17 @@ namespace UE::Finare::NativeTransport::Private
 					{
 						*OutInvocationError = static_cast<uint8>(Result.Error);
 						*OutHandleError = static_cast<uint8>(Result.HandleError);
-						Status = EFinareNativeCallStatusV3::InvocationFailure;
+						Status = EFinareNativeCallStatus::InvocationFailure;
 						return;
 					}
-					Status = EFinareNativeCallStatusV3::Success;
+					Status = EFinareNativeCallStatus::Success;
 				});
 		return static_cast<uint8>(
-			bExecuted ? Status : EFinareNativeCallStatusV3::TransportUnavailable);
+			bExecuted ? Status : EFinareNativeCallStatus::TransportUnavailable);
 	}
 
 
-	bool TryDecodeMemberPathV2(const uint8* PathData, int32 PathLength, FString& OutPath)
+	bool TryDecodeMemberPath(const uint8* PathData, int32 PathLength, FString& OutPath)
 	{
 		if (PathData == nullptr || PathLength <= 0 || PathLength > 4096)
 		{
@@ -876,15 +876,15 @@ namespace UE::Finare::NativeTransport::Private
 		return TryDecodeUtf8(PathData, PathLength, OutPath) && !OutPath.IsEmpty();
 	}
 
-	void ReadPropertyByPathV2(
+	void DispatchReadPropertyByPath(
 		void* Context,
 		uint64 Target,
 		const uint8* PathData,
 		int32 PathLength,
-		FFinareCallFrameV2* Frame)
+		FFinareNativeCallFrame* Frame)
 	{
 		uint32 EntryByteCount = Frame != nullptr ? Frame->ByteCount : 0;
-		if (!ValidateFrameV3(Frame, 0, 1, EntryByteCount))
+		if (!ValidateCallFrame(Frame, 0, 1, EntryByteCount))
 		{
 			return;
 		}
@@ -895,74 +895,74 @@ namespace UE::Finare::NativeTransport::Private
 			static_cast<FFinareNativeBridgeContext*>(Context)->ExecuteOwnerThreadFast(
 				[&](FFinareInvocationBridge& Bridge)
 				{
-					bFastSucceeded = Bridge.TryReadPropertyByPathFastV2(
+					bFastSucceeded = Bridge.TryReadPropertyByPathFast(
 						{Target}, PathData, PathLength, Frame->Results[0], bFastHandled, FastResult);
 					if (bFastHandled)
 					{
 						return;
 					}
 					FString Path;
-					if (!TryDecodeMemberPathV2(PathData, PathLength, Path))
+					if (!TryDecodeMemberPath(PathData, PathLength, Path))
 					{
 						FFinareInvocationResult Result;
 						Result.Error = EFinareInvocationError::InvalidMemberPath;
 						Result.Message = TEXT("Member path must be non-empty UTF-8 within 4096 bytes.");
-						InvocationFailureV3(*Frame, EntryByteCount, Result);
+						FailCallFrameInvocation(*Frame, EntryByteCount, Result);
 						return;
 					}
 					FFinareValue Value;
 					FFinareInvocationResult Result;
 					if (!Bridge.ReadProperty({Target}, Path, Value, Result))
 					{
-						InvocationFailureV3(*Frame, EntryByteCount, Result);
+						FailCallFrameInvocation(*Frame, EntryByteCount, Result);
 						return;
 					}
 					NormalizeReflectedFrameValue(Value);
 					if (Value.Kind == EFinareValueKind::Void)
 					{
-						ResetV3Output(*Frame, EntryByteCount);
+						ResetCallFrameOutput(*Frame, EntryByteCount);
 						Frame->Results[0] = {};
 						Frame->ResultCount = 1;
 						Frame->ByteCount = EntryByteCount;
-						Frame->Status = EFinareNativeCallStatusV3::Success;
+						Frame->Status = EFinareNativeCallStatus::Success;
 						return;
 					}
 					uint32 RequiredByteCapacity = EntryByteCount;
-					if (!MeasureValueV3(Value, RequiredByteCapacity))
+					if (!MeasureNativeValue(Value, RequiredByteCapacity))
 					{
-						UnsupportedValueV3(*Frame, EntryByteCount);
+						FailCallFrameUnsupportedValue(*Frame, EntryByteCount);
 						return;
 					}
 					if (RequiredByteCapacity > Frame->ByteCapacity)
 					{
-						ResetV3Output(*Frame, EntryByteCount);
+						ResetCallFrameOutput(*Frame, EntryByteCount);
 						Frame->RequiredResultCapacity = 1;
 						Frame->RequiredByteCapacity = RequiredByteCapacity;
-						Frame->Status = EFinareNativeCallStatusV3::BufferTooSmall;
+						Frame->Status = EFinareNativeCallStatus::BufferTooSmall;
 						return;
 					}
-					ResetV3Output(*Frame, EntryByteCount);
+					ResetCallFrameOutput(*Frame, EntryByteCount);
 					uint32 ByteCursor = EntryByteCount;
-					if (!EncodeValueV3(Value, *Frame, Frame->Results[0], ByteCursor))
+					if (!EncodeNativeValue(Value, *Frame, Frame->Results[0], ByteCursor))
 					{
-						UnsupportedValueV3(*Frame, EntryByteCount);
+						FailCallFrameUnsupportedValue(*Frame, EntryByteCount);
 						return;
 					}
 					Frame->ResultCount = 1;
 					Frame->ByteCount = ByteCursor;
-					Frame->Status = EFinareNativeCallStatusV3::Success;
+					Frame->Status = EFinareNativeCallStatus::Success;
 				});
 		if (!bExecuted)
 		{
-			ResetV3Output(*Frame, EntryByteCount);
-			Frame->Status = EFinareNativeCallStatusV3::TransportUnavailable;
+			ResetCallFrameOutput(*Frame, EntryByteCount);
+			Frame->Status = EFinareNativeCallStatus::TransportUnavailable;
 			return;
 		}
 		if (bFastHandled)
 		{
 			if (!bFastSucceeded)
 			{
-				InvocationFailureV3(*Frame, EntryByteCount, FastResult);
+				FailCallFrameInvocation(*Frame, EntryByteCount, FastResult);
 				return;
 			}
 			Frame->RequiredResultCapacity = 0;
@@ -973,19 +973,19 @@ namespace UE::Finare::NativeTransport::Private
 			Frame->ErrorMessageLength = 0;
 			Frame->ResultCount = 1;
 			Frame->ByteCount = EntryByteCount;
-			Frame->Status = EFinareNativeCallStatusV3::Success;
+			Frame->Status = EFinareNativeCallStatus::Success;
 		}
 	}
 
-	void WritePropertyByPathV2(
+	void DispatchWritePropertyByPath(
 		void* Context,
 		uint64 Target,
 		const uint8* PathData,
 		int32 PathLength,
-		FFinareCallFrameV2* Frame)
+		FFinareNativeCallFrame* Frame)
 	{
 		uint32 EntryByteCount = Frame != nullptr ? Frame->ByteCount : 0;
-		if (!ValidateFrameV3(Frame, 1, 0, EntryByteCount))
+		if (!ValidateCallFrame(Frame, 1, 0, EntryByteCount))
 		{
 			return;
 		}
@@ -997,23 +997,23 @@ namespace UE::Finare::NativeTransport::Private
 			static_cast<FFinareNativeBridgeContext*>(Context)->ExecuteOwnerThreadFast(
 				[&](FFinareInvocationBridge& Bridge)
 				{
-					bFastSucceeded = Bridge.TryWritePropertyByPathFastV2(
+					bFastSucceeded = Bridge.TryWritePropertyByPathFast(
 						{Target}, PathData, PathLength, Frame->Arguments[0], bFastHandled, FastResult);
 					if (bFastHandled)
 					{
 						return;
 					}
 					FString Path;
-					if (!TryDecodeMemberPathV2(PathData, PathLength, Path))
+					if (!TryDecodeMemberPath(PathData, PathLength, Path))
 					{
 						FFinareInvocationResult Result;
 						Result.Error = EFinareInvocationError::InvalidMemberPath;
 						Result.Message = TEXT("Member path must be non-empty UTF-8 within 4096 bytes.");
-						InvocationFailureV3(*Frame, EntryByteCount, Result);
+						FailCallFrameInvocation(*Frame, EntryByteCount, Result);
 						return;
 					}
 					FFinareValue Value;
-					if (!DecodeValueV3(Frame->Arguments[0], *Frame, EntryByteCount, Value))
+					if (!DecodeNativeValue(Frame->Arguments[0], *Frame, EntryByteCount, Value))
 					{
 						bInvalidFrame = true;
 						return;
@@ -1021,28 +1021,28 @@ namespace UE::Finare::NativeTransport::Private
 					FFinareInvocationResult Result;
 					if (!Bridge.WriteProperty({Target}, Path, Value, Result))
 					{
-						InvocationFailureV3(*Frame, EntryByteCount, Result);
+						FailCallFrameInvocation(*Frame, EntryByteCount, Result);
 						return;
 					}
-					ResetV3Output(*Frame, EntryByteCount);
-					Frame->Status = EFinareNativeCallStatusV3::Success;
+					ResetCallFrameOutput(*Frame, EntryByteCount);
+					Frame->Status = EFinareNativeCallStatus::Success;
 				});
 		if (!bExecuted)
 		{
-			ResetV3Output(*Frame, EntryByteCount);
-			Frame->Status = EFinareNativeCallStatusV3::TransportUnavailable;
+			ResetCallFrameOutput(*Frame, EntryByteCount);
+			Frame->Status = EFinareNativeCallStatus::TransportUnavailable;
 			return;
 		}
 		if (bInvalidFrame)
 		{
-			InvalidFrameV3(Frame, EntryByteCount);
+			FailInvalidCallFrame(Frame, EntryByteCount);
 			return;
 		}
 		if (bFastHandled)
 		{
 			if (!bFastSucceeded)
 			{
-				InvocationFailureV3(*Frame, EntryByteCount, FastResult);
+				FailCallFrameInvocation(*Frame, EntryByteCount, FastResult);
 				return;
 			}
 			Frame->RequiredResultCapacity = 0;
@@ -1052,25 +1052,25 @@ namespace UE::Finare::NativeTransport::Private
 			Frame->ErrorMessageOffset = 0;
 			Frame->ErrorMessageLength = 0;
 			Frame->ByteCount = EntryByteCount;
-			Frame->Status = EFinareNativeCallStatusV3::Success;
+			Frame->Status = EFinareNativeCallStatus::Success;
 		}
 	}
 
-	void InvokeByPathV2(
+	void DispatchInvokeByPath(
 		void* Context,
 		uint64 Target,
 		const uint8* PathData,
 		int32 PathLength,
-		FFinareCallFrameV2* Frame)
+		FFinareNativeCallFrame* Frame)
 	{
 		uint32 EntryByteCount = Frame != nullptr ? Frame->ByteCount : 0;
 		if (Frame == nullptr || Frame->ArgumentCount > 64 || Frame->ResultCount > Frame->ResultCapacity ||
 			(Frame->ResultCapacity > 0 && Frame->Results == nullptr))
 		{
-			InvalidFrameV3(Frame, EntryByteCount);
+			FailInvalidCallFrame(Frame, EntryByteCount);
 			return;
 		}
-		if (!ValidateFrameV3(Frame, Frame->ArgumentCount, Frame->ResultCount, EntryByteCount))
+		if (!ValidateCallFrame(Frame, Frame->ArgumentCount, Frame->ResultCount, EntryByteCount))
 		{
 			return;
 		}
@@ -1083,7 +1083,7 @@ namespace UE::Finare::NativeTransport::Private
 			static_cast<FFinareNativeBridgeContext*>(Context)->ExecuteOwnerThreadFast(
 				[&](FFinareInvocationBridge& Bridge)
 				{
-					bFastSucceeded = Bridge.TryInvokeByPathFastV2(
+					bFastSucceeded = Bridge.TryInvokeByPathFast(
 						{Target},
 						PathData,
 						PathLength,
@@ -1099,12 +1099,12 @@ namespace UE::Finare::NativeTransport::Private
 						return;
 					}
 					FString Path;
-					if (!TryDecodeMemberPathV2(PathData, PathLength, Path))
+					if (!TryDecodeMemberPath(PathData, PathLength, Path))
 					{
 						FFinareInvocationResult Result;
 						Result.Error = EFinareInvocationError::InvalidMemberPath;
 						Result.Message = TEXT("Member path must be non-empty UTF-8 within 4096 bytes.");
-						InvocationFailureV3(*Frame, EntryByteCount, Result);
+						FailCallFrameInvocation(*Frame, EntryByteCount, Result);
 						return;
 					}
 					TArray<FFinareValue> Arguments;
@@ -1112,7 +1112,7 @@ namespace UE::Finare::NativeTransport::Private
 					for (uint32 Index = 0; Index < Frame->ArgumentCount; ++Index)
 					{
 						FFinareValue ArgValue;
-						if (!DecodeValueV3(Frame->Arguments[Index], *Frame, EntryByteCount, ArgValue))
+						if (!DecodeNativeValue(Frame->Arguments[Index], *Frame, EntryByteCount, ArgValue))
 						{
 							bInvalidFrame = true;
 							return;
@@ -1124,7 +1124,7 @@ namespace UE::Finare::NativeTransport::Private
 					FFinareInvocationResult Result;
 					if (!Bridge.Invoke({Target}, Path, Arguments, ReturnValue, OutputValues, Result))
 					{
-						InvocationFailureV3(*Frame, EntryByteCount, Result);
+						FailCallFrameInvocation(*Frame, EntryByteCount, Result);
 						return;
 					}
 					NormalizeReflectedFrameValue(ReturnValue);
@@ -1137,66 +1137,66 @@ namespace UE::Finare::NativeTransport::Private
 						static_cast<uint32>(OutputValues.Num());
 					if (ProducedResultCount > 64)
 					{
-						UnsupportedValueV3(*Frame, EntryByteCount);
+						FailCallFrameUnsupportedValue(*Frame, EntryByteCount);
 						return;
 					}
 					uint32 MeasuredByteCapacity = EntryByteCount;
 					bool bMeasured = ReturnValue.Kind == EFinareValueKind::Void ||
-						MeasureValueV3(ReturnValue, MeasuredByteCapacity);
+						MeasureNativeValue(ReturnValue, MeasuredByteCapacity);
 					for (const FFinareValue& OutputValue : OutputValues)
 					{
-						bMeasured = bMeasured && MeasureValueV3(OutputValue, MeasuredByteCapacity);
+						bMeasured = bMeasured && MeasureNativeValue(OutputValue, MeasuredByteCapacity);
 					}
 					if (!bMeasured || MeasuredByteCapacity > FFinareByteBuffer::MaximumCallBytes)
 					{
-						UnsupportedValueV3(*Frame, EntryByteCount);
+						FailCallFrameUnsupportedValue(*Frame, EntryByteCount);
 						return;
 					}
 					if (ProducedResultCount > Frame->ResultCapacity || MeasuredByteCapacity > Frame->ByteCapacity)
 					{
-						ResetV3Output(*Frame, EntryByteCount);
+						ResetCallFrameOutput(*Frame, EntryByteCount);
 						Frame->RequiredResultCapacity = ProducedResultCount;
 						Frame->RequiredByteCapacity = MeasuredByteCapacity;
-						Frame->Status = EFinareNativeCallStatusV3::BufferTooSmall;
+						Frame->Status = EFinareNativeCallStatus::BufferTooSmall;
 						return;
 					}
-					ResetV3Output(*Frame, EntryByteCount);
+					ResetCallFrameOutput(*Frame, EntryByteCount);
 					uint32 ResultIndex = 0;
 					uint32 ByteCursor = EntryByteCount;
 					if (ReturnValue.Kind != EFinareValueKind::Void &&
-						!EncodeValueV3(ReturnValue, *Frame, Frame->Results[ResultIndex++], ByteCursor))
+						!EncodeNativeValue(ReturnValue, *Frame, Frame->Results[ResultIndex++], ByteCursor))
 					{
-						UnsupportedValueV3(*Frame, EntryByteCount);
+						FailCallFrameUnsupportedValue(*Frame, EntryByteCount);
 						return;
 					}
 					for (const FFinareValue& OutputValue : OutputValues)
 					{
-						if (!EncodeValueV3(OutputValue, *Frame, Frame->Results[ResultIndex++], ByteCursor))
+						if (!EncodeNativeValue(OutputValue, *Frame, Frame->Results[ResultIndex++], ByteCursor))
 						{
-							UnsupportedValueV3(*Frame, EntryByteCount);
+							FailCallFrameUnsupportedValue(*Frame, EntryByteCount);
 							return;
 						}
 					}
 					Frame->ResultCount = ResultIndex;
 					Frame->ByteCount = ByteCursor;
-					Frame->Status = EFinareNativeCallStatusV3::Success;
+					Frame->Status = EFinareNativeCallStatus::Success;
 				});
 		if (!bExecuted)
 		{
-			ResetV3Output(*Frame, EntryByteCount);
-			Frame->Status = EFinareNativeCallStatusV3::TransportUnavailable;
+			ResetCallFrameOutput(*Frame, EntryByteCount);
+			Frame->Status = EFinareNativeCallStatus::TransportUnavailable;
 			return;
 		}
 		if (bInvalidFrame)
 		{
-			InvalidFrameV3(Frame, EntryByteCount);
+			FailInvalidCallFrame(Frame, EntryByteCount);
 			return;
 		}
 		if (bFastHandled)
 		{
 			if (!bFastSucceeded)
 			{
-				InvocationFailureV3(*Frame, EntryByteCount, FastResult);
+				FailCallFrameInvocation(*Frame, EntryByteCount, FastResult);
 				return;
 			}
 			Frame->RequiredResultCapacity = 0;
@@ -1207,7 +1207,7 @@ namespace UE::Finare::NativeTransport::Private
 			Frame->ErrorMessageLength = 0;
 			Frame->ResultCount = FastResultCount;
 			Frame->ByteCount = EntryByteCount;
-			Frame->Status = EFinareNativeCallStatusV3::Success;
+			Frame->Status = EFinareNativeCallStatus::Success;
 		}
 	}
 }

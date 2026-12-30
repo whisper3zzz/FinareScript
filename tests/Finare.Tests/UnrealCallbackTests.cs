@@ -17,8 +17,8 @@ public sealed class UnrealCallbackTests
         Assert.Equal(64, Marshal.SizeOf<UnrealNativeCallbackRequest>());
         Assert.Equal(56, Marshal.SizeOf<UnrealNativeCallbackResponse>());
         Assert.Equal(64, Marshal.SizeOf<UnrealNativeCallbackTransportTable>());
-        Assert.Equal(48, Marshal.SizeOf<UnrealNativeValueV3>());
-        Assert.Equal(27, (byte)UnrealNativeValueKindV3.Callback);
+        Assert.Equal(48, Marshal.SizeOf<UnrealNativeValue>());
+        Assert.Equal(27, (byte)UnrealNativeValueKind.Callback);
         Assert.Equal(48, Marshal.OffsetOf<UnrealNativeCallbackResponse>(nameof(UnrealNativeCallbackResponse.Release)).ToInt32());
     }
 
@@ -43,15 +43,15 @@ public sealed class UnrealCallbackTests
         using var callback = scope.Create<Notify>(() => { });
         var argument = callback.AsArgument(bridge);
         int bytes = 0;
-        Assert.True(UnrealNativeValueCodecV3.TryEncode(argument, [], ref bytes, out var cell, out var capability));
-        Assert.Equal(UnrealNativeCapabilitiesV3.CallbackArguments, capability);
-        Assert.Equal(UnrealNativeValueKindV3.Callback, cell.Kind);
+        Assert.True(UnrealNativeValueCodec.TryEncode(argument, [], ref bytes, out var cell, out var capability));
+        Assert.Equal(UnrealNativeCapabilities.CallbackArguments, capability);
+        Assert.Equal(UnrealNativeValueKind.Callback, cell.Kind);
         Assert.Equal(UnrealCallbackDescriptor.For<Notify>().SignatureId, cell.TypeId);
         Assert.NotEqual(0UL, cell.Payload0);
         Assert.NotEqual(0UL, cell.Payload1);
-        Assert.False(UnrealNativeValueCodecV3.TryDecode<UnrealObjectHandle>(cell, [], 0, out _));
-        Assert.False(UnrealNativeValueCodecV3.TryEncode(callback, [], ref bytes, out _, out _));
-        Assert.False(UnrealNativeValueCodecV3.TryEncode(default(UnrealCallbackArgument), [], ref bytes, out _, out _));
+        Assert.False(UnrealNativeValueCodec.TryDecode<UnrealObjectHandle>(cell, [], 0, out _));
+        Assert.False(UnrealNativeValueCodec.TryEncode(callback, [], ref bytes, out _, out _));
+        Assert.False(UnrealNativeValueCodec.TryEncode(default(UnrealCallbackArgument), [], ref bytes, out _, out _));
         Assert.Equal(UnrealCallbackStatus.WrongOwner,
             Assert.Throws<UnrealCallbackException>(() => callback.AsArgument(new Bridge(otherScope))).Status);
         callback.Dispose();
@@ -96,11 +96,11 @@ public sealed class UnrealCallbackTests
         };
         var descriptor = UnrealCallbackDescriptor.For<Compute>();
         var arena = new byte[100];
-        var cells = new UnrealNativeValueV3[3];
+        var cells = new UnrealNativeValue[3];
         int bytes = 0;
-        UnrealNativeValueCodecV3.TryEncode(7, arena, ref bytes, out cells[0], out _);
-        UnrealNativeValueCodecV3.TryEncode("tail", arena, ref bytes, out cells[1], out _);
-        fixed (UnrealNativeValueV3* cellPointer = cells)
+        UnrealNativeValueCodec.TryEncode(7, arena, ref bytes, out cells[0], out _);
+        UnrealNativeValueCodec.TryEncode("tail", arena, ref bytes, out cells[1], out _);
+        fixed (UnrealNativeValue* cellPointer = cells)
         fixed (byte* bytePointer = arena)
         {
             var request = Request(descriptor, (nint)cellPointer, 3, (nint)bytePointer, bytes);
@@ -109,16 +109,16 @@ public sealed class UnrealCallbackTests
             Assert.Null(error);
             Assert.Equal(UnrealCallbackStatus.Success, response.Status);
             Assert.Equal(1, calls);
-            var output = new ReadOnlySpan<UnrealNativeValueV3>((void*)response.Results, (int)response.ResultCount);
+            var output = new ReadOnlySpan<UnrealNativeValue>((void*)response.Results, (int)response.ResultCount);
             var outputBytes = new ReadOnlySpan<byte>((void*)response.ByteBuffer, (int)response.ByteCount);
             try
             {
                 Assert.Equal(3, output.Length);
-                Assert.True(UnrealNativeValueCodecV3.TryDecode<bool>(output[0], outputBytes, outputBytes.Length, out var result));
+                Assert.True(UnrealNativeValueCodec.TryDecode<bool>(output[0], outputBytes, outputBytes.Length, out var result));
                 Assert.True(result);
-                Assert.True(UnrealNativeValueCodecV3.TryDecode<string>(output[1], outputBytes, outputBytes.Length, out var text));
+                Assert.True(UnrealNativeValueCodec.TryDecode<string>(output[1], outputBytes, outputBytes.Length, out var text));
                 Assert.Equal(new string('x', 9000) + "tail", text);
-                Assert.True(UnrealNativeValueCodecV3.TryDecode<UnrealVector>(output[2], outputBytes, outputBytes.Length, out var vector));
+                Assert.True(UnrealNativeValueCodec.TryDecode<UnrealVector>(output[2], outputBytes, outputBytes.Length, out var vector));
                 Assert.Equal(new UnrealVector(7, 2, 3), vector);
             }
             finally

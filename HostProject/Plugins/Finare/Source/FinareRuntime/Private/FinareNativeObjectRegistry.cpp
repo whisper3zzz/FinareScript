@@ -46,12 +46,12 @@ namespace
 		return *Value;
 	}
 
-	bool IsFixedCell(const FFinareNativeValueV3& Value, bool bAllowVoid)
+	bool IsFixedCell(const FFinareNativeValue& Value, bool bAllowVoid)
 	{
-		return Value.Flags == EFinareNativeValueFlagsV3::None && !Value.Reserved16 && !Value.Auxiliary &&
-		((bAllowVoid && Value.Kind == EFinareNativeValueKindV3::Void) ||
-			(Value.Kind >= EFinareNativeValueKindV3::Boolean && Value.Kind <= EFinareNativeValueKindV3::Enum) ||
-			Value.Kind == EFinareNativeValueKindV3::Vector3 || Value.Kind == EFinareNativeValueKindV3::Rotator3);
+		return Value.Flags == EFinareNativeValueFlags::None && !Value.Reserved16 && !Value.Auxiliary &&
+		((bAllowVoid && Value.Kind == EFinareNativeValueKind::Void) ||
+			(Value.Kind >= EFinareNativeValueKind::Boolean && Value.Kind <= EFinareNativeValueKind::Enum) ||
+			Value.Kind == EFinareNativeValueKind::Vector3 || Value.Kind == EFinareNativeValueKind::Rotator3);
 	}
 }
 
@@ -77,7 +77,7 @@ struct FFinareNativeObjectRegistry::FImpl
 	{
 		uint64 Scope = 0;
 		uint64 Library = 0;
-		FFinareNativeValueV3 Value;
+		FFinareNativeValue Value;
 		FFinareNativeObjectHandle Handle;
 		TArray<uint8> Bytes;
 		TArray<uint64> Allocations;
@@ -443,7 +443,7 @@ EStatus FFinareNativeObjectRegistry::RegisterMember(uint64 MemberId, FFinareNati
 }
 
 EStatus FFinareNativeObjectRegistry::BeginText(uint64 Scope, FFinareNativeObjectHandle Target,
-                                               uint64 MemberId, TConstArrayView<FFinareNativeValueV3> Arguments,
+                                               uint64 MemberId, TConstArrayView<FFinareNativeValue> Arguments,
                                                TConstArrayView<uint8> Input,
                                                uint64& OutToken, uint32& OutRequiredBytes)
 {
@@ -487,7 +487,7 @@ EStatus FFinareNativeObjectRegistry::BeginText(uint64 Scope, FFinareNativeObject
 	}
 	for (const auto& Value : Arguments)
 	{
-		if (Value.Kind == EFinareNativeValueKindV3::NativeObject)
+		if (Value.Kind == EFinareNativeValueKind::NativeObject)
 		{
 			void* Pointer = nullptr;
 			Status = UE::Finare::NativeObjectValues::ReadObject(*this, Scope, Value, Value.TypeId, true, Pointer);
@@ -496,7 +496,7 @@ EStatus FFinareNativeObjectRegistry::BeginText(uint64 Scope, FFinareNativeObject
 				return Status;
 			}
 		}
-		else if (Value.Kind == EFinareNativeValueKindV3::String)
+		else if (Value.Kind == EFinareNativeValueKind::String)
 		{
 			if (!UE::Finare::NativeObjectValues::IsTextCell(Value) || Value.Payload0 > static_cast<uint64>(Input.Num())
 				||
@@ -514,7 +514,7 @@ EStatus FFinareNativeObjectRegistry::BeginText(uint64 Scope, FFinareNativeObject
 				}
 			}
 		}
-		else if (Value.Kind == EFinareNativeValueKindV3::Callback && ResolveCppCallback(Value, Value.TypeId).IsValid()) { }
+		else if (Value.Kind == EFinareNativeValueKind::Callback && ResolveCppCallback(Value, Value.TypeId).IsValid()) { }
 		else if (!IsFixedCell(Value, false))
 		{
 			return EStatus::InvalidArgument;
@@ -536,7 +536,7 @@ EStatus FFinareNativeObjectRegistry::BeginText(uint64 Scope, FFinareNativeObject
 		check(Impl->PendingTextReservations);
 		--Impl->PendingTextReservations;
 	};
-	FFinareNativeValueV3 Value;
+	FFinareNativeValue Value;
 	FFinareNativeObjectHandle Handle;
 	TArray<uint8> Bytes;
 	TArray<uint64> Allocations;
@@ -550,12 +550,12 @@ EStatus FFinareNativeObjectRegistry::BeginText(uint64 Scope, FFinareNativeObject
 	if (Status == EStatus::Success)
 	{
 		if (Bytes.Num() > FImpl::MaxTextOutputBytes ||
-			Value.Kind == EFinareNativeValueKindV3::String &&
+			Value.Kind == EFinareNativeValueKind::String &&
 			(!UE::Finare::NativeObjectValues::IsTextCell(Value) || Value.Payload0 > static_cast<uint64>(Bytes.Num()) ||
 				Value.Payload1 > static_cast<uint64>(Bytes.Num()) - Value.Payload0 ||
 				Value.Payload1 && !UE::Finare::NativeObjectValues::IsValidUtf8(
 					TConstArrayView<uint8>(Bytes.GetData() + Value.Payload0, static_cast<int32>(Value.Payload1)))) ||
-			Value.Kind != EFinareNativeValueKindV3::String &&
+			Value.Kind != EFinareNativeValueKind::String &&
 			(!IsFixedCell(Value, true) || Bytes.Num() != 0))
 		{
 			Status = EStatus::InvalidArgument;
@@ -615,7 +615,7 @@ EStatus FFinareNativeObjectRegistry::BeginText(uint64 Scope, FFinareNativeObject
 }
 
 EStatus FFinareNativeObjectRegistry::ReadText(uint64 Scope, uint64 Token, uint8* Output, uint32 Capacity,
-                                              uint32& OutRequiredBytes, FFinareNativeValueV3& OutValue,
+                                              uint32& OutRequiredBytes, FFinareNativeValue& OutValue,
                                               FFinareNativeObjectHandle& OutHandle)
 {
 	OutRequiredBytes = 0;
@@ -690,8 +690,8 @@ EStatus FFinareNativeObjectRegistry::DiscardText(uint64 Scope, uint64 Token)
 }
 
 EStatus FFinareNativeObjectRegistry::Invoke(uint64 Scope, FFinareNativeObjectHandle Target,
-                                            uint64 MemberId, TConstArrayView<FFinareNativeValueV3> Arguments,
-                                            FFinareNativeValueV3& OutValue, FFinareNativeObjectHandle& OutHandle)
+                                            uint64 MemberId, TConstArrayView<FFinareNativeValue> Arguments,
+                                            FFinareNativeValue& OutValue, FFinareNativeObjectHandle& OutHandle)
 {
 	OutValue = {};
 	OutHandle = {};
@@ -734,7 +734,7 @@ EStatus FFinareNativeObjectRegistry::Invoke(uint64 Scope, FFinareNativeObjectHan
 	}
 	for (const auto& Value : Arguments)
 	{
-		if (Value.Kind == EFinareNativeValueKindV3::NativeObject)
+		if (Value.Kind == EFinareNativeValueKind::NativeObject)
 		{
 			void* Pointer = nullptr;
 			Status = UE::Finare::NativeObjectValues::ReadObject(*this, Scope, Value, Value.TypeId, true, Pointer);
@@ -743,13 +743,13 @@ EStatus FFinareNativeObjectRegistry::Invoke(uint64 Scope, FFinareNativeObjectHan
 				return Status;
 			}
 		}
-		else if (Value.Kind == EFinareNativeValueKindV3::Callback && ResolveCppCallback(Value, Value.TypeId).IsValid()) { }
+		else if (Value.Kind == EFinareNativeValueKind::Callback && ResolveCppCallback(Value, Value.TypeId).IsValid()) { }
 		else if (!IsFixedCell(Value, false))
 		{
 			return EStatus::InvalidArgument;
 		}
 	}
-	FFinareNativeValueV3 Value;
+	FFinareNativeValue Value;
 	FFinareNativeObjectHandle Handle;
 	TArray<uint64> Allocations;
 	TArray<uint64>* ParentAllocations = Impl->Allocations;

@@ -17,20 +17,20 @@ struct FFinareCppCallbackEndpoint;
 #include <atomic>
 #include <type_traits>
 
-using FFinareNativeRetainContextV1 = uint8 (*)(void* Context);
-using FFinareNativeReleaseContextV1 = void (*)(void* Context);
+using FFinareNativeRetainContext = uint8 (*)(void* Context);
+using FFinareNativeReleaseContext = void (*)(void* Context);
 
-struct FFinareNativeValueV3;
+struct FFinareNativeValue;
 
 /** Borrowed, synchronous reverse-call frame for one reflected delegate broadcast. */
-struct alignas(8) FFinareNativeEventFrameV4
+struct alignas(8) FFinareNativeEventFrame
 {
 	uint32 AbiVersion = 4;
 	uint32 FrameSize = 0;
 	uint64 SubscriptionId = 0;
 	uint64 Source = 0;
 	uint64 EventId = 0;
-	const FFinareNativeValueV3* Arguments = nullptr;
+	const FFinareNativeValue* Arguments = nullptr;
 	uint32 ArgumentCount = 0;
 	uint32 Reserved = 0;
 	const uint8* ByteBuffer = nullptr;
@@ -38,18 +38,18 @@ struct alignas(8) FFinareNativeEventFrameV4
 	uint32 Reserved2 = 0;
 };
 
-using FFinareNativeEventCallbackV4 = void (*)(
+using FFinareNativeEventCallback = void (*)(
 	void* UserData,
-	const FFinareNativeEventFrameV4* Frame);
-using FFinareNativeSubscribeEventV4 = uint64 (*)(
+	const FFinareNativeEventFrame* Frame);
+using FFinareNativeSubscribeEvent = uint64 (*)(
 	void* Context,
 	uint64 Source,
 	uint64 EventId,
 	const uint8* EventPathData,
 	int32 EventPathLength,
-	FFinareNativeEventCallbackV4 Callback,
+	FFinareNativeEventCallback Callback,
 	void* UserData);
-using FFinareNativeUnsubscribeEventV4 = uint8 (*)(
+using FFinareNativeUnsubscribeEvent = uint8 (*)(
 	void* Context,
 	uint64 SubscriptionId);
 
@@ -174,16 +174,16 @@ public:
 		FFinareObjectHandle Source,
 		uint64 EventId,
 		const FString& EventPath,
-		FFinareNativeEventCallbackV4 Callback,
+		FFinareNativeEventCallback Callback,
 		void* UserData,
 		uint64& OutSubscriptionId);
 	bool UnsubscribeEvent(uint64 SubscriptionId);
-	bool AcquireTransformSnapshot(FFinareSharedSnapshotViewV4& OutView);
+	bool AcquireTransformSnapshot(FFinareSharedSnapshotView& OutView);
 	bool AcquireGeneratedSnapshot(
 		uint64 SchemaId,
 		uint32 EntrySize,
-		FFinareGeneratedDataViewV1& OutView);
-	bool GetSharedDataTelemetry(FFinareSharedDataTelemetryV1& OutTelemetry);
+		FFinareGeneratedDataView& OutView);
+	bool GetSharedDataTelemetry(FFinareSharedDataTelemetry& OutTelemetry);
 	bool ExecuteGameplayData(
 		TFunctionRef<bool(FFinareGameplayDataPlane&)> Operation);
 	bool ExecuteAsyncService(
@@ -261,7 +261,7 @@ using FFinareReleaseUObjectReference = EFinareUObjectReferenceStatus (*)(
  * ABI v3 value kinds. The numeric values are part of the native/managed wire
  * contract and must only be extended by appending new entries.
  */
-enum class EFinareNativeValueKindV3 : uint8
+enum class EFinareNativeValueKind : uint8
 {
 	Void = 0,
 	Boolean = 1,
@@ -294,7 +294,7 @@ enum class EFinareNativeValueKindV3 : uint8
 	Callback = 27,
 };
 
-enum class EFinareNativeValueFlagsV3 : uint8
+enum class EFinareNativeValueFlags : uint8
 {
 	None = 0,
 	Null = 1 << 0,
@@ -302,7 +302,7 @@ enum class EFinareNativeValueFlagsV3 : uint8
 };
 
 /** Overall disposition of one synchronous ABI v3 call frame. */
-enum class EFinareNativeCallStatusV3 : uint8
+enum class EFinareNativeCallStatus : uint8
 {
 	Uninitialized = 0,
 	Success = 1,
@@ -312,7 +312,7 @@ enum class EFinareNativeCallStatusV3 : uint8
 	TransportUnavailable = 5,
 };
 
-enum class EFinareNativeCapabilitiesV3 : uint64
+enum class EFinareNativeCapabilities : uint64
 {
 	None = 0,
 	FixedScalars = 1ull << 0,
@@ -332,7 +332,7 @@ enum class EFinareNativeCapabilitiesV3 : uint64
 	BlueprintParentCalls = 1ull << 14,
 };
 
-enum class EFinareNativeCallFrameFlagsV3 : uint32
+enum class EFinareNativeCallFrameFlags : uint32
 {
 	None = 0,
 	BlueprintParent = 1u << 0,
@@ -345,10 +345,10 @@ enum class EFinareNativeCallFrameFlagsV3 : uint32
  * values reference the caller-owned byte arena by offset and length; no
  * allocator ownership crosses the ABI boundary.
  */
-struct alignas(8) FFinareNativeValueV3
+struct alignas(8) FFinareNativeValue
 {
-	EFinareNativeValueKindV3 Kind = EFinareNativeValueKindV3::Void;
-	EFinareNativeValueFlagsV3 Flags = EFinareNativeValueFlagsV3::None;
+	EFinareNativeValueKind Kind = EFinareNativeValueKind::Void;
+	EFinareNativeValueFlags Flags = EFinareNativeValueFlags::None;
 	uint16 Reserved16 = 0;
 	uint32 Auxiliary = 0;
 	uint64 TypeId = 0;
@@ -366,12 +366,12 @@ struct alignas(8) FFinareNativeValueV3
  * result. Flags are zero for ordinary operations and BlueprintParent for the
  * correlated parent operation; every reserved field must remain zero.
  */
-struct alignas(8) FFinareNativeCallFrameV3
+struct alignas(8) FFinareNativeCallFrame
 {
-	const FFinareNativeValueV3* Arguments = nullptr;
+	const FFinareNativeValue* Arguments = nullptr;
 	uint32 ArgumentCount = 0;
 	uint32 Flags = 0;
-	FFinareNativeValueV3* Results = nullptr;
+	FFinareNativeValue* Results = nullptr;
 	uint32 ResultCapacity = 0;
 	// In/out: expected result descriptors on entry, produced cells on success.
 	uint32 ResultCount = 0;
@@ -383,27 +383,27 @@ struct alignas(8) FFinareNativeCallFrameV3
 	uint32 RequiredByteCapacity = 0;
 	uint8 InvocationError = 0;
 	uint8 HandleError = 0;
-	EFinareNativeCallStatusV3 Status =
-		EFinareNativeCallStatusV3::Uninitialized;
+	EFinareNativeCallStatus Status =
+		EFinareNativeCallStatus::Uninitialized;
 	uint8 Reserved8 = 0;
 	uint32 ErrorMessageOffset = 0;
 	uint32 ErrorMessageLength = 0;
 	uint32 Reserved32 = 0;
 };
 
-using FFinareNativeExecuteByIdV3 = void (*)(
+using FFinareNativeExecuteById = void (*)(
 	void* Context,
 	uint64 Target,
 	uint64 MemberId,
-	FFinareNativeCallFrameV3* Frame);
+	FFinareNativeCallFrame* Frame);
 
-using FFinareNativeInvokeCorrelatedByIdV3 = void (*)(
+using FFinareNativeInvokeCorrelatedById = void (*)(
 	void* Context, uint64 CorrelationId, uint64 Target, uint64 MemberId,
-	FFinareNativeCallFrameV3* Frame);
-using FFinareNativeReleaseCorrelatedResultV3 = void (*)(void* Context, uint64 CorrelationId);
+	FFinareNativeCallFrame* Frame);
+using FFinareNativeReleaseCorrelatedResult = void (*)(void* Context, uint64 CorrelationId);
 
 /** Allocation-free scalar lane for generated int32(int32, int32) members. */
-using FFinareNativeInvokeInt32x2ByIdV3 = uint8 (*)(
+using FFinareNativeInvokeInt32x2ById = uint8 (*)(
 	void* Context,
 	uint64 Target,
 	uint64 MemberId,
@@ -414,40 +414,40 @@ using FFinareNativeInvokeInt32x2ByIdV3 = uint8 (*)(
 	uint8* OutHandleError);
 
 /** Allocation-free lane for 0-4 fixed int/float/bool/object/vector values. */
-using FFinareNativeInvokeFixedByIdV3 = uint8 (*)(
+using FFinareNativeInvokeFixedById = uint8 (*)(
 	void* Context,
 	uint64 Target,
 	uint64 MemberId,
-	const FFinareNativeValueV3* Arguments,
+	const FFinareNativeValue* Arguments,
 	uint32 ArgumentCount,
-	FFinareNativeValueV3* OutReturnValue,
+	FFinareNativeValue* OutReturnValue,
 	uint8* OutInvocationError,
 	uint8* OutHandleError);
 
-struct FFinareObjectApiV2;
+struct FFinareObjectApi;
 
-namespace UE::Finare::HostAbiV2::Internal
+namespace UE::Finare::HostAbi::Internal
 {
-	void PopulateUObjectApiV2(FFinareObjectApiV2& OutApi);
+	void PopulateUObjectApi(FFinareObjectApi& OutApi);
 }
 
-static_assert(std::is_standard_layout_v<FFinareNativeValueV3>);
-static_assert(std::is_trivially_copyable_v<FFinareNativeValueV3>);
-static_assert(sizeof(FFinareNativeValueV3) == 48);
-static_assert(alignof(FFinareNativeValueV3) == 8);
-static_assert(STRUCT_OFFSET(FFinareNativeValueV3, TypeId) == 8);
-static_assert(STRUCT_OFFSET(FFinareNativeValueV3, Payload0) == 16);
-static_assert(std::is_standard_layout_v<FFinareNativeCallFrameV3>);
-static_assert(std::is_trivially_copyable_v<FFinareNativeCallFrameV3>);
-static_assert(sizeof(FFinareNativeCallFrameV3) == 72);
-static_assert(alignof(FFinareNativeCallFrameV3) == 8);
-static_assert(STRUCT_OFFSET(FFinareNativeCallFrameV3, Results) == 16);
-static_assert(STRUCT_OFFSET(FFinareNativeCallFrameV3, ByteBuffer) == 32);
-static_assert(STRUCT_OFFSET(FFinareNativeCallFrameV3, Status) == 58);
-static_assert(STRUCT_OFFSET(FFinareNativeCallFrameV3, ErrorMessageOffset) == 60);
-static_assert(std::is_standard_layout_v<FFinareNativeEventFrameV4>);
-static_assert(std::is_trivially_copyable_v<FFinareNativeEventFrameV4>);
-static_assert(sizeof(FFinareNativeEventFrameV4) == 64);
-static_assert(alignof(FFinareNativeEventFrameV4) == 8);
-static_assert(STRUCT_OFFSET(FFinareNativeEventFrameV4, Arguments) == 32);
-static_assert(STRUCT_OFFSET(FFinareNativeEventFrameV4, ByteBuffer) == 48);
+static_assert(std::is_standard_layout_v<FFinareNativeValue>);
+static_assert(std::is_trivially_copyable_v<FFinareNativeValue>);
+static_assert(sizeof(FFinareNativeValue) == 48);
+static_assert(alignof(FFinareNativeValue) == 8);
+static_assert(STRUCT_OFFSET(FFinareNativeValue, TypeId) == 8);
+static_assert(STRUCT_OFFSET(FFinareNativeValue, Payload0) == 16);
+static_assert(std::is_standard_layout_v<FFinareNativeCallFrame>);
+static_assert(std::is_trivially_copyable_v<FFinareNativeCallFrame>);
+static_assert(sizeof(FFinareNativeCallFrame) == 72);
+static_assert(alignof(FFinareNativeCallFrame) == 8);
+static_assert(STRUCT_OFFSET(FFinareNativeCallFrame, Results) == 16);
+static_assert(STRUCT_OFFSET(FFinareNativeCallFrame, ByteBuffer) == 32);
+static_assert(STRUCT_OFFSET(FFinareNativeCallFrame, Status) == 58);
+static_assert(STRUCT_OFFSET(FFinareNativeCallFrame, ErrorMessageOffset) == 60);
+static_assert(std::is_standard_layout_v<FFinareNativeEventFrame>);
+static_assert(std::is_trivially_copyable_v<FFinareNativeEventFrame>);
+static_assert(sizeof(FFinareNativeEventFrame) == 64);
+static_assert(alignof(FFinareNativeEventFrame) == 8);
+static_assert(STRUCT_OFFSET(FFinareNativeEventFrame, Arguments) == 32);
+static_assert(STRUCT_OFFSET(FFinareNativeEventFrame, ByteBuffer) == 48);

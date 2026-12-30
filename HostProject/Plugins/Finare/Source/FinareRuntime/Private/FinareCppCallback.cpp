@@ -11,9 +11,9 @@ TWeakPtr<FFinareCppCallbackEndpoint> FFinareNativeBridgeContext::ResolveCppCallb
 		? TWeakPtr<FFinareCppCallbackEndpoint>(*Slot) : TWeakPtr<FFinareCppCallbackEndpoint>();
 }
 
-TWeakPtr<FFinareCppCallbackEndpoint> FFinareNativeObjectRegistry::ResolveCppCallback(const FFinareNativeValueV3& Value, uint64 Signature) const
+TWeakPtr<FFinareCppCallbackEndpoint> FFinareNativeObjectRegistry::ResolveCppCallback(const FFinareNativeValue& Value, uint64 Signature) const
 {
-	if (!CallbackContext || Value.Kind != EFinareNativeValueKindV3::Callback || Value.Flags != EFinareNativeValueFlagsV3::None ||
+	if (!CallbackContext || Value.Kind != EFinareNativeValueKind::Callback || Value.Flags != EFinareNativeValueFlags::None ||
 		Value.Reserved16 || Value.Auxiliary || Value.Payload2 || Value.Payload3 || !Signature || Value.TypeId != Signature) return {};
 	return CallbackContext->ResolveCppCallback(Value.Payload1, Value.Payload0, Signature);
 }
@@ -26,7 +26,7 @@ FFinareCppCallbackSignature::FFinareCppCallbackSignature(const TCHAR* InPath) : 
 FFinareCppCallbackSignature::~FFinareCppCallbackSignature() { if (--Signatures().FindChecked(Path) == 0) Signatures().Remove(Path); }
 bool FFinareCppCallbackSignature::Contains(const FString& Path) { return Signatures().Contains(Path); }
 
-bool FFinareCppCallbackEndpoint::Invoke(TConstArrayView<FFinareNativeValueV3> Arguments, FFinareNativeValueV3& Result) const
+bool FFinareCppCallbackEndpoint::Invoke(TConstArrayView<FFinareNativeValue> Arguments, FFinareNativeValue& Result) const
 {
 	if (!IsInGameThread() || Finare_IsNativeMemoryBorrowed() || !Handler) return false;
 	FFinareCallbackRequest Request;
@@ -38,5 +38,5 @@ bool FFinareCppCallbackEndpoint::Invoke(TConstArrayView<FFinareNativeValueV3> Ar
 	if (Response.AbiVersion != 1 || Response.Size != sizeof(Response) || Response.Status != EFinareCallbackStatus::Success ||
 		Response.Reserved0 || Response.Reserved1 || Response.Reserved2 || Response.ResultCount > 1 ||
 		(Response.ResultCount && !Response.Results) || Response.ByteCount || !Response.Release || !Response.Owner) return false;
-	Result = Response.ResultCount ? Response.Results[0] : FFinareNativeValueV3{}; return true;
+	Result = Response.ResultCount ? Response.Results[0] : FFinareNativeValue{}; return true;
 }

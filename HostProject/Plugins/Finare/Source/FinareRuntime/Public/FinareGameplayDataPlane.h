@@ -7,28 +7,28 @@
 
 class UWorld;
 
-using FFinareBeginCommandBatchV4 = uint8 (*)(
-	void*, uint32, FFinareCommandBatchViewV4*);
-using FFinareCommitCommandBatchV4 = uint8 (*)(void*, uint64, uint32);
-using FFinareAcquireGameplayEventsV4 = uint8 (*)(
-	void*, FFinareGameplayEventViewV4*);
-using FFinareBeginTraceBatchV4 = uint8 (*)(
-	void*, uint32, FFinareTraceRequestViewV4*);
-using FFinareExecuteTraceBatchV4 = uint8 (*)(
-	void*, uint64, uint32, FFinareTraceResultViewV4*);
-using FFinareCancelTraceBatchV4 = void (*)(void*, uint64);
-using FFinareGetGameplayPhaseV4 = uint8 (*)(void*, uint8*, uint64*);
-using FFinareGetGameplayDataTelemetryV1 = uint8 (*)(
-	void*, FFinareGameplayDataTelemetryV1*, uint32);
-using FFinareBeginOverlapBatchV1 = uint8 (*)(
-	void*, uint32, FFinareOverlapRequestViewV1*);
-using FFinareExecuteOverlapBatchV1 = uint8 (*)(
-	void*, uint64, uint32, FFinareOverlapResultViewV1*);
-using FFinareCancelOverlapBatchV1 = void (*)(void*, uint64);
-using FFinareAcquireGeneratedEventsV1 = uint8 (*)(
-	void*, uint64, uint32, FFinareGeneratedDataViewV1*);
+using FFinareBeginCommandBatch = uint8 (*)(
+	void*, uint32, FFinareCommandBatchView*);
+using FFinareCommitCommandBatch = uint8 (*)(void*, uint64, uint32);
+using FFinareAcquireGameplayEvents = uint8 (*)(
+	void*, FFinareGameplayEventView*);
+using FFinareBeginTraceBatch = uint8 (*)(
+	void*, uint32, FFinareTraceRequestView*);
+using FFinareExecuteTraceBatch = uint8 (*)(
+	void*, uint64, uint32, FFinareTraceResultView*);
+using FFinareCancelTraceBatch = void (*)(void*, uint64);
+using FFinareGetGameplayPhase = uint8 (*)(void*, uint8*, uint64*);
+using FFinareGetGameplayDataTelemetry = uint8 (*)(
+	void*, FFinareGameplayDataTelemetry*, uint32);
+using FFinareBeginOverlapBatch = uint8 (*)(
+	void*, uint32, FFinareOverlapRequestView*);
+using FFinareExecuteOverlapBatch = uint8 (*)(
+	void*, uint64, uint32, FFinareOverlapResultView*);
+using FFinareCancelOverlapBatch = void (*)(void*, uint64);
+using FFinareAcquireGeneratedEvents = uint8 (*)(
+	void*, uint64, uint32, FFinareGeneratedDataView*);
 
-struct alignas(8) FFinareGameplayDataTransportV4
+struct alignas(8) FFinareGameplayDataTransport
 {
 	uint32 AbiVersion = UE::Finare::GameplayData::AbiVersion;
 	uint32 TableSize = 0;
@@ -37,32 +37,32 @@ struct alignas(8) FFinareGameplayDataTransportV4
 	uint32 TraceRequestEntrySize = 0;
 	uint32 TraceResultEntrySize = 0;
 	uint64 Capabilities = 0;
-	FFinareSharedRetainContextV4 RetainContext = nullptr;
-	FFinareSharedReleaseContextV4 ReleaseContext = nullptr;
-	FFinareBeginCommandBatchV4 BeginCommandBatch = nullptr;
-	FFinareCommitCommandBatchV4 CommitCommandBatch = nullptr;
-	FFinareAcquireGameplayEventsV4 AcquireEvents = nullptr;
-	FFinareBeginTraceBatchV4 BeginTraceBatch = nullptr;
-	FFinareExecuteTraceBatchV4 ExecuteTraceBatch = nullptr;
-	FFinareCancelTraceBatchV4 CancelTraceBatch = nullptr;
-	FFinareGetGameplayPhaseV4 GetPhase = nullptr;
+	FFinareSharedRetainContext RetainContext = nullptr;
+	FFinareSharedReleaseContext ReleaseContext = nullptr;
+	FFinareBeginCommandBatch BeginCommandBatch = nullptr;
+	FFinareCommitCommandBatch CommitCommandBatch = nullptr;
+	FFinareAcquireGameplayEvents AcquireEvents = nullptr;
+	FFinareBeginTraceBatch BeginTraceBatch = nullptr;
+	FFinareExecuteTraceBatch ExecuteTraceBatch = nullptr;
+	FFinareCancelTraceBatch CancelTraceBatch = nullptr;
+	FFinareGetGameplayPhase GetPhase = nullptr;
 	uint64 LayoutCompatibilityId = 0;
 	uint32 LayoutRevision = 0;
 	uint32 MaximumCommandCount = 0;
 	uint32 MaximumEventCount = 0;
 	uint32 MaximumTraceCount = 0;
-	FFinareGetGameplayDataTelemetryV1 GetTelemetry = nullptr;
+	FFinareGetGameplayDataTelemetry GetTelemetry = nullptr;
 	uint32 OverlapRequestEntrySize = 0;
 	uint32 OverlapResultEntrySize = 0;
 	uint32 MaximumOverlapCount = 0;
 	uint32 Reserved = 0;
-	FFinareBeginOverlapBatchV1 BeginOverlapBatch = nullptr;
-	FFinareExecuteOverlapBatchV1 ExecuteOverlapBatch = nullptr;
-	FFinareCancelOverlapBatchV1 CancelOverlapBatch = nullptr;
+	FFinareBeginOverlapBatch BeginOverlapBatch = nullptr;
+	FFinareExecuteOverlapBatch ExecuteOverlapBatch = nullptr;
+	FFinareCancelOverlapBatch CancelOverlapBatch = nullptr;
 	uint32 GeneratedChannelViewSize = 0;
 	uint32 MaximumGeneratedEventCount = 0;
 	uint64 MaximumGeneratedChannelBytes = 0;
-	FFinareAcquireGeneratedEventsV1 AcquireGeneratedEvents = nullptr;
+	FFinareAcquireGeneratedEvents AcquireGeneratedEvents = nullptr;
 };
 
 class FINARERUNTIME_API FFinareGameplayDataPlane final
@@ -78,9 +78,9 @@ public:
 	void EndFrame();
 	void Shutdown();
 
-	bool BeginCommandBatch(uint32 Capacity, FFinareCommandBatchViewV4& OutView);
+	bool BeginCommandBatch(uint32 Capacity, FFinareCommandBatchView& OutView);
 	bool CommitCommandBatch(uint64 BatchToken, uint32 CommandCount);
-	bool AcquireEvents(FFinareGameplayEventViewV4& OutView) const;
+	bool AcquireEvents(FFinareGameplayEventView& OutView) const;
 	bool QueueGeneratedEvents(
 		uint64 SchemaId,
 		uint32 EntrySize,
@@ -89,25 +89,25 @@ public:
 	bool AcquireGeneratedEvents(
 		uint64 SchemaId,
 		uint32 EntrySize,
-		FFinareGeneratedDataViewV1& OutView) const;
-	bool BeginTraceBatch(uint32 Capacity, FFinareTraceRequestViewV4& OutView);
+		FFinareGeneratedDataView& OutView) const;
+	bool BeginTraceBatch(uint32 Capacity, FFinareTraceRequestView& OutView);
 	bool ExecuteTraceBatch(
 		uint64 BatchToken,
 		uint32 RequestCount,
-		FFinareTraceResultViewV4& OutView);
+		FFinareTraceResultView& OutView);
 	void CancelTraceBatch(uint64 BatchToken);
 	bool BeginOverlapBatch(
 		uint32 Capacity,
-		FFinareOverlapRequestViewV1& OutView);
+		FFinareOverlapRequestView& OutView);
 	bool ExecuteOverlapBatch(
 		uint64 BatchToken,
 		uint32 RequestCount,
-		FFinareOverlapResultViewV1& OutView);
+		FFinareOverlapResultView& OutView);
 	void CancelOverlapBatch(uint64 BatchToken);
 
-	EFinareGameplayDataPhaseV4 GetPhase() const;
+	EFinareGameplayDataPhase GetPhase() const;
 	uint64 GetFrameNumber() const;
-	bool GetTelemetry(FFinareGameplayDataTelemetryV1& OutTelemetry) const;
+	bool GetTelemetry(FFinareGameplayDataTelemetry& OutTelemetry) const;
 
 private:
 	struct FCommandReservation
@@ -136,22 +136,22 @@ private:
 	void PublishPendingEvents();
 	void PublishPendingGeneratedEvents();
 	void ExecuteCommittedCommands();
-	FFinareGameplayEventV4 ExecuteCommand(FFinareCommandV4& Command);
+	FFinareGameplayEvent ExecuteCommand(FFinareCommand& Command);
 	void QueueEvent(
-		const FFinareGameplayEventV4& Event,
+		const FFinareGameplayEvent& Event,
 		FFinareObjectHandle OwnedArgument = {});
-	EFinareCommandStatusV4 ResolveObject(
-		const FFinareSharedObjectHandleV4& Handle,
+	EFinareCommandStatus ResolveObject(
+		const FFinareSharedObjectHandle& Handle,
 		UClass* ExpectedClass,
 		UObject*& OutObject,
 		bool bAllowNull = false) const;
-	FFinareSharedObjectHandleV4 RegisterEventObject(
+	FFinareSharedObjectHandle RegisterEventObject(
 		UObject* Object,
 		FFinareObjectHandle& OutOwnedHandle);
-	FFinareTraceResultV4 ExecuteTrace(
-		const FFinareTraceRequestV4& Request);
-	FFinareOverlapResultV1 ExecuteOverlap(
-		const FFinareOverlapRequestV1& Request);
+	FFinareTraceResult ExecuteTrace(
+		const FFinareTraceRequest& Request);
+	FFinareOverlapResult ExecuteOverlap(
+		const FFinareOverlapRequest& Request);
 
 	TWeakObjectPtr<UWorld> World;
 	FFinareObjectRegistry* ObjectRegistry = nullptr;
@@ -176,36 +176,36 @@ private:
 	uint64 NativePostActorTickCount = 0;
 	uint64 NativePostActorTickNanoseconds = 0;
 	uint64 ManagedTickStartedCycles = 0;
-	EFinareGameplayDataPhaseV4 Phase =
-		EFinareGameplayDataPhaseV4::Idle;
+	EFinareGameplayDataPhase Phase =
+		EFinareGameplayDataPhase::Idle;
 
-	TArray<FFinareCommandV4> Commands;
+	TArray<FFinareCommand> Commands;
 	TArray<FCommandReservation> CommandReservations;
 	TMap<uint64, int32> ReservationIndices;
 	uint64 ActiveCommandBatchToken = 0;
 
-	TArray<FFinareGameplayEventV4> EventBuffers[2];
+	TArray<FFinareGameplayEvent> EventBuffers[2];
 	TArray<FFinareObjectHandle> EventOwnedHandles[2];
 	int32 ActiveEventBufferIndex = 0;
-	TArray<FFinareGameplayEventV4> PendingEvents;
+	TArray<FFinareGameplayEvent> PendingEvents;
 	TArray<FFinareObjectHandle> PendingEventOwnedHandles;
 	uint64 DroppedEventCount = 0;
 	TMap<uint64, FGeneratedEventChannel> GeneratedEventChannels;
 
-	TArray<FFinareTraceRequestV4> TraceRequests;
-	TArray<FFinareTraceResultV4> TraceResults;
+	TArray<FFinareTraceRequest> TraceRequests;
+	TArray<FFinareTraceResult> TraceResults;
 	TArray<FFinareObjectHandle> TraceOwnedHandles;
 	uint64 ActiveTraceBatchToken = 0;
-	TArray<FFinareOverlapRequestV1> OverlapRequests;
-	TArray<FFinareOverlapResultV1> OverlapResults;
+	TArray<FFinareOverlapRequest> OverlapRequests;
+	TArray<FFinareOverlapResult> OverlapResults;
 	TArray<FFinareObjectHandle> OverlapOwnedHandles;
 	uint64 ActiveOverlapBatchToken = 0;
 	bool bShutdown = false;
 };
 
-static_assert(sizeof(FFinareGameplayDataTransportV4) == 200);
+static_assert(sizeof(FFinareGameplayDataTransport) == 200);
 
-namespace UE::Finare::HostAbiV2::Internal
+namespace UE::Finare::HostAbi::Internal
 {
-	const FFinareGameplayDataTransportV4* GetGameplayDataTransport();
+	const FFinareGameplayDataTransport* GetGameplayDataTransport();
 }

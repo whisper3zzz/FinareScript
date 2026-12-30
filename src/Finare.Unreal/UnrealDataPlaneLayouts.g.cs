@@ -4,14 +4,14 @@ using System.Runtime.InteropServices;
 
 namespace Finare.Unreal;
 
-public static class UnrealDataPlaneLayoutV1
+public static class UnrealDataPlaneLayout
 {
     public const uint Revision = 4U;
     public const ulong CompatibilityId = 0x555344504C415901UL;
-    public const ulong SchemaFingerprint = 0xADC8F8D40068A6C4UL;
+    public const ulong SchemaFingerprint = 0xEDA2B849997A530BUL;
 }
 
-public static partial class UnrealSharedDataAbiV4
+public static partial class UnrealSharedDataAbi
 {
     public const uint Version = 4U;
     public const uint MaximumTransformSnapshotCount = 65536U;
@@ -27,7 +27,7 @@ public static partial class UnrealSharedDataAbiV4
     public const int SnapshotViewSize = 56;
 }
 
-public static partial class UnrealGameplayDataAbiV4
+public static partial class UnrealGameplayDataAbi
 {
     public const uint Version = 4U;
     public const uint MaximumCommandCount = 65536U;
@@ -61,14 +61,14 @@ public static partial class UnrealGameplayDataAbiV4
 }
 
 [Flags]
-public enum UnrealSharedSnapshotFlagsV4 : uint
+public enum UnrealSharedSnapshotFlags : uint
 {
     None = 0U,
     BorrowedUntilNextPublish = 1U,
 }
 
 [Flags]
-public enum UnrealGeneratedDataFlagsV1 : uint
+public enum UnrealGeneratedDataFlags : uint
 {
     None = 0U,
     BorrowedUntilNextPublish = 1U,
@@ -77,7 +77,7 @@ public enum UnrealGeneratedDataFlagsV1 : uint
 }
 
 [Flags]
-public enum UnrealSharedDataCapabilitiesV4 : ulong
+public enum UnrealSharedDataCapabilities : ulong
 {
     None = 0UL,
     TransformSnapshot = 1UL,
@@ -88,7 +88,7 @@ public enum UnrealSharedDataCapabilitiesV4 : ulong
     GeneratedSnapshotChannels = 32UL,
 }
 
-public enum UnrealGameplayDataPhaseV4 : byte
+public enum UnrealGameplayDataPhase : byte
 {
     Idle = 0,
     NativePreActorTick = 1,
@@ -97,7 +97,7 @@ public enum UnrealGameplayDataPhaseV4 : byte
     ShuttingDown = 4,
 }
 
-public enum UnrealCommandTypeV4 : ushort
+public enum UnrealCommandType : ushort
 {
     None = 0,
     SetActorTransform = 1,
@@ -108,7 +108,7 @@ public enum UnrealCommandTypeV4 : ushort
     SpawnEmitter = 6,
 }
 
-public enum UnrealCommandStatusV4 : ushort
+public enum UnrealCommandStatus : ushort
 {
     Success = 0,
     InvalidCommand = 1,
@@ -120,7 +120,7 @@ public enum UnrealCommandStatusV4 : ushort
     WrongPhase = 7,
 }
 
-public enum UnrealGameplayEventKindV4 : ushort
+public enum UnrealGameplayEventKind : ushort
 {
     None = 0,
     CommandCompleted = 1,
@@ -130,14 +130,14 @@ public enum UnrealGameplayEventKindV4 : ushort
     EffectSpawned = 5,
 }
 
-public enum UnrealTraceShapeV4 : byte
+public enum UnrealTraceShape : byte
 {
     Line = 0,
     Sphere = 1,
     Box = 2,
 }
 
-public enum UnrealTraceStatusV4 : byte
+public enum UnrealTraceStatus : byte
 {
     Success = 0,
     InvalidRequest = 1,
@@ -147,7 +147,7 @@ public enum UnrealTraceStatusV4 : byte
 }
 
 [Flags]
-public enum UnrealTraceResultFlagsV4 : byte
+public enum UnrealTraceResultFlags : byte
 {
     None = 0,
     BlockingHit = 1,
@@ -155,14 +155,14 @@ public enum UnrealTraceResultFlagsV4 : byte
 }
 
 [Flags]
-public enum UnrealOverlapResultFlagsV1 : byte
+public enum UnrealOverlapResultFlags : byte
 {
     None = 0,
     HasOverlap = 1,
 }
 
 [Flags]
-public enum UnrealGameplayDataCapabilitiesV4 : ulong
+public enum UnrealGameplayDataCapabilities : ulong
 {
     None = 0UL,
     WorldPhaseScheduler = 1UL,
@@ -179,27 +179,27 @@ public enum UnrealGameplayDataCapabilitiesV4 : ulong
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
-public readonly partial struct UnrealBufferedGameplayEventV1
+public readonly partial struct UnrealBufferedGameplayEvent
 {
     public readonly ulong SequenceId;
     public readonly ulong EventId;
     public readonly int Value;
     public readonly uint Flags;
     public readonly double Weight;
-    public readonly UnrealSharedObjectHandleV4 Context;
+    public readonly UnrealSharedObjectHandle Context;
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
-public partial struct UnrealCommandV4
+public partial struct UnrealCommand
 {
-    public UnrealCommandTypeV4 Type;
+    public UnrealCommandType Type;
     public ushort Flags;
     public uint Reserved;
     public ulong SequenceId;
-    public UnrealSharedObjectHandleV4 Target;
-    public UnrealSharedObjectHandleV4 Argument0;
-    public UnrealSharedObjectHandleV4 Argument1;
-    public UnrealSharedObjectHandleV4 Argument2;
+    public UnrealSharedObjectHandle Target;
+    public UnrealSharedObjectHandle Argument0;
+    public UnrealSharedObjectHandle Argument1;
+    public UnrealSharedObjectHandle Argument2;
     public double Scalar0;
     public double Scalar1;
     public double Scalar2;
@@ -221,7 +221,7 @@ public partial struct UnrealCommandV4
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
-internal partial struct UnrealCommandBatchViewV4
+internal partial struct UnrealCommandBatchView
 {
     public uint AbiVersion;
     public uint ViewSize;
@@ -238,7 +238,7 @@ internal partial struct UnrealCommandBatchViewV4
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
-public readonly partial struct UnrealFixedValueCollectionSnapshotV1
+public readonly partial struct UnrealFixedValueCollectionSnapshot
 {
     public readonly ulong SequenceId;
     public readonly double VectorX;
@@ -265,7 +265,7 @@ public readonly partial struct UnrealFixedValueCollectionSnapshotV1
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
-public partial struct UnrealGameplayDataTelemetryV1
+public partial struct UnrealGameplayDataTelemetry
 {
     public uint SchemaRevision;
     public uint StructSize;
@@ -297,15 +297,15 @@ public partial struct UnrealGameplayDataTelemetryV1
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
-public readonly partial struct UnrealGameplayEventV4
+public readonly partial struct UnrealGameplayEvent
 {
     public readonly ulong SequenceId;
-    public readonly UnrealGameplayEventKindV4 Kind;
-    public readonly UnrealCommandTypeV4 CommandType;
-    public readonly UnrealCommandStatusV4 Status;
+    public readonly UnrealGameplayEventKind Kind;
+    public readonly UnrealCommandType CommandType;
+    public readonly UnrealCommandStatus Status;
     public readonly ushort Flags;
-    public readonly UnrealSharedObjectHandleV4 Source;
-    public readonly UnrealSharedObjectHandleV4 Argument;
+    public readonly UnrealSharedObjectHandle Source;
+    public readonly UnrealSharedObjectHandle Argument;
     public readonly double Value0;
     public readonly double VectorX;
     public readonly double VectorY;
@@ -314,7 +314,7 @@ public readonly partial struct UnrealGameplayEventV4
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
-internal partial struct UnrealGameplayEventViewV4
+internal partial struct UnrealGameplayEventView
 {
     public uint AbiVersion;
     public uint ViewSize;
@@ -330,7 +330,7 @@ internal partial struct UnrealGameplayEventViewV4
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
-internal partial struct UnrealGeneratedDataViewV1
+internal partial struct UnrealGeneratedDataView
 {
     public uint AbiVersion;
     public uint ViewSize;
@@ -341,22 +341,22 @@ internal partial struct UnrealGeneratedDataViewV1
     public uint EntryCount;
     public uint EntryCapacity;
     public uint EntrySize;
-    public UnrealGeneratedDataFlagsV1 Flags;
+    public UnrealGeneratedDataFlags Flags;
     public ulong DroppedEntryCount;
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
-public partial struct UnrealOverlapRequestV1
+public partial struct UnrealOverlapRequest
 {
     public ulong SequenceId;
-    public UnrealTraceShapeV4 Shape;
+    public UnrealTraceShape Shape;
     public byte IgnoreActorCount;
     public ushort Flags;
     public uint CollisionChannel;
-    public UnrealSharedObjectHandleV4 IgnoreActor0;
-    public UnrealSharedObjectHandleV4 IgnoreActor1;
-    public UnrealSharedObjectHandleV4 IgnoreActor2;
-    public UnrealSharedObjectHandleV4 IgnoreActor3;
+    public UnrealSharedObjectHandle IgnoreActor0;
+    public UnrealSharedObjectHandle IgnoreActor1;
+    public UnrealSharedObjectHandle IgnoreActor2;
+    public UnrealSharedObjectHandle IgnoreActor3;
     public double CenterX;
     public double CenterY;
     public double CenterZ;
@@ -370,7 +370,7 @@ public partial struct UnrealOverlapRequestV1
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
-internal partial struct UnrealOverlapRequestViewV1
+internal partial struct UnrealOverlapRequestView
 {
     public uint AbiVersion;
     public uint ViewSize;
@@ -386,18 +386,18 @@ internal partial struct UnrealOverlapRequestViewV1
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
-public readonly partial struct UnrealOverlapResultV1
+public readonly partial struct UnrealOverlapResult
 {
     public readonly ulong SequenceId;
-    public readonly UnrealTraceStatusV4 Status;
-    public readonly UnrealOverlapResultFlagsV1 Flags;
+    public readonly UnrealTraceStatus Status;
+    public readonly UnrealOverlapResultFlags Flags;
     public readonly ushort Reserved;
-    public readonly UnrealSharedObjectHandleV4 HitActor;
-    public readonly UnrealSharedObjectHandleV4 HitComponent;
+    public readonly UnrealSharedObjectHandle HitActor;
+    public readonly UnrealSharedObjectHandle HitComponent;
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
-internal partial struct UnrealOverlapResultViewV1
+internal partial struct UnrealOverlapResultView
 {
     public uint AbiVersion;
     public uint ViewSize;
@@ -413,7 +413,7 @@ internal partial struct UnrealOverlapResultViewV1
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
-public partial struct UnrealSharedDataTelemetryV1
+public partial struct UnrealSharedDataTelemetry
 {
     public uint SchemaRevision;
     public uint StructSize;
@@ -427,9 +427,9 @@ public partial struct UnrealSharedDataTelemetryV1
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
-public readonly partial struct UnrealTransformSnapshotEntryV4
+public readonly partial struct UnrealTransformSnapshotEntry
 {
-    public readonly UnrealSharedObjectHandleV4 Actor;
+    public readonly UnrealSharedObjectHandle Actor;
     public readonly double TranslationX;
     public readonly double TranslationY;
     public readonly double TranslationZ;
@@ -443,7 +443,7 @@ public readonly partial struct UnrealTransformSnapshotEntryV4
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
-internal partial struct UnrealSharedSnapshotViewV4
+internal partial struct UnrealSharedSnapshotView
 {
     public uint AbiVersion;
     public uint ViewSize;
@@ -454,21 +454,21 @@ internal partial struct UnrealSharedSnapshotViewV4
     public uint EntryCount;
     public uint EntryCapacity;
     public uint EntrySize;
-    public UnrealSharedSnapshotFlagsV4 Flags;
+    public UnrealSharedSnapshotFlags Flags;
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
-public partial struct UnrealTraceRequestV4
+public partial struct UnrealTraceRequest
 {
     public ulong SequenceId;
-    public UnrealTraceShapeV4 Shape;
+    public UnrealTraceShape Shape;
     public byte IgnoreActorCount;
     public ushort Flags;
     public uint CollisionChannel;
-    public UnrealSharedObjectHandleV4 IgnoreActor0;
-    public UnrealSharedObjectHandleV4 IgnoreActor1;
-    public UnrealSharedObjectHandleV4 IgnoreActor2;
-    public UnrealSharedObjectHandleV4 IgnoreActor3;
+    public UnrealSharedObjectHandle IgnoreActor0;
+    public UnrealSharedObjectHandle IgnoreActor1;
+    public UnrealSharedObjectHandle IgnoreActor2;
+    public UnrealSharedObjectHandle IgnoreActor3;
     public double StartX;
     public double StartY;
     public double StartZ;
@@ -485,7 +485,7 @@ public partial struct UnrealTraceRequestV4
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
-internal partial struct UnrealTraceRequestViewV4
+internal partial struct UnrealTraceRequestView
 {
     public uint AbiVersion;
     public uint ViewSize;
@@ -501,15 +501,15 @@ internal partial struct UnrealTraceRequestViewV4
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
-public readonly partial struct UnrealTraceResultV4
+public readonly partial struct UnrealTraceResult
 {
     public readonly ulong SequenceId;
-    public readonly UnrealTraceStatusV4 Status;
-    public readonly UnrealTraceResultFlagsV4 Flags;
+    public readonly UnrealTraceStatus Status;
+    public readonly UnrealTraceResultFlags Flags;
     public readonly ushort Reserved;
     public readonly int FaceIndex;
-    public readonly UnrealSharedObjectHandleV4 HitActor;
-    public readonly UnrealSharedObjectHandleV4 HitComponent;
+    public readonly UnrealSharedObjectHandle HitActor;
+    public readonly UnrealSharedObjectHandle HitComponent;
     public readonly double Distance;
     public readonly double Time;
     public readonly double LocationX;
@@ -529,7 +529,7 @@ public readonly partial struct UnrealTraceResultV4
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
-internal partial struct UnrealTraceResultViewV4
+internal partial struct UnrealTraceResultView
 {
     public uint AbiVersion;
     public uint ViewSize;

@@ -483,10 +483,10 @@ public sealed class UnrealBlueprintOverrideReloadContractTests
     }
 
     [Fact]
-    public void V2DispatcherStoresImmutableOverrideRouteMetadata()
+    public void DispatcherStoresImmutableOverrideRouteMetadata()
     {
-        UnrealManagedFunctionDispatcherV2 dispatcher =
-            UnrealManagedFunctionDispatcherV2.Create(
+        UnrealManagedFunctionDispatcher dispatcher =
+            UnrealManagedFunctionDispatcher.Create(
                 typeof(OverrideStableReloadScript),
                 staticOnly: false);
 
@@ -506,7 +506,7 @@ public sealed class UnrealBlueprintOverrideReloadContractTests
     private static void AssertInvalidDispatcher<T>(string reason)
     {
         InvalidOperationException failure = Assert.Throws<InvalidOperationException>(() =>
-            UnrealManagedFunctionDispatcherV2.Create(typeof(T), staticOnly: false));
+            UnrealManagedFunctionDispatcher.Create(typeof(T), staticOnly: false));
         Assert.Contains(reason, failure.Message, StringComparison.Ordinal);
     }
 
@@ -521,28 +521,28 @@ public sealed class UnrealBlueprintOverrideReloadContractTests
         UnrealWorldManagedEntryPoint.ManagedScriptInstance instance,
         int value)
     {
-        Span<UnrealNativeValueV3> arguments = stackalloc UnrealNativeValueV3[1];
-        Span<UnrealNativeValueV3> results = stackalloc UnrealNativeValueV3[1];
+        Span<UnrealNativeValue> arguments = stackalloc UnrealNativeValue[1];
+        Span<UnrealNativeValue> results = stackalloc UnrealNativeValue[1];
         int byteCount = 0;
-        Assert.True(UnrealNativeValueCodecV3.TryEncode(
+        Assert.True(UnrealNativeValueCodec.TryEncode(
             value,
             Span<byte>.Empty,
             ref byteCount,
             out arguments[0],
             out _));
-        fixed (UnrealNativeValueV3* argumentPointer = arguments)
-        fixed (UnrealNativeValueV3* resultPointer = results)
+        fixed (UnrealNativeValue* argumentPointer = arguments)
+        fixed (UnrealNativeValue* resultPointer = results)
         {
-            var frame = new UnrealNativeCallFrameV3
+            var frame = new UnrealNativeCallFrame
             {
                 Arguments = (nint)argumentPointer,
                 ArgumentCount = 1,
                 Results = (nint)resultPointer,
                 ResultCapacity = 1,
             };
-            instance.InvokeFunctionV2("Evaluate", (nint)(&frame));
-            Assert.Equal(UnrealNativeCallStatusV3.Success, frame.Status);
-            Assert.True(UnrealNativeValueCodecV3.TryDecode(
+            instance.InvokeManagedFunction("Evaluate", (nint)(&frame));
+            Assert.Equal(UnrealNativeCallStatus.Success, frame.Status);
+            Assert.True(UnrealNativeValueCodec.TryDecode(
                 in results[0],
                 ReadOnlySpan<byte>.Empty,
                 0,

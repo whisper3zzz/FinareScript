@@ -2,8 +2,8 @@
 
 Finare v2.0 consolidates legacy ABI V1/V2/V3/V4/V5 and 9 optional transport
 tables into two symmetric, fixed-size binary tables shared between
-`FinareRuntime` ([FinareHostApiV2.h](../HostProject/Plugins/Finare/Source/FinareRuntime/Public/FinareHostApiV2.h))
-and `Finare.Unreal` ([UnrealHostApiV2.cs](../src/Finare.Unreal/UnrealHostApiV2.cs)).
+`FinareRuntime` ([FinareHostApi.h](../HostProject/Plugins/Finare/Source/FinareRuntime/Public/FinareHostApi.h))
+and `Finare.Unreal` ([UnrealHostApi.cs](../src/Finare.Unreal/UnrealHostApi.cs)).
 
 Historical v1 ABI specifications are archived in:
 - [UNREAL_ABI_V3.md](archive/v1/UNREAL_ABI_V3.md)
@@ -69,8 +69,8 @@ Iteration 1 adds zero-ABI-change hot-path acceleration in `FinareRuntime`:
   RPC exclusions, bitfield-safe `FBoolProperty` helpers, replicated authority
   checks + `MARK_PROPERTY_DIRTY`, and 256 B stack `ProcessEvent` params).
 
-Measured via `Finare.Benchmark.AbiV2.DispatchAndManagedEntry`
-([FinareAbiV2BenchmarkTests.cpp](../HostProject/Plugins/Finare/Source/FinareTests/Private/Runtime/FinareAbiV2BenchmarkTests.cpp))
+Measured via `Finare.Benchmark.Abi.DispatchAndManagedEntry`
+([FinareAbiBenchmarkTests.cpp](../HostProject/Plugins/Finare/Source/FinareTests/Private/Runtime/FinareAbiBenchmarkTests.cpp))
 on **UE 5.8.4 Win64 Development Editor (NullRHI)** with 4,096 warmup calls and
 **5 samples × 100,000 iterations** (median reported, `UFinareTestObject`):
 

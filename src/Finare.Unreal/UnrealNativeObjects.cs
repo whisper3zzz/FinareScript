@@ -33,18 +33,18 @@ public static class UnrealNativeObjectValues
 {
     private static readonly System.Text.UTF8Encoding StrictUtf8 = new(false, true);
     internal const int MaximumTextArenaBytes = 16 * 1024 * 1024;
-    public static UnrealNativeValueV3 Encode<T>(T value)
+    public static UnrealNativeValue Encode<T>(T value)
     {
         int bytes = 0;
-        if (UnrealNativeValueCodecV3.TryEncode(value, Span<byte>.Empty, ref bytes, out var result, out _) && bytes == 0 && IsFixed(result))
+        if (UnrealNativeValueCodec.TryEncode(value, Span<byte>.Empty, ref bytes, out var result, out _) && bytes == 0 && IsFixed(result))
             return result;
         throw new NotSupportedException($"'{typeof(T)}' is not a native-object fixed value.");
     }
-    public static T Decode<T>(UnrealNativeValueV3 value) =>
-        IsFixed(value) && UnrealNativeValueCodecV3.TryDecode<T>(value, ReadOnlySpan<byte>.Empty, 0, out var result)
+    public static T Decode<T>(UnrealNativeValue value) =>
+        IsFixed(value) && UnrealNativeValueCodec.TryDecode<T>(value, ReadOnlySpan<byte>.Empty, 0, out var result)
             ? result : throw new InvalidOperationException($"Native-object result is not '{typeof(T)}'.");
 
-    public static UnrealNativeValueV3 EncodeText(string value, IList<byte> arena)
+    public static UnrealNativeValue EncodeText(string value, IList<byte> arena)
     {
         ArgumentNullException.ThrowIfNull(value);
         ArgumentNullException.ThrowIfNull(arena);
@@ -56,33 +56,33 @@ public static class UnrealNativeObjectValues
             throw new ArgumentException("Native text input exceeds the bounded arena.", nameof(value));
         byte[] bytes = StrictUtf8.GetBytes(value);
         for (int i = 0; i < bytes.Length; i++) arena.Add(bytes[i]);
-        return new UnrealNativeValueV3
+        return new UnrealNativeValue
         {
-            Kind = UnrealNativeValueKindV3.String,
-            Flags = UnrealNativeValueFlagsV3.ArenaBacked,
+            Kind = UnrealNativeValueKind.String,
+            Flags = UnrealNativeValueFlags.ArenaBacked,
             Payload0 = (ulong)offset,
             Payload1 = (ulong)bytes.Length,
         };
     }
 
     public static string DecodeText(ReadOnlySpan<byte> bytes) => StrictUtf8.GetString(bytes);
-    public static string DecodeText(UnrealNativeValueV3 value, ReadOnlySpan<byte> bytes)
+    public static string DecodeText(UnrealNativeValue value, ReadOnlySpan<byte> bytes)
     {
-        if (value.Kind != UnrealNativeValueKindV3.String || value.Flags != UnrealNativeValueFlagsV3.ArenaBacked ||
+        if (value.Kind != UnrealNativeValueKind.String || value.Flags != UnrealNativeValueFlags.ArenaBacked ||
             value.Reserved16 != 0 || value.Auxiliary != 0 || value.TypeId != 0 ||
             value.Payload2 != 0 || value.Payload3 != 0 ||
             value.Payload0 > (ulong)bytes.Length || value.Payload1 > (ulong)bytes.Length - value.Payload0)
             throw new InvalidOperationException("Native text result has an invalid descriptor.");
         return DecodeText(bytes.Slice(checked((int)value.Payload0), checked((int)value.Payload1)));
     }
-    private static bool IsFixed(UnrealNativeValueV3 value) =>
+    private static bool IsFixed(UnrealNativeValue value) =>
         value.Flags == 0 && value.Reserved16 == 0 && value.Auxiliary == 0 &&
-        (value.Kind is >= UnrealNativeValueKindV3.Boolean and <= UnrealNativeValueKindV3.Enum or
-            UnrealNativeValueKindV3.Vector3 or UnrealNativeValueKindV3.Rotator3);
+        (value.Kind is >= UnrealNativeValueKind.Boolean and <= UnrealNativeValueKind.Enum or
+            UnrealNativeValueKind.Vector3 or UnrealNativeValueKind.Rotator3);
 }
 
 public readonly record struct UnrealNativeObjectCallResult(
-    UnrealNativeValueV3 Value, UnrealNativeObjectHandle Handle);
+    UnrealNativeValue Value, UnrealNativeObjectHandle Handle);
 
 public readonly record struct UnrealNativeObjectTextCallResult(
     UnrealNativeObjectCallResult Call, byte[] Bytes)
@@ -93,16 +93,16 @@ public readonly record struct UnrealNativeObjectTextCallResult(
 /// <summary>Managed UTF-8 arena builder used only by generated text calls.</summary>
 public sealed class UnrealNativeObjectTextArguments
 {
-    private readonly List<UnrealNativeValueV3> _values = [];
+    private readonly List<UnrealNativeValue> _values = [];
     private readonly List<byte> _bytes = [];
-    public UnrealNativeValueV3 Add(string value) => UnrealNativeObjectValues.EncodeText(value, _bytes);
-    public UnrealNativeValueV3 Add<T>(T value) => UnrealNativeObjectValues.Encode(value);
-    public UnrealNativeValueV3 AddObject(UnrealNativeObjectScope scope, UnrealNativeObject? value, ulong typeId, bool allowNull = false) =>
+    public UnrealNativeValue Add(string value) => UnrealNativeObjectValues.EncodeText(value, _bytes);
+    public UnrealNativeValue Add<T>(T value) => UnrealNativeObjectValues.Encode(value);
+    public UnrealNativeValue AddObject(UnrealNativeObjectScope scope, UnrealNativeObject? value, ulong typeId, bool allowNull = false) =>
         scope.EncodeObject(value, typeId, allowNull);
-    public void AddValue(UnrealNativeValueV3 value) => _values.Add(value);
-    public UnrealNativeValueV3[] ToValues() => _values.ToArray();
+    public void AddValue(UnrealNativeValue value) => _values.Add(value);
+    public UnrealNativeValue[] ToValues() => _values.ToArray();
     public byte[] ToBytes() => _bytes.ToArray();
-    internal void AddEncoded(UnrealNativeValueV3 value) => _values.Add(value);
+    internal void AddEncoded(UnrealNativeValue value) => _values.Add(value);
 }
 
 public sealed class UnrealNativeObjectException(UnrealNativeObjectStatus status, string operation)
@@ -126,9 +126,9 @@ public interface IUnrealNativeObjectTransport
     UnrealNativeObjectStatus CloseNativeObjectScope(ulong scope);
     UnrealNativeObjectStatus ReleaseNativeObject(ulong scope, UnrealNativeObjectHandle handle);
     UnrealNativeObjectStatus InvokeNativeObject(ulong scope, UnrealNativeObjectHandle target,
-        ulong memberId, ReadOnlySpan<UnrealNativeValueV3> arguments, out UnrealNativeObjectCallResult result);
+        ulong memberId, ReadOnlySpan<UnrealNativeValue> arguments, out UnrealNativeObjectCallResult result);
     UnrealNativeObjectStatus BeginNativeObjectText(ulong scope, UnrealNativeObjectHandle target, ulong memberId,
-        ReadOnlySpan<UnrealNativeValueV3> arguments, ReadOnlySpan<byte> input,
+        ReadOnlySpan<UnrealNativeValue> arguments, ReadOnlySpan<byte> input,
         out ulong token, out uint requiredBytes) =>
         FailText(out token, out requiredBytes);
     UnrealNativeObjectStatus ReadNativeObjectText(ulong scope, ulong token, Span<byte> output, out uint requiredBytes,
@@ -180,15 +180,15 @@ public sealed class UnrealNativeObjectScope : IDisposable
         bridge is IUnrealNativeObjectProvider provider ? provider.NativeObjects :
         throw new NotSupportedException("The bridge does not provide native object bindings.");
 
-    public UnrealNativeValueV3 EncodeCallback<T>(UnrealCallback<T> callback) where T : Delegate
+    public UnrealNativeValue EncodeCallback<T>(UnrealCallback<T> callback) where T : Delegate
     {
         lock (_gate) ObjectDisposedException.ThrowIf(_disposed, this);
         var value = callback.AsArgument(_bridge ?? throw new NotSupportedException("Callbacks require a World bridge."));
-        return new UnrealNativeValueV3 { Kind = UnrealNativeValueKindV3.Callback,
+        return new UnrealNativeValue { Kind = UnrealNativeValueKind.Callback,
             TypeId = value.SignatureId, Payload0 = value.Token, Payload1 = value.Scope };
     }
 
-    public UnrealNativeObjectLease Construct(ulong constructorId, ReadOnlySpan<UnrealNativeValueV3> arguments) =>
+    public UnrealNativeObjectLease Construct(ulong constructorId, ReadOnlySpan<UnrealNativeValue> arguments) =>
         Acquire(default, constructorId, arguments);
 
     public UnrealNativeObjectLease ConstructText(ulong constructorId, UnrealNativeObjectTextArguments arguments)
@@ -202,7 +202,7 @@ public sealed class UnrealNativeObjectScope : IDisposable
     }
 
     /// <summary>Encode a synchronous, non-transferring argument in this exact ownership scope.</summary>
-    public UnrealNativeValueV3 EncodeObject(UnrealNativeObject? value, ulong typeId, bool allowNull = false)
+    public UnrealNativeValue EncodeObject(UnrealNativeObject? value, ulong typeId, bool allowNull = false)
     {
         lock (_gate)
         {
@@ -214,17 +214,17 @@ public sealed class UnrealNativeObjectScope : IDisposable
         if (value is null && !allowNull) throw new ArgumentNullException(nameof(value));
         // Do not nest the scope lock around a lease lock; invocation/disposal
         // locks the lease first. Native resolution checks liveness again at use.
-        return new UnrealNativeValueV3
+        return new UnrealNativeValue
         {
-            Kind = UnrealNativeValueKindV3.NativeObject,
+            Kind = UnrealNativeValueKind.NativeObject,
             TypeId = typeId,
-            Flags = value is null ? UnrealNativeValueFlagsV3.Null : UnrealNativeValueFlagsV3.None,
+            Flags = value is null ? UnrealNativeValueFlags.Null : UnrealNativeValueFlags.None,
             Payload0 = value?.ArgumentLease.ArgumentHandle(this).Value ?? 0,
         };
     }
 
     internal UnrealNativeObjectLease Acquire(UnrealNativeObjectHandle target, ulong memberId,
-        ReadOnlySpan<UnrealNativeValueV3> arguments)
+        ReadOnlySpan<UnrealNativeValue> arguments)
     {
         var result = Invoke(target, memberId, arguments);
         if (result.Handle.Value == 0)
@@ -242,7 +242,7 @@ public sealed class UnrealNativeObjectScope : IDisposable
     }
 
     public UnrealNativeObjectCallResult Invoke(UnrealNativeObjectHandle target, ulong memberId,
-        ReadOnlySpan<UnrealNativeValueV3> arguments)
+        ReadOnlySpan<UnrealNativeValue> arguments)
     {
         lock (_gate)
         {
@@ -253,7 +253,7 @@ public sealed class UnrealNativeObjectScope : IDisposable
     }
 
     public UnrealNativeObjectTextPendingCall BeginText(UnrealNativeObjectHandle target, ulong memberId,
-        ReadOnlySpan<UnrealNativeValueV3> arguments, ReadOnlySpan<byte> input)
+        ReadOnlySpan<UnrealNativeValue> arguments, ReadOnlySpan<byte> input)
     {
         lock (_gate)
         {
@@ -275,7 +275,7 @@ public sealed class UnrealNativeObjectScope : IDisposable
     }
 
     public UnrealNativeObjectLease AcquireText(UnrealNativeObjectHandle target, ulong memberId,
-        ReadOnlySpan<UnrealNativeValueV3> arguments, ReadOnlySpan<byte> input)
+        ReadOnlySpan<UnrealNativeValue> arguments, ReadOnlySpan<byte> input)
     {
         using var call = BeginText(target, memberId, arguments, input);
         var result = call.Read();
@@ -405,7 +405,7 @@ public sealed class UnrealNativeObjectLease : IDisposable
             _scope.BorrowMemory(Handle, member, write, action);
         }
     }
-    public UnrealNativeValueV3 EncodeCallback<T>(UnrealCallback<T> callback) where T : Delegate => _scope.EncodeCallback(callback);
+    public UnrealNativeValue EncodeCallback<T>(UnrealCallback<T> callback) where T : Delegate => _scope.EncodeCallback(callback);
     private readonly UnrealNativeObjectScope _scope;
     private readonly object _gate = new();
     private bool _disposed;
@@ -428,10 +428,10 @@ public sealed class UnrealNativeObjectLease : IDisposable
         }
     }
 
-    public UnrealNativeValueV3 EncodeObject(UnrealNativeObject? value, ulong typeId, bool allowNull = false) =>
+    public UnrealNativeValue EncodeObject(UnrealNativeObject? value, ulong typeId, bool allowNull = false) =>
         _scope.EncodeObject(value, typeId, allowNull);
 
-    public UnrealNativeObjectCallResult Invoke(ulong memberId, ReadOnlySpan<UnrealNativeValueV3> arguments)
+    public UnrealNativeObjectCallResult Invoke(ulong memberId, ReadOnlySpan<UnrealNativeValue> arguments)
     {
         lock (_gate)
         {
@@ -440,7 +440,7 @@ public sealed class UnrealNativeObjectLease : IDisposable
         }
     }
 
-    public UnrealNativeObjectTextPendingCall BeginText(ulong memberId, ReadOnlySpan<UnrealNativeValueV3> arguments,
+    public UnrealNativeObjectTextPendingCall BeginText(ulong memberId, ReadOnlySpan<UnrealNativeValue> arguments,
         ReadOnlySpan<byte> input) {
         lock (_gate)
         {
@@ -449,14 +449,14 @@ public sealed class UnrealNativeObjectLease : IDisposable
         }
     }
 
-    public UnrealNativeObjectLease AcquireText(ulong memberId, ReadOnlySpan<UnrealNativeValueV3> arguments,
+    public UnrealNativeObjectLease AcquireText(ulong memberId, ReadOnlySpan<UnrealNativeValue> arguments,
         ReadOnlySpan<byte> input) => _scope.AcquireText(Handle, memberId, arguments, input);
 
-    public UnrealNativeObjectLease Borrow(ulong memberId, ReadOnlySpan<UnrealNativeValueV3> arguments)
+    public UnrealNativeObjectLease Borrow(ulong memberId, ReadOnlySpan<UnrealNativeValue> arguments)
         => Acquire(memberId, arguments);
 
     /// <summary>Acquire a returned object; the native declaration determines owned vs borrowed.</summary>
-    public UnrealNativeObjectLease Acquire(ulong memberId, ReadOnlySpan<UnrealNativeValueV3> arguments)
+    public UnrealNativeObjectLease Acquire(ulong memberId, ReadOnlySpan<UnrealNativeValue> arguments)
     {
         lock (_gate)
         {
@@ -477,7 +477,7 @@ public sealed class UnrealNativeObjectLease : IDisposable
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
-public struct UnrealNativeObjectTransportTableV1
+public struct UnrealNativeObjectTransportTable
 {
     public uint AbiVersion, TableSize, ValueSize, Reserved;
     public nint RetainContext, ReleaseContext, OpenScope, CloseScope, ReleaseObject, Invoke;
@@ -487,7 +487,7 @@ public struct UnrealNativeObjectTransportTableV1
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
 public struct UnrealNativeObjectTransportTableWithCapabilities
 {
-    public UnrealNativeObjectTransportTableV1 Base;
+    public UnrealNativeObjectTransportTable Base;
     public ulong Capabilities;
 }
 
@@ -499,7 +499,7 @@ public struct UnrealNativeObjectTransportTableWithText
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
-public struct UnrealNativeObjectTextTransportTableV1
+public struct UnrealNativeObjectTextTransportTable
 {
     public uint AbiVersion, TableSize, ValueSize, Reserved;
     public uint MaxInputBytes, MaxOutputBytes, MaxPendingBytes, MaxPendingCount;

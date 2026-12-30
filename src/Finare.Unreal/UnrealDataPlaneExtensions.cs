@@ -51,14 +51,14 @@ public readonly record struct UnrealDataPlaneExtensionIdentity
 
     public void RequireCompatibleRuntime()
     {
-        if (RequiredAbiVersion != UnrealSharedDataAbiV4.Version ||
-            RequiredLayoutCompatibilityId != UnrealDataPlaneLayoutV1.CompatibilityId)
+        if (RequiredAbiVersion != UnrealSharedDataAbi.Version ||
+            RequiredLayoutCompatibilityId != UnrealDataPlaneLayout.CompatibilityId)
         {
             throw new NotSupportedException(
                 $"Data-plane extension '{Id}' requires ABI {RequiredAbiVersion} and " +
                 $"layout 0x{RequiredLayoutCompatibilityId:X16}, but this runtime exposes ABI " +
-                $"{UnrealSharedDataAbiV4.Version} and layout " +
-                $"0x{UnrealDataPlaneLayoutV1.CompatibilityId:X16}.");
+                $"{UnrealSharedDataAbi.Version} and layout " +
+                $"0x{UnrealDataPlaneLayout.CompatibilityId:X16}.");
         }
     }
 }
@@ -84,8 +84,8 @@ public readonly record struct UnrealDataPlaneExtensionChannel<T>
         uint actualEntrySize = checked((uint)Unsafe.SizeOf<T>());
         ulong requiredBytes = checked((ulong)expectedEntrySize * maximumEntryCount);
         uint globalMaximumEntries = kind == UnrealDataPlaneExtensionChannelKind.Snapshot
-            ? UnrealSharedDataAbiV4.MaximumGeneratedSnapshotCount
-            : UnrealGameplayDataAbiV4.MaximumGeneratedEventCount;
+            ? UnrealSharedDataAbi.MaximumGeneratedSnapshotCount
+            : UnrealGameplayDataAbi.MaximumGeneratedEventCount;
         if (string.IsNullOrWhiteSpace(name) ||
             kind is not (UnrealDataPlaneExtensionChannelKind.Snapshot or
                 UnrealDataPlaneExtensionChannelKind.Event) ||
@@ -93,7 +93,7 @@ public readonly record struct UnrealDataPlaneExtensionChannel<T>
             schemaId == 0 || expectedEntrySize == 0 || actualEntrySize != expectedEntrySize ||
             maximumEntryCount == 0 || maximumEntryCount > globalMaximumEntries ||
             maximumByteCount < requiredBytes ||
-            maximumByteCount > UnrealSharedDataAbiV4.MaximumGeneratedChannelBytes ||
+            maximumByteCount > UnrealSharedDataAbi.MaximumGeneratedChannelBytes ||
             string.IsNullOrWhiteSpace(profileBoundary))
         {
             throw new ArgumentException(

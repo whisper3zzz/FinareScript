@@ -456,8 +456,8 @@ internal static class UnrealDataPlaneExtensionValidator
         ulong compatibilityId = UnrealDataPlaneLayoutGenerator.ParseHexId(
             schema.RequiredLayoutCompatibilityId,
             "requiredLayoutCompatibilityId");
-        if (schema.RequiredAbiVersion != UnrealSharedDataAbiV4.Version ||
-            compatibilityId != UnrealDataPlaneLayoutV1.CompatibilityId)
+        if (schema.RequiredAbiVersion != UnrealSharedDataAbi.Version ||
+            compatibilityId != UnrealDataPlaneLayout.CompatibilityId)
         {
             throw new JsonException(
                 "The extension must target the current generated ABI and layout compatibility ID.");
@@ -507,11 +507,11 @@ internal static class UnrealDataPlaneExtensionValidator
                     "The extension schema contains an invalid or duplicate channel.");
             }
             uint globalEntries = channel.Kind == "snapshot"
-                ? UnrealSharedDataAbiV4.MaximumGeneratedSnapshotCount
-                : UnrealGameplayDataAbiV4.MaximumGeneratedEventCount;
+                ? UnrealSharedDataAbi.MaximumGeneratedSnapshotCount
+                : UnrealGameplayDataAbi.MaximumGeneratedEventCount;
             ulong requiredBytes = checked((ulong)channel.ExpectedSize * channel.MaximumEntries);
             if (channel.MaximumEntries > globalEntries ||
-                channel.MaximumBytes > UnrealSharedDataAbiV4.MaximumGeneratedChannelBytes ||
+                channel.MaximumBytes > UnrealSharedDataAbi.MaximumGeneratedChannelBytes ||
                 requiredBytes > channel.MaximumBytes)
             {
                 throw new JsonException(

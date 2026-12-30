@@ -35,9 +35,9 @@ public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealNa
     public string? LastCallbackError => Volatile.Read(ref _lastCallbackError);
     internal static int ActiveCallbackTargets => CallbackTargets.Count;
 
-    private void LoadCallbacks(UnrealCallbackApiV2 table)
+    private void LoadCallbacks(UnrealCallbackApi table)
     {
-        if (table.StructSize < UnrealHostAbiV2.CallbackApiSize ||
+        if (table.StructSize < UnrealHostAbi.CallbackApiSize ||
             table.CallbackRequestSize != UnrealNativeCallbackAbi.RequestSize ||
             table.CallbackResponseSize != UnrealNativeCallbackAbi.ResponseSize)
             throw new InvalidOperationException("The native callback ABI has an incompatible layout.");
@@ -172,7 +172,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealNa
                 throw new ArgumentException($"Callback parameter {i} does not match its reflected type/direction.", nameof(handler));
         }
         foreach (var type in descriptor.Parameters.Select(p => p.Type).Append(descriptor.ReturnType).Where(t => t != typeof(void)))
-            if (!UnrealNativeValueCodecV3.TryCreateResultDescriptor(type, out _, out _))
+            if (!UnrealNativeValueCodec.TryCreateResultDescriptor(type, out _, out _))
                 throw new NotSupportedException($"Callback value type '{type}' has no ABI v3 codec.");
     }
 

@@ -3,7 +3,7 @@
 #include "Engine/World.h"
 #include "FinareAsset.h"
 #include "FinareCoreClrHost.h"
-#include "FinareHostApiV2.h"
+#include "FinareHostApi.h"
 #include "FinareProjectSetup.h"
 #include "FinareWorldSubsystem.h"
 #include "HAL/FileManager.h"
@@ -196,14 +196,14 @@ bool FFinareProjectSetupManagedRuntimeTest::RunTest(const FString& Parameters)
 		return false;
 	}
 	TestTrue(TEXT("Managed world host is ready"), Subsystem->IsManagedWorldReady());
-	const FFinareHostApiV2* HostApi = Subsystem->GetHostApi();
-	TestNotNull(TEXT("HostApiV2 table is non-null"), HostApi);
+	const FFinareHostApi* HostApi = Subsystem->GetHostApi();
+	TestNotNull(TEXT("HostApi table is non-null"), HostApi);
 	if (HostApi != nullptr)
 	{
 		TestEqual(
-			TEXT("HostApiV2 version matches"),
+			TEXT("HostApi version matches"),
 			HostApi->AbiVersion,
-			UE::Finare::HostAbiV2::AbiVersion);
+			UE::Finare::HostAbi::AbiVersion);
 	}
 
 	const FString FirstScriptAssetPath = TEXT("/Game/UnifiedScript/FirstScript/SA_FirstScript.SA_FirstScript");

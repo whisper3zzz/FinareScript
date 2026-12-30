@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 namespace Finare.Unreal;
 
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
-public struct UnrealNativeEventFrameV4
+public struct UnrealNativeEventFrame
 {
     public uint AbiVersion;
     public uint FrameSize;
@@ -19,7 +19,7 @@ public struct UnrealNativeEventFrameV4
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
-public struct UnrealNativeEventTransportTableV4
+public struct UnrealNativeEventTransportTable
 {
     public uint AbiVersion;
     public uint TableSize;
@@ -31,7 +31,7 @@ public struct UnrealNativeEventTransportTableV4
     public nint Unsubscribe;
 }
 
-public static class UnrealNativeEventAbiV4
+public static class UnrealNativeEventAbi
 {
     public const uint Version = 4;
     public const int FrameSize = 64;

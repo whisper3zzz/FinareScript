@@ -160,7 +160,7 @@ internal sealed class UnrealGameplayProfiler : ICoreClrDebugProbeSink
     private int nextFrameIndex;
     private int frameCount;
     private bool enabled;
-    private UnrealGameplayDataTelemetryV1? lastWorldPhaseTelemetry;
+    private UnrealGameplayDataTelemetry? lastWorldPhaseTelemetry;
 
     public UnrealGameplayProfiler(
         ulong worldHostId,
@@ -197,7 +197,7 @@ internal sealed class UnrealGameplayProfiler : ICoreClrDebugProbeSink
 
     public void SetEnabled(bool value)
     {
-        UnrealGameplayDataTelemetryV1? phaseBaseline = value
+        UnrealGameplayDataTelemetry? phaseBaseline = value
             ? TryGetGameplayTelemetry()
             : null;
         lock (gate)
@@ -236,7 +236,7 @@ internal sealed class UnrealGameplayProfiler : ICoreClrDebugProbeSink
         try
         {
             UnrealInvocationProfilerSnapshot before = bridge.GetProfilerSnapshot();
-            UnrealGameplayDataTelemetryV1? telemetryBefore = TryGetGameplayTelemetry();
+            UnrealGameplayDataTelemetry? telemetryBefore = TryGetGameplayTelemetry();
             long started = Stopwatch.GetTimestamp();
             long allocatedBefore = GC.GetAllocatedBytesForCurrentThread();
             var capture = new ActiveFrame(started, before);
@@ -256,14 +256,14 @@ internal sealed class UnrealGameplayProfiler : ICoreClrDebugProbeSink
                     GC.GetAllocatedBytesForCurrentThread() - allocatedBefore);
                 UnrealInvocationProfilerSnapshot after = bridge.GetProfilerSnapshot();
                 UnrealInvocationProfilerSnapshot boundaries = after - before;
-                UnrealGameplayDataTelemetryV1? telemetryAfter = TryGetGameplayTelemetry();
+                UnrealGameplayDataTelemetry? telemetryAfter = TryGetGameplayTelemetry();
                 lock (gate)
                 {
                     capture.CloseNode(finished, after);
                     if (enabled && ReferenceEquals(activeFrame, capture))
                     {
                         activeFrame = null;
-                        UnrealGameplayDataTelemetryV1? phaseBaseline =
+                        UnrealGameplayDataTelemetry? phaseBaseline =
                             lastWorldPhaseTelemetry;
                         lastWorldPhaseTelemetry = telemetryAfter ?? telemetryBefore ??
                             lastWorldPhaseTelemetry;
@@ -334,7 +334,7 @@ internal sealed class UnrealGameplayProfiler : ICoreClrDebugProbeSink
         }
     }
 
-    private UnrealGameplayDataTelemetryV1? TryGetGameplayTelemetry()
+    private UnrealGameplayDataTelemetry? TryGetGameplayTelemetry()
     {
         try
         {
@@ -358,12 +358,12 @@ internal sealed class UnrealGameplayProfiler : ICoreClrDebugProbeSink
         long finished,
         long allocatedBytes,
         UnrealInvocationProfilerSnapshot boundaries,
-        UnrealGameplayDataTelemetryV1? phaseBaseline,
-        UnrealGameplayDataTelemetryV1? telemetryBefore,
-        UnrealGameplayDataTelemetryV1? telemetryAfter)
+        UnrealGameplayDataTelemetry? phaseBaseline,
+        UnrealGameplayDataTelemetry? telemetryBefore,
+        UnrealGameplayDataTelemetry? telemetryAfter)
     {
         ulong worldFrame = telemetryAfter?.FrameNumber ?? telemetryBefore?.FrameNumber ?? 0;
-        UnrealGameplayDataTelemetryV1? currentTelemetry = telemetryAfter ?? telemetryBefore;
+        UnrealGameplayDataTelemetry? currentTelemetry = telemetryAfter ?? telemetryBefore;
         uint? phase = currentTelemetry?.Phase;
         return new UnrealGameplayProfileFrame(
             checked(++nextSequence),
@@ -371,8 +371,8 @@ internal sealed class UnrealGameplayProfiler : ICoreClrDebugProbeSink
             generation,
             scriptType,
             deltaSeconds,
-            phase.HasValue && Enum.IsDefined((UnrealGameplayDataPhaseV4)phase.Value)
-                ? ((UnrealGameplayDataPhaseV4)phase.Value).ToString()
+            phase.HasValue && Enum.IsDefined((UnrealGameplayDataPhase)phase.Value)
+                ? ((UnrealGameplayDataPhase)phase.Value).ToString()
                 : "Unknown",
             BuildWorldPhases(phaseBaseline, currentTelemetry),
             StopwatchTicksToNanoseconds(Math.Max(0, finished - capture.Started)),
@@ -393,13 +393,13 @@ internal sealed class UnrealGameplayProfiler : ICoreClrDebugProbeSink
     }
 
     private static IReadOnlyList<UnrealGameplayProfileBoundary> BuildWorldPhases(
-        UnrealGameplayDataTelemetryV1? before,
-        UnrealGameplayDataTelemetryV1? after)
+        UnrealGameplayDataTelemetry? before,
+        UnrealGameplayDataTelemetry? after)
     {
-        if (before is not UnrealGameplayDataTelemetryV1 left ||
-            after is not UnrealGameplayDataTelemetryV1 right ||
-            left.StructSize < UnrealGameplayDataAbiV4.TelemetrySize ||
-            right.StructSize < UnrealGameplayDataAbiV4.TelemetrySize)
+        if (before is not UnrealGameplayDataTelemetry left ||
+            after is not UnrealGameplayDataTelemetry right ||
+            left.StructSize < UnrealGameplayDataAbi.TelemetrySize ||
+            right.StructSize < UnrealGameplayDataAbi.TelemetrySize)
         {
             return [];
         }
@@ -437,11 +437,11 @@ internal sealed class UnrealGameplayProfiler : ICoreClrDebugProbeSink
     ];
 
     private static UnrealGameplayProfileBufferPressure BuildPressure(
-        UnrealGameplayDataTelemetryV1? before,
-        UnrealGameplayDataTelemetryV1? after)
+        UnrealGameplayDataTelemetry? before,
+        UnrealGameplayDataTelemetry? after)
     {
-        if (before is not UnrealGameplayDataTelemetryV1 left ||
-            after is not UnrealGameplayDataTelemetryV1 right)
+        if (before is not UnrealGameplayDataTelemetry left ||
+            after is not UnrealGameplayDataTelemetry right)
         {
             return new(0, 0, 0, 0);
         }

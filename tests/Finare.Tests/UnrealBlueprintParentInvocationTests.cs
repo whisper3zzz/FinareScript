@@ -112,7 +112,7 @@ public sealed partial class UnrealBlueprintParentInvocationTests
             [new(typeof(int), UnrealParameterDirection.Input, 4)]);
 
         Assert.Equal(99, result.ReturnValue);
-        Assert.Equal(UnrealNativeOperationV3.InvokeParent, transport.LastOperation);
+        Assert.Equal(UnrealCallFrameOperation.InvokeParent, transport.LastOperation);
         Assert.Equal(host, transport.LastTarget);
 
         var unsupportedTransport = new ParentCallFrameTransport(hasParentCapability: false);
@@ -303,7 +303,7 @@ public sealed partial class UnrealBlueprintParentInvocationTests
         Assert.Equal(99, result.ReturnValue);
         Assert.Equal(2, transport.CallCount);
         Assert.All(transport.Operations, operation =>
-            Assert.Equal(UnrealNativeOperationV3.InvokeParent, operation));
+            Assert.Equal(UnrealCallFrameOperation.InvokeParent, operation));
     }
 
     [Fact]
@@ -382,13 +382,13 @@ public sealed partial class UnrealBlueprintParentInvocationTests
         bool hasParentCapability,
         bool bufferTooSmallFirst = false) :
         IUnrealNativeInvocationTransport,
-        IUnrealNativeCallFrameTransportV3,
+        IUnrealNativeCallFrameTransport,
         IUnrealNativeCallFrameScopeFactory,
         IUnrealNativeCallFrameScope
     {
         public int CallCount { get; private set; }
 
-        public List<UnrealNativeOperationV3> Operations { get; } = [];
+        public List<UnrealCallFrameOperation> Operations { get; } = [];
 
         public List<int> InputByteCounts { get; } = [];
 
@@ -396,7 +396,7 @@ public sealed partial class UnrealBlueprintParentInvocationTests
 
         private bool _returnedBufferTooSmall;
 
-        public UnrealNativeOperationV3 LastOperation { get; private set; }
+        public UnrealCallFrameOperation LastOperation { get; private set; }
 
         public UnrealObjectHandle LastTarget { get; private set; }
 
@@ -407,13 +407,13 @@ public sealed partial class UnrealBlueprintParentInvocationTests
         {
         }
 
-        public UnrealNativeCapabilitiesV3 Capabilities =>
-            UnrealNativeCapabilitiesV3.FixedScalars |
-            UnrealNativeCapabilitiesV3.OutputAndReference |
-            UnrealNativeCapabilitiesV3.Containers |
+        public UnrealNativeCapabilities Capabilities =>
+            UnrealNativeCapabilities.FixedScalars |
+            UnrealNativeCapabilities.OutputAndReference |
+            UnrealNativeCapabilities.Containers |
             (hasParentCapability
-                ? UnrealNativeCapabilitiesV3.BlueprintParentCalls |
-                  UnrealNativeCapabilitiesV3.CorrelatedResults
+                ? UnrealNativeCapabilities.BlueprintParentCalls |
+                  UnrealNativeCapabilities.CorrelatedResults
                 : 0);
 
         public UnrealInvocationResponse ReadProperty(
@@ -430,12 +430,12 @@ public sealed partial class UnrealBlueprintParentInvocationTests
             string functionPath,
             IReadOnlyList<UnrealInvocationValue> arguments) => throw new NotSupportedException();
 
-        public UnrealNativeCallOutcomeV3 ExecuteById(
-            UnrealNativeOperationV3 operation,
+        public UnrealNativeCallOutcome ExecuteById(
+            UnrealCallFrameOperation operation,
             UnrealObjectHandle target,
             ulong memberId,
-            ReadOnlySpan<UnrealNativeValueV3> arguments,
-            Span<UnrealNativeValueV3> results,
+            ReadOnlySpan<UnrealNativeValue> arguments,
+            Span<UnrealNativeValue> results,
             Span<byte> byteBuffer,
             int inputByteCount)
         {
@@ -445,10 +445,10 @@ public sealed partial class UnrealBlueprintParentInvocationTests
             BufferCapacities.Add(byteBuffer.Length);
             LastOperation = operation;
             LastTarget = target;
-            if (operation != UnrealNativeOperationV3.InvokeParent || results.Length != 1)
+            if (operation != UnrealCallFrameOperation.InvokeParent || results.Length != 1)
             {
-                return new UnrealNativeCallOutcomeV3(
-                    UnrealNativeCallStatusV3.InvocationFailure,
+                return new UnrealNativeCallOutcome(
+                    UnrealNativeCallStatus.InvocationFailure,
                     UnrealInvocationError.FunctionNotCallable,
                     UnrealObjectHandleError.None,
                     0,
@@ -460,8 +460,8 @@ public sealed partial class UnrealBlueprintParentInvocationTests
             if (bufferTooSmallFirst && !_returnedBufferTooSmall)
             {
                 _returnedBufferTooSmall = true;
-                return new UnrealNativeCallOutcomeV3(
-                    UnrealNativeCallStatusV3.BufferTooSmall,
+                return new UnrealNativeCallOutcome(
+                    UnrealNativeCallStatus.BufferTooSmall,
                     UnrealInvocationError.None,
                     UnrealObjectHandleError.None,
                     1,
@@ -470,9 +470,9 @@ public sealed partial class UnrealBlueprintParentInvocationTests
                     8192,
                     "correlated result requires a retry");
             }
-            results[0].Kind = UnrealNativeValueKindV3.Int32;
+            results[0].Kind = UnrealNativeValueKind.Int32;
             results[0].Payload0 = 99;
-            return UnrealNativeCallOutcomeV3.Succeeded(1, 0);
+            return UnrealNativeCallOutcome.Succeeded(1, 0);
         }
     }
 }

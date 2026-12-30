@@ -1,5 +1,5 @@
 #include "FinareCallbackTransport.h"
-#include "FinareHostApiV2.h"
+#include "FinareHostApi.h"
 #include "FinareNativeTransport.h"
 #include "FinareCppCallback.h"
 #include "FinareCallbackProxy.h"
@@ -207,7 +207,7 @@ bool UFinareCallbackProxy::Dispatch(UFunction* Function, void* Parameters)
 	{
 		return false;
 	}
-	TArray<FFinareNativeValueV3> Cells;
+	TArray<FFinareNativeValue> Cells;
 	Cells.SetNum(Arguments.Num());
 	TArray<uint8> Bytes;
 	uint32 ByteCount = 0;
@@ -215,14 +215,14 @@ bool UFinareCallbackProxy::Dispatch(UFunction* Function, void* Parameters)
 	for (uint32 Capacity = 4096; Capacity <= CallbackMaximumBytes; Capacity *= 2)
 	{
 		Bytes.SetNumUninitialized(Capacity);
-		FFinareNativeCallFrameV3 Frame;
+		FFinareNativeCallFrame Frame;
 		Frame.ByteBuffer = Bytes.GetData();
 		Frame.ByteCapacity = Capacity;
 		ByteCount = 0;
 		bEncoded = true;
 		for (int32 Index = 0; Index < Arguments.Num(); ++Index)
 		{
-			if (!EncodeValueV3(Arguments[Index], Frame, Cells[Index], ByteCount, 0))
+			if (!EncodeNativeValue(Arguments[Index], Frame, Cells[Index], ByteCount, 0))
 			{
 				bEncoded = false;
 				break;
@@ -264,14 +264,14 @@ bool UFinareCallbackProxy::Dispatch(UFunction* Function, void* Parameters)
 		       int32(Response.Status));
 		return false;
 	}
-	FFinareNativeCallFrameV3 OutputFrame;
+	FFinareNativeCallFrame OutputFrame;
 	OutputFrame.ByteBuffer = const_cast<uint8*>(Response.ByteBuffer);
 	OutputFrame.ByteCapacity = Response.ByteCount;
 	TArray<FFinareValue> Outputs;
 	Outputs.SetNum(Response.ResultCount);
 	for (int32 Index = 0; Index < Outputs.Num(); ++Index)
 	{
-		if (!DecodeValueV3(Response.Results[Index], OutputFrame, Response.ByteCount, Outputs[Index], 0))
+		if (!DecodeNativeValue(Response.Results[Index], OutputFrame, Response.ByteCount, Outputs[Index], 0))
 		{
 			UE_LOG(LogTemp, Error, TEXT("Finare callback output %d could not be decoded."), Index);
 			return false;
@@ -456,7 +456,7 @@ bool Finare_ResolveCallback(FFinareObjectRegistry& Registry, const FFinareValue&
 	return false;
 }
 
-void UE::Finare::HostAbiV2::Internal::PopulateCallbackApiV2(FFinareCallbackApiV2& OutApi)
+void UE::Finare::HostAbi::Internal::PopulateCallbackApi(FFinareCallbackApi& OutApi)
 {
 	OutApi.OpenCallbackScope = [](void* Context, uint64* Scope)
 	{
