@@ -49,7 +49,7 @@ The explicit user task takes precedence over this cursor.
 - [ ] **M14.1** Re-validate the Lyra health/HUD workflow on v2.0, including
   same-project soft reference / `LoadObjectAsync<T>` failure cleanup and Win64
   Development packaged execution (see [pilot plan](plans/2026-09-11-lyra-pilot.md)).
-- [ ] **M14.2** Design and implement clean, fixture-isolated Visual C#
+- [x] **M14.2** Design and implement clean, fixture-isolated Visual C#
   round-trip integration tests in `FinareTests` covering `FinareVisualEditor`,
   `Finare.Visual.Core`, and live Blueprint reload.
 - [ ] **M14.3** Execute Win64 Shipping target build/cook/smoke, bump

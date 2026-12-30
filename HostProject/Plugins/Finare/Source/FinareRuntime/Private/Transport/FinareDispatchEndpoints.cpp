@@ -313,7 +313,8 @@ namespace UE::Finare::NativeTransport::Private
 		}
 		else if (!FFinareGeneratedThunkRegistry::DescribeInvokeResultCount(MemberId, ExpectedResultCount))
 		{
-			if (CorrelationId == 0 &&
+			if ((CorrelationId == 0 ||
+					(Context != nullptr && !static_cast<FFinareNativeBridgeContext*>(Context)->HasPendingCallFrameResult(CorrelationId))) &&
 				ValidateFrameV3(Frame, Frame->ArgumentCount, Frame->ResultCount, EntryByteCount))
 			{
 				bool bFastHandled = false;

@@ -567,6 +567,75 @@ public sealed class CSharpAuthoringWorkspaceTests
             CSharpAuthoringHistoryJson.NormalizeAndValidate(tamperedHistory));
     }
 
+    [Fact]
+    public void SourceTextPatchAfterSemanticPatchDropsStaleIdentityPins()
+    {
+        const string source = """
+            using Finare;
+
+            namespace Tests.Authoring;
+
+            [ScriptAsset("Tests/RoundTripStep")]
+            public sealed class RoundTripStep
+            {
+                [Visual]
+                public int ComputeStep()
+                {
+                    int step = 2;
+                    return step;
+                }
+            }
+            """;
+        const string path = "Tests/Authoring/RoundTripStep.cs";
+        var workspace = new CSharpAuthoringWorkspace(CSharpCompilationRequest.Single(
+            source,
+            path,
+            identitySidecar: IdentitySidecarDocument.CreateEmpty(path)));
+
+        HirMethodDeclaration originalMethod = workspace.Current.Analysis.Hir!
+            .DescendantsAndSelf()
+            .OfType<HirMethodDeclaration>()
+            .Single(static method => method.Name == "ComputeStep");
+        HirLiteralExpression literal = workspace.Current.Analysis.Hir!
+            .DescendantsAndSelf()
+            .OfType<HirLiteralExpression>()
+            .Single(static candidate => candidate.ValueText == "2");
+
+        SemanticPatchDocument semanticPatch = SemanticPatchDocument.Create(
+            workspace.Current.Analysis.ScriptAssets!.SourceCompilationId,
+            workspace.Current.Analysis.ScriptAssets.SemanticConfigurationId,
+            [new ReplaceLiteralPatchOperation(literal.Id, "2", "7")]);
+        CSharpAuthoringMutation semanticMutation = workspace.Prepare(semanticPatch);
+        Assert.True(semanticMutation.Succeeded);
+        workspace.Commit(semanticMutation, "txn-graph-2-to-7", "Replace literal 2 with 7");
+        Assert.NotEmpty(workspace.Current.Request.Sources[0].IdentityPins);
+
+        string baselineText = workspace.Current.Request.Sources[0].Source;
+        string editedText = baselineText.Replace("step = 7", "step = 15", StringComparison.Ordinal);
+        CSharpSourceTextPatchDocument sourcePatch = CSharpSourceTextPatchDocument.Create(
+            path,
+            baselineText,
+            editedText);
+        CSharpAuthoringMutation sourceMutation = workspace.Prepare(sourcePatch);
+        Assert.True(
+            sourceMutation.Succeeded,
+            string.Join("; ", sourceMutation.Diagnostics.Select(static d => $"{d.Code}: {d.Message}")));
+        workspace.Commit(sourceMutation, "txn-code-7-to-15", "Edit literal 7 to 15 in C#");
+
+        HirMethodDeclaration updatedMethod = workspace.Current.Analysis.Hir!
+            .DescendantsAndSelf()
+            .OfType<HirMethodDeclaration>()
+            .Single(static method => method.Name == "ComputeStep");
+        Assert.Equal(originalMethod.Id, updatedMethod.Id);
+        Assert.Contains("step = 15", workspace.Current.Request.Sources[0].Source);
+        Assert.Empty(workspace.Current.Request.Sources[0].IdentityPins);
+
+        workspace.Commit(workspace.PrepareUndo(), "txn-undo-to-7");
+        Assert.Contains("step = 7", workspace.Current.Request.Sources[0].Source);
+        workspace.Commit(workspace.PrepareRedo(), "txn-redo-to-15");
+        Assert.Contains("step = 15", workspace.Current.Request.Sources[0].Source);
+    }
+
     private static ScriptStatePatchPrecondition Expected(ScriptStateDeclaration state) => new(
         state.Name,
         state.TypeMetadataName,

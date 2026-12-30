@@ -765,9 +765,133 @@ public sealed class UnrealBindingGenerator
                 System.Globalization.NumberStyles.Integer,
                 System.Globalization.CultureInfo.InvariantCulture, out _) =>
                 $"new global::Finare.Unreal.UnrealEnumValue({Literal(parameter.Type.TypePath!)}, {value})",
+            UnrealValueKind.Struct => GetStructDefaultExpression(parameter.Type.TypePath, value, managedTypeNames),
             _ => null,
         };
     }
+
+    private static string? GetStructDefaultExpression(
+        string? typePath,
+        string value,
+        IReadOnlyDictionary<string, string> managedTypeNames)
+    {
+        if (typePath is null)
+        {
+            return null;
+        }
+        if (string.Equals(typePath, "/Script/CoreUObject.Vector", StringComparison.Ordinal))
+        {
+            if (TryParseDefaultDoubles(value, ["X", "Y", "Z"], out double[] v))
+            {
+                return $"new global::Finare.Unreal.UnrealVector({FormatDoubleLiteral(v[0])}, {FormatDoubleLiteral(v[1])}, {FormatDoubleLiteral(v[2])})";
+            }
+            return null;
+        }
+        if (string.Equals(typePath, "/Script/CoreUObject.Rotator", StringComparison.Ordinal))
+        {
+            if (TryParseDefaultDoubles(value, ["Pitch", "Yaw", "Roll"], out double[] r))
+            {
+                return $"new global::Finare.Unreal.UnrealRotator({FormatDoubleLiteral(r[0])}, {FormatDoubleLiteral(r[1])}, {FormatDoubleLiteral(r[2])})";
+            }
+            return null;
+        }
+        if (string.Equals(typePath, "/Script/CoreUObject.Vector2D", StringComparison.Ordinal) &&
+            managedTypeNames.TryGetValue(typePath, out string? vector2DType))
+        {
+            if (TryParseDefaultDoubles(value, ["X", "Y"], out double[] v2))
+            {
+                return $"new {vector2DType}(X: {FormatDoubleLiteral(v2[0])}, Y: {FormatDoubleLiteral(v2[1])})";
+            }
+            return null;
+        }
+        if (string.Equals(typePath, "/Script/CoreUObject.LinearColor", StringComparison.Ordinal) &&
+            managedTypeNames.TryGetValue(typePath, out string? linearColorType))
+        {
+            if (TryParseDefaultDoubles(value, ["R", "G", "B", "A"], out double[] c) &&
+                c.All(static component => float.IsFinite((float)component)))
+            {
+                return $"new {linearColorType}(A: {FormatFloatLiteral((float)c[3])}, B: {FormatFloatLiteral((float)c[2])}, G: {FormatFloatLiteral((float)c[1])}, R: {FormatFloatLiteral((float)c[0])})";
+            }
+            return null;
+        }
+        return null;
+    }
+
+    private static bool TryParseDefaultDoubles(
+        string value,
+        string[] fieldNames,
+        out double[] components)
+    {
+        components = new double[fieldNames.Length];
+        string trimmed = value.Trim();
+        if (trimmed.Length == 0)
+        {
+            return true;
+        }
+        if (trimmed.StartsWith('(') && trimmed.EndsWith(')'))
+        {
+            string inner = trimmed[1..^1];
+            string[] assignments = inner.Split(',', StringSplitOptions.TrimEntries);
+            if (assignments.Length == 0)
+            {
+                return false;
+            }
+            var parsed = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+            foreach (string assignment in assignments)
+            {
+                int equals = assignment.IndexOf('=');
+                if (equals <= 0 || equals == assignment.Length - 1)
+                {
+                    return false;
+                }
+                string key = assignment[..equals].Trim();
+                string raw = assignment[(equals + 1)..].Trim();
+                if (!double.TryParse(
+                        raw,
+                        System.Globalization.NumberStyles.Float,
+                        System.Globalization.CultureInfo.InvariantCulture,
+                        out double number) ||
+                    !double.IsFinite(number) ||
+                    !parsed.TryAdd(key, number))
+                {
+                    return false;
+                }
+            }
+            for (int index = 0; index < fieldNames.Length; ++index)
+            {
+                if (!parsed.TryGetValue(fieldNames[index], out components[index]))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        string[] parts = trimmed.Split(',', StringSplitOptions.TrimEntries);
+        if (parts.Length != fieldNames.Length)
+        {
+            return false;
+        }
+        for (int index = 0; index < parts.Length; ++index)
+        {
+            if (!double.TryParse(
+                    parts[index],
+                    System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    out components[index]) ||
+                !double.IsFinite(components[index]))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static string FormatDoubleLiteral(double value) =>
+        value.ToString("R", System.Globalization.CultureInfo.InvariantCulture) + "d";
+
+    private static string FormatFloatLiteral(float value) =>
+        value.ToString("R", System.Globalization.CultureInfo.InvariantCulture) + "f";
 
     private static void EmitBlueprintMetadata(
         StringBuilder source,

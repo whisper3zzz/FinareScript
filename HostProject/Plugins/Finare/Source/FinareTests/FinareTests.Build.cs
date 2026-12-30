@@ -20,6 +20,7 @@ public class FinareTests : ModuleRules
             "EngineAssetDefinitions",
             "EnhancedInput",
             "GraphEditor",
+            "HTTP",
             "InputCore",
             "Json",
             "Kismet",

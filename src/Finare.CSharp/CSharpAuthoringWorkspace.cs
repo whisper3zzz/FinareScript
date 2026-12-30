@@ -262,8 +262,7 @@ public sealed class CSharpAuthoringWorkspace
                 ? new CSharpSourceDocument(
                     candidate.LogicalPath,
                     patch.SourceText,
-                    candidate.IdentitySidecar,
-                    candidate.IdentityPins)
+                    candidate.IdentitySidecar)
                 : candidate)
             .ToArray();
         var request = new CSharpCompilationRequest(

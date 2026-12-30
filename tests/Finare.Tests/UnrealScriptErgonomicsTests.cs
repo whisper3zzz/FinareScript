@@ -248,4 +248,97 @@ public sealed class UnrealScriptErgonomicsTests
         var emit = compilation.Emit(stream);
         Assert.True(emit.Success, string.Join(Environment.NewLine, emit.Diagnostics));
     }
+
+    [Fact]
+    public void BindingGeneratorProjectsStructDefaultParameterOverloadsAndCompiles()
+    {
+        var manifest = UnrealReflectionManifest.Create(
+            new UnrealEngineIdentity(5, 8, 4, "test"),
+            ["CoreUObject", "Engine"],
+            [
+                new UnrealReflectedType(
+                    "/Script/CoreUObject.Vector2D",
+                    "Vector2D",
+                    "FVector2D",
+                    "CoreUObject",
+                    UnrealReflectedTypeKind.Struct,
+                    null,
+                    new UnrealTypeTraits(false, false),
+                    [
+                        new UnrealReflectedProperty("/Script/CoreUObject.Vector2D:X", "X", new UnrealTypeReference(UnrealValueKind.Float64, "double"), new UnrealPropertyAccess(true, true, true)),
+                        new UnrealReflectedProperty("/Script/CoreUObject.Vector2D:Y", "Y", new UnrealTypeReference(UnrealValueKind.Float64, "double"), new UnrealPropertyAccess(true, true, true)),
+                    ],
+                    [],
+                    "UObject/NoExportTypes.h"),
+                new UnrealReflectedType(
+                    "/Script/CoreUObject.LinearColor",
+                    "LinearColor",
+                    "FLinearColor",
+                    "CoreUObject",
+                    UnrealReflectedTypeKind.Struct,
+                    null,
+                    new UnrealTypeTraits(false, false),
+                    [
+                        new UnrealReflectedProperty("/Script/CoreUObject.LinearColor:A", "A", new UnrealTypeReference(UnrealValueKind.Float32, "float"), new UnrealPropertyAccess(true, true, true)),
+                        new UnrealReflectedProperty("/Script/CoreUObject.LinearColor:B", "B", new UnrealTypeReference(UnrealValueKind.Float32, "float"), new UnrealPropertyAccess(true, true, true)),
+                        new UnrealReflectedProperty("/Script/CoreUObject.LinearColor:G", "G", new UnrealTypeReference(UnrealValueKind.Float32, "float"), new UnrealPropertyAccess(true, true, true)),
+                        new UnrealReflectedProperty("/Script/CoreUObject.LinearColor:R", "R", new UnrealTypeReference(UnrealValueKind.Float32, "float"), new UnrealPropertyAccess(true, true, true)),
+                    ],
+                    [],
+                    "UObject/NoExportTypes.h"),
+                new UnrealReflectedType(
+                    "/Script/Engine.DefaultStructDemo",
+                    "DefaultStructDemo",
+                    "UDefaultStructDemo",
+                    "Engine",
+                    UnrealReflectedTypeKind.Class,
+                    "/Script/CoreUObject.Object",
+                    new UnrealTypeTraits(false, false),
+                    [],
+                    [
+                        new UnrealReflectedFunction(
+                            "/Script/Engine.DefaultStructDemo:Configure",
+                            "Configure",
+                            new UnrealTypeReference(UnrealValueKind.String, "FString"),
+                            [
+                                new UnrealReflectedParameter("Label", new UnrealTypeReference(UnrealValueKind.String, "FString"), UnrealParameterDirection.Input) { DefaultValue = "i am default" },
+                                new UnrealReflectedParameter("Vec", new UnrealTypeReference(UnrealValueKind.Struct, "FVector", "/Script/CoreUObject.Vector"), UnrealParameterDirection.Input) { DefaultValue = "1.100000,2.200000,3.300000" },
+                                new UnrealReflectedParameter("Rot", new UnrealTypeReference(UnrealValueKind.Struct, "FRotator", "/Script/CoreUObject.Rotator"), UnrealParameterDirection.Input) { DefaultValue = "(Pitch=0.0,Yaw=90.0,Roll=0.0)" },
+                                new UnrealReflectedParameter("Size", new UnrealTypeReference(UnrealValueKind.Struct, "FVector2D", "/Script/CoreUObject.Vector2D"), UnrealParameterDirection.Input) { DefaultValue = "(X=0.500,Y=0.250)" },
+                                new UnrealReflectedParameter("Color", new UnrealTypeReference(UnrealValueKind.Struct, "FLinearColor", "/Script/CoreUObject.LinearColor"), UnrealParameterDirection.Input) { DefaultValue = "(R=1.000000,G=0.500000,B=0.000000,A=1.000000)" },
+                            ],
+                            new UnrealFunctionTraits(false, false, true)),
+                    ],
+                    "DefaultStructDemo.h"),
+            ]);
+
+        UnrealBindingGenerationResult result = new UnrealBindingGenerator().Generate(
+            manifest,
+            new UnrealBindingGeneratorOptions("Finare.TestGenerated"));
+
+        Assert.DoesNotContain(result.Diagnostics, static d => d.Code == "USUE2008");
+        Assert.Contains("public string Configure()", result.Source, StringComparison.Ordinal);
+        Assert.Contains("new global::Finare.Unreal.UnrealVector(1.1d, 2.2d, 3.3d)", result.Source, StringComparison.Ordinal);
+        Assert.Contains("new global::Finare.Unreal.UnrealRotator(0d, 90d, 0d)", result.Source, StringComparison.Ordinal);
+        Assert.Contains("new Vector2D(X: 0.5d, Y: 0.25d)", result.Source, StringComparison.Ordinal);
+        Assert.Contains("new LinearColor(A: 1f, B: 0f, G: 0.5f, R: 1f)", result.Source, StringComparison.Ordinal);
+
+        SyntaxTree tree = CSharpSyntaxTree.ParseText(result.Source);
+        string runtimeDir = Path.GetDirectoryName(typeof(object).Assembly.Location)!;
+        MetadataReference[] references =
+        [
+            MetadataReference.CreateFromFile(Path.Combine(runtimeDir, "System.Runtime.dll")),
+            MetadataReference.CreateFromFile(Path.Combine(runtimeDir, "System.Collections.dll")),
+            MetadataReference.CreateFromFile(typeof(object).Assembly.Location),
+            MetadataReference.CreateFromFile(typeof(UnrealObject).Assembly.Location),
+        ];
+        CSharpCompilation compilation = CSharpCompilation.Create(
+            "Finare.TestGenerated.DefaultsCheck",
+            [tree],
+            references,
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        using var stream = new MemoryStream();
+        var emit = compilation.Emit(stream);
+        Assert.True(emit.Success, string.Join(Environment.NewLine, emit.Diagnostics));
+    }
 }

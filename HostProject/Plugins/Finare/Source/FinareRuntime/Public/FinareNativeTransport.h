@@ -139,6 +139,27 @@ public:
 		uint64 CorrelationId = 0);
 	void ReleaseCorrelatedResult(uint64 CorrelationId);
 
+	bool HasPendingCallFrameResult(uint64 CorrelationId) const
+	{
+		if (CorrelationId == 0)
+		{
+			return false;
+		}
+		if (!IsOnOwnerThread())
+		{
+			return true;
+		}
+		if (CorrelatedResults.IsEmpty())
+		{
+			return false;
+		}
+		if (const TSharedPtr<FPendingCallFrameResult>* Pending = CorrelatedResults.Find(CorrelationId))
+		{
+			return Pending->IsValid() && (*Pending)->bValid;
+		}
+		return false;
+	}
+
 	int32 GetCorrelatedResultCount() const
 	{
 		check(IsInGameThread());

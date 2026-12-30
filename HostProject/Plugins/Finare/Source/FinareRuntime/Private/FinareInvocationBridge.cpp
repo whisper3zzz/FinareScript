@@ -228,29 +228,119 @@ namespace UE::Finare::Invocation::Private
 		return Function->GetOuterUClass()->GetPathName() + TEXT(":") + Function->GetName();
 	}
 
+	struct FReflectedClassMemberKey
+	{
+		const UClass* ReceiverClass = nullptr;
+		uint64 MemberId = 0;
+
+		bool operator==(const FReflectedClassMemberKey& Other) const
+		{
+			return ReceiverClass == Other.ReceiverClass && MemberId == Other.MemberId;
+		}
+	};
+
+	inline uint32 GetTypeHash(const FReflectedClassMemberKey& Key)
+	{
+		return HashCombine(::GetTypeHash(Key.ReceiverClass), ::GetTypeHash(Key.MemberId));
+	}
+
+	struct FCachedReflectedFunction
+	{
+		TWeakObjectPtr<UClass> ReceiverClass;
+		TWeakObjectPtr<UFunction> Function;
+	};
+
+	struct FCachedReflectedProperty
+	{
+		TWeakObjectPtr<UClass> ReceiverClass;
+		FProperty* Property = nullptr;
+	};
+
+	FCriticalSection GReflectedLookupLock;
+	TMap<FReflectedClassMemberKey, FCachedReflectedFunction> GClassFunctionByIdCache;
+	TMap<uint64, TWeakObjectPtr<UFunction>> GStaticFunctionByIdCache;
+	TMap<FReflectedClassMemberKey, FCachedReflectedProperty> GClassPropertyByIdCache;
+
 	UFunction* FindReflectedFunction(UObject* Object, uint64 Id)
 	{
+		UClass* ReceiverClass = Object != nullptr ? Object->GetClass() : nullptr;
+		if (ReceiverClass == nullptr)
+		{
+			return nullptr;
+		}
+		const bool bCanCache = !ReceiverClass->HasAnyClassFlags(CLASS_NewerVersionExists);
+		const FReflectedClassMemberKey Key{ReceiverClass, Id};
+		if (bCanCache)
+		{
+			FScopeLock Lock(&GReflectedLookupLock);
+			if (const FCachedReflectedFunction* Cached = GClassFunctionByIdCache.Find(Key))
+			{
+				UFunction* Function = Cached->Function.Get();
+				if (Cached->ReceiverClass.Get() == ReceiverClass && Function != nullptr)
+				{
+					return Function;
+				}
+				GClassFunctionByIdCache.Remove(Key);
+			}
+			if (const TWeakObjectPtr<UFunction>* CachedStatic = GStaticFunctionByIdCache.Find(Id))
+			{
+				if (UFunction* StaticFn = CachedStatic->Get())
+				{
+					return StaticFn;
+				}
+				GStaticFunctionByIdCache.Remove(Id);
+			}
+		}
+
 		UFunction* Match = nullptr;
-		for (TFieldIterator<UFunction> It(Object->GetClass()); It; ++It)
+		bool bAmbiguous = false;
+		for (TFieldIterator<UFunction> It(ReceiverClass); It; ++It)
 		{
 			FTCHARToUTF8 Path(*ReflectedFunctionPath(*It));
 			if (FinareMemberId(Path.Get()) != Id) continue;
-			if (Match != nullptr && Match != *It) return nullptr;
+			if (Match != nullptr && Match != *It)
+			{
+				bAmbiguous = true;
+				break;
+			}
 			Match = *It;
+		}
+		if (bAmbiguous)
+		{
+			return nullptr;
+		}
+		if (Match != nullptr)
+		{
+			if (bCanCache)
+			{
+				FScopeLock Lock(&GReflectedLookupLock);
+				GClassFunctionByIdCache.Add(Key, {ReceiverClass, Match});
+			}
+			return Match;
 		}
 		// Function-library wrappers use the caller's World handle. Their static
 		// UFunctions belong to a different class, so they are not in that handle's
 		// hierarchy. Resolve loaded static declarations by the same canonical ID.
-		if (!Match)
+		for (TObjectIterator<UFunction> It; It; ++It)
 		{
-			for (TObjectIterator<UFunction> It; It; ++It)
+			if (!It->HasAnyFunctionFlags(FUNC_Static) || !It->GetOuterUClass()) continue;
+			FTCHARToUTF8 Path(*ReflectedFunctionPath(*It));
+			if (FinareMemberId(Path.Get()) != Id) continue;
+			if (Match && Match != *It)
 			{
-				if (!It->HasAnyFunctionFlags(FUNC_Static) || !It->GetOuterUClass()) continue;
-				FTCHARToUTF8 Path(*ReflectedFunctionPath(*It));
-				if (FinareMemberId(Path.Get()) != Id) continue;
-				if (Match && Match != *It) return nullptr;
-				Match = *It;
+				bAmbiguous = true;
+				break;
 			}
+			Match = *It;
+		}
+		if (bAmbiguous)
+		{
+			return nullptr;
+		}
+		if (Match != nullptr && bCanCache)
+		{
+			FScopeLock Lock(&GReflectedLookupLock);
+			GStaticFunctionByIdCache.Add(Id, Match);
 		}
 		return Match;
 	}
@@ -292,13 +382,38 @@ namespace UE::Finare::Invocation::Private
 
 	FProperty* FindReflectedProperty(UObject* Object, uint64 Id)
 	{
+		UClass* ReceiverClass = Object != nullptr ? Object->GetClass() : nullptr;
+		if (ReceiverClass == nullptr)
+		{
+			return nullptr;
+		}
+		const bool bCanCache = !ReceiverClass->HasAnyClassFlags(CLASS_NewerVersionExists);
+		const FReflectedClassMemberKey Key{ReceiverClass, Id};
+		if (bCanCache)
+		{
+			FScopeLock Lock(&GReflectedLookupLock);
+			if (const FCachedReflectedProperty* Cached = GClassPropertyByIdCache.Find(Key))
+			{
+				if (Cached->ReceiverClass.Get() == ReceiverClass && Cached->Property != nullptr)
+				{
+					return Cached->Property;
+				}
+				GClassPropertyByIdCache.Remove(Key);
+			}
+		}
+
 		FProperty* Match = nullptr;
-		for (TFieldIterator<FProperty> It(Object->GetClass()); It; ++It)
+		for (TFieldIterator<FProperty> It(ReceiverClass); It; ++It)
 		{
 			const FString Path = It->GetOwnerStruct()->GetPathName() + TEXT(":") + It->GetName();
 			if (FinareMemberId(TCHAR_TO_UTF8(*Path)) != Id) continue;
 			if (Match && Match != *It) return nullptr;
 			Match = *It;
+		}
+		if (Match != nullptr && bCanCache)
+		{
+			FScopeLock Lock(&GReflectedLookupLock);
+			GClassPropertyByIdCache.Add(Key, {ReceiverClass, Match});
 		}
 		return Match;
 	}
@@ -1920,8 +2035,23 @@ bool FFinareInvocationBridge::ReadPropertyById(
 			OutResult))
 	{
 		if (Object && OutResult.Error == EFinareInvocationError::InvalidMemberPath)
+		{
 			if (FProperty* Property = FindReflectedProperty(Object, MemberIdValue))
-				return ReadProperty(Target, Property->GetOwnerStruct()->GetPathName() + TEXT(":") + Property->GetName(), OutValue, OutResult);
+			{
+				if (!Property->HasAnyPropertyFlags(CPF_BlueprintVisible | CPF_NativeAccessSpecifierPublic))
+				{
+					Fail(OutResult, EFinareInvocationError::PropertyNotReadable,
+						TEXT("Property is neither public nor Blueprint-readable."));
+					return false;
+				}
+				if (!ReadValue(Registry, Property, Object, OutValue, OutResult))
+				{
+					return false;
+				}
+				Succeed(OutResult);
+				return true;
+			}
+		}
 		return false;
 	}
 	FastInvocationCount.fetch_add(1, std::memory_order_relaxed);
@@ -1945,8 +2075,36 @@ bool FFinareInvocationBridge::WritePropertyById(
 			OutResult))
 	{
 		if (Object && OutResult.Error == EFinareInvocationError::InvalidMemberPath)
+		{
 			if (FProperty* Property = FindReflectedProperty(Object, MemberIdValue))
-				return WriteProperty(Target, Property->GetOwnerStruct()->GetPathName() + TEXT(":") + Property->GetName(), Value, OutResult);
+			{
+				if (!Property->HasAnyPropertyFlags(CPF_BlueprintVisible | CPF_NativeAccessSpecifierPublic) ||
+					Property->HasAnyPropertyFlags(CPF_BlueprintReadOnly | CPF_EditConst))
+				{
+					Fail(OutResult, EFinareInvocationError::PropertyNotWritable,
+						TEXT("Property is not writable through reflection."));
+					return false;
+				}
+				if (Property->HasAnyPropertyFlags(CPF_Net) &&
+					Cast<UFinareBlueprintGeneratedClass>(Property->GetOwnerClass()) != nullptr)
+				{
+					AActor* Owner = NetworkOwner(Object);
+					if (Owner == nullptr || !Owner->HasAuthority())
+					{
+						Fail(OutResult, EFinareInvocationError::PropertyNotWritable,
+							TEXT("Replicated Script Class state can only be written by authority; send a Server RPC instead."));
+						return false;
+					}
+				}
+				if (!WriteValue(Registry, Property, Object, Value, OutResult))
+				{
+					return false;
+				}
+				MARK_PROPERTY_DIRTY(Object, Property);
+				Succeed(OutResult);
+				return true;
+			}
+		}
 		return false;
 	}
 	FastInvocationCount.fetch_add(1, std::memory_order_relaxed);
@@ -1986,7 +2144,76 @@ bool FFinareInvocationBridge::InvokeById(
 	{
 		UFunction* Function = FindReflectedFunction(Object, MemberIdValue);
 		if (Function)
+		{
+			UClass* DeclaringClass = Function->GetOuterUClass();
+			if (DeclaringClass != nullptr &&
+				!Cast<UFinareBlueprintGeneratedClass>(Object->GetClass()) &&
+				!Cast<UFinareBlueprintGeneratedClass>(DeclaringClass))
+			{
+				const bool bStaticFunction = Function->HasAnyFunctionFlags(FUNC_Static);
+				if (!Function->HasAnyFunctionFlags(FUNC_BlueprintCallable | FUNC_BlueprintPure | FUNC_Public))
+				{
+					Fail(OutResult, EFinareInvocationError::FunctionNotCallable,
+						TEXT("Function is neither public nor Blueprint-callable."));
+					return false;
+				}
+				TArray<FProperty*, TInlineAllocator<8>> InputProperties;
+				TArray<FProperty*, TInlineAllocator<8>> OutputProperties;
+				FProperty* ReturnProperty = nullptr;
+				for (TFieldIterator<FProperty> Iterator(Function); Iterator; ++Iterator)
+				{
+					FProperty* Parameter = *Iterator;
+					if (!Parameter->HasAnyPropertyFlags(CPF_Parm)) continue;
+					if (Parameter->HasAnyPropertyFlags(CPF_ReturnParm)) { ReturnProperty = Parameter; continue; }
+					if (IsOutputParameter(Parameter)) OutputProperties.Add(Parameter);
+					if (!IsOutputParameter(Parameter) || Parameter->HasAnyPropertyFlags(CPF_ReferenceParm))
+						InputProperties.Add(Parameter);
+				}
+				if (InputProperties.Num() != Arguments.Num())
+				{
+					Fail(OutResult, EFinareInvocationError::ArgumentCountMismatch,
+						TEXT("Function argument count mismatch."));
+					return false;
+				}
+				FStructOnScope ParameterStorage(Function);
+				void* ParameterMemory = ParameterStorage.GetStructMemory();
+				for (int32 Index = 0; Index < InputProperties.Num(); ++Index)
+				{
+					if (!WriteValue(Registry, InputProperties[Index], ParameterMemory, Arguments[Index], OutResult))
+					{
+						return false;
+					}
+				}
+				UObject* ProcessTarget = bStaticFunction ? DeclaringClass->GetDefaultObject() : Object;
+				if (ProcessTarget == nullptr)
+				{
+					Fail(OutResult, EFinareInvocationError::FunctionNotCallable,
+						TEXT("Static function has no declaring class default object."));
+					return false;
+				}
+				FFinareValue CandidateReturn;
+				TArray<FFinareValue> CandidateOutputs;
+				if (ReturnProperty && !ReadValue(Registry, ReturnProperty, ParameterMemory, CandidateReturn, OutResult)) return false;
+				for (FProperty* Output : OutputProperties)
+				{
+					FFinareValue Descriptor;
+					if (!ReadValue(Registry, Output, ParameterMemory, Descriptor, OutResult)) return false;
+				}
+				ProcessTarget->ProcessEvent(Function, ParameterMemory);
+				if (ReturnProperty && !ReadValue(Registry, ReturnProperty, ParameterMemory, CandidateReturn, OutResult)) return false;
+				for (FProperty* Output : OutputProperties)
+				{
+					FFinareValue Value;
+					if (!ReadValue(Registry, Output, ParameterMemory, Value, OutResult)) return false;
+					CandidateOutputs.Add(MoveTemp(Value));
+				}
+				OutReturnValue = MoveTemp(CandidateReturn);
+				OutOutputValues = MoveTemp(CandidateOutputs);
+				Succeed(OutResult);
+				return true;
+			}
 			return Invoke(Target, ReflectedFunctionPath(Function), Arguments, OutReturnValue, OutOutputValues, OutResult);
+		}
 	}
 	if (Object == nullptr ||
 		!FFinareGeneratedThunkRegistry::Invoke(
