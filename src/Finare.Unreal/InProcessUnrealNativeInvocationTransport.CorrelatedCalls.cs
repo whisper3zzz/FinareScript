@@ -22,20 +22,88 @@ public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealNa
         _releaseCorrelatedResult = dispatch.ReleaseCorrelatedResult;
     }
 
-    IUnrealNativeCallFrameScope? IUnrealNativeCallFrameScopeFactory.BeginCallFrameInvocation()
+    internal bool SupportsCorrelatedCalls => _invokeCorrelatedById != 0;
+
+    private static long NextCallFrameIdentity()
     {
-        if (_invokeCorrelatedById == 0) return null;
-        long id;
         while (true)
         {
             long previous = Volatile.Read(ref _nextCallFrameIdentity);
             if (previous == long.MaxValue) throw new InvalidOperationException("Native invocation identity exhausted.");
-            id = previous + 1;
-            if (Interlocked.CompareExchange(ref _nextCallFrameIdentity, id, previous) == previous) break;
+            long id = previous + 1;
+            if (Interlocked.CompareExchange(ref _nextCallFrameIdentity, id, previous) == previous) return id;
         }
+    }
+
+    internal CorrelatedCallScope BeginCorrelatedCallScope()
+    {
+        long id = NextCallFrameIdentity();
+        var lifetime = EnterNativeInvocation();
+        return new CorrelatedCallScope(this, (ulong)id, lifetime);
+    }
+
+    IUnrealNativeCallFrameScope? IUnrealNativeCallFrameScopeFactory.BeginCallFrameInvocation()
+    {
+        if (_invokeCorrelatedById == 0) return null;
+        long id = NextCallFrameIdentity();
         var lifetime = EnterNativeInvocation();
         try { return new CorrelatedInvocation(this, (ulong)id, lifetime); }
         catch { lifetime.Dispose(); throw; }
+    }
+
+    internal struct CorrelatedCallScope : IDisposable
+    {
+        private readonly InProcessUnrealNativeInvocationTransport _owner;
+        private readonly ulong _id;
+        private readonly NativeInvocationLease _lifetime;
+        private readonly int _threadId;
+        private bool _pending;
+        private bool _disposed;
+
+        internal CorrelatedCallScope(
+            InProcessUnrealNativeInvocationTransport owner,
+            ulong id,
+            NativeInvocationLease lifetime)
+        {
+            _owner = owner;
+            _id = id;
+            _lifetime = lifetime;
+            _threadId = Environment.CurrentManagedThreadId;
+        }
+
+        public UnrealNativeCallOutcome ExecuteById(
+            UnrealCallFrameOperation operation,
+            UnrealObjectHandle target,
+            ulong memberId,
+            ReadOnlySpan<UnrealNativeValue> arguments,
+            Span<UnrealNativeValue> results,
+            Span<byte> byteBuffer,
+            int inputByteCount)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, nameof(CorrelatedCallScope));
+            if (Environment.CurrentManagedThreadId != _threadId ||
+                operation is not (UnrealCallFrameOperation.Invoke or UnrealCallFrameOperation.InvokeParent))
+                throw new InvalidOperationException("A synchronous correlated invocation must stay on its originating thread and use Invoke or InvokeParent.");
+            bool hadPending = _pending;
+            _pending = true;
+            var result = _owner.ExecuteByIdCore(operation, target, memberId, arguments, results, byteBuffer, inputByteCount, _id);
+            _pending = hadPending || result.Status == UnrealNativeCallStatus.BufferTooSmall;
+            return result;
+        }
+
+        public unsafe void Dispose()
+        {
+            if (_disposed || _owner is null) return;
+            if (Environment.CurrentManagedThreadId != _threadId)
+                throw new InvalidOperationException("Dispose the invocation on its originating thread.");
+            _disposed = true;
+            try
+            {
+                if (_pending)
+                    ((delegate* unmanaged[Cdecl]<nint, ulong, void>)_owner._releaseCorrelatedResult)(_owner._context, _id);
+            }
+            finally { _lifetime.Dispose(); }
+        }
     }
 
     private sealed class CorrelatedInvocation(InProcessUnrealNativeInvocationTransport owner,

@@ -76,6 +76,7 @@ public enum UnrealNativeCapabilities : ulong
     CallbackArguments = 1UL << 12,
     CorrelatedResults = 1UL << 13,
     BlueprintParentCalls = 1UL << 14,
+    DirectScalarProperties = 1UL << 15,
 }
 
 [Flags]

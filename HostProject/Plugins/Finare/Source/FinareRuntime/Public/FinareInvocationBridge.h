@@ -354,6 +354,16 @@ public:
 		uint32 EntryByteCount,
 		bool& bOutHandled,
 		FFinareInvocationResult& OutResult);
+	/** Lock-free, allocation-free warm-cache read for inline scalar properties only. */
+	bool TryReadScalarPropertyByIdFast(
+		FFinareObjectHandle Target,
+		uint64 MemberId,
+		FFinareNativeValue& OutValue) const;
+	/** Lock-free, allocation-free warm-cache write for non-replicated inline scalar properties only. */
+	bool TryWriteScalarPropertyByIdFast(
+		FFinareObjectHandle Target,
+		uint64 MemberId,
+		const FFinareNativeValue& Value) const;
 	bool TryWritePropertyByIdFast(
 		FFinareObjectHandle Target,
 		uint64 MemberId,
@@ -412,6 +422,16 @@ public:
 	                          TConstArrayView<FFinareValue> Outputs, FFinareInvocationResult& OutResult);
 
 private:
+	bool TryInvokeByIdFastResolved(
+		UObject* Object,
+		uint64 MemberId,
+		const FFinareNativeValue* Args,
+		uint32 ArgCount,
+		FFinareNativeValue* Results,
+		uint32 ResultCapacity,
+		uint32& OutResultCount,
+		bool& bOutHandled,
+		FFinareInvocationResult& OutResult);
 	struct FHotPathCache;
 	FFinareObjectRegistry& Registry;
 	TUniquePtr<FHotPathCache> HotPathCache;

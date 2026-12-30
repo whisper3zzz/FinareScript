@@ -208,7 +208,9 @@ void FFinareNativeBridgeContext::Detach()
 		GameplayDataPlane = nullptr;
 		AsyncService = nullptr;
 		PendingCallFrameResult.Reset();
+		bHasPendingCallFrameResult.store(false, std::memory_order_release);
 		CorrelatedResults.Reset();
+		CorrelatedResultCount.store(0, std::memory_order_release);
 		CorrelatedResultBytes = 0;
 		EventSubscriptions.GenerateValueArray(Subscriptions);
 		EventSubscriptions.Reset();
@@ -294,6 +296,51 @@ bool FFinareNativeBridgeContext::ExecuteGameThreadFast(
 	return true;
 }
 
+bool FFinareNativeBridgeContext::CommitPendingCallFrameResult(
+	FPendingCallFrameResult&& LocalPending,
+	uint64 CorrelationId)
+{
+	FScopeLock Lock(&BridgeLock);
+	if (Bridge == nullptr)
+	{
+		return false;
+	}
+	if (CorrelationId == 0)
+	{
+		PendingCallFrameResult = MoveTemp(LocalPending);
+		bHasPendingCallFrameResult.store(PendingCallFrameResult.bValid, std::memory_order_release);
+		return true;
+	}
+	TSharedPtr<FPendingCallFrameResult> Existing = CorrelatedResults.FindRef(CorrelationId);
+	if (Existing)
+	{
+		if (Existing->bInFlight)
+		{
+			return false;
+		}
+		const uint32 PreviousBytes = Existing->EncodedByteCount;
+		if (CorrelatedResultBytes - PreviousBytes + LocalPending.EncodedByteCount > MaximumCorrelatedResultBytes)
+		{
+			CorrelatedResultBytes -= PreviousBytes;
+			CorrelatedResults.Remove(CorrelationId);
+			CorrelatedResultCount.store(CorrelatedResults.Num(), std::memory_order_release);
+			return false;
+		}
+		CorrelatedResultBytes = CorrelatedResultBytes - PreviousBytes + LocalPending.EncodedByteCount;
+		*Existing = MoveTemp(LocalPending);
+		return true;
+	}
+	if (CorrelatedResults.Num() >= MaximumCorrelatedResults ||
+		CorrelatedResultBytes + LocalPending.EncodedByteCount > MaximumCorrelatedResultBytes)
+	{
+		return false;
+	}
+	CorrelatedResultBytes += LocalPending.EncodedByteCount;
+	CorrelatedResults.Add(CorrelationId, MakeShared<FPendingCallFrameResult>(MoveTemp(LocalPending)));
+	CorrelatedResultCount.store(CorrelatedResults.Num(), std::memory_order_release);
+	return true;
+}
+
 bool FFinareNativeBridgeContext::ExecuteCallFrame(
 	TUniqueFunction<void(
 		FFinareInvocationBridge&,
@@ -308,6 +355,7 @@ bool FFinareNativeBridgeContext::ExecuteCallFrame(
 			if (CorrelationId == 0)
 			{
 				Operation(CurrentBridge, PendingCallFrameResult);
+				bHasPendingCallFrameResult.store(PendingCallFrameResult.bValid, std::memory_order_release);
 				return;
 			}
 			TSharedPtr<FPendingCallFrameResult> Pending = CorrelatedResults.FindRef(CorrelationId);
@@ -320,6 +368,7 @@ bool FFinareNativeBridgeContext::ExecuteCallFrame(
 				}
 				Pending = MakeShared<FPendingCallFrameResult>();
 				CorrelatedResults.Add(CorrelationId, Pending);
+				CorrelatedResultCount.store(CorrelatedResults.Num(), std::memory_order_release);
 			}
 			if (Pending->bInFlight)
 			{
@@ -346,6 +395,7 @@ bool FFinareNativeBridgeContext::ExecuteCallFrame(
 			{
 				bAccepted = !Pending->bValid;
 				CorrelatedResults.Remove(CorrelationId);
+				CorrelatedResultCount.store(CorrelatedResults.Num(), std::memory_order_release);
 			}
 		});
 	return bExecuted && bAccepted;
@@ -360,6 +410,7 @@ void FFinareNativeBridgeContext::ReleaseCorrelatedResult(uint64 CorrelationId)
 		{
 			CorrelatedResultBytes -= Pending->EncodedByteCount;
 			CorrelatedResults.Remove(CorrelationId);
+			CorrelatedResultCount.store(CorrelatedResults.Num(), std::memory_order_release);
 		}
 	});
 }

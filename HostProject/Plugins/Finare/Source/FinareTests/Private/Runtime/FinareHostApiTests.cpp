@@ -2,6 +2,7 @@
 
 #include "Containers/StringConv.h"
 #include "Fixtures/FinareTestObjects.h"
+#include "FinareGeneratedThunkRegistry.h"
 #include "FinareHostApi.h"
 #include "FinareInvocationBridge.h"
 #include "FinareNativeTransport.h"
@@ -33,7 +34,16 @@ bool FFinareHostApiTest::RunTest(const FString& Parameters)
 	TestNotNull(TEXT("Objects sub-table present"), HostApi->Objects);
 	TestNotNull(TEXT("Callbacks sub-table present"), HostApi->Callbacks);
 	TestNotNull(TEXT("Services sub-table present"), HostApi->Services);
-	TestEqual(TEXT("Dispatch StructSize == 120"), HostApi->Dispatch->StructSize, 120u);
+	TestEqual(TEXT("Dispatch StructSize == 136"), HostApi->Dispatch->StructSize, 136u);
+	TestTrue(
+		TEXT("Dispatch advertises DirectScalarProperties"),
+		(HostApi->Dispatch->Capabilities & static_cast<uint64>(EFinareNativeCapabilities::DirectScalarProperties)) != 0);
+	TestNotNull(
+		TEXT("TryReadScalarPropertyById present"),
+		reinterpret_cast<const void*>(HostApi->Dispatch->TryReadScalarPropertyById));
+	TestNotNull(
+		TEXT("TryWriteScalarPropertyById present"),
+		reinterpret_cast<const void*>(HostApi->Dispatch->TryWriteScalarPropertyById));
 	TestEqual(TEXT("Objects StructSize == 128"), HostApi->Objects->StructSize, 128u);
 	TestEqual(TEXT("Callbacks StructSize == 64"), HostApi->Callbacks->StructSize, 64u);
 	TestEqual(TEXT("Services StructSize == 32"), HostApi->Services->StructSize, 32u);
@@ -142,9 +152,29 @@ bool FFinareHostApiTest::RunTest(const FString& Parameters)
 		TestEqual(TEXT("InvokeByPath(Add) result == 42"), static_cast<int32>(ResultCell.Payload0), 42);
 	}
 
-	// 4. ReadPropertyById / WritePropertyById
+	// 4. ReadPropertyById / WritePropertyById + DirectScalarProperties fast path
 	{
 		const uint64 CounterId = FinareMemberId("/Script/FinareTests.FinareTestObject:Counter");
+		const uint64 LabelId = FinareMemberId("/Script/FinareTests.FinareTestObject:Label");
+
+		// Cold cache miss must return 0 without mutating the object.
+		{
+			FFinareNativeValue ColdRead{};
+			TestEqual(
+				TEXT("TryReadScalarPropertyById cold miss returns 0"),
+				HostApi->Dispatch->TryReadScalarPropertyById(Context, Target.Value, CounterId, &ColdRead),
+				static_cast<uint8>(0));
+
+			FFinareNativeValue ColdWrite{};
+			ColdWrite.Kind = EFinareNativeValueKind::Int32;
+			ColdWrite.Payload0 = 999;
+			TestEqual(
+				TEXT("TryWriteScalarPropertyById cold miss returns 0"),
+				HostApi->Dispatch->TryWriteScalarPropertyById(Context, Target.Value, CounterId, &ColdWrite),
+				static_cast<uint8>(0));
+			TestEqual(TEXT("Counter unchanged on cold miss"), TestObj->Counter, 123);
+		}
+
 		FFinareNativeValue WriteArg{};
 		WriteArg.Kind = EFinareNativeValueKind::Int32;
 		WriteArg.Payload0 = 456;
@@ -164,6 +194,104 @@ bool FFinareHostApiTest::RunTest(const FString& Parameters)
 		HostApi->Dispatch->ReadPropertyById(Context, Target.Value, CounterId, &ReadFrame);
 		TestEqual(TEXT("ReadPropertyById succeeds"), ReadFrame.Status, EFinareNativeCallStatus::Success);
 		TestEqual(TEXT("ReadPropertyById == 456"), static_cast<int32>(ReadResult.Payload0), 456);
+
+		// Warm cache hits succeed with Void or matching wire kind.
+		{
+			FFinareNativeValue FastReadVoid{};
+			TestEqual(
+				TEXT("TryReadScalarPropertyById warm hit (Void) returns 1"),
+				HostApi->Dispatch->TryReadScalarPropertyById(Context, Target.Value, CounterId, &FastReadVoid),
+				static_cast<uint8>(1));
+			TestEqual(TEXT("FastReadVoid kind == Int32"), FastReadVoid.Kind, EFinareNativeValueKind::Int32);
+			TestEqual(TEXT("FastReadVoid value == 456"), static_cast<int32>(FastReadVoid.Payload0), 456);
+
+			FFinareNativeValue FastWrite{};
+			FastWrite.Kind = EFinareNativeValueKind::Int32;
+			FastWrite.Payload0 = 789;
+			TestEqual(
+				TEXT("TryWriteScalarPropertyById warm hit returns 1"),
+				HostApi->Dispatch->TryWriteScalarPropertyById(Context, Target.Value, CounterId, &FastWrite),
+				static_cast<uint8>(1));
+			TestEqual(TEXT("Counter updated to 789"), TestObj->Counter, 789);
+
+			FFinareNativeValue FastReadTyped{};
+			FastReadTyped.Kind = EFinareNativeValueKind::Int32;
+			TestEqual(
+				TEXT("TryReadScalarPropertyById warm hit (Int32) returns 1"),
+				HostApi->Dispatch->TryReadScalarPropertyById(Context, Target.Value, CounterId, &FastReadTyped),
+				static_cast<uint8>(1));
+			TestEqual(TEXT("FastReadTyped value == 789"), static_cast<int32>(FastReadTyped.Payload0), 789);
+
+			// Negative / mismatch / invalid handle / non-scalar checks.
+			FFinareNativeValue MismatchRead{};
+			MismatchRead.Kind = EFinareNativeValueKind::Float32;
+			TestEqual(
+				TEXT("TryReadScalarPropertyById rejects descriptor mismatch"),
+				HostApi->Dispatch->TryReadScalarPropertyById(Context, Target.Value, CounterId, &MismatchRead),
+				static_cast<uint8>(0));
+
+			FFinareNativeValue MismatchWrite{};
+			MismatchWrite.Kind = EFinareNativeValueKind::Float32;
+			TestEqual(
+				TEXT("TryWriteScalarPropertyById rejects value mismatch"),
+				HostApi->Dispatch->TryWriteScalarPropertyById(Context, Target.Value, CounterId, &MismatchWrite),
+				static_cast<uint8>(0));
+			TestEqual(TEXT("Counter unchanged after mismatch write"), TestObj->Counter, 789);
+
+			FFinareNativeValue HandleProbe{};
+			TestEqual(
+				TEXT("TryReadScalarPropertyById rejects null handle"),
+				HostApi->Dispatch->TryReadScalarPropertyById(Context, 0, CounterId, &HandleProbe),
+				static_cast<uint8>(0));
+			const uint64 BogusHandle = FFinareObjectHandle::Make(999, 1).Value;
+			TestEqual(
+				TEXT("TryReadScalarPropertyById rejects stale/invalid handle"),
+				HostApi->Dispatch->TryReadScalarPropertyById(Context, BogusHandle, CounterId, &HandleProbe),
+				static_cast<uint8>(0));
+			TestEqual(
+				TEXT("TryWriteScalarPropertyById rejects stale/invalid handle"),
+				HostApi->Dispatch->TryWriteScalarPropertyById(Context, BogusHandle, CounterId, &FastWrite),
+				static_cast<uint8>(0));
+
+			// Warm Label (FString) and confirm direct scalar endpoints return 0.
+			uint8 LabelArena[128] = {};
+			FFinareNativeValue LabelCell{};
+			LabelCell.Kind = EFinareNativeValueKind::String;
+			LabelCell.Flags = EFinareNativeValueFlags::ArenaBacked;
+			FFinareNativeCallFrame LabelFrame{};
+			LabelFrame.Results = &LabelCell;
+			LabelFrame.ResultCapacity = 1;
+			LabelFrame.ResultCount = 1;
+			LabelFrame.ByteBuffer = LabelArena;
+			LabelFrame.ByteCapacity = sizeof(LabelArena);
+			HostApi->Dispatch->ReadPropertyById(Context, Target.Value, LabelId, &LabelFrame);
+			TestEqual(TEXT("ReadPropertyById(Label) succeeds"), LabelFrame.Status, EFinareNativeCallStatus::Success);
+			FFinareNativeValue LabelProbe{};
+			TestEqual(
+				TEXT("TryReadScalarPropertyById rejects non-scalar FString"),
+				HostApi->Dispatch->TryReadScalarPropertyById(Context, Target.Value, LabelId, &LabelProbe),
+				static_cast<uint8>(0));
+
+			// External thunk table registered forces fallback (returns 0).
+			FFinareGeneratedThunkTable DummyTable;
+			DummyTable.DescribeReadResult = [](uint64, EFinareValueKind&, uint64&) { return false; };
+			DummyTable.DescribeInvokeResultCount = [](uint64, uint32&) { return false; };
+			DummyTable.DescribeInvokeResult = [](uint64, uint32, EFinareValueKind&, uint64&) { return false; };
+			DummyTable.ReadProperty = [](UObject*, FFinareObjectRegistry&, uint64, FFinareValue&, FFinareInvocationResult&) { return false; };
+			DummyTable.WriteProperty = [](UObject*, FFinareObjectRegistry&, uint64, const FFinareValue&, FFinareInvocationResult&) { return false; };
+			DummyTable.Invoke = [](UObject*, FFinareObjectRegistry&, uint64, TConstArrayView<FFinareValue>, FFinareValue&, TArray<FFinareValue>&, FFinareInvocationResult&) { return false; };
+			const FName DummyOwner(TEXT("FinareHostApiTestExternalThunk"));
+			TestTrue(TEXT("Register external thunk table"), FFinareGeneratedThunkRegistry::RegisterTable(DummyOwner, DummyTable));
+			TestEqual(
+				TEXT("TryReadScalarPropertyById returns 0 when external thunk present"),
+				HostApi->Dispatch->TryReadScalarPropertyById(Context, Target.Value, CounterId, &HandleProbe),
+				static_cast<uint8>(0));
+			TestEqual(
+				TEXT("TryWriteScalarPropertyById returns 0 when external thunk present"),
+				HostApi->Dispatch->TryWriteScalarPropertyById(Context, Target.Value, CounterId, &FastWrite),
+				static_cast<uint8>(0));
+			FFinareGeneratedThunkRegistry::UnregisterTable(DummyOwner);
+		}
 	}
 
 	// 5. Objects & Callbacks scopes

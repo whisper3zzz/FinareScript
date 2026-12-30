@@ -103,6 +103,9 @@ public:
 		FFinareObjectHandle Handle,
 		FFinareObjectHandleResult& OutResult);
 
+	/** Lock-free, allocation-free owner-thread lookup; returns nullptr on any miss or stale slot. */
+	UObject* TryResolveObjectFast(FFinareObjectHandle Handle) const;
+
 	bool ReleaseObject(
 		FFinareObjectHandle Handle,
 		FFinareObjectHandleResult& OutResult);

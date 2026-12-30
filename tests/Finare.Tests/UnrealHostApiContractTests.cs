@@ -18,12 +18,16 @@ public sealed unsafe class UnrealHostApiContractTests
     [Fact]
     public void StructLayoutsMatchNativeAbiContract()
     {
+        Assert.Equal(136, UnrealHostAbi.DispatchApiSize);
         Assert.Equal(UnrealHostAbi.DispatchApiSize, Marshal.SizeOf<UnrealDispatchApi>());
         Assert.Equal(16, OffsetOf<UnrealDispatchApi>(nameof(UnrealDispatchApi.Capabilities)));
         Assert.Equal(24, OffsetOf<UnrealDispatchApi>(nameof(UnrealDispatchApi.ReadPropertyByPath)));
         Assert.Equal(48, OffsetOf<UnrealDispatchApi>(nameof(UnrealDispatchApi.ReadPropertyById)));
         Assert.Equal(104, OffsetOf<UnrealDispatchApi>(nameof(UnrealDispatchApi.ExecuteNativeData)));
         Assert.Equal(112, OffsetOf<UnrealDispatchApi>(nameof(UnrealDispatchApi.BorrowNativeData)));
+        Assert.Equal(120, OffsetOf<UnrealDispatchApi>(nameof(UnrealDispatchApi.TryReadScalarPropertyById)));
+        Assert.Equal(128, OffsetOf<UnrealDispatchApi>(nameof(UnrealDispatchApi.TryWriteScalarPropertyById)));
+        Assert.Equal(1UL << 15, (ulong)UnrealNativeCapabilities.DirectScalarProperties);
 
         Assert.Equal(UnrealHostAbi.ObjectApiSize, Marshal.SizeOf<UnrealObjectApi>());
         Assert.Equal(8, OffsetOf<UnrealObjectApi>(nameof(UnrealObjectApi.NativeObjectCapabilities)));

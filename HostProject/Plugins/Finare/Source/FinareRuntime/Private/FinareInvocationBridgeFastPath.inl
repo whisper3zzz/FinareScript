@@ -2168,6 +2168,81 @@ bool FFinareInvocationBridge::TryReadPropertyByIdFast(
 	return false;
 }
 
+bool FFinareInvocationBridge::TryReadScalarPropertyByIdFast(
+	FFinareObjectHandle Target,
+	uint64 MemberId,
+	FFinareNativeValue& OutValue) const
+{
+	using namespace UE::Finare::FastPath;
+
+	UObject* Object = Registry.TryResolveObjectFast(Target);
+	if (Object == nullptr)
+	{
+		return false;
+	}
+	UClass* ReceiverClass = Object->GetClass();
+	if (ReceiverClass == nullptr || ReceiverClass->HasAnyClassFlags(CLASS_NewerVersionExists))
+	{
+		return false;
+	}
+	const uint64 Key = MakeClassMemberKey(ReceiverClass, MemberId);
+	const FCachedPropertyEntry* Entry = HotPathCache->PropertyByIdCache.Find(Key);
+	if (Entry == nullptr || Entry->MemberId != MemberId || Entry->ReceiverClass.Get() != ReceiverClass)
+	{
+		return false;
+	}
+	if (!Entry->bReadable ||
+		Entry->bIsReplicated ||
+		Entry->bRequiresAuthorityCheck ||
+		Entry->Scalar.Kind == EScalarKind::None ||
+		Entry->Scalar.Kind == EScalarKind::Void ||
+		Entry->Scalar.Kind == EScalarKind::ObjectHandle)
+	{
+		return false;
+	}
+	if (!IsDescriptorCompatible(OutValue, Entry->Scalar.Kind))
+	{
+		return false;
+	}
+	ReadScalarIntoCell(Object, Entry->Scalar, OutValue);
+	return true;
+}
+
+bool FFinareInvocationBridge::TryWriteScalarPropertyByIdFast(
+	FFinareObjectHandle Target,
+	uint64 MemberId,
+	const FFinareNativeValue& Value) const
+{
+	using namespace UE::Finare::FastPath;
+
+	UObject* Object = Registry.TryResolveObjectFast(Target);
+	if (Object == nullptr)
+	{
+		return false;
+	}
+	UClass* ReceiverClass = Object->GetClass();
+	if (ReceiverClass == nullptr || ReceiverClass->HasAnyClassFlags(CLASS_NewerVersionExists))
+	{
+		return false;
+	}
+	const uint64 Key = MakeClassMemberKey(ReceiverClass, MemberId);
+	const FCachedPropertyEntry* Entry = HotPathCache->PropertyByIdCache.Find(Key);
+	if (Entry == nullptr || Entry->MemberId != MemberId || Entry->ReceiverClass.Get() != ReceiverClass)
+	{
+		return false;
+	}
+	if (!Entry->bWritable ||
+		Entry->bIsReplicated ||
+		Entry->bRequiresAuthorityCheck ||
+		Entry->Scalar.Kind == EScalarKind::None ||
+		Entry->Scalar.Kind == EScalarKind::Void ||
+		Entry->Scalar.Kind == EScalarKind::ObjectHandle)
+	{
+		return false;
+	}
+	return WriteScalarFromCell(Object, Entry->Scalar, Value);
+}
+
 bool FFinareInvocationBridge::TryWritePropertyByIdFast(
 	FFinareObjectHandle Target,
 	uint64 MemberId,
@@ -2425,8 +2500,8 @@ bool FFinareInvocationBridge::TryWritePropertyByIdFast(
 	return true;
 }
 
-bool FFinareInvocationBridge::TryInvokeByIdFast(
-	FFinareObjectHandle Target,
+bool FFinareInvocationBridge::TryInvokeByIdFastResolved(
+	UObject* Object,
 	uint64 MemberId,
 	const FFinareNativeValue* Args,
 	uint32 ArgCount,
@@ -2440,13 +2515,6 @@ bool FFinareInvocationBridge::TryInvokeByIdFast(
 	using namespace UE::Finare::Invocation::Private;
 
 	bOutHandled = false;
-	UObject* Object = ResolveTarget(Registry, Target, OutResult);
-	if (Object == nullptr)
-	{
-		bOutHandled = true;
-		return false;
-	}
-
 	UClass* ReceiverClass = Object->GetClass();
 	const uint64 Key = MakeClassMemberKey(ReceiverClass, MemberId);
 	const FCachedFunctionEntry* Entry = HotPathCache->FunctionByIdCache.Find(Key);
@@ -2481,6 +2549,30 @@ bool FFinareInvocationBridge::TryInvokeByIdFast(
 	FCachedFunctionEntry& Stored = HotPathCache->FunctionByIdCache.Add(Key, MoveTemp(NewEntry));
 	return ExecuteCachedScalarFunction(
 		Object, Registry, Stored, Args, ArgCount, Results, ResultCapacity, OutResultCount, bOutHandled, OutResult);
+}
+
+bool FFinareInvocationBridge::TryInvokeByIdFast(
+	FFinareObjectHandle Target,
+	uint64 MemberId,
+	const FFinareNativeValue* Args,
+	uint32 ArgCount,
+	FFinareNativeValue* Results,
+	uint32 ResultCapacity,
+	uint32& OutResultCount,
+	bool& bOutHandled,
+	FFinareInvocationResult& OutResult)
+{
+	using namespace UE::Finare::Invocation::Private;
+
+	bOutHandled = false;
+	UObject* Object = ResolveTarget(Registry, Target, OutResult);
+	if (Object == nullptr)
+	{
+		bOutHandled = true;
+		return false;
+	}
+	return TryInvokeByIdFastResolved(
+		Object, MemberId, Args, ArgCount, Results, ResultCapacity, OutResultCount, bOutHandled, OutResult);
 }
 
 bool FFinareInvocationBridge::TryInvokeCallFrameByIdFast(

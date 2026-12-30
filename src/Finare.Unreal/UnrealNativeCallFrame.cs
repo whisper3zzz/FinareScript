@@ -78,12 +78,27 @@ internal interface IUnrealNativeFixedInvocationTransport
         Span<UnrealNativeValue> results);
 }
 
+internal interface IUnrealNativeScalarPropertyTransport
+{
+    bool SupportsDirectScalarProperties { get; }
+
+    bool TryReadScalarPropertyById(
+        UnrealObjectHandle target,
+        ulong memberId,
+        out UnrealNativeValue value);
+
+    bool TryWriteScalarPropertyById(
+        UnrealObjectHandle target,
+        ulong memberId,
+        in UnrealNativeValue value);
+}
+
 internal static class UnrealNativeFixedValueCodec
 {
     public static bool TryEncode<T>(T value, out UnrealNativeValue encoded)
     {
         encoded = default;
-        if (!IsSupported(typeof(T)))
+        if (!IsSupported<T>())
         {
             return false;
         }
@@ -100,14 +115,14 @@ internal static class UnrealNativeFixedValueCodec
     public static bool TryCreateResultDescriptor<T>(out UnrealNativeValue descriptor)
     {
         descriptor = default;
-        return IsSupported(typeof(T)) &&
+        return IsSupported<T>() &&
             UnrealNativeValueCodec.TryCreateResultDescriptor<T>(out descriptor, out _);
     }
 
     public static bool TryDecode<T>(in UnrealNativeValue value, out T decoded)
     {
         decoded = default!;
-        return IsSupported(typeof(T)) &&
+        return IsSupported<T>() &&
             UnrealNativeValueCodec.TryDecode(
                 in value,
                 ReadOnlySpan<byte>.Empty,
@@ -115,21 +130,22 @@ internal static class UnrealNativeFixedValueCodec
                 out decoded);
     }
 
-    private static bool IsSupported(Type type) =>
-        type == typeof(bool) ||
-        type == typeof(sbyte) ||
-        type == typeof(byte) ||
-        type == typeof(short) ||
-        type == typeof(ushort) ||
-        type == typeof(int) ||
-        type == typeof(uint) ||
-        type == typeof(long) ||
-        type == typeof(ulong) ||
-        type == typeof(float) ||
-        type == typeof(double) ||
-        type == typeof(UnrealObjectHandle) ||
-        type == typeof(UnrealVector) ||
-        type == typeof(UnrealRotator);
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool IsSupported<T>() =>
+        typeof(T) == typeof(bool) ||
+        typeof(T) == typeof(sbyte) ||
+        typeof(T) == typeof(byte) ||
+        typeof(T) == typeof(short) ||
+        typeof(T) == typeof(ushort) ||
+        typeof(T) == typeof(int) ||
+        typeof(T) == typeof(uint) ||
+        typeof(T) == typeof(long) ||
+        typeof(T) == typeof(ulong) ||
+        typeof(T) == typeof(float) ||
+        typeof(T) == typeof(double) ||
+        typeof(T) == typeof(UnrealObjectHandle) ||
+        typeof(T) == typeof(UnrealVector) ||
+        typeof(T) == typeof(UnrealRotator);
 }
 
 internal static partial class UnrealNativeValueCodec

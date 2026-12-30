@@ -3,8 +3,12 @@
 #include "Misc/ScopeRWLock.h"
 #include "FinareGeneratedThunks.h"
 
+#include <atomic>
+
 namespace UE::Finare::Generated::Registry::Private
 {
+	std::atomic<uint32> GExternalTableCount{0};
+
 	FRWLock& TableLock()
 	{
 		static FRWLock Lock;
@@ -46,6 +50,10 @@ namespace UE::Finare::Generated::Registry::Private
 			OutTable = BuiltIn;
 			return true;
 		}
+		if (GExternalTableCount.load(std::memory_order_acquire) == 0)
+		{
+			return false;
+		}
 
 		bool bFound = false;
 		bool bAmbiguous = false;
@@ -86,6 +94,10 @@ namespace UE::Finare::Generated::Registry::Private
 		{
 			OutTable = BuiltIn;
 			return true;
+		}
+		if (GExternalTableCount.load(std::memory_order_acquire) == 0)
+		{
+			return false;
 		}
 
 		bool bFound = false;
@@ -141,6 +153,7 @@ bool FFinareGeneratedThunkRegistry::RegisterTable(
 		return false;
 	}
 	ExternalTables().Add(OwnerModule, Table);
+	GExternalTableCount.fetch_add(1, std::memory_order_release);
 	return true;
 }
 
@@ -148,7 +161,16 @@ void FFinareGeneratedThunkRegistry::UnregisterTable(FName OwnerModule)
 {
 	using namespace UE::Finare::Generated::Registry::Private;
 	FWriteScopeLock Lock(TableLock());
-	ExternalTables().Remove(OwnerModule);
+	if (ExternalTables().Remove(OwnerModule) > 0)
+	{
+		GExternalTableCount.fetch_sub(1, std::memory_order_release);
+	}
+}
+
+bool FFinareGeneratedThunkRegistry::HasExternalTables()
+{
+	using namespace UE::Finare::Generated::Registry::Private;
+	return GExternalTableCount.load(std::memory_order_acquire) != 0;
 }
 
 bool FFinareGeneratedThunkRegistry::DescribeReadResult(
@@ -284,6 +306,33 @@ bool FFinareGeneratedThunkRegistry::InvokeFixed(
 			       OutReturnValue,
 			       OutResult)
 		       : FailMissing(MemberId, OutResult);
+}
+
+bool FFinareGeneratedThunkRegistry::TryInvokeFixed(
+	UObject* Target,
+	FFinareObjectRegistry& Registry,
+	uint64 MemberId,
+	TConstArrayView<FFinareNativeValue> Arguments,
+	FFinareNativeValue* OutReturnValue,
+	bool& bOutHandled,
+	FFinareInvocationResult& OutResult)
+{
+	using namespace UE::Finare::Generated::Registry::Private;
+	bOutHandled = false;
+	FFinareGeneratedThunkTable Table;
+	uint32 ResultCount = 0;
+	if (!ResolveInvocationTable(MemberId, Table, ResultCount) || Table.InvokeFixed == nullptr)
+	{
+		return false;
+	}
+	bOutHandled = true;
+	return Table.InvokeFixed(
+		Target,
+		Registry,
+		MemberId,
+		Arguments,
+		OutReturnValue,
+		OutResult);
 }
 
 bool FFinareGeneratedThunkRegistry::ReadPropertyDirect(

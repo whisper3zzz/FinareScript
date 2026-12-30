@@ -7,7 +7,7 @@ Release target: **Finare `2.0.0-rc.1`** (UE 5.8.4, Win64, .NET 10)
 
 - **Finare test host**: `AMD Ryzen 7 9800X3D 8-Core Processor`, 32 GB RAM, Windows 11 (26H2), Unreal Engine **5.8.4** Development (`-NullRHI -Unattended`), 5,000 measured iterations after 500 warmup iterations.
 - **Puerts reference baseline**: Upstream `Tencent/puerts` `unreal/TestProject/Baseline/bench_baseline.json` (`2026-10-22`, Development config, `AMD Ryzen 9 9950X 16-Core Processor`).
-- **Comparability caveat**: Because the Finare runs (`9800X3D`) and the upstream Puerts baseline (`9950X`) come from different CPUs and dates, the Puerts column is a **cross-machine reference**, not a same-machine head-to-head claim. Wave 0 → Wave 1 → Wave 2 → Wave 3 → Wave 4 comparisons for Finare were all executed on the same local machine (`9800X3D`).
+- **Comparability caveat**: Because the Finare runs (`9800X3D`) and the upstream Puerts baseline (`9950X`) come from different CPUs and dates, the Puerts column is a **cross-machine reference**, not a same-machine head-to-head claim. Wave 0 → Wave 1 → Wave 2 → Wave 3 → Wave 4 → Wave 5 comparisons for Finare were all executed on the same local machine (`9800X3D`).
 
 ## External project 1: `BlockBreaker-Finare`
 
@@ -30,27 +30,29 @@ Release target: **Finare `2.0.0-rc.1`** (UE 5.8.4, Win64, .NET 10)
   - `reflectionFallbackCount`: **14,428**
   - `rejectedCount`: **0**
   - `deferredTypeCount`: **0**
-- **Parity verification (Wave 4)**:
+- **Parity verification (Wave 5)**:
   - Automation test: `PuertsTest.Finare.Parity`
-  - Verdict: **PASS — 42/42 checks** (`PUERTS_PARITY_PASSED=42 FAILED=0`, `UE_EXIT=0`, captured in `D:\Develop\FinareComparison\puerts-wave4\automation.log` and `stdout.txt`).
+  - Verdict: **PASS — 42/42 checks** on both independent runs (`PUERTS_PARITY_PASSED=42 FAILED=0`, `UE_EXIT=0`, captured in `D:\Develop\FinareComparison\puerts-wave5\` and `D:\Develop\FinareComparison\puerts-wave5-r2\`).
 
-## Microbenchmark progression (Wave 0 → Wave 1 → Wave 2 → Wave 3 → Wave 4)
+## Microbenchmark progression (Wave 0 → Wave 1 → Wave 2 → Wave 3 → Wave 4 → Wave 5)
 
-| Benchmark | Wave 0 (`ns/op`) | Wave 1 (`ns/op`) | Wave 2 (`ns/op`) | Wave 3 (`ns/op`) | **Wave 4 (`ns/op`)** | **W3 → W4** | **Total Speedup (W0 → W4)** | Puerts Baseline (`ns/op`, 9950X ref) |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `ufunction.return_self` | `8,775,160.94` | `15,070.18` | `1,261.02` | `1,233.62` | **`1,154.58`** | **-6.4%** | **7,600×** | `102.82` |
-| `property.get_struct` | `30,887.24` | `15,258.24` | `14,945.20` | `444.62` | **`452.98`** | +1.9% | **68.2×** | `67.71` |
-| `ufunction.three_args` | `39,027.36` | `1,575.66` | `1,552.24` | `870.82` | **`735.92`** | **-15.5%** | **53.0×** | `242.37` |
-| `property.get_string` | `18,392.16` | `959.18` | `1,036.66` | `448.84` | **`446.12`** | -0.6% | **41.2×** | `76.48` |
-| `property.set_string` | `18,199.10` | `891.04` | `1,006.48` | `401.02` | **`449.66`** | +12.1% | **40.5×** | `107.94` |
-| `ufunction.return_struct` | `45,212.42` | `21,046.10` | `19,284.68` | `1,332.52` | **`1,168.64`** | **-12.3%** | **38.7×** | `694.69` |
-| `ufunction.struct_param` | `37,961.22` | `10,418.06` | `10,335.88` | `1,135.28` | **`1,028.00`** | **-9.4%** | **36.9×** | `136.05` |
-| `ufunction.identity_int` | `27,355.70` | `1,181.64` | `862.20` | `936.46` | **`755.80`** | **-19.3%** | **36.2×** | `111.34` |
-| `ufunction.return_string` | `26,786.46` | `1,739.64` | `1,637.02` | `1,101.00` | **`833.24`** | **-24.3%** | **32.1×** | `152.50` |
-| `ufunction.static_noop` | `1,138.94` | `921.68` | `764.98` | `830.38` | **`665.42`** | **-19.9%** | **1.7×** | `54.85` |
-| `ufunction.noop` | `910.24` | `927.72` | `770.18` | `784.02` | **`686.24`** | **-12.5%** | **1.3×** | `73.10` |
-| `property.get_int` | `176.20` | `320.06` | `310.92` | `327.44` | **`346.66`** | +5.9% | scalar fast path | `60.72` |
-| `property.set_int` | `179.46` | `276.02` | `280.82` | `378.48` | **`317.30`** | -16.2% | scalar fast path | `64.71` |
+| Benchmark | Wave 0 (`ns/op`) | Wave 1 (`ns/op`) | Wave 2 (`ns/op`) | Wave 3 (`ns/op`) | Wave 4 (`ns/op`) | **Wave 5 (`ns/op`)** | **W4 → W5** | **Total Speedup (W0 → W5)** | Puerts Baseline (`ns/op`, 9950X ref) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `ufunction.return_self` | `8,775,160.94` | `15,070.18` | `1,261.02` | `1,233.62` | `1,154.58` | **`696.74`** | **-39.7%** | **12,595×** | `102.82` |
+| `property.get_struct` | `30,887.24` | `15,258.24` | `14,945.20` | `444.62` | `452.98` | **`360.16`** | **-20.5%** | **85.8×** | `67.71` |
+| `ufunction.three_args` | `39,027.36` | `1,575.66` | `1,552.24` | `870.82` | `735.92` | **`587.76`** | **-20.1%** | **66.4×** | `242.37` |
+| `property.get_string` | `18,392.16` | `959.18` | `1,036.66` | `448.84` | `446.12` | **`365.60`** | **-18.0%** | **50.3×** | `76.48` |
+| `property.set_string` | `18,199.10` | `891.04` | `1,006.48` | `401.02` | `449.66` | **`343.88`** | **-23.5%** | **52.9×** | `107.94` |
+| `ufunction.return_struct` | `45,212.42` | `21,046.10` | `19,284.68` | `1,332.52` | `1,168.64` | **`857.88`** | **-26.6%** | **52.7×** | `694.69` |
+| `ufunction.struct_param` | `37,961.22` | `10,418.06` | `10,335.88` | `1,135.28` | `1,028.00` | **`741.60`** | **-27.9%** | **51.2×** | `136.05` |
+| `ufunction.identity_int` | `27,355.70` | `1,181.64` | `862.20` | `936.46` | `755.80` | **`309.48`** | **-59.1%** | **88.4×** | `111.34` |
+| `ufunction.return_string` | `26,786.46` | `1,739.64` | `1,637.02` | `1,101.00` | `833.24` | **`654.52`** | **-21.4%** | **40.9×** | `152.50` |
+| `ufunction.static_noop` | `1,138.94` | `921.68` | `764.98` | `830.38` | `665.42` | **`217.62`** | **-67.3%** | **5.2×** | `54.85` |
+| `ufunction.noop` | `910.24` | `927.72` | `770.18` | `784.02` | `686.24` | **`203.56`** | **-70.3%** | **4.5×** | `73.10` |
+| `property.get_int` | `176.20` | `320.06` | `310.92` | `327.44` | `346.66` | **`147.88`** | **-57.3%** | **1.2×** | `60.72` |
+| `property.set_int` | `179.46` | `276.02` | `280.82` | `378.48` | `317.30` | **`133.98`** | **-57.8%** | **1.3×** | `64.71` |
+
+*Repeatability confirmation (`puerts-wave5-r2`, 42/42 PASS):* `property.get_int=143.76`, `property.set_int=131.68`, `ufunction.noop=203.62`, `ufunction.static_noop=228.96`, `ufunction.identity_int=274.62`, `ufunction.three_args=599.34`, `ufunction.return_string=630.52`, `property.get_struct=383.84`, `property.get_string=405.12`, `property.set_string=379.38`, `ufunction.return_self=893.38`, `ufunction.struct_param=903.60`, `ufunction.return_struct=1,083.56` ns/op.
 
 ### What drove Wave 3 (zero ABI change)
 
@@ -73,28 +75,46 @@ Release target: **Finare `2.0.0-rc.1`** (UE 5.8.4, Win64, .NET 10)
 - **Declarative non-reflected C++ binding (`FinareCppBinding.h`, `UnrealCppObject.cs`)**:
   - Header-only C++20 DSL (`UE::Finare::DefineCppClass<T, TypePath>()`) + ergonomic C# facade (`UnrealCppObject` / `NativeObjects`) on top of `FFinareNativeObjectRegistry`.
 
+### What drove Wave 5 (Wave 5A + Wave 5B: Interop Boundary Elimination)
+
+- **Wave 5A — Zero-lock / zero-allocation managed & native dispatch overhead**:
+  - **Managed (`Finare.Unreal`)**:
+    - Added `[module: SkipLocalsInit]` (`AssemblyAttributes.cs`) eliminating zero-fill of `stackalloc byte[4096]` arenas on every CallFrame dispatch.
+    - Replaced `lock (_lifetimeGate)` on `EnterNativeInvocation`/`ExitNativeInvocation` with lock-free atomic `_lifetimeState` + `_contextReleasedFlag` single-release guarantee (`InProcessUnrealNativeInvocationTransport.cs`).
+    - Replaced 4 `Enum.IsDefined` calls on the dispatch hot path with an inlined range check `IsValidCallStatus` (`InProcessUnrealNativeInvocationTransport.Dispatch.cs`).
+    - Replaced heap-allocated `CorrelatedInvocation` with a zero-allocation stack `CorrelatedCallScope` struct and skipped correlation entirely for fixed-size scalar/vector/rotator/handle return types (`InProcessUnrealNativeInvocationTransport.CorrelatedCalls.cs`, `NativeUnrealInvocationBridge.cs`).
+    - Switched `UnrealNativeFixedValueCodec.IsSupported<T>()` to a generic JIT-constant-folded check and skipped `stackalloc byte[4096]` on fixed-value property reads/writes.
+  - **Native (`FinareRuntime`)**:
+    - Added `GExternalTableCount` atomic fast-return in `FinareGeneratedThunkRegistry.cpp` (skips `FRWLock` acquisition when no external thunk tables are registered) plus silent `TryInvokeFixed` (eliminating throwaway `FString::Printf` and double `ResolveTarget` in `InvokeFixedById`).
+    - Added lock-free `bHasPendingCallFrameResult` and `CorrelatedResultCount` atomics and a template `ExecuteCallFrameFast` on `FFinareNativeBridgeContext` (`FinareNativeTransport.h`, `FinareBridgeContext.cpp`, `FinareDispatchEndpoints.cpp`), eliminating `FScopeLock`, `TUniqueFunction`, `TMap` lookup, and `MakeShared` on the non-overflow fast path while preserving `BufferTooSmall` single-execution replay via `CommitPendingCallFrameResult` for both correlated and non-correlated calls.
+    - Switched `DispatchInvokeFixedById` and `DispatchInvokeInt32x2ById` from `ExecuteGameThreadFast(TUniqueFunction)` to template `ExecuteOwnerThreadFast`.
+- **Wave 5B — Append-only `DirectScalarProperties` ABI v2 extension (`[SuppressGCTransition]`)**:
+  - Extended `FFinareDispatchApi` / `UnrealDispatchApi` from 120 to 136 bytes (backward-compatible with 120-byte legacy tables) with `EFinareNativeCapabilities::DirectScalarProperties = 1ull << 15` and tail endpoints `TryReadScalarPropertyById` (offset 120) and `TryWriteScalarPropertyById` (offset 128).
+  - Implemented strictly lock-free, allocation-free, callback-free `TryResolveObjectFast`, `TryReadScalarPropertyByIdFast`, and `TryWriteScalarPropertyByIdFast` for warm-cache non-replicated inline scalars + `FVector`/`FRotator`, invoked from C# with `[SuppressGCTransition]` exclusively on those two endpoints (`property.get_int`: `346.66 → 147.88 ns/op`, **-57.3%**; `property.set_int`: `317.30 → 133.98 ns/op`, **-57.8%**).
+
 ### Native-side ABI, direct-thunk & `DefineCppClass` microbenchmarks (`FinareHostEditor`)
 
-Source: `Finare.Benchmark.Abi.DispatchAndManagedEntry` (`D:\Develop\FinareComparison\track24-ue-bench\index.json`, UE 5.8.4 Dev NullRHI, `9800X3D`, 5 samples × 100,000 iterations, median):
+Source: `Finare.Benchmark.Abi.DispatchAndManagedEntry` (`D:\Develop\FinareComparison\wave5-host-suite\automation.log`, UE 5.8.4 Dev NullRHI, `9800X3D`, 5 samples × 100,000 iterations, median):
 
-| Metric | Latency (`ns/op`) | Path |
-| --- | ---: | --- |
-| `cppBindingAddNs` | **`28.82`** | `DefineCppClass<FBenchCppCounter>::Add` via `FFinareNativeObjectRegistry::Invoke` |
-| `managedEntryNs` | `38.05` | `CoreClr.GetManagedScriptCount` |
-| `writePropByIdNs` | `51.35` | `Dispatch->WritePropertyById` (scalar fast path) |
-| `readPropByIdNs` | `70.98` | `Dispatch->ReadPropertyById` (scalar fast path) |
-| `readPropNs` | `77.94` | `Dispatch->ReadPropertyByPath` |
-| `writePropNs` | `77.26` | `Dispatch->WritePropertyByPath` |
-| `invokeAddNs` | `115.04` | `Dispatch->InvokeByPath` (scalar fast path + `UFunction::Invoke`) |
-| `directThunkAddNs` | **`165.14`** | `Dispatch->InvokeById` via `InvokeDirect` generated C++ thunk |
-| `invokeAddByIdNs` | `215.66` | `Dispatch->InvokeById` (CallFrame + `UFunction::Invoke`) |
-| `directThunkEchoNs` | **`296.37`** | `Dispatch->InvokeById` (`FString` arena round-trip via `InvokeDirect`) |
+| Metric | Wave 4 (`ns/op`) | **Wave 5 (`ns/op`)** | **W4 → W5** | Path |
+| --- | ---: | ---: | ---: | --- |
+| `scalarFastReadNs` | — | **`18.08`** | new (5B) | `Dispatch->TryReadScalarPropertyById` (lock-free warm scalar read) |
+| `scalarFastWriteNs` | — | **`18.53`** | new (5B) | `Dispatch->TryWriteScalarPropertyById` (lock-free warm scalar write) |
+| `cppBindingAddNs` | `28.82` | **`28.34`** | -1.7% | `DefineCppClass<FBenchCppCounter>::Add` via `FFinareNativeObjectRegistry::Invoke` |
+| `writePropByIdNs` | `51.35` | **`35.14`** | **-31.6%** | `Dispatch->WritePropertyById` (scalar fast path) |
+| `managedEntryNs` | `38.05` | **`37.20`** | -2.2% | `CoreClr.GetManagedScriptCount` |
+| `readPropByIdNs` | `70.98` | **`51.17`** | **-27.9%** | `Dispatch->ReadPropertyById` (scalar fast path) |
+| `readPropNs` | `77.94` | `78.36` | +0.5% | `Dispatch->ReadPropertyByPath` |
+| `writePropNs` | `77.26` | `80.87` | +4.7% | `Dispatch->WritePropertyByPath` |
+| `invokeAddNs` | `115.04` | `137.39` | +19.4% | `Dispatch->InvokeByPath` (scalar fast path + `UFunction::Invoke`) |
+| `directThunkAddNs` | `165.14` | **`148.74`** | **-9.9%** | `Dispatch->InvokeById` via `InvokeDirect` generated C++ thunk |
+| `invokeAddByIdNs` | `215.66` | **`186.06`** | **-13.7%** | `Dispatch->InvokeById` (CallFrame + `UFunction::Invoke`) |
+| `directThunkEchoNs` | `296.37` | **`266.78`** | **-10.0%** | `Dispatch->InvokeById` (`FString` arena round-trip via `InvokeDirect`) |
 
 ## Remaining performance gap & future work
 
-- **All 13 `PuertsTest-Finare` benchmarks now run in `0.32–1.17 µs/op`**:
-  - All 8 `ufunction.*` benchmarks dropped in Wave 4 (`0.67–1.17 µs/op`), with `ufunction.return_struct` (`1,168.64 ns/op`) now **1.68×** of Puerts' `9950X` reference (`694.69 ns/op`).
-  - Struct/string property reads/writes hold at `0.45 µs/op`.
-  - On the native side, `InvokeDirect` cuts `InvokeById` latency for `Add` from `215.66` to `165.14 ns/op` (**-23.4%**) without touching `ProcessEvent` or `UFunction::Invoke`, and pure non-`UObject` C++ calls via `DefineCppClass` run at **`28.82 ns/op`**.
-  - The remaining gap (~`1.7×–12×` vs Puerts' `9950X` ref) is dominated by the fixed managed↔native P/Invoke + CallFrame dispatch boundary rather than reflection lookup or `ProcessEvent`. Closing it further requires per-project regenerated `InvokeDirect` thunks for `PuertsTest` or ABI-level batching / direct unmanaged-callers-only function pointers.
+- **All 13 `PuertsTest-Finare` benchmarks now run in `0.13–0.86 µs/op`**:
+  - Every benchmark dropped **18.0%–70.3%** in Wave 5: `property.set_int` (`133.98 ns/op`), `property.get_int` (`147.88 ns/op`), `ufunction.noop` (`203.56 ns/op`), `ufunction.static_noop` (`217.62 ns/op`), and `ufunction.identity_int` (`309.48 ns/op`) all broke well below `350 ns/op`, and `ufunction.return_struct` (`857.88 ns/op`) is now **1.23×** of Puerts' `9950X` reference (`694.69 ns/op`).
+  - On the native side, `TryReadScalarPropertyById` / `TryWriteScalarPropertyById` run at **`18.08 / 18.53 ns/op`**, `ReadPropertyById` / `WritePropertyById` dropped **27.9% / 31.6%**, and `InvokeDirect` (`directThunkAddNs`) dropped to **`148.74 ns/op`**.
+  - The remaining ~`1.2×–6.8×` gap vs Puerts' `9950X` ref is dominated by per-project reflection/CallFrame dispatch (`PuertsTest` has not yet regenerated per-project `InvokeDirect` C++ thunks) and managed-to-native GC transition on general `UFUNCTION` calls.
 - **Same-machine head-to-head**: Requires a working UE 5.8.4 Puerts build on this host.

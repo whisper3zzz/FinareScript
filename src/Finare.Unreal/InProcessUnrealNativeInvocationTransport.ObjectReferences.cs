@@ -33,7 +33,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealOb
         _releaseObjectReference = Marshal.GetDelegateForFunctionPointer<NativeObjectReferenceOperation>(objects.ReleaseUObject);
     }
 
-    public bool SupportsObjectReferences => !_disposed &&
+    public bool SupportsObjectReferences => !IsDisposed &&
         _openObjectReferenceScope is not null && _closeObjectReferenceScope is not null &&
         _retainObjectReference is not null && _releaseObjectReference is not null;
 
@@ -42,7 +42,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealOb
         lock (_lifetimeGate)
         {
             scope = 0;
-            if (_disposed || _openObjectReferenceScope is null) return UnrealObjectReferenceStatus.Unavailable;
+            if (IsDisposed || _openObjectReferenceScope is null) return UnrealObjectReferenceStatus.Unavailable;
             UnrealObjectReferenceStatus status = _openObjectReferenceScope(_context, out scope);
             if (status == UnrealObjectReferenceStatus.Success && (scope == 0 || !_objectReferenceScopes.Add(scope)))
                 throw new InvalidOperationException("The native UObject reference transport returned an invalid scope.");
@@ -54,7 +54,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealOb
     {
         lock (_lifetimeGate)
         {
-            if (_disposed || _closeObjectReferenceScope is null) return UnrealObjectReferenceStatus.Unavailable;
+            if (IsDisposed || _closeObjectReferenceScope is null) return UnrealObjectReferenceStatus.Unavailable;
             if (!_objectReferenceScopes.Contains(scope)) return UnrealObjectReferenceStatus.InvalidScope;
             UnrealObjectReferenceStatus status = _closeObjectReferenceScope(_context, scope);
             if (status is UnrealObjectReferenceStatus.Success or UnrealObjectReferenceStatus.InvalidScope or UnrealObjectReferenceStatus.Unavailable)
@@ -67,7 +67,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealOb
     {
         lock (_lifetimeGate)
         {
-            if (_disposed || _retainObjectReference is null) return UnrealObjectReferenceStatus.Unavailable;
+            if (IsDisposed || _retainObjectReference is null) return UnrealObjectReferenceStatus.Unavailable;
             if (!_objectReferenceScopes.Contains(scope)) return UnrealObjectReferenceStatus.InvalidScope;
             return _retainObjectReference(_context, scope, handle.Value);
         }
@@ -77,7 +77,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealOb
     {
         lock (_lifetimeGate)
         {
-            if (_disposed || _releaseObjectReference is null) return UnrealObjectReferenceStatus.Unavailable;
+            if (IsDisposed || _releaseObjectReference is null) return UnrealObjectReferenceStatus.Unavailable;
             if (!_objectReferenceScopes.Contains(scope)) return UnrealObjectReferenceStatus.InvalidScope;
             return _releaseObjectReference(_context, scope, handle.Value);
         }

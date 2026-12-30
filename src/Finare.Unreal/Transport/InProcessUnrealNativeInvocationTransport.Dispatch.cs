@@ -1,6 +1,7 @@
 using System.Buffers;
 using System.Buffers.Binary;
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
 
@@ -113,7 +114,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
                             nativePath.Length,
                             &frame);
 
-                        if (!Enum.IsDefined(frame.Status) ||
+                        if (!IsValidCallStatus(frame.Status) ||
                             frame.ResultCount > results.Length ||
                             frame.ByteCount > byteCapacity ||
                             frame.RequiredResultCapacity > int.MaxValue ||
@@ -566,7 +567,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
                 if (correlationId == 0) execute(_context, target.Value, memberId, &frame);
                 else ((delegate* unmanaged[Cdecl]<nint, ulong, ulong, ulong, UnrealNativeCallFrame*, void>)
                     _invokeCorrelatedById)(_context, correlationId, target.Value, memberId, &frame);
-                if (!Enum.IsDefined(frame.Status) ||
+                if (!IsValidCallStatus(frame.Status) ||
                     frame.ResultCount > results.Length ||
                     frame.ByteCount > byteBuffer.Length ||
                     frame.RequiredResultCapacity > int.MaxValue ||
@@ -636,7 +637,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
                 &returnValue,
                 &invocationError,
                 &handleError);
-            if (!Enum.IsDefined(status))
+            if (!IsValidCallStatus(status))
             {
                 throw new InvalidOperationException(
                     "The native Unreal scalar transport returned an invalid status.");
@@ -698,7 +699,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
                     resultPointer,
                     &invocationError,
                     &handleError);
-                if (!Enum.IsDefined(status))
+                if (!IsValidCallStatus(status))
                 {
                     throw new InvalidOperationException(
                         "The native Unreal fixed-value transport returned an invalid status.");
@@ -713,6 +714,63 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
                     0,
                     string.Empty);
             }
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static bool IsValidCallStatus(UnrealNativeCallStatus status) =>
+        (byte)status <= (byte)UnrealNativeCallStatus.TransportUnavailable;
+
+    bool IUnrealNativeScalarPropertyTransport.SupportsDirectScalarProperties =>
+        _tryReadScalarPropertyById != nint.Zero || _tryWriteScalarPropertyById != nint.Zero;
+
+    unsafe bool IUnrealNativeScalarPropertyTransport.TryReadScalarPropertyById(
+        UnrealObjectHandle target,
+        ulong memberId,
+        out UnrealNativeValue value)
+    {
+        value = default;
+        if (_tryReadScalarPropertyById == nint.Zero)
+        {
+            return false;
+        }
+        using (EnterNativeInvocation())
+        {
+            UnrealNativeValue cell = default;
+            byte handled =
+                ((delegate* unmanaged[Cdecl, SuppressGCTransition]<nint, ulong, ulong, UnrealNativeValue*, byte>)
+                    _tryReadScalarPropertyById)(
+                    _context,
+                    target.Value,
+                    memberId,
+                    &cell);
+            if (handled == 0)
+            {
+                return false;
+            }
+            value = cell;
+            return true;
+        }
+    }
+
+    unsafe bool IUnrealNativeScalarPropertyTransport.TryWriteScalarPropertyById(
+        UnrealObjectHandle target,
+        ulong memberId,
+        in UnrealNativeValue value)
+    {
+        if (_tryWriteScalarPropertyById == nint.Zero)
+        {
+            return false;
+        }
+        using (EnterNativeInvocation())
+        {
+            UnrealNativeValue copy = value;
+            return ((delegate* unmanaged[Cdecl, SuppressGCTransition]<nint, ulong, ulong, UnrealNativeValue*, byte>)
+                _tryWriteScalarPropertyById)(
+                _context,
+                target.Value,
+                memberId,
+                &copy) != 0;
         }
     }
 

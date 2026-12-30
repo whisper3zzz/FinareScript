@@ -387,8 +387,8 @@ namespace UE::Finare::NativeTransport::Private
 		}
 		else if (FFinareGeneratedThunkRegistry::DescribeInvokeResultCount(MemberId, ExpectedResultCount))
 		{
-			if ((CorrelationId == 0 ||
-					(Context != nullptr && !static_cast<FFinareNativeBridgeContext*>(Context)->HasPendingCallFrameResult(CorrelationId))) &&
+			if ((Context == nullptr ||
+					!static_cast<FFinareNativeBridgeContext*>(Context)->HasPendingCallFrameResult(CorrelationId)) &&
 				ValidateCallFrame(Frame, Frame->ArgumentCount, ExpectedResultCount, EntryByteCount))
 			{
 				bool bDirectHandled = false;
@@ -397,7 +397,7 @@ namespace UE::Finare::NativeTransport::Private
 				FFinareValue OverflowReturnValue;
 				FFinareInvocationResult DirectResult;
 				const bool bDirectExecuted = Context != nullptr &&
-					static_cast<FFinareNativeBridgeContext*>(Context)->ExecuteCallFrame(
+					static_cast<FFinareNativeBridgeContext*>(Context)->ExecuteCallFrameFast(
 						[&](FFinareInvocationBridge& Bridge,
 						    FFinareNativeBridgeContext::FPendingCallFrameResult& Pending)
 						{
@@ -489,8 +489,8 @@ namespace UE::Finare::NativeTransport::Private
 		}
 		else
 		{
-			if ((CorrelationId == 0 ||
-					(Context != nullptr && !static_cast<FFinareNativeBridgeContext*>(Context)->HasPendingCallFrameResult(CorrelationId))) &&
+			if ((Context == nullptr ||
+					!static_cast<FFinareNativeBridgeContext*>(Context)->HasPendingCallFrameResult(CorrelationId)) &&
 				ValidateCallFrame(Frame, Frame->ArgumentCount, Frame->ResultCount, EntryByteCount))
 			{
 				bool bFastHandled = false;
@@ -499,7 +499,7 @@ namespace UE::Finare::NativeTransport::Private
 				FFinareValue OverflowReturnValue;
 				FFinareInvocationResult FastResult;
 				const bool bFastExecuted = Context != nullptr &&
-					static_cast<FFinareNativeBridgeContext*>(Context)->ExecuteCallFrame(
+					static_cast<FFinareNativeBridgeContext*>(Context)->ExecuteCallFrameFast(
 						[&](FFinareInvocationBridge& Bridge,
 						    FFinareNativeBridgeContext::FPendingCallFrameResult& Pending)
 						{
@@ -946,6 +946,44 @@ namespace UE::Finare::NativeTransport::Private
 		}
 	}
 
+	uint8 DispatchTryReadScalarPropertyById(
+		void* Context,
+		uint64 Target,
+		uint64 MemberId,
+		FFinareNativeValue* OutValue)
+	{
+		if (Context == nullptr || OutValue == nullptr || FFinareGeneratedThunkRegistry::HasExternalTables())
+		{
+			return 0;
+		}
+		FFinareInvocationBridge* Bridge =
+			static_cast<FFinareNativeBridgeContext*>(Context)->TryGetOwnerThreadBridgeFast();
+		if (Bridge == nullptr)
+		{
+			return 0;
+		}
+		return Bridge->TryReadScalarPropertyByIdFast({Target}, MemberId, *OutValue) ? 1u : 0u;
+	}
+
+	uint8 DispatchTryWriteScalarPropertyById(
+		void* Context,
+		uint64 Target,
+		uint64 MemberId,
+		const FFinareNativeValue* Value)
+	{
+		if (Context == nullptr || Value == nullptr || FFinareGeneratedThunkRegistry::HasExternalTables())
+		{
+			return 0;
+		}
+		FFinareInvocationBridge* Bridge =
+			static_cast<FFinareNativeBridgeContext*>(Context)->TryGetOwnerThreadBridgeFast();
+		if (Bridge == nullptr)
+		{
+			return 0;
+		}
+		return Bridge->TryWriteScalarPropertyByIdFast({Target}, MemberId, *Value) ? 1u : 0u;
+	}
+
 	uint8 DispatchInvokeInt32x2ById(
 		void* Context,
 		uint64 Target,
@@ -968,7 +1006,7 @@ namespace UE::Finare::NativeTransport::Private
 		EFinareNativeCallStatus Status =
 			EFinareNativeCallStatus::TransportUnavailable;
 		const bool bExecuted = Context != nullptr &&
-			static_cast<FFinareNativeBridgeContext*>(Context)->ExecuteGameThreadFast(
+			static_cast<FFinareNativeBridgeContext*>(Context)->ExecuteOwnerThreadFast(
 				[&](FFinareInvocationBridge& Bridge)
 				{
 					FFinareInvocationResult Result;
@@ -1014,7 +1052,7 @@ namespace UE::Finare::NativeTransport::Private
 		EFinareNativeCallStatus Status =
 			EFinareNativeCallStatus::TransportUnavailable;
 		const bool bExecuted = Context != nullptr &&
-			static_cast<FFinareNativeBridgeContext*>(Context)->ExecuteGameThreadFast(
+			static_cast<FFinareNativeBridgeContext*>(Context)->ExecuteOwnerThreadFast(
 				[&](FFinareInvocationBridge& Bridge)
 				{
 					FFinareInvocationResult Result;

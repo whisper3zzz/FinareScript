@@ -113,6 +113,7 @@ public:
 		FName OwnerModule,
 		const FFinareGeneratedThunkTable& Table);
 	static void UnregisterTable(FName OwnerModule);
+	static bool HasExternalTables();
 
 	static bool DescribeReadResult(
 		uint64 MemberId,
@@ -160,6 +161,14 @@ public:
 		uint64 MemberId,
 		TConstArrayView<FFinareNativeValue> Arguments,
 		FFinareNativeValue* OutReturnValue,
+		FFinareInvocationResult& OutResult);
+	static bool TryInvokeFixed(
+		UObject* Target,
+		FFinareObjectRegistry& Registry,
+		uint64 MemberId,
+		TConstArrayView<FFinareNativeValue> Arguments,
+		FFinareNativeValue* OutReturnValue,
+		bool& bOutHandled,
 		FFinareInvocationResult& OutResult);
 	static bool ReadPropertyDirect(
 		UObject* Target,

@@ -58,6 +58,16 @@ namespace UE::Finare::NativeTransport::Private
 		uint64 MemberId,
 		FFinareNativeCallFrame* Frame);
 	void DispatchReleaseCorrelatedResult(void* Context, uint64 CorrelationId);
+	uint8 DispatchTryReadScalarPropertyById(
+		void* Context,
+		uint64 Target,
+		uint64 MemberId,
+		FFinareNativeValue* OutValue);
+	uint8 DispatchTryWriteScalarPropertyById(
+		void* Context,
+		uint64 Target,
+		uint64 MemberId,
+		const FFinareNativeValue* Value);
 	uint8 DispatchInvokeInt32x2ById(
 		void* Context,
 		uint64 Target,

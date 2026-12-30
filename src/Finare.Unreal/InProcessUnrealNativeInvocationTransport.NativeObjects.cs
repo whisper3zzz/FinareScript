@@ -71,7 +71,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealNa
         }
     }
 
-    public bool SupportsNativeObjects => !_disposed && _nativeOpenScope is not null;
+    public bool SupportsNativeObjects => !IsDisposed && _nativeOpenScope is not null;
     public bool SupportsNativeObjectArguments => SupportsNativeObjects && _nativeObjectArguments;
     public bool SupportsNativeObjectText => SupportsNativeObjects && _nativeBeginText is not null &&
         _nativeReadText is not null && _nativeDiscardText is not null;
@@ -83,7 +83,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealNa
         lock (_lifetimeGate)
         {
             scope = 0;
-            if (_disposed || _nativeOpenScope is null) return UnrealNativeObjectStatus.Unavailable;
+            if (IsDisposed || _nativeOpenScope is null) return UnrealNativeObjectStatus.Unavailable;
             var status = _nativeOpenScope(_context, out scope);
             if (status == UnrealNativeObjectStatus.Success) _nativeObjectScopes.Add(scope);
             return status;
@@ -94,7 +94,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealNa
     {
         lock (_lifetimeGate)
         {
-            if (_disposed || _nativeCloseScope is null) return UnrealNativeObjectStatus.Unavailable;
+            if (IsDisposed || _nativeCloseScope is null) return UnrealNativeObjectStatus.Unavailable;
             if (!_nativeObjectScopes.Contains(scope)) return UnrealNativeObjectStatus.InvalidScope;
             var status = _nativeCloseScope(_context, scope);
             if (status is UnrealNativeObjectStatus.Success or UnrealNativeObjectStatus.InvalidScope or UnrealNativeObjectStatus.Unavailable)
@@ -107,7 +107,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealNa
     {
         lock (_lifetimeGate)
         {
-            if (_disposed || _nativeReleaseObject is null) return UnrealNativeObjectStatus.Unavailable;
+            if (IsDisposed || _nativeReleaseObject is null) return UnrealNativeObjectStatus.Unavailable;
             if (!_nativeObjectScopes.Contains(scope)) return UnrealNativeObjectStatus.InvalidScope;
             return _nativeReleaseObject(_context, scope, handle.Value);
         }
@@ -119,7 +119,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealNa
         lock (_lifetimeGate)
         {
             result = default;
-            if (_disposed || _nativeInvokeObject is null) return UnrealNativeObjectStatus.Unavailable;
+            if (IsDisposed || _nativeInvokeObject is null) return UnrealNativeObjectStatus.Unavailable;
             if (!_nativeObjectScopes.Contains(scope)) return UnrealNativeObjectStatus.InvalidScope;
             if (arguments.Length > 16) return UnrealNativeObjectStatus.InvalidArgument;
             if (!_nativeObjectArguments)
@@ -141,7 +141,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealNa
         lock (_lifetimeGate)
         {
             token = 0; requiredBytes = 0;
-            if (_disposed || _nativeBeginText is null) return UnrealNativeObjectStatus.TextUnavailable;
+            if (IsDisposed || _nativeBeginText is null) return UnrealNativeObjectStatus.TextUnavailable;
             if (!_nativeObjectScopes.Contains(scope) || arguments.Length > 16 || input.Length > _nativeTextMaxInputBytes)
                 return !_nativeObjectScopes.Contains(scope) ? UnrealNativeObjectStatus.InvalidScope : UnrealNativeObjectStatus.InvalidArgument;
             if (!_nativeObjectArguments)
@@ -173,7 +173,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealNa
         lock (_lifetimeGate)
         {
             requiredBytes = 0; result = default;
-            if (_disposed || _nativeReadText is null) return UnrealNativeObjectStatus.TextUnavailable;
+            if (IsDisposed || _nativeReadText is null) return UnrealNativeObjectStatus.TextUnavailable;
             if (!_nativeObjectScopes.Contains(scope) || output.Length > _nativeTextMaxOutputBytes)
                 return !_nativeObjectScopes.Contains(scope) ? UnrealNativeObjectStatus.InvalidScope : UnrealNativeObjectStatus.InvalidArgument;
             fixed (byte* outputPointer = output)
@@ -190,7 +190,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealNa
     {
         lock (_lifetimeGate)
         {
-            if (_disposed || _nativeDiscardText is null) return UnrealNativeObjectStatus.TextUnavailable;
+            if (IsDisposed || _nativeDiscardText is null) return UnrealNativeObjectStatus.TextUnavailable;
             if (!_nativeObjectScopes.Contains(scope)) return UnrealNativeObjectStatus.InvalidScope;
             return _nativeDiscardText(_context, scope, token);
         }

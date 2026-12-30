@@ -31,7 +31,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealNa
     private static readonly ConcurrentDictionary<nint, CallbackBox> CallbackTargets = new();
     private static long _nextCallbackIdentity;
 
-    public bool SupportsCallbacks => !_disposed && _registerCallback is not null;
+    public bool SupportsCallbacks => !IsDisposed && _registerCallback is not null;
     public string? LastCallbackError => Volatile.Read(ref _lastCallbackError);
     internal static int ActiveCallbackTargets => CallbackTargets.Count;
 
@@ -55,7 +55,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealNa
         lock (_lifetimeGate)
         {
             scope = 0;
-            if (_disposed || _openCallbackScope is null) return UnrealCallbackStatus.Unavailable;
+            if (IsDisposed || _openCallbackScope is null) return UnrealCallbackStatus.Unavailable;
             var status = _openCallbackScope(_context, out scope);
             if (status == UnrealCallbackStatus.Success && (scope == 0 || !_callbackScopes.Add(scope)))
                 throw new InvalidOperationException("Native callback transport returned an invalid scope identity.");
@@ -70,7 +70,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealNa
         lock (_lifetimeGate)
         {
             token = 0;
-            if (_disposed || _registerCallback is null) return UnrealCallbackStatus.Unavailable;
+            if (IsDisposed || _registerCallback is null) return UnrealCallbackStatus.Unavailable;
             if (!_callbackScopes.Contains(scope)) return UnrealCallbackStatus.InvalidScope;
             descriptor = descriptor with { Parameters = descriptor.Parameters.ToArray() };
             ValidateCallbackHandler(descriptor, handler);
@@ -112,7 +112,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealNa
     {
         lock (_lifetimeGate)
         {
-            if (_disposed || _releaseCallback is null) return UnrealCallbackStatus.Unavailable;
+            if (IsDisposed || _releaseCallback is null) return UnrealCallbackStatus.Unavailable;
             if (!_callbackScopes.Contains(scope)) return UnrealCallbackStatus.InvalidScope;
             if (!_callbacks.TryGetValue(token, out var box)) return UnrealCallbackStatus.InvalidHandle;
             if (box.Scope != scope) return UnrealCallbackStatus.WrongOwner;
@@ -127,7 +127,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport : IUnrealNa
     {
         lock (_lifetimeGate)
         {
-            if (_disposed || _closeCallbackScope is null) return UnrealCallbackStatus.Unavailable;
+            if (IsDisposed || _closeCallbackScope is null) return UnrealCallbackStatus.Unavailable;
             if (!_callbackScopes.Contains(scope)) return UnrealCallbackStatus.InvalidScope;
             var status = _closeCallbackScope(_context, scope);
             if (status is UnrealCallbackStatus.Success or UnrealCallbackStatus.InvalidScope or UnrealCallbackStatus.Unavailable)

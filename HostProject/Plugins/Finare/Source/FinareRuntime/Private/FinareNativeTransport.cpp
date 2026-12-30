@@ -22,7 +22,8 @@ Finare_GetHostApi()
 		static_cast<uint64>(EFinareNativeCapabilities::ByteBuffers) |
 		static_cast<uint64>(EFinareNativeCapabilities::CallbackArguments) |
 		static_cast<uint64>(EFinareNativeCapabilities::CorrelatedResults) |
-		static_cast<uint64>(EFinareNativeCapabilities::BlueprintParentCalls);
+		static_cast<uint64>(EFinareNativeCapabilities::BlueprintParentCalls) |
+		static_cast<uint64>(EFinareNativeCapabilities::DirectScalarProperties);
 
 	static const FFinareDispatchApi DispatchApi = {
 		sizeof(FFinareDispatchApi),
@@ -42,6 +43,8 @@ Finare_GetHostApi()
 		&DispatchReleaseCorrelatedResult,
 		&ExecuteNativeData,
 		&BorrowNativeData,
+		&DispatchTryReadScalarPropertyById,
+		&DispatchTryWriteScalarPropertyById,
 	};
 
 	static const FFinareObjectApi ObjectApi = []()

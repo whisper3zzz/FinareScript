@@ -391,9 +391,46 @@ bool FFinareAbiBenchmarkTest::RunTest(const FString& Parameters)
 	UE_LOG(LogTemp, Display, TEXT("%s"), *Summary);
 	AddInfo(Summary);
 
-	// Direct Generated C++ Thunk (bypasses both ProcessEvent and UFunction::Invoke) + DefineCppClass bench
+	// Direct Generated C++ Thunk (bypasses both ProcessEvent and UFunction::Invoke) + DefineCppClass + DirectScalarProperties bench
 	{
 		using namespace UE::Finare::Tests::Benchmark::Private;
+		auto RunScalarFastRead = [&]() -> bool
+		{
+			FFinareNativeValue Out{};
+			return HostApi->Dispatch->TryReadScalarPropertyById(Context, Target.Value, CounterMemberId, &Out) == 1 &&
+				Out.Kind == EFinareNativeValueKind::Int32;
+		};
+		auto RunScalarFastWrite = [&](int32 Value) -> bool
+		{
+			FFinareNativeValue Val{};
+			Val.Kind = EFinareNativeValueKind::Int32;
+			Val.Payload0 = static_cast<uint64>(static_cast<int64>(Value));
+			return HostApi->Dispatch->TryWriteScalarPropertyById(Context, Target.Value, CounterMemberId, &Val) == 1;
+		};
+		for (int32 i = 0; i < WarmupIterations; ++i)
+		{
+			if (!RunScalarFastWrite(i) || !RunScalarFastRead())
+			{
+				AddError(TEXT("Direct scalar warmup failed."));
+				return false;
+			}
+		}
+		std::array<double, SampleCount> ScalarFastReadSamples{};
+		std::array<double, SampleCount> ScalarFastWriteSamples{};
+		for (int32 s = 0; s < SampleCount; ++s)
+		{
+			{
+				const double T0 = FPlatformTime::Seconds();
+				for (int32 i = 0; i < SampleIterations; ++i) { if (!RunScalarFastRead()) return false; }
+				ScalarFastReadSamples[s] = (FPlatformTime::Seconds() - T0) * 1e9 / SampleIterations;
+			}
+			{
+				const double T0 = FPlatformTime::Seconds();
+				for (int32 i = 0; i < SampleIterations; ++i) { if (!RunScalarFastWrite(i)) return false; }
+				ScalarFastWriteSamples[s] = (FPlatformTime::Seconds() - T0) * 1e9 / SampleIterations;
+			}
+		}
+
 		FFinareGeneratedThunkTable DirectTable;
 		DirectTable.DescribeReadResult = &DirectDescribeReadResult;
 		DirectTable.DescribeInvokeResultCount = &DirectDescribeInvokeResultCount;
@@ -486,10 +523,12 @@ bool FFinareAbiBenchmarkTest::RunTest(const FString& Parameters)
 			}
 		}
 		const FString DirectSummary = FString::Printf(
-			TEXT("FINARE_DIRECT_BENCH directThunkAddNs=%.2f directThunkEchoNs=%.2f cppBindingAddNs=%.2f"),
+			TEXT("FINARE_DIRECT_BENCH directThunkAddNs=%.2f directThunkEchoNs=%.2f cppBindingAddNs=%.2f scalarFastReadNs=%.2f scalarFastWriteNs=%.2f"),
 			ComputeMedian(DirectAddSamples),
 			ComputeMedian(DirectEchoSamples),
-			ComputeMedian(CppAddSamples));
+			ComputeMedian(CppAddSamples),
+			ComputeMedian(ScalarFastReadSamples),
+			ComputeMedian(ScalarFastWriteSamples));
 		UE_LOG(LogTemp, Display, TEXT("%s"), *DirectSummary);
 		AddInfo(DirectSummary);
 	}

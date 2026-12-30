@@ -45,7 +45,10 @@ namespace UE::Finare::Invocation::Private
 	{
 		OutResult.Error = EFinareInvocationError::None;
 		OutResult.HandleError = EFinareObjectHandleError::None;
-		OutResult.Message.Reset();
+		if (!OutResult.Message.IsEmpty())
+		{
+			OutResult.Message.Reset();
+		}
 	}
 
 	void Fail(
@@ -2865,45 +2868,52 @@ bool FFinareInvocationBridge::InvokeFixedById(
 {
 	using namespace UE::Finare::Invocation::Private;
 	UObject* Object = ResolveTarget(Registry, Target, OutResult);
-	if (Object == nullptr ||
-		!FFinareGeneratedThunkRegistry::InvokeFixed(
-			Object,
-			Registry,
-			MemberIdValue,
-			Arguments,
-			OutReturnValue,
-			OutResult))
+	if (Object == nullptr)
 	{
-		if (Object != nullptr && OutResult.Error == EFinareInvocationError::InvalidMemberPath)
+		return false;
+	}
+	bool bThunkHandled = false;
+	const bool bThunkSucceeded = FFinareGeneratedThunkRegistry::TryInvokeFixed(
+		Object,
+		Registry,
+		MemberIdValue,
+		Arguments,
+		OutReturnValue,
+		bThunkHandled,
+		OutResult);
+	if (bThunkHandled)
+	{
+		if (bThunkSucceeded)
 		{
-			uint32 FastResultCount = 0;
-			bool bFastHandled = false;
-			const uint32 ResultCap = OutReturnValue != nullptr ? 1u : 0u;
-			const bool bFastSucceeded = TryInvokeByIdFast(
-				Target,
-				MemberIdValue,
-				Arguments.GetData(),
-				static_cast<uint32>(Arguments.Num()),
-				OutReturnValue,
-				ResultCap,
-				FastResultCount,
-				bFastHandled,
-				OutResult);
-			if (bFastHandled && bFastSucceeded && FastResultCount == ResultCap)
-			{
-				FastInvocationCount.fetch_add(1, std::memory_order_relaxed);
-				return true;
-			}
-			if (!bFastHandled)
-			{
-				Fail(OutResult, EFinareInvocationError::InvalidMemberPath,
-					TEXT("No fast-path or generated member matches this ID."));
-			}
+			FastInvocationCount.fetch_add(1, std::memory_order_relaxed);
+			return true;
 		}
 		return false;
 	}
-	FastInvocationCount.fetch_add(1, std::memory_order_relaxed);
-	return true;
+	uint32 FastResultCount = 0;
+	bool bFastHandled = false;
+	const uint32 ResultCap = OutReturnValue != nullptr ? 1u : 0u;
+	const bool bFastSucceeded = TryInvokeByIdFastResolved(
+		Object,
+		MemberIdValue,
+		Arguments.GetData(),
+		static_cast<uint32>(Arguments.Num()),
+		OutReturnValue,
+		ResultCap,
+		FastResultCount,
+		bFastHandled,
+		OutResult);
+	if (bFastHandled && bFastSucceeded && FastResultCount == ResultCap)
+	{
+		FastInvocationCount.fetch_add(1, std::memory_order_relaxed);
+		return true;
+	}
+	if (!bFastHandled)
+	{
+		Fail(OutResult, EFinareInvocationError::InvalidMemberPath,
+			TEXT("No fast-path or generated member matches this ID."));
+	}
+	return false;
 }
 
 uint64 FFinareInvocationBridge::GetFastInvocationCount() const

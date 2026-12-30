@@ -416,6 +416,37 @@ UObject* FFinareObjectRegistry::ResolveObject(
 	return Object;
 }
 
+UObject* FFinareObjectRegistry::TryResolveObjectFast(FFinareObjectHandle Handle) const
+{
+	if (!Handle.IsWellFormed())
+	{
+		return nullptr;
+	}
+	const bool bOnOwnerThread = Impl->bConstructionScope
+		? (FPlatformTLS::GetCurrentThreadId() == Impl->OwnerThreadId)
+		: IsInGameThread();
+	if (!bOnOwnerThread || !Impl->HasScope())
+	{
+		return nullptr;
+	}
+	const uint32 SlotIndex = Handle.GetSlotIndex();
+	if (!Impl->Entries.IsValidIndex(static_cast<int32>(SlotIndex)))
+	{
+		return nullptr;
+	}
+	const FImpl::FEntry& Entry = Impl->Entries[static_cast<int32>(SlotIndex)];
+	if (!Entry.bActive || Entry.Generation != Handle.GetGeneration())
+	{
+		return nullptr;
+	}
+	UObject* Object = Entry.Object.Get();
+	if (Object == nullptr || !Impl->AcceptsObject(Object))
+	{
+		return nullptr;
+	}
+	return Object;
+}
+
 bool FFinareObjectRegistry::ReleaseObject(
 	FFinareObjectHandle Handle,
 	FFinareObjectHandleResult& OutResult)

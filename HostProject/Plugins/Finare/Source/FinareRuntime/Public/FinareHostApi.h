@@ -151,6 +151,18 @@ using FFinareReleaseCallback = EFinareCallbackStatus (FINARE_ABI_CALL *)(
 	uint64 Scope,
 	uint64 Token);
 
+using FFinareTryReadScalarPropertyById = uint8 (FINARE_ABI_CALL *)(
+	void* Context,
+	uint64 Target,
+	uint64 MemberId,
+	FFinareNativeValue* OutValue);
+
+using FFinareTryWriteScalarPropertyById = uint8 (FINARE_ABI_CALL *)(
+	void* Context,
+	uint64 Target,
+	uint64 MemberId,
+	const FFinareNativeValue* Value);
+
 /** Sub-table 1: Unified property, function, fast-scalar, correlated, and NativeData dispatch. */
 struct alignas(8) FFinareDispatchApi
 {
@@ -171,6 +183,8 @@ struct alignas(8) FFinareDispatchApi
 	FFinareNativeReleaseCorrelatedResult ReleaseCorrelatedResult = nullptr;
 	FFinareExecuteNativeData ExecuteNativeData = nullptr;
 	FFinareBorrowNativeData BorrowNativeData = nullptr;
+	FFinareTryReadScalarPropertyById TryReadScalarPropertyById = nullptr;
+	FFinareTryWriteScalarPropertyById TryWriteScalarPropertyById = nullptr;
 };
 
 /** Sub-table 2: Unified UObject reference leases and non-UObject native objects. */
@@ -330,13 +344,15 @@ struct alignas(8) FFinareHostApi
 
 static_assert(std::is_standard_layout_v<FFinareDispatchApi>);
 static_assert(std::is_trivially_copyable_v<FFinareDispatchApi>);
-static_assert(sizeof(FFinareDispatchApi) == 120);
+static_assert(sizeof(FFinareDispatchApi) == 136);
 static_assert(alignof(FFinareDispatchApi) == 8);
 static_assert(STRUCT_OFFSET(FFinareDispatchApi, Capabilities) == 16);
 static_assert(STRUCT_OFFSET(FFinareDispatchApi, ReadPropertyByPath) == 24);
 static_assert(STRUCT_OFFSET(FFinareDispatchApi, ReadPropertyById) == 48);
 static_assert(STRUCT_OFFSET(FFinareDispatchApi, ExecuteNativeData) == 104);
 static_assert(STRUCT_OFFSET(FFinareDispatchApi, BorrowNativeData) == 112);
+static_assert(STRUCT_OFFSET(FFinareDispatchApi, TryReadScalarPropertyById) == 120);
+static_assert(STRUCT_OFFSET(FFinareDispatchApi, TryWriteScalarPropertyById) == 128);
 
 static_assert(std::is_standard_layout_v<FFinareObjectApi>);
 static_assert(std::is_trivially_copyable_v<FFinareObjectApi>);

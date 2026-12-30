@@ -732,19 +732,57 @@ public sealed partial class NativeUnrealInvocationBridge
     {
         ValidateFastRequest(target, memberId, propertyPath);
         if (typeof(T) == typeof(UnrealByteBuffer)) RequireByteBuffers();
-        Span<byte> arena = stackalloc byte[CallFrameArenaByteCapacity];
-        if (TryExecuteCallFrameResult<T>(
-                UnrealCallFrameOperation.ReadProperty,
-                target,
-                memberId,
-                ReadOnlySpan<UnrealNativeValue>.Empty,
-                arena,
-                0,
-                UnrealNativeCapabilities.None,
-                out T callFrameResult,
-                propertyPath))
+        if (UnrealNativeFixedValueCodec.IsSupported<T>())
         {
-            return callFrameResult;
+            if (_transport is IUnrealNativeScalarPropertyTransport scalarPropertyTransport &&
+                scalarPropertyTransport.SupportsDirectScalarProperties)
+            {
+                long scalarProfilerStart = BeginProfilerSample();
+                if (scalarPropertyTransport.TryReadScalarPropertyById(
+                        target,
+                        memberId,
+                        out UnrealNativeValue directValue))
+                {
+                    if (!UnrealNativeFixedValueCodec.TryDecode(in directValue, out T directResult))
+                    {
+                        throw new InvalidOperationException(
+                            "The ABI v3 direct scalar property transport returned an incompatible result.");
+                    }
+                    Interlocked.Increment(ref _callFrameInvocationCount);
+                    CompleteDirectProfilerSample(scalarProfilerStart);
+                    return directResult;
+                }
+            }
+            if (TryExecuteCallFrameResult<T>(
+                    UnrealCallFrameOperation.ReadProperty,
+                    target,
+                    memberId,
+                    ReadOnlySpan<UnrealNativeValue>.Empty,
+                    Span<byte>.Empty,
+                    0,
+                    UnrealNativeCapabilities.None,
+                    out T fixedCallFrameResult,
+                    propertyPath))
+            {
+                return fixedCallFrameResult;
+            }
+        }
+        else
+        {
+            Span<byte> arena = stackalloc byte[CallFrameArenaByteCapacity];
+            if (TryExecuteCallFrameResult<T>(
+                    UnrealCallFrameOperation.ReadProperty,
+                    target,
+                    memberId,
+                    ReadOnlySpan<UnrealNativeValue>.Empty,
+                    arena,
+                    0,
+                    UnrealNativeCapabilities.None,
+                    out T callFrameResult,
+                    propertyPath))
+            {
+                return callFrameResult;
+            }
         }
         Interlocked.Increment(ref _legacyInvocationCount);
         if (!TryGetFastTransport(out IUnrealNativeFastInvocationTransport? transport))
@@ -770,26 +808,67 @@ public sealed partial class NativeUnrealInvocationBridge
     {
         ValidateFastRequest(target, memberId, propertyPath);
         if (typeof(T) == typeof(UnrealByteBuffer)) RequireByteBuffers();
-        int arenaCapacity = value is UnrealByteBuffer buffer ? Math.Max(CallFrameArenaByteCapacity, buffer.Length) : CallFrameArenaByteCapacity;
-        Span<byte> arena = arenaCapacity == CallFrameArenaByteCapacity ? stackalloc byte[CallFrameArenaByteCapacity] : new byte[arenaCapacity];
-        int byteCount = 0;
-        if (UnrealNativeValueCodec.TryEncode(
-                value,
-                arena,
-                ref byteCount,
-                out UnrealNativeValue argument,
-                out UnrealNativeCapabilities requiredCapability) &&
-            TryExecuteCallFrameVoid(
-                UnrealCallFrameOperation.WriteProperty,
-                target,
-                memberId,
-                MemoryMarshal.CreateReadOnlySpan(ref argument, 1),
-                arena,
-                byteCount,
-                requiredCapability,
-                propertyPath))
+        if (UnrealNativeFixedValueCodec.IsSupported<T>())
         {
-            return;
+            int fixedByteCount = 0;
+            if (UnrealNativeValueCodec.TryEncode(
+                    value,
+                    Span<byte>.Empty,
+                    ref fixedByteCount,
+                    out UnrealNativeValue fixedArgument,
+                    out UnrealNativeCapabilities fixedRequiredCapability))
+            {
+                if (_transport is IUnrealNativeScalarPropertyTransport scalarPropertyTransport &&
+                    scalarPropertyTransport.SupportsDirectScalarProperties)
+                {
+                    long scalarProfilerStart = BeginProfilerSample();
+                    if (scalarPropertyTransport.TryWriteScalarPropertyById(
+                            target,
+                            memberId,
+                            in fixedArgument))
+                    {
+                        Interlocked.Increment(ref _callFrameInvocationCount);
+                        CompleteDirectProfilerSample(scalarProfilerStart);
+                        return;
+                    }
+                }
+                if (TryExecuteCallFrameVoid(
+                        UnrealCallFrameOperation.WriteProperty,
+                        target,
+                        memberId,
+                        MemoryMarshal.CreateReadOnlySpan(ref fixedArgument, 1),
+                        Span<byte>.Empty,
+                        0,
+                        fixedRequiredCapability,
+                        propertyPath))
+                {
+                    return;
+                }
+            }
+        }
+        else
+        {
+            int arenaCapacity = value is UnrealByteBuffer buffer ? Math.Max(CallFrameArenaByteCapacity, buffer.Length) : CallFrameArenaByteCapacity;
+            Span<byte> arena = arenaCapacity == CallFrameArenaByteCapacity ? stackalloc byte[CallFrameArenaByteCapacity] : new byte[arenaCapacity];
+            int byteCount = 0;
+            if (UnrealNativeValueCodec.TryEncode(
+                    value,
+                    arena,
+                    ref byteCount,
+                    out UnrealNativeValue argument,
+                    out UnrealNativeCapabilities requiredCapability) &&
+                TryExecuteCallFrameVoid(
+                    UnrealCallFrameOperation.WriteProperty,
+                    target,
+                    memberId,
+                    MemoryMarshal.CreateReadOnlySpan(ref argument, 1),
+                    arena,
+                    byteCount,
+                    requiredCapability,
+                    propertyPath))
+            {
+                return;
+            }
         }
         Interlocked.Increment(ref _legacyInvocationCount);
         UnrealInvocationValue nativeValue = ConvertToNative(value, propertyPath);
@@ -1752,59 +1831,110 @@ public sealed partial class NativeUnrealInvocationBridge
 
         Span<UnrealNativeValue> results = stackalloc UnrealNativeValue[1];
         results[0] = descriptor;
-        using var invocation = operation == UnrealCallFrameOperation.Invoke
-            ? (transport as IUnrealNativeCallFrameScopeFactory)?.BeginCallFrameInvocation() : null;
-        transport = invocation ?? transport;
-        long profilerStart = BeginProfilerSample();
-        UnrealNativeCallOutcome outcome = transport!.ExecuteById(
-            operation,
-            target,
-            memberId,
-            arguments,
-            results,
-            arena,
-            inputByteCount);
-        byte[]? retryArena = null;
-        if (outcome.Status == UnrealNativeCallStatus.BufferTooSmall &&
-            outcome.RequiredByteCapacity > arena.Length)
+        bool needsCorrelation = operation == UnrealCallFrameOperation.Invoke &&
+            !UnrealNativeFixedValueCodec.IsSupported<TResult>();
+        InProcessUnrealNativeInvocationTransport.CorrelatedCallScope inProcessScope = default;
+        bool hasInProcessScope = false;
+        IUnrealNativeCallFrameScope? invocation = null;
+        try
         {
-            ValidateBinaryRetryCapacity(argumentCapabilities | resultCapability, outcome.RequiredByteCapacity);
-            retryArena = GC.AllocateUninitializedArray<byte>(
-                outcome.RequiredByteCapacity);
-            arena[..inputByteCount].CopyTo(retryArena);
-            results[0] = descriptor;
-            outcome = transport.ExecuteById(
-                operation,
+            if (needsCorrelation)
+            {
+                if (transport is InProcessUnrealNativeInvocationTransport inProcess &&
+                    inProcess.SupportsCorrelatedCalls)
+                {
+                    inProcessScope = inProcess.BeginCorrelatedCallScope();
+                    hasInProcessScope = true;
+                }
+                else if (transport is IUnrealNativeCallFrameScopeFactory scopeFactory)
+                {
+                    invocation = scopeFactory.BeginCallFrameInvocation();
+                    if (invocation is not null)
+                    {
+                        transport = invocation;
+                    }
+                }
+            }
+            long profilerStart = BeginProfilerSample();
+            UnrealNativeCallOutcome outcome = hasInProcessScope
+                ? inProcessScope.ExecuteById(
+                    operation,
+                    target,
+                    memberId,
+                    arguments,
+                    results,
+                    arena,
+                    inputByteCount)
+                : transport!.ExecuteById(
+                    operation,
+                    target,
+                    memberId,
+                    arguments,
+                    results,
+                    arena,
+                    inputByteCount);
+            byte[]? retryArena = null;
+            if (outcome.Status == UnrealNativeCallStatus.BufferTooSmall &&
+                outcome.RequiredByteCapacity > arena.Length)
+            {
+                ValidateBinaryRetryCapacity(argumentCapabilities | resultCapability, outcome.RequiredByteCapacity);
+                retryArena = GC.AllocateUninitializedArray<byte>(
+                    outcome.RequiredByteCapacity);
+                arena[..inputByteCount].CopyTo(retryArena);
+                results[0] = descriptor;
+                outcome = hasInProcessScope
+                    ? inProcessScope.ExecuteById(
+                        operation,
+                        target,
+                        memberId,
+                        arguments,
+                        results,
+                        retryArena,
+                        inputByteCount)
+                    : transport!.ExecuteById(
+                        operation,
+                        target,
+                        memberId,
+                        arguments,
+                        results,
+                        retryArena,
+                        inputByteCount);
+            }
+            if (IsMissingGeneratedMember(outcome))
+            {
+                return false;
+            }
+            RequireCallFrameSuccess(
+                outcome,
+                expectedResultCount: 1,
                 target,
                 memberId,
-                arguments,
-                results,
-                retryArena,
-                inputByteCount);
+                memberPath);
+            ReadOnlySpan<byte> resultArena = retryArena is null ? arena : retryArena;
+            if (!UnrealNativeValueCodec.TryDecode(
+                    in results[0],
+                    resultArena,
+                    outcome.ByteCount,
+                    out result))
+            {
+                throw new InvalidOperationException(
+                    "The ABI v3 transport returned an incompatible fixed-size result.");
+            }
+            Interlocked.Increment(ref _callFrameInvocationCount);
+            CompleteCallFrameProfilerSample(profilerStart);
+            return true;
         }
-        if (IsMissingGeneratedMember(outcome))
+        finally
         {
-            return false;
+            if (hasInProcessScope)
+            {
+                inProcessScope.Dispose();
+            }
+            else
+            {
+                invocation?.Dispose();
+            }
         }
-        RequireCallFrameSuccess(
-            outcome,
-            expectedResultCount: 1,
-            target,
-            memberId,
-            memberPath);
-        ReadOnlySpan<byte> resultArena = retryArena is null ? arena : retryArena;
-        if (!UnrealNativeValueCodec.TryDecode(
-                in results[0],
-                resultArena,
-                outcome.ByteCount,
-                out result))
-        {
-            throw new InvalidOperationException(
-                "The ABI v3 transport returned an incompatible fixed-size result.");
-        }
-        Interlocked.Increment(ref _callFrameInvocationCount);
-        CompleteCallFrameProfilerSample(profilerStart);
-        return true;
     }
 
     private bool TryExecuteCallFrameVoid(

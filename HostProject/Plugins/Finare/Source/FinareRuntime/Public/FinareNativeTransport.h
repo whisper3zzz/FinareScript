@@ -121,6 +121,10 @@ public:
 	template <typename CallbackType>
 	bool ExecuteOwnerThreadFast(CallbackType&& Callback)
 	{
+		if (Finare_IsNativeMemoryBorrowed())
+		{
+			return false;
+		}
 		if (IsOnOwnerThread())
 		{
 			if (FFinareInvocationBridge* ActiveBridge = FastBridge.load(std::memory_order_acquire))
@@ -132,26 +136,64 @@ public:
 		}
 		return Execute(Forward<CallbackType>(Callback));
 	}
+	FFinareInvocationBridge* TryGetOwnerThreadBridgeFast() const
+	{
+		if (Finare_IsNativeMemoryBorrowed() || !IsOnOwnerThread())
+		{
+			return nullptr;
+		}
+		return FastBridge.load(std::memory_order_acquire);
+	}
 	bool ExecuteCallFrame(
 		TUniqueFunction<void(
 			FFinareInvocationBridge&,
 			FPendingCallFrameResult&)>&& Operation,
 		uint64 CorrelationId = 0);
+	template <typename Callable>
+	bool ExecuteCallFrameFast(Callable&& Operation, uint64 CorrelationId = 0)
+	{
+		if (Finare_IsNativeMemoryBorrowed())
+		{
+			return false;
+		}
+		if (IsOnOwnerThread())
+		{
+			FFinareInvocationBridge* Current = FastBridge.load(std::memory_order_acquire);
+			if (Current == nullptr)
+			{
+				return false;
+			}
+			const bool bNoPending = CorrelationId == 0
+				? !bHasPendingCallFrameResult.load(std::memory_order_acquire)
+				: CorrelatedResultCount.load(std::memory_order_acquire) == 0;
+			if (bNoPending)
+			{
+				FPendingCallFrameResult LocalPending;
+				Operation(*Current, LocalPending);
+				if (!LocalPending.bValid)
+				{
+					return true;
+				}
+				return CommitPendingCallFrameResult(MoveTemp(LocalPending), CorrelationId);
+			}
+		}
+		return ExecuteCallFrame(Forward<Callable>(Operation), CorrelationId);
+	}
 	void ReleaseCorrelatedResult(uint64 CorrelationId);
 
 	bool HasPendingCallFrameResult(uint64 CorrelationId) const
 	{
 		if (CorrelationId == 0)
 		{
+			return bHasPendingCallFrameResult.load(std::memory_order_acquire);
+		}
+		if (CorrelatedResultCount.load(std::memory_order_acquire) == 0)
+		{
 			return false;
 		}
 		if (!IsOnOwnerThread())
 		{
 			return true;
-		}
-		if (CorrelatedResults.IsEmpty())
-		{
-			return false;
 		}
 		if (const TSharedPtr<FPendingCallFrameResult>* Pending = CorrelatedResults.Find(CorrelationId))
 		{
@@ -215,6 +257,7 @@ private:
 	struct FPendingGameThreadCall;
 	~FFinareNativeBridgeContext();
 	bool IsOnOwnerThread() const;
+	bool CommitPendingCallFrameResult(FPendingCallFrameResult&& LocalPending, uint64 CorrelationId);
 
 	std::atomic<uint32> ReferenceCount{1};
 	uint32 ConstructionThreadId = 0;
@@ -226,7 +269,9 @@ private:
 	FFinareAsyncService* AsyncService = nullptr;
 	TUniquePtr<FFinareNativeObjectRegistry> NativeObjects;
 	FPendingCallFrameResult PendingCallFrameResult;
+	std::atomic<bool> bHasPendingCallFrameResult{false};
 	TMap<uint64, TSharedPtr<FPendingCallFrameResult>> CorrelatedResults;
+	std::atomic<int32> CorrelatedResultCount{0};
 	uint64 CorrelatedResultBytes = 0;
 	TQueue<TSharedPtr<FPendingGameThreadCall>, EQueueMode::Mpsc> PendingGameThreadCalls;
 	std::atomic<bool> bAcceptWorkerDispatch{true};
@@ -330,6 +375,7 @@ enum class EFinareNativeCapabilities : uint64
 	CallbackArguments = 1ull << 12,
 	CorrelatedResults = 1ull << 13,
 	BlueprintParentCalls = 1ull << 14,
+	DirectScalarProperties = 1ull << 15,
 };
 
 enum class EFinareNativeCallFrameFlags : uint32

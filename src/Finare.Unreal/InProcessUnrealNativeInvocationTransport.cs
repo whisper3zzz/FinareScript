@@ -155,6 +155,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
     : IUnrealNativeInvocationTransport,
       IUnrealNativeCallFrameTransport,
       IUnrealNativeScalarInvocationTransport,
+      IUnrealNativeScalarPropertyTransport,
       IUnrealNativeFixedInvocationTransport,
       IUnrealNativeEventTransport,
       IUnrealSharedSnapshotTransport,
@@ -178,6 +179,8 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
     private readonly nint _invokeById;
     private readonly nint _invokeInt32x2ById;
     private readonly nint _invokeFixedById;
+    private readonly nint _tryReadScalarPropertyById;
+    private readonly nint _tryWriteScalarPropertyById;
     private readonly UnrealNativeCapabilities _capabilities;
     private readonly UnrealNativeSubscribeEvent? _subscribeEvent;
     private readonly UnrealNativeUnsubscribeEvent? _unsubscribeEvent;
@@ -213,10 +216,13 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
     private long _profileTraceTicks;
     private long _profileOverlapCount;
     private long _profileOverlapTicks;
+    private const int LifetimeDisposedFlag = 1 << 30;
+    private const int LifetimeActiveMask = LifetimeDisposedFlag - 1;
     private int _profilerEnabled;
-    private bool _disposed;
-    private int _activeNativeInvocations;
-    private bool _contextReleased;
+    private int _lifetimeState;
+    private int _contextReleasedFlag;
+
+    private bool IsDisposed => (Volatile.Read(ref _lifetimeState) & LifetimeDisposedFlag) != 0;
 
     public InProcessUnrealNativeInvocationTransport(nint context, nint hostApiPointer)
     {
@@ -253,9 +259,21 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
                 "The native Unreal HostApi v2 table is incomplete.");
         }
 
-        UnrealDispatchApi dispatch = Marshal.PtrToStructure<UnrealDispatchApi>(hostApi.Dispatch);
-        if (dispatch.StructSize < UnrealHostAbi.DispatchApiSize ||
-            dispatch.ValueSize != UnrealHostAbi.ValueSize ||
+        const int LegacyDispatchApiSize = 120;
+        uint dispatchStructSize = unchecked((uint)Marshal.ReadInt32(hostApi.Dispatch));
+        if (dispatchStructSize < LegacyDispatchApiSize)
+        {
+            throw new InvalidOperationException(
+                "The native Unreal DispatchApi v2 table has an incompatible layout.");
+        }
+        UnrealDispatchApi dispatch = default;
+        int copyBytes = Math.Min(checked((int)dispatchStructSize), UnrealHostAbi.DispatchApiSize);
+        unsafe
+        {
+            new ReadOnlySpan<byte>((void*)hostApi.Dispatch, copyBytes)
+                .CopyTo(new Span<byte>(&dispatch, UnrealHostAbi.DispatchApiSize));
+        }
+        if (dispatch.ValueSize != UnrealHostAbi.ValueSize ||
             dispatch.CallFrameSize != UnrealHostAbi.CallFrameSize)
         {
             throw new InvalidOperationException(
@@ -282,6 +300,18 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
         _invokeById = dispatch.InvokeById;
         _invokeInt32x2ById = dispatch.InvokeInt32x2ById;
         _invokeFixedById = dispatch.InvokeFixedById;
+        if (dispatch.StructSize >= UnrealHostAbi.DispatchApiSize &&
+            (dispatch.Capabilities & UnrealNativeCapabilities.DirectScalarProperties) != 0)
+        {
+            if (dispatch.TryReadScalarPropertyById != nint.Zero)
+            {
+                _tryReadScalarPropertyById = dispatch.TryReadScalarPropertyById;
+            }
+            if (dispatch.TryWriteScalarPropertyById != nint.Zero)
+            {
+                _tryWriteScalarPropertyById = dispatch.TryWriteScalarPropertyById;
+            }
+        }
         LoadCorrelatedCalls(dispatch);
         LoadNativeData(dispatch);
 
@@ -557,10 +587,14 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
     public void Dispose()
     {
         if (_nativeMemoryCallback) throw new InvalidOperationException("Cannot dispose the World transport during a native memory callback.");
-        bool releaseContext;
+        if (IsDisposed)
+        {
+            return;
+        }
+        bool releaseContext = false;
         lock (_lifetimeGate)
         {
-            if (_disposed)
+            if (IsDisposed)
             {
                 return;
             }
@@ -576,41 +610,58 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
                 }
                 _eventSubscriptions.Clear();
             }
-            _disposed = true;
-            releaseContext = _activeNativeInvocations == 0;
-            if (releaseContext) _contextReleased = true;
+            int previousState = Interlocked.Or(ref _lifetimeState, LifetimeDisposedFlag);
+            if ((previousState & LifetimeActiveMask) == 0 &&
+                Interlocked.Exchange(ref _contextReleasedFlag, 1) == 0)
+            {
+                releaseContext = true;
+            }
         }
         if (releaseContext) _releaseContext(_context);
     }
 
     private NativeInvocationLease EnterNativeInvocation()
     {
-        lock (_lifetimeGate)
+        if (_nativeMemoryCallback)
         {
-            ThrowIfDisposed();
-            checked { _activeNativeInvocations++; }
-            return new(this);
+            throw new InvalidOperationException(
+                "UE reentry is forbidden while a native Span callback is active.");
+        }
+        while (true)
+        {
+            int current = Volatile.Read(ref _lifetimeState);
+            ObjectDisposedException.ThrowIf((current & LifetimeDisposedFlag) != 0, this);
+            if ((current & LifetimeActiveMask) == LifetimeActiveMask)
+            {
+                throw new OverflowException("Active native invocation count overflowed.");
+            }
+            if (Interlocked.CompareExchange(ref _lifetimeState, current + 1, current) == current)
+            {
+                return new(this);
+            }
         }
     }
 
     private void ExitNativeInvocation()
     {
-        bool releaseContext;
-        lock (_lifetimeGate)
+        int updated = Interlocked.Decrement(ref _lifetimeState);
+        if ((updated & LifetimeActiveMask) == LifetimeActiveMask)
         {
-            if (_activeNativeInvocations <= 0) throw new InvalidOperationException("Unbalanced native invocation lease.");
-            --_activeNativeInvocations;
-            releaseContext = _disposed && _activeNativeInvocations == 0 && !_contextReleased;
-            if (releaseContext) _contextReleased = true;
+            Interlocked.Increment(ref _lifetimeState);
+            throw new InvalidOperationException("Unbalanced native invocation lease.");
         }
-        if (releaseContext) _releaseContext(_context);
+        if (updated == LifetimeDisposedFlag &&
+            Interlocked.Exchange(ref _contextReleasedFlag, 1) == 0)
+        {
+            _releaseContext(_context);
+        }
     }
 
     // Keep the constructor's native context reference until every synchronous call
     // has returned. Never hold a managed monitor while UE executes/queues a call:
     // its callback can reenter this transport on the game thread. Disposal disables
     // registrations immediately, but neither waits for nor frees an in-flight call.
-    private readonly struct NativeInvocationLease(InProcessUnrealNativeInvocationTransport? owner) : IDisposable
+    internal readonly struct NativeInvocationLease(InProcessUnrealNativeInvocationTransport? owner) : IDisposable
     {
         public void Dispose() => owner?.ExitNativeInvocation();
     }

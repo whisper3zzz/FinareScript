@@ -42,6 +42,8 @@ public struct UnrealDispatchApi
     public nint ReleaseCorrelatedResult;
     public nint ExecuteNativeData;
     public nint BorrowNativeData;
+    public nint TryReadScalarPropertyById;
+    public nint TryWriteScalarPropertyById;
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 8)]
@@ -155,7 +157,7 @@ public static class UnrealHostAbi
 {
     public const uint Version = 2;
     public const int HostApiSize = 72;
-    public const int DispatchApiSize = 120;
+    public const int DispatchApiSize = 136;
     public const int ObjectApiSize = 128;
     public const int CallbackApiSize = 64;
     public const int ServiceApiSize = 32;

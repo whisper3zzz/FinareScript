@@ -516,7 +516,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
     {
         if (_nativeMemoryCallback)
             throw new InvalidOperationException("UE reentry is forbidden while a native Span callback is active.");
-        ObjectDisposedException.ThrowIf(_disposed, this);
+        ObjectDisposedException.ThrowIf(IsDisposed, this);
     }
 
     private void Unsubscribe(NativeEventSubscription subscription)
@@ -527,7 +527,7 @@ public sealed partial class InProcessUnrealNativeInvocationTransport
             {
                 return;
             }
-            if (!_disposed && _unsubscribeEvent is not null)
+            if (!IsDisposed && _unsubscribeEvent is not null)
             {
                 _unsubscribeEvent(_context, subscription.SubscriptionId);
             }
