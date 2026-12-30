@@ -158,8 +158,39 @@ namespace UE::Finare::NativeTransport::Private
 			static_cast<FFinareNativeBridgeContext*>(Context)->ExecuteOwnerThreadFast(
 				[&](FFinareInvocationBridge& Bridge)
 				{
-					FFinareValue Value;
 					FFinareInvocationResult Result;
+					bool bDirectHandled = false;
+					FFinareObjectHandleResult HandleResult;
+					UObject* DirectTarget = Bridge.GetObjectRegistry().ResolveObject({Target}, HandleResult);
+					if (DirectTarget != nullptr && HandleResult.IsSuccess())
+					{
+						const bool bDirectOk = FFinareGeneratedThunkRegistry::ReadPropertyDirect(
+							DirectTarget,
+							Bridge.GetObjectRegistry(),
+							MemberId,
+							*Frame,
+							EntryByteCount,
+							bDirectHandled,
+							Result);
+						if (bDirectHandled)
+						{
+							if (!bDirectOk)
+							{
+								FailCallFrameInvocation(*Frame, EntryByteCount, Result);
+								return;
+							}
+							Frame->RequiredResultCapacity = 0;
+							Frame->RequiredByteCapacity = 0;
+							Frame->InvocationError = 0;
+							Frame->HandleError = 0;
+							Frame->ErrorMessageOffset = 0;
+							Frame->ErrorMessageLength = 0;
+							Frame->ResultCount = 1;
+							Frame->Status = EFinareNativeCallStatus::Success;
+							return;
+						}
+					}
+					FFinareValue Value;
 					if (!Bridge.ReadPropertyById({Target}, MemberId, Value, Result))
 					{
 						FailCallFrameInvocation(*Frame, EntryByteCount, Result);
@@ -247,6 +278,50 @@ namespace UE::Finare::NativeTransport::Private
 					return;
 				}
 			}
+			else
+			{
+				const bool bDirectExecuted = Context != nullptr &&
+					static_cast<FFinareNativeBridgeContext*>(Context)->ExecuteOwnerThreadFast(
+						[&](FFinareInvocationBridge& Bridge)
+						{
+							FFinareObjectHandleResult HandleResult;
+							UObject* DirectTarget = Bridge.GetObjectRegistry().ResolveObject({Target}, HandleResult);
+							if (DirectTarget != nullptr && HandleResult.IsSuccess())
+							{
+								bFastSucceeded = FFinareGeneratedThunkRegistry::WritePropertyDirect(
+									DirectTarget,
+									Bridge.GetObjectRegistry(),
+									MemberId,
+									*Frame,
+									EntryByteCount,
+									bFastHandled,
+									FastResult);
+							}
+						});
+				if (!bDirectExecuted)
+				{
+					ResetCallFrameOutput(*Frame, EntryByteCount);
+					Frame->Status = EFinareNativeCallStatus::TransportUnavailable;
+					return;
+				}
+				if (bFastHandled)
+				{
+					if (!bFastSucceeded)
+					{
+						FailCallFrameInvocation(*Frame, EntryByteCount, FastResult);
+						return;
+					}
+					Frame->RequiredResultCapacity = 0;
+					Frame->RequiredByteCapacity = 0;
+					Frame->InvocationError = 0;
+					Frame->HandleError = 0;
+					Frame->ErrorMessageOffset = 0;
+					Frame->ErrorMessageLength = 0;
+					Frame->ByteCount = EntryByteCount;
+					Frame->Status = EFinareNativeCallStatus::Success;
+					return;
+				}
+			}
 		}
 		FFinareValue Value;
 		if (!DecodeNativeValue(Frame->Arguments[0], *Frame, EntryByteCount, Value))
@@ -310,7 +385,109 @@ namespace UE::Finare::NativeTransport::Private
 		{
 			ExpectedResultCount = Frame->ResultCount;
 		}
-		else if (!FFinareGeneratedThunkRegistry::DescribeInvokeResultCount(MemberId, ExpectedResultCount))
+		else if (FFinareGeneratedThunkRegistry::DescribeInvokeResultCount(MemberId, ExpectedResultCount))
+		{
+			if ((CorrelationId == 0 ||
+					(Context != nullptr && !static_cast<FFinareNativeBridgeContext*>(Context)->HasPendingCallFrameResult(CorrelationId))) &&
+				ValidateCallFrame(Frame, Frame->ArgumentCount, ExpectedResultCount, EntryByteCount))
+			{
+				bool bDirectHandled = false;
+				bool bDirectSucceeded = false;
+				bool bDirectOverflow = false;
+				FFinareValue OverflowReturnValue;
+				FFinareInvocationResult DirectResult;
+				const bool bDirectExecuted = Context != nullptr &&
+					static_cast<FFinareNativeBridgeContext*>(Context)->ExecuteCallFrame(
+						[&](FFinareInvocationBridge& Bridge,
+						    FFinareNativeBridgeContext::FPendingCallFrameResult& Pending)
+						{
+							FFinareObjectHandleResult HandleResult;
+							UObject* DirectTarget = Bridge.GetObjectRegistry().ResolveObject({Target}, HandleResult);
+							if (DirectTarget == nullptr || !HandleResult.IsSuccess())
+							{
+								return;
+							}
+							bDirectSucceeded = FFinareGeneratedThunkRegistry::InvokeDirect(
+								DirectTarget,
+								Bridge.GetObjectRegistry(),
+								MemberId,
+								*Frame,
+								EntryByteCount,
+								bDirectHandled,
+								bDirectOverflow,
+								OverflowReturnValue,
+								DirectResult);
+							if (!bDirectHandled)
+							{
+								return;
+							}
+							if (!bDirectSucceeded)
+							{
+								FailCallFrameInvocation(*Frame, EntryByteCount, DirectResult);
+								return;
+							}
+							if (bDirectOverflow)
+							{
+								uint32 MeasuredByteCapacity = EntryByteCount;
+								if (!MeasureNativeValue(OverflowReturnValue, MeasuredByteCapacity))
+								{
+									Pending.Reset();
+									FailCallFrameUnsupportedValue(*Frame, EntryByteCount);
+									return;
+								}
+								if (MeasuredByteCapacity > Frame->ByteCapacity)
+								{
+									Pending.bValid = true;
+									Pending.Operation = 2;
+									Pending.Target = Target;
+									Pending.MemberId = MemberId;
+									Pending.RequestHash = HashCallFrameRequest(*Frame, EntryByteCount);
+									Pending.EncodedByteCount = MeasuredByteCapacity;
+									Pending.ReturnValue = MoveTemp(OverflowReturnValue);
+									Pending.OutputValues.Reset();
+									ResetCallFrameOutput(*Frame, EntryByteCount);
+									Frame->RequiredResultCapacity = 1;
+									Frame->RequiredByteCapacity = MeasuredByteCapacity;
+									Frame->Status = EFinareNativeCallStatus::BufferTooSmall;
+									return;
+								}
+								ResetCallFrameOutput(*Frame, EntryByteCount);
+								uint32 ByteCursor = EntryByteCount;
+								if (!EncodeNativeValue(OverflowReturnValue, *Frame, Frame->Results[0], ByteCursor))
+								{
+									Pending.Reset();
+									FailCallFrameUnsupportedValue(*Frame, EntryByteCount);
+									return;
+								}
+								Pending.Reset();
+								Frame->ResultCount = 1;
+								Frame->ByteCount = ByteCursor;
+								Frame->Status = EFinareNativeCallStatus::Success;
+								return;
+							}
+							Pending.Reset();
+							Frame->RequiredResultCapacity = 0;
+							Frame->RequiredByteCapacity = 0;
+							Frame->InvocationError = 0;
+							Frame->HandleError = 0;
+							Frame->ErrorMessageOffset = 0;
+							Frame->ErrorMessageLength = 0;
+							Frame->Status = EFinareNativeCallStatus::Success;
+						},
+						CorrelationId);
+				if (!bDirectExecuted)
+				{
+					ResetCallFrameOutput(*Frame, EntryByteCount);
+					Frame->Status = EFinareNativeCallStatus::TransportUnavailable;
+					return;
+				}
+				if (bDirectHandled)
+				{
+					return;
+				}
+			}
+		}
+		else
 		{
 			if ((CorrelationId == 0 ||
 					(Context != nullptr && !static_cast<FFinareNativeBridgeContext*>(Context)->HasPendingCallFrameResult(CorrelationId))) &&

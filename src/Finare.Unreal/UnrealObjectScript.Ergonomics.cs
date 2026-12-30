@@ -30,6 +30,9 @@ public abstract partial class UnrealObjectScript
     protected T Library<T>() where T : UnrealObject =>
         UnrealScriptCallScope.CreateService<T>(TargetHandle, Bridge);
 
+    protected UnrealNativeObjectScope NativeObjects =>
+        UnrealNativeObjectScope.FromBridge(Bridge);
+
     protected UnrealClassHandle LoadClass(string classPath)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(classPath);

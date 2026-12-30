@@ -128,14 +128,22 @@ namespace UE::Finare::FastPath
 		bool bStaticFunction = false;
 		bool bAllScalarPodParams = false;
 		bool bDirectCallFrameSupported = false;
+		bool bCanDirectNativeInvoke = false;
 		uint16 ParmsSize = 0;
 		uint16 DirectParmsSize = 0;
+		uint16 ReturnValueOffset = MAX_uint16;
 		TArray<FScalarSlot, TInlineAllocator<8>> InputSlots;
 		FScalarSlot ReturnSlot;
 		TArray<FDirectFieldSlot, TInlineAllocator<8>> DirectInputSlots;
 		FDirectFieldSlot DirectReturnSlot;
 		TArray<const FProperty*, TInlineAllocator<8>> InitProps;
 		TArray<const FProperty*, TInlineAllocator<8>> DestroyProps;
+		struct FCachedOutParm
+		{
+			FProperty* Property = nullptr;
+			int32 Offset = 0;
+		};
+		TArray<FCachedOutParm, TInlineAllocator<4>> OutParms;
 	};
 
 	inline uint64 HashUtf8Bytes(const uint8* Data, int32 Length)
@@ -1470,6 +1478,32 @@ namespace UE::Finare::FastPath
 		OutEntry.Function = Function;
 		OutEntry.MemberId = MemberId;
 		OutEntry.bStaticFunction = Function->HasAnyFunctionFlags(FUNC_Static);
+		OutEntry.bCanDirectNativeInvoke =
+			Function->HasAnyFunctionFlags(FUNC_Native) &&
+			!Function->HasAnyFunctionFlags(FUNC_BlueprintEvent | FUNC_Event | FUNC_Net | FUNC_Delegate | FUNC_MulticastDelegate) &&
+			Function->Script.Num() == 0 &&
+			Function->GetNativeFunc() != nullptr &&
+			Cast<UFinareBlueprintGeneratedClass>(TargetClass) == nullptr &&
+			Cast<UFinareBlueprintGeneratedClass>(ReceiverClass) == nullptr;
+		OutEntry.ReturnValueOffset = Function->ReturnValueOffset;
+		if (OutEntry.bCanDirectNativeInvoke && Function->HasAnyFunctionFlags(FUNC_HasOutParms))
+		{
+			for (TFieldIterator<FProperty> It(Function); It; ++It)
+			{
+				FProperty* Param = *It;
+				if (Param->HasAllPropertyFlags(CPF_Parm | CPF_OutParm) &&
+					!Param->HasAnyPropertyFlags(CPF_ReturnParm))
+				{
+					if (OutEntry.OutParms.Num() >= 16)
+					{
+						OutEntry.bCanDirectNativeInvoke = false;
+						OutEntry.OutParms.Reset();
+						break;
+					}
+					OutEntry.OutParms.Add({Param, Param->GetOffset_ForInternal()});
+				}
+			}
+		}
 		OutEntry.ReturnSlot.Kind = EScalarKind::Void;
 		OutEntry.DirectReturnSlot.Kind = EDirectValueKind::Void;
 
@@ -1579,6 +1613,40 @@ namespace UE::Finare::FastPath
 		}
 	}
 
+	inline void InvokeNativeOrProcessEvent(
+		UObject* ProcessTarget,
+		UFunction* Function,
+		const FCachedFunctionEntry& Entry,
+		void* StackParams)
+	{
+		if (Entry.bCanDirectNativeInvoke)
+		{
+			FFrame Stack(ProcessTarget, Function, StackParams, nullptr, Function->ChildProperties);
+			FOutParmRec OutParmStorage[16];
+			const int32 OutParmCount = Entry.OutParms.Num();
+			if (OutParmCount > 0)
+			{
+				uint8* ParamsBase = static_cast<uint8*>(StackParams);
+				for (int32 Index = 0; Index < OutParmCount; ++Index)
+				{
+					OutParmStorage[Index].Property = Entry.OutParms[Index].Property;
+					OutParmStorage[Index].PropAddr = ParamsBase + Entry.OutParms[Index].Offset;
+					OutParmStorage[Index].NextOutParm =
+						(Index + 1 < OutParmCount) ? &OutParmStorage[Index + 1] : nullptr;
+				}
+				Stack.OutParms = &OutParmStorage[0];
+			}
+			void* ReturnAddr = Entry.ReturnValueOffset != MAX_uint16
+				? static_cast<uint8*>(StackParams) + Entry.ReturnValueOffset
+				: nullptr;
+			Function->Invoke(ProcessTarget, Stack, ReturnAddr);
+		}
+		else
+		{
+			ProcessTarget->ProcessEvent(Function, StackParams);
+		}
+	}
+
 	inline bool ExecuteCachedScalarFunction(
 		UObject* Object,
 		FFinareObjectRegistry& Registry,
@@ -1640,7 +1708,7 @@ namespace UE::Finare::FastPath
 			}
 		}
 
-		ProcessTarget->ProcessEvent(Function, StackParams);
+		InvokeNativeOrProcessEvent(ProcessTarget, Function, Entry, StackParams);
 		if (ExpectedResults > 0)
 		{
 			if (Entry.ReturnSlot.Kind == EScalarKind::ObjectHandle)
@@ -2548,7 +2616,7 @@ bool FFinareInvocationBridge::TryInvokeCallFrameByIdFast(
 		}
 	}
 
-	ProcessTarget->ProcessEvent(Function, StackParams);
+	InvokeNativeOrProcessEvent(ProcessTarget, Function, *Entry, StackParams);
 
 	if (ExpectedResults == 0)
 	{

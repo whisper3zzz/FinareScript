@@ -52,6 +52,32 @@ struct FINARERUNTIME_API FFinareGeneratedThunkTable
 		TConstArrayView<FFinareNativeValue>,
 		FFinareNativeValue*,
 		FFinareInvocationResult&);
+	using FReadPropertyDirect = bool (*)(
+		UObject*,
+		FFinareObjectRegistry&,
+		uint64,
+		FFinareNativeCallFrame&,
+		uint32,
+		bool&,
+		FFinareInvocationResult&);
+	using FWritePropertyDirect = bool (*)(
+		UObject*,
+		FFinareObjectRegistry&,
+		uint64,
+		const FFinareNativeCallFrame&,
+		uint32,
+		bool&,
+		FFinareInvocationResult&);
+	using FInvokeDirect = bool (*)(
+		UObject*,
+		FFinareObjectRegistry&,
+		uint64,
+		FFinareNativeCallFrame&,
+		uint32,
+		bool&,
+		bool&,
+		FFinareValue&,
+		FFinareInvocationResult&);
 
 	FDescribeReadResult DescribeReadResult = nullptr;
 	FDescribeInvokeResultCount DescribeInvokeResultCount = nullptr;
@@ -61,6 +87,9 @@ struct FINARERUNTIME_API FFinareGeneratedThunkTable
 	FInvoke Invoke = nullptr;
 	FInvokeInt32x2 InvokeInt32x2 = nullptr;
 	FInvokeFixed InvokeFixed = nullptr;
+	FReadPropertyDirect ReadPropertyDirect = nullptr;
+	FWritePropertyDirect WritePropertyDirect = nullptr;
+	FInvokeDirect InvokeDirect = nullptr;
 
 	bool IsValid() const
 	{
@@ -131,5 +160,31 @@ public:
 		uint64 MemberId,
 		TConstArrayView<FFinareNativeValue> Arguments,
 		FFinareNativeValue* OutReturnValue,
+		FFinareInvocationResult& OutResult);
+	static bool ReadPropertyDirect(
+		UObject* Target,
+		FFinareObjectRegistry& Registry,
+		uint64 MemberId,
+		FFinareNativeCallFrame& Frame,
+		uint32 EntryByteCount,
+		bool& bOutHandled,
+		FFinareInvocationResult& OutResult);
+	static bool WritePropertyDirect(
+		UObject* Target,
+		FFinareObjectRegistry& Registry,
+		uint64 MemberId,
+		const FFinareNativeCallFrame& Frame,
+		uint32 EntryByteCount,
+		bool& bOutHandled,
+		FFinareInvocationResult& OutResult);
+	static bool InvokeDirect(
+		UObject* Target,
+		FFinareObjectRegistry& Registry,
+		uint64 MemberId,
+		FFinareNativeCallFrame& Frame,
+		uint32 EntryByteCount,
+		bool& bOutHandled,
+		bool& bOutBufferTooSmall,
+		FFinareValue& OutOverflowReturnValue,
 		FFinareInvocationResult& OutResult);
 };

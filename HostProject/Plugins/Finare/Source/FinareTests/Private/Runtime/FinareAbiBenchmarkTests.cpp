@@ -2,6 +2,8 @@
 
 #include "Containers/StringConv.h"
 #include "FinareCoreClrHost.h"
+#include "FinareCppBinding.h"
+#include "FinareGeneratedThunkRegistry.h"
 #include "FinareHostApi.h"
 #include "FinareInvocationBridge.h"
 #include "FinareNativeTransport.h"
@@ -22,6 +24,95 @@ namespace UE::Finare::Tests::Benchmark::Private
 	{
 		std::sort(Samples.begin(), Samples.end());
 		return Samples[Samples.size() / 2];
+	}
+
+	struct FBenchCppCounter
+	{
+		int32 Base = 0;
+		int32 Add(int32 A, int32 B) const { return Base + A + B; }
+	};
+
+	const uint64 GDirectAddMemberId = FinareMemberId("/Script/FinareTests.FinareTestObject:Add");
+	const uint64 GDirectEchoMemberId = FinareMemberId("/Script/FinareTests.FinareTestObject:Echo");
+
+	bool DirectDescribeReadResult(uint64, EFinareValueKind&, uint64&) { return false; }
+	bool DirectDescribeInvokeResultCount(uint64 MemberId, uint32& OutCount)
+	{
+		if (MemberId == GDirectAddMemberId || MemberId == GDirectEchoMemberId)
+		{
+			OutCount = 1;
+			return true;
+		}
+		return false;
+	}
+	bool DirectDescribeInvokeResult(uint64 MemberId, uint32 Index, EFinareValueKind& OutKind, uint64& OutTypeId)
+	{
+		if (Index != 0) return false;
+		if (MemberId == GDirectAddMemberId) { OutKind = EFinareValueKind::Int32; OutTypeId = 0; return true; }
+		if (MemberId == GDirectEchoMemberId) { OutKind = EFinareValueKind::String; OutTypeId = 0; return true; }
+		return false;
+	}
+	bool DirectDummyRead(UObject*, FFinareObjectRegistry&, uint64, FFinareValue&, FFinareInvocationResult&) { return false; }
+	bool DirectDummyWrite(UObject*, FFinareObjectRegistry&, uint64, const FFinareValue&, FFinareInvocationResult&) { return false; }
+	bool DirectDummyInvoke(UObject*, FFinareObjectRegistry&, uint64, TConstArrayView<FFinareValue>, FFinareValue&, TArray<FFinareValue>&, FFinareInvocationResult&) { return false; }
+
+	bool DirectInvokeThunk(
+		UObject* Target,
+		FFinareObjectRegistry&,
+		uint64 MemberId,
+		FFinareNativeCallFrame& Frame,
+		uint32 EntryByteCount,
+		bool& bOutHandled,
+		bool& bOutBufferTooSmall,
+		FFinareValue& OutOverflowReturnValue,
+		FFinareInvocationResult& OutResult)
+	{
+		bOutHandled = false;
+		bOutBufferTooSmall = false;
+		UFinareTestObject* Typed = Cast<UFinareTestObject>(Target);
+		if (Typed == nullptr) return false;
+		if (MemberId == GDirectAddMemberId)
+		{
+			const int32 A = static_cast<int32>(static_cast<int64>(Frame.Arguments[0].Payload0));
+			const int32 B = static_cast<int32>(static_cast<int64>(Frame.Arguments[1].Payload0));
+			Frame.Results[0] = {};
+			Frame.Results[0].Kind = EFinareNativeValueKind::Int32;
+			Frame.Results[0].Payload0 = static_cast<uint64>(static_cast<int64>(Typed->Add(A, B)));
+			Frame.ResultCount = 1;
+			Frame.ByteCount = EntryByteCount;
+			OutResult.Error = EFinareInvocationError::None;
+			OutResult.HandleError = EFinareObjectHandleError::None;
+			bOutHandled = true;
+			return true;
+		}
+		if (MemberId == GDirectEchoMemberId)
+		{
+			const FFinareNativeValue& Arg = Frame.Arguments[0];
+			const FUTF8ToTCHAR Conv(reinterpret_cast<const UTF8CHAR*>(Frame.ByteBuffer + Arg.Payload0), static_cast<int32>(Arg.Payload1));
+			const FString Ret = Typed->Echo(FString(Conv.Length(), Conv.Get()));
+			const FTCHARToUTF8 Utf8(*Ret);
+			const uint32 Len = static_cast<uint32>(Utf8.Length());
+			if (EntryByteCount > Frame.ByteCapacity || Len > Frame.ByteCapacity - EntryByteCount)
+			{
+				OutOverflowReturnValue = FFinareValue::FromString(Ret);
+				bOutBufferTooSmall = true;
+				bOutHandled = true;
+				return true;
+			}
+			FMemory::Memcpy(Frame.ByteBuffer + EntryByteCount, Utf8.Get(), Len);
+			Frame.Results[0] = {};
+			Frame.Results[0].Kind = EFinareNativeValueKind::String;
+			Frame.Results[0].Flags = EFinareNativeValueFlags::ArenaBacked;
+			Frame.Results[0].Payload0 = EntryByteCount;
+			Frame.Results[0].Payload1 = Len;
+			Frame.ResultCount = 1;
+			Frame.ByteCount = EntryByteCount + Len;
+			OutResult.Error = EFinareInvocationError::None;
+			OutResult.HandleError = EFinareObjectHandleError::None;
+			bOutHandled = true;
+			return true;
+		}
+		return false;
 	}
 }
 
@@ -150,6 +241,7 @@ bool FFinareAbiBenchmarkTest::RunTest(const FString& Parameters)
 	auto RunReadPropById = [&]() -> bool
 	{
 		FFinareNativeValue ResultCell{};
+		ResultCell.Kind = EFinareNativeValueKind::Int32;
 		FFinareNativeCallFrame Frame{};
 		Frame.Results = &ResultCell;
 		Frame.ResultCapacity = 1;
@@ -178,6 +270,7 @@ bool FFinareAbiBenchmarkTest::RunTest(const FString& Parameters)
 		Args[1].Kind = EFinareNativeValueKind::Int32;
 		Args[1].Payload0 = static_cast<uint64>(static_cast<int64>(B));
 		FFinareNativeValue ResultCell{};
+		ResultCell.Kind = EFinareNativeValueKind::Int32;
 		FFinareNativeCallFrame Frame{};
 		Frame.Arguments = Args;
 		Frame.ArgumentCount = 2;
@@ -297,6 +390,109 @@ bool FFinareAbiBenchmarkTest::RunTest(const FString& Parameters)
 		SampleIterations);
 	UE_LOG(LogTemp, Display, TEXT("%s"), *Summary);
 	AddInfo(Summary);
+
+	// Direct Generated C++ Thunk (bypasses both ProcessEvent and UFunction::Invoke) + DefineCppClass bench
+	{
+		using namespace UE::Finare::Tests::Benchmark::Private;
+		FFinareGeneratedThunkTable DirectTable;
+		DirectTable.DescribeReadResult = &DirectDescribeReadResult;
+		DirectTable.DescribeInvokeResultCount = &DirectDescribeInvokeResultCount;
+		DirectTable.DescribeInvokeResult = &DirectDescribeInvokeResult;
+		DirectTable.ReadProperty = &DirectDummyRead;
+		DirectTable.WriteProperty = &DirectDummyWrite;
+		DirectTable.Invoke = &DirectDummyInvoke;
+		DirectTable.InvokeDirect = &DirectInvokeThunk;
+		const FName BenchOwner(TEXT("FinareBenchDirectThunk"));
+		TestTrue(TEXT("Register direct thunk table"), FFinareGeneratedThunkRegistry::RegisterTable(BenchOwner, DirectTable));
+		ON_SCOPE_EXIT { FFinareGeneratedThunkRegistry::UnregisterTable(BenchOwner); };
+
+		auto RunDirectEcho = [&]() -> bool
+		{
+			uint8 Arena[256] = { 'h', 'i' };
+			FFinareNativeValue Arg{};
+			Arg.Kind = EFinareNativeValueKind::String;
+			Arg.Flags = EFinareNativeValueFlags::ArenaBacked;
+			Arg.Payload0 = 0;
+			Arg.Payload1 = 2;
+			FFinareNativeValue Res{};
+			Res.Kind = EFinareNativeValueKind::String;
+			Res.Flags = EFinareNativeValueFlags::ArenaBacked;
+			FFinareNativeCallFrame Frame{};
+			Frame.Arguments = &Arg;
+			Frame.ArgumentCount = 1;
+			Frame.Results = &Res;
+			Frame.ResultCapacity = 1;
+			Frame.ResultCount = 1;
+			Frame.ByteBuffer = Arena;
+			Frame.ByteCapacity = sizeof(Arena);
+			Frame.ByteCount = 2;
+			HostApi->Dispatch->InvokeById(Context, Target.Value, GDirectEchoMemberId, &Frame);
+			return Frame.Status == EFinareNativeCallStatus::Success && Res.Payload1 == 7;
+		};
+
+		const FFinareNativeObjectLibrary CppLib =
+			UE::Finare::DefineCppClass<FBenchCppCounter, "/Cpp/Bench/Counter">()
+				.Constructor<>()
+				.Method<&FBenchCppCounter::Add>("Add")
+				.Build();
+		FFinareNativeObjectRegistry NativeReg;
+		uint64 NativeScope = 0;
+		TestEqual(TEXT("Open bench scope"), NativeReg.OpenScope(NativeScope), EFinareNativeObjectStatus::Success);
+		ON_SCOPE_EXIT { NativeReg.CloseScope(NativeScope); };
+		FFinareNativeValue UnusedOut{};
+		FFinareNativeObjectHandle CppObj{};
+		const uint64 CtorId = UE::Finare::CppBinding::HashMemberPath("/Cpp/Bench/Counter", "#ctor");
+		const uint64 AddCppId = UE::Finare::CppBinding::HashMemberPath("/Cpp/Bench/Counter", "Add");
+		TestEqual(TEXT("Construct FBenchCppCounter"), NativeReg.Invoke(NativeScope, {}, CtorId, {}, UnusedOut, CppObj), EFinareNativeObjectStatus::Success);
+		auto RunCppAdd = [&](int32 A, int32 B) -> bool
+		{
+			const FFinareNativeValue Args[2] = {
+				UE::Finare::NativeObjectValues::Write<int32>(A),
+				UE::Finare::NativeObjectValues::Write<int32>(B)
+			};
+			FFinareNativeValue Out{};
+			FFinareNativeObjectHandle H{};
+			return NativeReg.Invoke(NativeScope, CppObj, AddCppId, Args, Out, H) == EFinareNativeObjectStatus::Success &&
+				static_cast<int32>(Out.Payload0) == (A + B);
+		};
+
+		for (int32 i = 0; i < WarmupIterations; ++i)
+		{
+			if (!RunInvokeAddById(i, 3) || !RunDirectEcho() || !RunCppAdd(i, 3))
+			{
+				AddError(TEXT("Direct/Cpp warmup failed."));
+				return false;
+			}
+		}
+		std::array<double, SampleCount> DirectAddSamples{};
+		std::array<double, SampleCount> DirectEchoSamples{};
+		std::array<double, SampleCount> CppAddSamples{};
+		for (int32 s = 0; s < SampleCount; ++s)
+		{
+			{
+				const double T0 = FPlatformTime::Seconds();
+				for (int32 i = 0; i < SampleIterations; ++i) { if (!RunInvokeAddById(i, 3)) return false; }
+				DirectAddSamples[s] = (FPlatformTime::Seconds() - T0) * 1e9 / SampleIterations;
+			}
+			{
+				const double T0 = FPlatformTime::Seconds();
+				for (int32 i = 0; i < SampleIterations; ++i) { if (!RunDirectEcho()) return false; }
+				DirectEchoSamples[s] = (FPlatformTime::Seconds() - T0) * 1e9 / SampleIterations;
+			}
+			{
+				const double T0 = FPlatformTime::Seconds();
+				for (int32 i = 0; i < SampleIterations; ++i) { if (!RunCppAdd(i, 3)) return false; }
+				CppAddSamples[s] = (FPlatformTime::Seconds() - T0) * 1e9 / SampleIterations;
+			}
+		}
+		const FString DirectSummary = FString::Printf(
+			TEXT("FINARE_DIRECT_BENCH directThunkAddNs=%.2f directThunkEchoNs=%.2f cppBindingAddNs=%.2f"),
+			ComputeMedian(DirectAddSamples),
+			ComputeMedian(DirectEchoSamples),
+			ComputeMedian(CppAddSamples));
+		UE_LOG(LogTemp, Display, TEXT("%s"), *DirectSummary);
+		AddInfo(DirectSummary);
+	}
 	return true;
 }
 

@@ -28,6 +28,9 @@ namespace UE::Finare::Generated::Registry::Private
 			&UE::Finare::Generated::Invoke,
 			&UE::Finare::Generated::InvokeInt32x2,
 			&UE::Finare::Generated::InvokeFixed,
+			&UE::Finare::Generated::ReadPropertyDirect,
+			&UE::Finare::Generated::WritePropertyDirect,
+			&UE::Finare::Generated::InvokeDirect,
 		};
 	}
 
@@ -281,4 +284,70 @@ bool FFinareGeneratedThunkRegistry::InvokeFixed(
 			       OutReturnValue,
 			       OutResult)
 		       : FailMissing(MemberId, OutResult);
+}
+
+bool FFinareGeneratedThunkRegistry::ReadPropertyDirect(
+	UObject* Target,
+	FFinareObjectRegistry& Registry,
+	uint64 MemberId,
+	FFinareNativeCallFrame& Frame,
+	uint32 EntryByteCount,
+	bool& bOutHandled,
+	FFinareInvocationResult& OutResult)
+{
+	using namespace UE::Finare::Generated::Registry::Private;
+	bOutHandled = false;
+	FFinareGeneratedThunkTable Table;
+	EFinareValueKind Kind;
+	uint64 TypeId = 0;
+	if (!ResolvePropertyTable(MemberId, Table, Kind, TypeId) || Table.ReadPropertyDirect == nullptr)
+	{
+		return false;
+	}
+	return Table.ReadPropertyDirect(Target, Registry, MemberId, Frame, EntryByteCount, bOutHandled, OutResult);
+}
+
+bool FFinareGeneratedThunkRegistry::WritePropertyDirect(
+	UObject* Target,
+	FFinareObjectRegistry& Registry,
+	uint64 MemberId,
+	const FFinareNativeCallFrame& Frame,
+	uint32 EntryByteCount,
+	bool& bOutHandled,
+	FFinareInvocationResult& OutResult)
+{
+	using namespace UE::Finare::Generated::Registry::Private;
+	bOutHandled = false;
+	FFinareGeneratedThunkTable Table;
+	EFinareValueKind Kind;
+	uint64 TypeId = 0;
+	if (!ResolvePropertyTable(MemberId, Table, Kind, TypeId) || Table.WritePropertyDirect == nullptr)
+	{
+		return false;
+	}
+	return Table.WritePropertyDirect(Target, Registry, MemberId, Frame, EntryByteCount, bOutHandled, OutResult);
+}
+
+bool FFinareGeneratedThunkRegistry::InvokeDirect(
+	UObject* Target,
+	FFinareObjectRegistry& Registry,
+	uint64 MemberId,
+	FFinareNativeCallFrame& Frame,
+	uint32 EntryByteCount,
+	bool& bOutHandled,
+	bool& bOutBufferTooSmall,
+	FFinareValue& OutOverflowReturnValue,
+	FFinareInvocationResult& OutResult)
+{
+	using namespace UE::Finare::Generated::Registry::Private;
+	bOutHandled = false;
+	bOutBufferTooSmall = false;
+	FFinareGeneratedThunkTable Table;
+	uint32 ResultCount = 0;
+	if (!ResolveInvocationTable(MemberId, Table, ResultCount) || Table.InvokeDirect == nullptr)
+	{
+		return false;
+	}
+	return Table.InvokeDirect(
+		Target, Registry, MemberId, Frame, EntryByteCount, bOutHandled, bOutBufferTooSmall, OutOverflowReturnValue, OutResult);
 }

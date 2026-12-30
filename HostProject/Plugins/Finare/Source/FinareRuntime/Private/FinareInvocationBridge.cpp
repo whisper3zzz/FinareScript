@@ -24,6 +24,7 @@
 #include "UObject/UObjectIterator.h"
 #include "UObject/UnrealType.h"
 #include "UObject/Script.h"
+#include "UObject/Stack.h"
 
 namespace UE::Finare::Invocation::Private
 {

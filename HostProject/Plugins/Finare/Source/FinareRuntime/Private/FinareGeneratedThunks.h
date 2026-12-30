@@ -58,4 +58,33 @@ namespace UE::Finare::Generated
 		TConstArrayView<FFinareNativeValue> Arguments,
 		FFinareNativeValue* OutReturnValue,
 		FFinareInvocationResult& OutResult);
+
+	bool ReadPropertyDirect(
+		UObject* Target,
+		FFinareObjectRegistry& Registry,
+		uint64 MemberId,
+		FFinareNativeCallFrame& Frame,
+		uint32 EntryByteCount,
+		bool& bOutHandled,
+		FFinareInvocationResult& OutResult);
+
+	bool WritePropertyDirect(
+		UObject* Target,
+		FFinareObjectRegistry& Registry,
+		uint64 MemberId,
+		const FFinareNativeCallFrame& Frame,
+		uint32 EntryByteCount,
+		bool& bOutHandled,
+		FFinareInvocationResult& OutResult);
+
+	bool InvokeDirect(
+		UObject* Target,
+		FFinareObjectRegistry& Registry,
+		uint64 MemberId,
+		FFinareNativeCallFrame& Frame,
+		uint32 EntryByteCount,
+		bool& bOutHandled,
+		bool& bOutBufferTooSmall,
+		FFinareValue& OutOverflowReturnValue,
+		FFinareInvocationResult& OutResult);
 }
