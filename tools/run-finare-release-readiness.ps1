@@ -244,10 +244,10 @@ try {
         -Path $releaseManifestPath `
         -SchemaVersion 'unifiedscript.product-release/v0.1'
     Require-ReleaseCondition `
-        -Condition ($releaseManifest.productVersion -eq '1.0.0-rc.1' -and
+        -Condition ($releaseManifest.productVersion -eq '2.0.0-rc.1' -and
             $releaseManifest.channel -eq 'rc' -and
             $releaseManifest.status -eq 'releaseCandidate') `
-        -Message 'Release readiness only accepts the declared Finare 1.0 RC1 manifest.'
+        -Message 'Release readiness only accepts the declared Finare 2.0 RC1 manifest.'
     $requiredGates = @($releaseManifest.acceptance.requiredGates |
         ForEach-Object { [string]$_ })
     $providerGates = @($gateProviders.Keys | ForEach-Object { [string]$_ })

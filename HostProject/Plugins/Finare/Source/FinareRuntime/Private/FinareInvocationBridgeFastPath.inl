@@ -18,6 +18,7 @@ namespace UE::Finare::FastPath
 		UInt64 = 10,
 		Float32 = 11,
 		Float64 = 12,
+		ObjectHandle = 13,
 	};
 
 	struct FScalarSlot
@@ -25,6 +26,7 @@ namespace UE::Finare::FastPath
 		EScalarKind Kind = EScalarKind::None;
 		int32 Offset = 0;
 		const FBoolProperty* BoolProp = nullptr;
+		const FObjectPropertyBase* ObjectProp = nullptr;
 	};
 
 	struct FCachedPropertyEntry
@@ -124,6 +126,14 @@ namespace UE::Finare::FastPath
 		if (CastField<FUInt64Property>(Property)) return EScalarKind::UInt64;
 		if (CastField<FFloatProperty>(Property)) return EScalarKind::Float32;
 		if (CastField<FDoubleProperty>(Property)) return EScalarKind::Float64;
+		if (CastField<FObjectPropertyBase>(Property) &&
+			!CastField<FClassProperty>(Property) &&
+			!CastField<FSoftObjectProperty>(Property) &&
+			!CastField<FWeakObjectProperty>(Property) &&
+			!CastField<FLazyObjectProperty>(Property))
+		{
+			return EScalarKind::ObjectHandle;
+		}
 		return EScalarKind::None;
 	}
 
@@ -143,6 +153,7 @@ namespace UE::Finare::FastPath
 		case EScalarKind::UInt64: return EFinareNativeValueKindV3::UInt64;
 		case EScalarKind::Float32: return EFinareNativeValueKindV3::Float32;
 		case EScalarKind::Float64: return EFinareNativeValueKindV3::Float64;
+		case EScalarKind::ObjectHandle: return EFinareNativeValueKindV3::Object;
 		default: return EFinareNativeValueKindV3::Void;
 		}
 	}
@@ -222,6 +233,12 @@ namespace UE::Finare::FastPath
 			uint64 Bits = 0;
 			FMemory::Memcpy(&Bits, &Val, sizeof(Bits));
 			OutCell.Payload0 = Bits;
+			break;
+		}
+		case EScalarKind::ObjectHandle:
+		{
+			OutCell.Kind = EFinareNativeValueKindV3::Object;
+			OutCell.Payload0 = 0;
 			break;
 		}
 		default:
@@ -320,7 +337,10 @@ namespace UE::Finare::FastPath
 		OutEntry.MemberId = MemberId;
 		OutEntry.Property = Property;
 		const FBoolProperty* BoolProp = nullptr;
-		OutEntry.Scalar.Kind = ClassifyScalarProperty(Property, BoolProp);
+		const EScalarKind PropKind = ClassifyScalarProperty(Property, BoolProp);
+		// Keep ObjectHandle out of the raw scalar property fast-path so property
+		// reads/writes continue to register handles through FFinareObjectRegistry.
+		OutEntry.Scalar.Kind = PropKind == EScalarKind::ObjectHandle ? EScalarKind::None : PropKind;
 		OutEntry.Scalar.BoolProp = BoolProp;
 		OutEntry.Scalar.Offset = Property->GetOffset_ForInternal();
 		OutEntry.bReadable = Property->HasAnyPropertyFlags(CPF_BlueprintVisible | CPF_NativeAccessSpecifierPublic);
@@ -401,7 +421,9 @@ namespace UE::Finare::FastPath
 					bAllScalar = false;
 					break;
 				}
-				OutEntry.ReturnSlot = {Kind, Param->GetOffset_ForInternal(), BoolProp};
+				const FObjectPropertyBase* ObjectProp =
+					Kind == EScalarKind::ObjectHandle ? CastField<FObjectPropertyBase>(Param) : nullptr;
+				OutEntry.ReturnSlot = {Kind, Param->GetOffset_ForInternal(), BoolProp, ObjectProp};
 				continue;
 			}
 			if (UE::Finare::Invocation::Private::IsOutputParameter(Param))
@@ -411,18 +433,19 @@ namespace UE::Finare::FastPath
 			}
 			const FBoolProperty* BoolProp = nullptr;
 			const EScalarKind Kind = ClassifyScalarProperty(Param, BoolProp);
-			if (Kind == EScalarKind::None || OutEntry.InputSlots.Num() >= 8)
+			if (Kind == EScalarKind::None || Kind == EScalarKind::ObjectHandle || OutEntry.InputSlots.Num() >= 8)
 			{
 				bAllScalar = false;
 				break;
 			}
-			OutEntry.InputSlots.Add({Kind, Param->GetOffset_ForInternal(), BoolProp});
+			OutEntry.InputSlots.Add({Kind, Param->GetOffset_ForInternal(), BoolProp, nullptr});
 		}
 		OutEntry.bAllScalarPodParams = bAllScalar;
 	}
 
 	inline bool ExecuteCachedScalarFunction(
 		UObject* Object,
+		FFinareObjectRegistry& Registry,
 		const FCachedFunctionEntry& Entry,
 		const FFinareNativeValueV3* Args,
 		uint32 ArgCount,
@@ -484,7 +507,32 @@ namespace UE::Finare::FastPath
 		ProcessTarget->ProcessEvent(Function, StackParams);
 		if (ExpectedResults > 0)
 		{
-			ReadScalarIntoCell(StackParams, Entry.ReturnSlot, Results[0]);
+			if (Entry.ReturnSlot.Kind == EScalarKind::ObjectHandle)
+			{
+				UObject* ReturnedObject = Entry.ReturnSlot.ObjectProp != nullptr
+					? Entry.ReturnSlot.ObjectProp->GetObjectPropertyValue_InContainer(StackParams)
+					: nullptr;
+				Results[0] = {};
+				Results[0].Kind = EFinareNativeValueKindV3::Object;
+				if (ReturnedObject != nullptr)
+				{
+					FFinareObjectHandleResult HandleResult;
+					const FFinareObjectHandle ReturnedHandle = Registry.RegisterObject(ReturnedObject, HandleResult);
+					if (!HandleResult.IsSuccess())
+					{
+						OutResult.Error = EFinareInvocationError::ObjectHandleFailure;
+						OutResult.HandleError = HandleResult.Error;
+						OutResult.Message = MoveTemp(HandleResult.Message);
+						bOutHandled = true;
+						return false;
+					}
+					Results[0].Payload0 = ReturnedHandle.Value;
+				}
+			}
+			else
+			{
+				ReadScalarIntoCell(StackParams, Entry.ReturnSlot, Results[0]);
+			}
 		}
 		OutResultCount = ExpectedResults;
 		UE::Finare::Invocation::Private::Succeed(OutResult);
@@ -734,7 +782,7 @@ bool FFinareInvocationBridge::TryInvokeByPathFastV2(
 			(Entry->bStaticFunction || Object->IsA(Cls)))
 		{
 			return ExecuteCachedScalarFunction(
-				Object, *Entry, Args, ArgCount, Results, ResultCapacity, OutResultCount, bOutHandled, OutResult);
+				Object, Registry, *Entry, Args, ArgCount, Results, ResultCapacity, OutResultCount, bOutHandled, OutResult);
 		}
 	}
 
@@ -764,7 +812,7 @@ bool FFinareInvocationBridge::TryInvokeByPathFastV2(
 	}
 	FCachedFunctionEntry& Stored = HotPathCache->FunctionPathCache.Add(PathHash, MoveTemp(NewEntry));
 	return ExecuteCachedScalarFunction(
-		Object, Stored, Args, ArgCount, Results, ResultCapacity, OutResultCount, bOutHandled, OutResult);
+		Object, Registry, Stored, Args, ArgCount, Results, ResultCapacity, OutResultCount, bOutHandled, OutResult);
 }
 
 bool FFinareInvocationBridge::TryReadPropertyByIdFastV2(
@@ -945,7 +993,7 @@ bool FFinareInvocationBridge::TryInvokeByIdFastV2(
 		if (Cls != nullptr && Fn != nullptr && (Entry->bStaticFunction || Object->IsA(Cls)))
 		{
 			return ExecuteCachedScalarFunction(
-				Object, *Entry, Args, ArgCount, Results, ResultCapacity, OutResultCount, bOutHandled, OutResult);
+				Object, Registry, *Entry, Args, ArgCount, Results, ResultCapacity, OutResultCount, bOutHandled, OutResult);
 		}
 	}
 
@@ -967,5 +1015,5 @@ bool FFinareInvocationBridge::TryInvokeByIdFastV2(
 	}
 	FCachedFunctionEntry& Stored = HotPathCache->FunctionByIdCache.Add(Key, MoveTemp(NewEntry));
 	return ExecuteCachedScalarFunction(
-		Object, Stored, Args, ArgCount, Results, ResultCapacity, OutResultCount, bOutHandled, OutResult);
+		Object, Registry, Stored, Args, ArgCount, Results, ResultCapacity, OutResultCount, bOutHandled, OutResult);
 }

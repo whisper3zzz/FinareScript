@@ -1,7 +1,7 @@
 # Finare documentation
 
 This is the curated documentation entry point shipped with Finare
-`1.0.0-rc.1`. The checked-in
+`2.0.0-rc.1`. The checked-in
 `release/finare.release.json` is the machine-readable source of truth for
 this catalog; SDK packaging fails if a listed document is missing, duplicated,
 unsafe, or outside `docs`.
@@ -51,7 +51,7 @@ are documented in the repository README and contributing guide.
 - [Compiled program chunks](COMPILED_CHUNKS.md)
 - [Versioning and upgrades](VERSIONING_AND_UPGRADES.md)
 - [Privacy-safe diagnostics bundles](DIAGNOSTICS_BUNDLES.md)
-- [Finare 1.0 RC1 release notes](RELEASE_NOTES_1_0_RC1.md)
+- [Finare 2.0 RC1 release notes](RELEASE_NOTES_2_0_RC1.md)
 
 ## Support boundary
 

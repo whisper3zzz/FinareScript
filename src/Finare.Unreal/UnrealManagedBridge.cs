@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 
@@ -399,7 +400,39 @@ public interface IUnrealNativeBindingBridge
 [UnrealType("/Script/CoreUObject.Object")]
 public class UnrealObject
 {
+    private sealed class CachedTypePath(string? path)
+    {
+        internal readonly string? Path = path;
+    }
+
     private static readonly ConditionalWeakTable<Assembly, ObjectViewTypes> ViewTypes = new();
+    private static readonly ConditionalWeakTable<Type, CachedTypePath> TypePaths = new();
+    private static readonly ConditionalWeakTable<Type, Func<UnrealObjectHandle, IUnrealInvocationBridge, UnrealObject>> ViewFactories = new();
+
+    private static string? GetCachedTypePath(Type type) =>
+        TypePaths.GetValue(type, static t => new CachedTypePath(t.GetCustomAttribute<UnrealTypeAttribute>()?.Path)).Path;
+
+    private static Func<UnrealObjectHandle, IUnrealInvocationBridge, UnrealObject> GetCompiledViewFactory(
+        Type selected,
+        Type requested) =>
+        ViewFactories.GetValue(selected, type =>
+        {
+            ConstructorInfo? ctor = type.GetConstructor(
+                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic,
+                binder: null,
+                [typeof(UnrealObjectHandle), typeof(IUnrealInvocationBridge)],
+                modifiers: null);
+            if (ctor is null)
+            {
+                throw new InvalidOperationException(
+                    $"Managed Unreal view '{requested.FullName}' must expose a (UnrealObjectHandle, IUnrealInvocationBridge) constructor.");
+            }
+            ParameterExpression handleParam = Expression.Parameter(typeof(UnrealObjectHandle), "handle");
+            ParameterExpression bridgeParam = Expression.Parameter(typeof(IUnrealInvocationBridge), "bridge");
+            NewExpression call = Expression.New(ctor, handleParam, bridgeParam);
+            return Expression.Lambda<Func<UnrealObjectHandle, IUnrealInvocationBridge, UnrealObject>>(
+                call, handleParam, bridgeParam).Compile();
+        });
 
     private sealed class ObjectViewTypes(Assembly assembly)
     {
@@ -455,37 +488,91 @@ public class UnrealObject
         }
         ArgumentNullException.ThrowIfNull(bridge);
         UnrealObjectBridgeAccess.Validate(bridge, handle);
+        if (bridge is not IUnrealObjectTypeBridge typeBridge)
+        {
+            if (typeof(T) == typeof(UnrealObject))
+            {
+                ValidateNativeObject(bridge, handle);
+                return (T)(object)new UnrealObject(handle, bridge);
+            }
+            ValidateNativeType<T>(bridge, handle);
+            return null;
+        }
+        IReadOnlyList<string> paths = typeBridge.GetObjectTypePaths(handle);
+        return WrapWithKnownTypePaths<T>(handle, bridge, paths, typeBridge);
+    }
+
+    internal static T? WrapWithKnownTypePaths<T>(
+        UnrealObjectHandle handle,
+        IUnrealInvocationBridge bridge,
+        IReadOnlyList<string> paths,
+        IUnrealObjectTypeBridge? typeBridge = null)
+        where T : UnrealObject
+    {
+        if (handle.IsNull)
+        {
+            return null;
+        }
         if (typeof(T) == typeof(UnrealObject))
         {
-            ValidateNativeObject(bridge, handle);
+            if (paths.Count == 0)
+            {
+                throw new InvalidCastException(
+                    $"Native object handle {handle.Value} could not be resolved to a loaded Unreal object.");
+            }
             return (T)(object)new UnrealObject(handle, bridge);
         }
 
-        ValidateNativeType<T>(bridge, handle);
+        Type requested = typeof(T);
+        string? expectedPath = GetCachedTypePath(requested);
+        if (expectedPath is null)
+        {
+            throw new InvalidOperationException(
+                $"Managed Unreal view '{requested.FullName}' is missing {nameof(UnrealTypeAttribute)}.");
+        }
+        bool matched = false;
+        for (int i = 0; i < paths.Count; i++)
+        {
+            if (string.Equals(paths[i], expectedPath, StringComparison.Ordinal))
+            {
+                matched = true;
+                break;
+            }
+        }
+        if (!matched)
+        {
+            if (typeBridge is not null && typeBridge.IsObjectOfClass(handle, expectedPath))
+            {
+                matched = true;
+            }
+        }
+        if (!matched)
+        {
+            throw new InvalidCastException(
+                $"Native object handle {handle.Value} is not an instance of Unreal class '{expectedPath}'.");
+        }
 
         // An ephemeron cache keeps lookup cheap without rooting collectible
         // assemblies through the Type objects stored in each value.
-        Type requested = typeof(T);
-        IReadOnlyList<string> paths = ((IUnrealObjectTypeBridge)bridge).GetObjectTypePaths(handle);
-        ObjectViewTypes candidates = ViewTypes.GetValue(requested.Assembly, a => new ObjectViewTypes(a));
-        Type selected = paths.Select(path => candidates.ByPath.TryGetValue(path, out Type[]? types)
-            ? types.FirstOrDefault(requested.IsAssignableFrom) : null).FirstOrDefault(t => t is not null) ?? requested;
+        ObjectViewTypes candidates = ViewTypes.GetValue(requested.Assembly, static a => new ObjectViewTypes(a));
+        Type selected = requested;
+        for (int i = 0; i < paths.Count; i++)
+        {
+            if (candidates.ByPath.TryGetValue(paths[i], out Type[]? types))
+            {
+                for (int j = 0; j < types.Length; j++)
+                {
+                    if (requested.IsAssignableFrom(types[j]))
+                    {
+                        selected = types[j];
+                        i = paths.Count;
+                        break;
+                    }
+                }
+            }
+        }
 
-        try
-        {
-            return (T?)Activator.CreateInstance(
-                selected,
-                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic,
-                binder: null,
-                args: [handle, bridge],
-                culture: null);
-        }
-        catch (MissingMethodException exception)
-        {
-            throw new InvalidOperationException(
-                $"Managed Unreal view '{typeof(T).FullName}' must expose a (UnrealObjectHandle, IUnrealInvocationBridge) constructor.",
-                exception);
-        }
+        return (T)GetCompiledViewFactory(selected, requested)(handle, bridge);
     }
 
     public T? As<T>() where T : UnrealObject
@@ -642,6 +729,10 @@ public class UnrealObject
     {
         if (UnrealObjectProjection<T>.Required)
         {
+            if (typeof(UnrealObject).IsAssignableFrom(typeof(T)))
+            {
+                return UnrealObjectInvocationAdapter.InvokeObject<T>(this, memberId, functionPath);
+            }
             return (T)UnrealObjectInvocationAdapter.InvokeWithOutputs(this, memberId, functionPath, typeof(T), []).ReturnValue!;
         }
         return Bridge is IUnrealTypedInvocationBridge typedBridge &&

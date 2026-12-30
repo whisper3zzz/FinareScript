@@ -22,6 +22,7 @@ internal sealed partial class UnrealGenerationInvocationBridge :
     IUnrealObjectTypeBridge,
     IDisposable
 {
+    internal IUnrealInvocationBridge UnderlyingBridge => _inner;
     private readonly IUnrealInvocationBridge _inner;
     private readonly List<IUnrealEventSubscription> _subscriptions = [];
     private readonly Dictionary<IUnrealEventSubscription, Exception> _reportedEventFailures = [];

@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [ValidatePattern('^[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$')]
-    [string]$Version = '1.0.0-rc.1',
+    [string]$Version = '2.0.0-rc.1',
 
     [string]$OutputDirectory,
 
@@ -413,7 +413,7 @@ try {
         'Managed\Runtime\Finare.Unreal.deps.json',
         'release-manifest.json',
         'Documentation\DOCUMENTATION.md',
-        'Documentation\RELEASE_NOTES_1_0_RC1.md',
+        'Documentation\RELEASE_NOTES_2_0_RC1.md',
         'Documentation\AUTHORING_SURFACE.md',
         'Documentation\AUTHORING_DIAGNOSTICS.md',
         'Documentation\UNREAL_ONBOARDING.md',

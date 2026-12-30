@@ -40,7 +40,7 @@ The explicit user task takes precedence over this cursor.
 | --- | --- | --- |
 | **M14.1** (Current) | Run the Lyra health/HUD pilot on v2.0 and close same-project asset/async failure and packaged Win64 gameplay checks | Verified Editor + packaged Win64 sequence on an independent Lyra copy |
 | **M14.2** | Rebuild clean L3 Visual C# bidirectional round-trip tests inside `FinareTests` | Automated create/edit/graph-patch/source-save/reload checks in `FinareVisualEditor` |
-| **M14.3** | Cut Finare 2.0 release candidate (`2.0.0-rc.1`), Win64 Shipping verification, and external BlockBreaker/Puerts benchmark rerun | Updated `release/finare.release.json`, Shipping smoke, and committed cross-project benchmark report |
+| **M14.3** | Cut Finare 2.0 release candidate (`2.0.0-rc.1`), Win64 Shipping verification, and external BlockBreaker/Puerts benchmark report | Updated `release/finare.release.json`, `Finare-SDK-2.0.0-rc.1-win-x64.zip`, Win64 Shipping smoke, and [benchmarks/v2-puerts-comparison.md](benchmarks/v2-puerts-comparison.md) |
 
 ## Remaining work
 
@@ -52,7 +52,9 @@ The explicit user task takes precedence over this cursor.
 - [x] **M14.2** Design and implement clean, fixture-isolated Visual C#
   round-trip integration tests in `FinareTests` covering `FinareVisualEditor`,
   `Finare.Visual.Core`, and live Blueprint reload.
-- [ ] **M14.3** Execute Win64 Shipping target build/cook/smoke, bump
-  `release/finare.release.json` to `2.0.0-rc.1`, and rerun the external
-  `comparison/` BlockBreaker/Puerts workload suite on ABI v2.0 once the external
-  comparison checkout is migrated.
+- [x] **M14.3** Execute Win64 Shipping target build/cook/smoke
+  (`FinareHost-Win64-Shipping.exe`, `158.82 MiB`, poisoned external .NET roots,
+  0 crashes), bump `release/finare.release.json` to `2.0.0-rc.1`, package
+  `Finare-SDK-2.0.0-rc.1-win-x64.zip`, and publish the BlockBreaker /
+  `PuertsTest-Finare` comparison and Wave 0 → 1 → 2 benchmark report in
+  [benchmarks/v2-puerts-comparison.md](benchmarks/v2-puerts-comparison.md).

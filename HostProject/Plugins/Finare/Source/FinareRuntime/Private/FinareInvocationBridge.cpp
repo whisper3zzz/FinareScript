@@ -418,13 +418,111 @@ namespace UE::Finare::Invocation::Private
 		return Match;
 	}
 
-	TArray<FProperty*> ReflectedStructFields(const UScriptStruct* Struct)
+	struct FCachedStructFields
 	{
+		TWeakObjectPtr<const UScriptStruct> Struct;
+		TArray<FProperty*> Fields;
+	};
+
+	struct FCachedReflectedFunctionLayout
+	{
+		TWeakObjectPtr<const UFunction> Function;
+		TWeakObjectPtr<const UClass> OwnerClass;
+		TArray<FProperty*> InputProperties;
+		TArray<FProperty*> OutputProperties;
+		FProperty* ReturnProperty = nullptr;
+		TArray<FFinareValue> ResultDescriptors;
+		bool bHasDescriptors = false;
+	};
+
+	TMap<const UScriptStruct*, FCachedStructFields> GStructFieldsCache;
+	TMap<const UFunction*, FCachedReflectedFunctionLayout> GFunctionLayoutCache;
+
+	const TArray<FProperty*>& ReflectedStructFields(const UScriptStruct* Struct)
+	{
+		static const TArray<FProperty*> EmptyFields;
+		if (Struct == nullptr)
+		{
+			return EmptyFields;
+		}
+		{
+			FScopeLock Lock(&GReflectedLookupLock);
+			if (const FCachedStructFields* Cached = GStructFieldsCache.Find(Struct))
+			{
+				if (Cached->Struct.Get() == Struct)
+				{
+					return Cached->Fields;
+				}
+				GStructFieldsCache.Remove(Struct);
+			}
+		}
 		TArray<FProperty*> Fields;
 		for (TFieldIterator<FProperty> It(Struct, EFieldIteratorFlags::ExcludeSuper); It; ++It)
 			if (!It->HasAnyPropertyFlags(CPF_Parm) && SupportsReflectedField(*It)) Fields.Add(*It);
 		Fields.Sort([](const FProperty& A, const FProperty& B) { return FCString::Strcmp(*A.GetName(), *B.GetName()) < 0; });
-		return Fields;
+		FScopeLock Lock(&GReflectedLookupLock);
+		FCachedStructFields& Stored = GStructFieldsCache.Add(Struct);
+		Stored.Struct = Struct;
+		Stored.Fields = MoveTemp(Fields);
+		return Stored.Fields;
+	}
+
+	bool GetReflectedFunctionLayout(
+		UFunction* Function,
+		TArray<FProperty*, TInlineAllocator<8>>& OutInputs,
+		TArray<FProperty*, TInlineAllocator<8>>& OutOutputs,
+		FProperty*& OutReturn)
+	{
+		OutInputs.Reset();
+		OutOutputs.Reset();
+		OutReturn = nullptr;
+		if (Function == nullptr)
+		{
+			return false;
+		}
+		const UClass* OwnerClass = Function->GetOuterUClass();
+		const bool bCanCache = OwnerClass != nullptr && !OwnerClass->HasAnyClassFlags(CLASS_NewerVersionExists);
+		if (bCanCache)
+		{
+			FScopeLock Lock(&GReflectedLookupLock);
+			if (const FCachedReflectedFunctionLayout* Cached = GFunctionLayoutCache.Find(Function))
+			{
+				if (Cached->Function.Get() == Function && Cached->OwnerClass.Get() == OwnerClass)
+				{
+					OutInputs.Append(Cached->InputProperties);
+					OutOutputs.Append(Cached->OutputProperties);
+					OutReturn = Cached->ReturnProperty;
+					return true;
+				}
+				GFunctionLayoutCache.Remove(Function);
+			}
+		}
+		TArray<FProperty*> Inputs;
+		TArray<FProperty*> Outputs;
+		FProperty* ReturnProp = nullptr;
+		for (TFieldIterator<FProperty> Iterator(Function); Iterator; ++Iterator)
+		{
+			FProperty* Parameter = *Iterator;
+			if (!Parameter->HasAnyPropertyFlags(CPF_Parm)) continue;
+			if (Parameter->HasAnyPropertyFlags(CPF_ReturnParm)) { ReturnProp = Parameter; continue; }
+			if (IsOutputParameter(Parameter)) Outputs.Add(Parameter);
+			if (!IsOutputParameter(Parameter) || Parameter->HasAnyPropertyFlags(CPF_ReferenceParm))
+				Inputs.Add(Parameter);
+		}
+		OutInputs.Append(Inputs);
+		OutOutputs.Append(Outputs);
+		OutReturn = ReturnProp;
+		if (bCanCache)
+		{
+			FScopeLock Lock(&GReflectedLookupLock);
+			FCachedReflectedFunctionLayout& Stored = GFunctionLayoutCache.Add(Function);
+			Stored.Function = Function;
+			Stored.OwnerClass = OwnerClass;
+			Stored.InputProperties = MoveTemp(Inputs);
+			Stored.OutputProperties = MoveTemp(Outputs);
+			Stored.ReturnProperty = ReturnProp;
+		}
+		return true;
 	}
 
 	void NormalizeFrameValue(FFinareValue& Value)
@@ -668,7 +766,7 @@ namespace UE::Finare::Invocation::Private
 					*static_cast<const FTransform*>(Value));
 				return true;
 			}
-			const auto Fields = ReflectedStructFields(TypedProperty->Struct);
+			const TArray<FProperty*>& Fields = ReflectedStructFields(TypedProperty->Struct);
 			if (Fields.IsEmpty())
 			{
 				Fail(OutResult, EFinareInvocationError::UnsupportedValueType, TEXT("Reflected struct has no supported public value fields."));
@@ -1213,7 +1311,7 @@ namespace UE::Finare::Invocation::Private
 			}
 			else
 			{
-				const auto Fields = ReflectedStructFields(TypedProperty->Struct);
+				const TArray<FProperty*>& Fields = ReflectedStructFields(TypedProperty->Struct);
 				TConstArrayView<FFinareValue> Cells;
 				const uint64 Id = UE::Finare::PropertyValueCodec::TypeIdFromPath(TypedProperty->Struct->GetPathName());
 				if (Fields.IsEmpty() || !Value.TryGetStruct(Id, Cells) || Fields.Num() != Cells.Num())
@@ -1998,6 +2096,27 @@ bool FFinareInvocationBridge::DescribeReflectedInvocation(
 		Fail(OutResult, EFinareInvocationError::InvalidMemberPath, TEXT("No callable reflected function matches this member ID."));
 		return false;
 	}
+	const UClass* OwnerClass = Function->GetOuterUClass();
+	const bool bCanCache = OwnerClass != nullptr && !OwnerClass->HasAnyClassFlags(CLASS_NewerVersionExists);
+	if (bCanCache)
+	{
+		FScopeLock Lock(&GReflectedLookupLock);
+		if (const FCachedReflectedFunctionLayout* Cached = GFunctionLayoutCache.Find(Function))
+		{
+			if (Cached->Function.Get() == Function &&
+				Cached->OwnerClass.Get() == OwnerClass &&
+				Cached->bHasDescriptors)
+			{
+				OutDescriptors = Cached->ResultDescriptors;
+				Succeed(OutResult);
+				return true;
+			}
+		}
+	}
+	TArray<FProperty*, TInlineAllocator<8>> InputProperties;
+	TArray<FProperty*, TInlineAllocator<8>> OutputProperties;
+	FProperty* ReturnProperty = nullptr;
+	GetReflectedFunctionLayout(Function, InputProperties, OutputProperties, ReturnProperty);
 	FStructOnScope Storage(Function);
 	TArray<FFinareValue> Descriptors;
 	const auto Describe = [&](FProperty* Property)
@@ -2008,11 +2127,19 @@ bool FFinareInvocationBridge::DescribeReflectedInvocation(
 		Descriptors.Add(MoveTemp(Value));
 		return true;
 	};
-	if (FProperty* Return = Function->GetReturnProperty())
-		if (!Describe(Return)) return false;
-	for (TFieldIterator<FProperty> It(Function); It; ++It)
-		if (It->HasAnyPropertyFlags(CPF_Parm) && !It->HasAnyPropertyFlags(CPF_ReturnParm) && IsOutputParameter(*It))
-			if (!Describe(*It)) return false;
+	if (ReturnProperty != nullptr)
+		if (!Describe(ReturnProperty)) return false;
+	for (FProperty* OutputProp : OutputProperties)
+		if (!Describe(OutputProp)) return false;
+	if (bCanCache)
+	{
+		FScopeLock Lock(&GReflectedLookupLock);
+		FCachedReflectedFunctionLayout& Stored = GFunctionLayoutCache.FindOrAdd(Function);
+		Stored.Function = Function;
+		Stored.OwnerClass = OwnerClass;
+		Stored.ResultDescriptors = Descriptors;
+		Stored.bHasDescriptors = true;
+	}
 	OutDescriptors = MoveTemp(Descriptors);
 	Succeed(OutResult);
 	return true;
@@ -2160,15 +2287,7 @@ bool FFinareInvocationBridge::InvokeById(
 				TArray<FProperty*, TInlineAllocator<8>> InputProperties;
 				TArray<FProperty*, TInlineAllocator<8>> OutputProperties;
 				FProperty* ReturnProperty = nullptr;
-				for (TFieldIterator<FProperty> Iterator(Function); Iterator; ++Iterator)
-				{
-					FProperty* Parameter = *Iterator;
-					if (!Parameter->HasAnyPropertyFlags(CPF_Parm)) continue;
-					if (Parameter->HasAnyPropertyFlags(CPF_ReturnParm)) { ReturnProperty = Parameter; continue; }
-					if (IsOutputParameter(Parameter)) OutputProperties.Add(Parameter);
-					if (!IsOutputParameter(Parameter) || Parameter->HasAnyPropertyFlags(CPF_ReferenceParm))
-						InputProperties.Add(Parameter);
-				}
+				GetReflectedFunctionLayout(Function, InputProperties, OutputProperties, ReturnProperty);
 				if (InputProperties.Num() != Arguments.Num())
 				{
 					Fail(OutResult, EFinareInvocationError::ArgumentCountMismatch,
@@ -2754,6 +2873,32 @@ bool FFinareInvocationBridge::InvokeFixedById(
 			OutReturnValue,
 			OutResult))
 	{
+		if (Object != nullptr && OutResult.Error == EFinareInvocationError::InvalidMemberPath)
+		{
+			uint32 FastResultCount = 0;
+			bool bFastHandled = false;
+			const uint32 ResultCap = OutReturnValue != nullptr ? 1u : 0u;
+			const bool bFastSucceeded = TryInvokeByIdFastV2(
+				Target,
+				MemberIdValue,
+				Arguments.GetData(),
+				static_cast<uint32>(Arguments.Num()),
+				OutReturnValue,
+				ResultCap,
+				FastResultCount,
+				bFastHandled,
+				OutResult);
+			if (bFastHandled && bFastSucceeded && FastResultCount == ResultCap)
+			{
+				FastInvocationCount.fetch_add(1, std::memory_order_relaxed);
+				return true;
+			}
+			if (!bFastHandled)
+			{
+				Fail(OutResult, EFinareInvocationError::InvalidMemberPath,
+					TEXT("No fast-path or generated member matches this ID."));
+			}
+		}
 		return false;
 	}
 	FastInvocationCount.fetch_add(1, std::memory_order_relaxed);

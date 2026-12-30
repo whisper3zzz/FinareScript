@@ -382,6 +382,7 @@ public sealed partial class NativeUnrealInvocationBridge
     private readonly IUnrealNativeInvocationTransport _transport;
     private readonly ConcurrentDictionary<string, byte> _nativeOnlyPaths = new(StringComparer.Ordinal);
     private readonly object _nativeObjectGate = new();
+    private readonly Dictionary<ulong, IReadOnlyList<string>> _verifiedObjectTypePaths = new();
     private UnrealNativeObjectScope? _nativeObjects;
     private UnrealCallbackScope? _callbacks;
     private long _callFrameInvocationCount;
@@ -434,6 +435,41 @@ public sealed partial class NativeUnrealInvocationBridge
             UnrealMemberId.FromPath("/Script/FinareRuntime.FinareWorldLibrary:IsObjectOfClass"),
             "/Script/FinareRuntime.FinareWorldLibrary:IsObjectOfClass",
             target, classPath);
+    }
+
+    internal IReadOnlyList<string> GetCachedObjectTypePaths(UnrealObjectHandle handle)
+    {
+        if (handle.IsNull)
+        {
+            return [];
+        }
+        IReadOnlyList<string>? paths;
+        lock (_nativeObjectGate)
+        {
+            _verifiedObjectTypePaths.TryGetValue(handle.Value, out paths);
+        }
+        if (paths is null)
+        {
+            paths = GetObjectTypePaths(handle);
+            lock (_nativeObjectGate)
+            {
+                if (_verifiedObjectTypePaths.Count >= 4096)
+                {
+                    _verifiedObjectTypePaths.Clear();
+                }
+                _verifiedObjectTypePaths[handle.Value] = paths;
+            }
+        }
+        return paths;
+    }
+
+    internal T? WrapReturnedObject<T>(UnrealObjectHandle handle) where T : UnrealObject
+    {
+        if (handle.IsNull)
+        {
+            return null;
+        }
+        return UnrealObject.WrapWithKnownTypePaths<T>(handle, this, GetCachedObjectTypePaths(handle), this);
     }
 
     public bool SupportsParentInvocation =>

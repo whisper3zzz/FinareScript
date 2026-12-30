@@ -58,6 +58,22 @@ public sealed class UnrealObjectViewTests
     }
 
     [Fact]
+    public void WrapUsesSingleTypePathsQueryAndRejectsWrongType()
+    {
+        var bridge = new TestBridge(["/Script/Fixture.Base", "/Script/Fixture.Derived"]);
+        DerivedView first = UnrealObject.Wrap<DerivedView>(Handle, bridge)!;
+        DerivedView second = UnrealObject.Wrap<DerivedView>(Handle, bridge)!;
+        Assert.Equal(first, second);
+        Assert.Equal(2, bridge.TypePathQueries);
+        Assert.Equal(0, bridge.IsObjectOfClassQueries);
+
+        var wrongBridge = new TestBridge(["/Script/Fixture.Base"]);
+        Assert.Throws<InvalidCastException>(() => UnrealObject.Wrap<DerivedView>(Handle, wrongBridge));
+        Assert.Equal(1, wrongBridge.TypePathQueries);
+        Assert.Equal(1, wrongBridge.IsObjectOfClassQueries);
+    }
+
+    [Fact]
     public void EqualityUsesStableScopeAndHandleAfterGenerationIsDisposed()
     {
         var scope = new object();
@@ -292,6 +308,8 @@ public sealed class UnrealObjectViewTests
         public Type? LastReturnType { get; private set; }
         public IReadOnlyList<UnrealOutputArgument>? LastArguments { get; private set; }
         public int Calls { get; private set; }
+        public int TypePathQueries { get; private set; }
+        public int IsObjectOfClassQueries { get; private set; }
 
         public UnrealOutputInvocationResult InvokeWithOutputs(UnrealObjectHandle target, ulong id, string path,
             Type returnType, IReadOnlyList<UnrealOutputArgument> arguments)
@@ -311,11 +329,17 @@ public sealed class UnrealObjectViewTests
             }
         }
 
-        public IReadOnlyList<string> GetObjectTypePaths(UnrealObjectHandle target) =>
-            _typePaths.ToArray();
+        public IReadOnlyList<string> GetObjectTypePaths(UnrealObjectHandle target)
+        {
+            TypePathQueries++;
+            return _typePaths.ToArray();
+        }
 
-        public bool IsObjectOfClass(UnrealObjectHandle target, string classPath) =>
-            _typePaths.Contains(classPath);
+        public bool IsObjectOfClass(UnrealObjectHandle target, string classPath)
+        {
+            IsObjectOfClassQueries++;
+            return _typePaths.Contains(classPath);
+        }
 
         public T ReadProperty<T>(UnrealObjectHandle target, string propertyPath) => default!;
 

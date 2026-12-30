@@ -28,6 +28,8 @@ internal static class UnrealObjectInvocationAdapter
     private static readonly MethodInfo FastRead = typeof(IUnrealFastInvocationBridge).GetMethod("ReadProperty")!;
     private static readonly MethodInfo FastWrite = typeof(IUnrealFastInvocationBridge).GetMethod("WriteProperty")!;
     private static readonly MethodInfo Wrap = typeof(UnrealObject).GetMethod("Wrap")!;
+    private static readonly MethodInfo WrapWithKnown = typeof(UnrealObject)
+        .GetMethod("WrapWithKnownTypePaths", BindingFlags.Static | BindingFlags.NonPublic)!;
 
     internal static T ReadProperty<T>(UnrealObject owner, ulong id, string path, bool fast)
     {
@@ -36,10 +38,66 @@ internal static class UnrealObjectInvocationAdapter
             return fast && owner.InvocationBridge is IUnrealFastInvocationBridge f && f.SupportsFastInvocation
                 ? f.ReadProperty<T>(owner.Handle, id, path)
                 : owner.InvocationBridge.ReadProperty<T>(owner.Handle, path);
+        if (typeof(UnrealObject).IsAssignableFrom(typeof(T)))
+        {
+            UnrealObjectHandle handle = fast && owner.InvocationBridge is IUnrealFastInvocationBridge fh && fh.SupportsFastInvocation
+                ? fh.ReadProperty<UnrealObjectHandle>(owner.Handle, id, path)
+                : owner.InvocationBridge.ReadProperty<UnrealObjectHandle>(owner.Handle, path);
+            return WrapObjectFast<T>(handle, owner.InvocationBridge);
+        }
         bool useFast = fast && owner.InvocationBridge is IUnrealFastInvocationBridge { SupportsFastInvocation: true };
         object? value = InvokeReflected((useFast ? FastRead : Read).MakeGenericMethod(WireType(typeof(T))),
             owner.InvocationBridge, useFast ? [owner.Handle, id, path] : [owner.Handle, path]);
         return (T)Convert(value, typeof(T), owner.InvocationBridge, fromWire: true)!;
+    }
+
+    internal static T InvokeObject<T>(UnrealObject owner, ulong id, string path)
+    {
+        owner.EnsureAccessible();
+        UnrealObjectHandle handle = owner.InvocationBridge is IUnrealTypedInvocationBridge typed && typed.SupportsTypedInvocation
+            ? typed.Invoke<UnrealObjectHandle>(owner.Handle, id, path)
+            : owner.InvocationBridge is IUnrealFastInvocationBridge fast && fast.SupportsFastInvocation
+                ? fast.Invoke<UnrealObjectHandle>(owner.Handle, id, path, [])
+                : owner.InvocationBridge.Invoke<UnrealObjectHandle>(owner.Handle, path, []);
+        return WrapObjectFast<T>(handle, owner.InvocationBridge);
+    }
+
+    private static T WrapObjectFast<T>(UnrealObjectHandle handle, IUnrealInvocationBridge bridge)
+    {
+        if (handle.IsNull)
+        {
+            return default!;
+        }
+        return (T)UnrealObjectFastWrapper<T>.Invoke(handle, bridge)!;
+    }
+
+    private static class UnrealObjectFastWrapper<T>
+    {
+        private static readonly Func<UnrealObjectHandle, IUnrealInvocationBridge, object?> Factory = CreateFactory();
+
+        private static Func<UnrealObjectHandle, IUnrealInvocationBridge, object?> CreateFactory()
+        {
+            MethodInfo genericWrap = Wrap.MakeGenericMethod(typeof(T));
+            MethodInfo genericWrapWithKnown = WrapWithKnown.MakeGenericMethod(typeof(T));
+            var wrapTyped = genericWrap.CreateDelegate<Func<UnrealObjectHandle, IUnrealInvocationBridge, UnrealObject?>>();
+            var wrapWithKnownTyped = genericWrapWithKnown.CreateDelegate<Func<UnrealObjectHandle, IUnrealInvocationBridge, IReadOnlyList<string>, IUnrealObjectTypeBridge?, UnrealObject?>>();
+            return (handle, bridge) =>
+            {
+                if (bridge is NativeUnrealInvocationBridge native)
+                {
+                    return wrapWithKnownTyped(handle, bridge, native.GetCachedObjectTypePaths(handle), native);
+                }
+                if (bridge is UnrealGenerationInvocationBridge generation &&
+                    generation.UnderlyingBridge is NativeUnrealInvocationBridge innerNative)
+                {
+                    return wrapWithKnownTyped(handle, bridge, innerNative.GetCachedObjectTypePaths(handle), innerNative);
+                }
+                return wrapTyped(handle, bridge);
+            };
+        }
+
+        internal static object? Invoke(UnrealObjectHandle handle, IUnrealInvocationBridge bridge) =>
+            Factory(handle, bridge);
     }
 
     internal static void WriteProperty<T>(UnrealObject owner, ulong id, string path, T value, bool fast)

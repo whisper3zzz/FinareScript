@@ -1,6 +1,6 @@
 {
   "schemaVersion": "unifiedscript.product-release/v0.1",
-  "productVersion": "1.0.0-rc.1",
+  "productVersion": "2.0.0-rc.1",
   "channel": "rc",
   "status": "releaseCandidate",
   "productName": "Finare",
@@ -11,12 +11,12 @@
     "managedTargetFramework": "net10.0"
   },
   "artifacts": {
-    "sdkArchive": "Finare-SDK-1.0.0-rc.1-win-x64.zip",
+    "sdkArchive": "Finare-SDK-2.0.0-rc.1-win-x64.zip",
     "pluginDescriptor": "Plugins/Finare/Finare.uplugin",
-    "pluginVersion": 1000001,
-    "pluginVersionName": "1.0.0-rc.1"
+    "pluginVersion": 2000001,
+    "pluginVersionName": "2.0.0-rc.1"
   },
-  "releaseNotes": "docs/RELEASE_NOTES_1_0_RC1.md",
+  "releaseNotes": "docs/RELEASE_NOTES_2_0_RC1.md",
   "documentation": [
     {
       "id": "index",
@@ -201,8 +201,8 @@
     {
       "id": "release-notes",
       "category": "releaseNotes",
-      "title": "Finare 1.0 RC1 release notes",
-      "path": "docs/RELEASE_NOTES_1_0_RC1.md"
+      "title": "Finare 2.0 RC1 release notes",
+      "path": "docs/RELEASE_NOTES_2_0_RC1.md"
     }
   ],
   "acceptance": {

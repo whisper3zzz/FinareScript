@@ -3,7 +3,7 @@ param(
     [string]$EngineRoot = $env:FINARE_UE_ROOT,
     [string]$OutputDirectory,
     [ValidatePattern('^[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$')]
-    [string]$SdkVersion = '1.0.0-rc.1',
+    [string]$SdkVersion = '2.0.0-rc.1',
     [ValidateRange(10, 300)]
     [int]$SmokeTimeoutSeconds = 90,
     [ValidateRange(1, 256)]
